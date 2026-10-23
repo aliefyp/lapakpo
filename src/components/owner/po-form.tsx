@@ -48,7 +48,7 @@ const STATUS_OPTIONS = [
   [
     "closed",
     "Ditutup",
-    "Terlihat sebagai PO tutup; pemesan diarahkan ke WhatsApp.",
+    "Terlihat sebagai PO tutup; pemesan diarahkan ke PO yang sedang dibuka atau ke WhatsApp.",
   ],
 ] as const;
 

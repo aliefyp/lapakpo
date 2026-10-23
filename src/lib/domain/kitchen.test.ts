@@ -93,14 +93,17 @@ describe("day summary and recap", () => {
     ]);
   });
 
+  const po = { title: "PO Sabtu", delivery_date: "2026-10-24" };
+
   it("renders copyable recap text", () => {
-    expect(recapText("2026-10-24", orders)).toBe(
-      "*Rekap produksi Sab, 24 Okt*\n2 pesanan\n\n• Risoles: 5\n• Bolu: 1",
+    expect(recapText(po, orders)).toBe(
+      "*Rekap produksi PO Sabtu*\nKirim Sab, 24 Okt · 2 pesanan\n\n• Risoles: 5\n• Bolu: 1",
     );
   });
 
   it("renders the delivery list with amounts to collect", () => {
-    const text = deliveryText("2026-10-24", orders);
+    const text = deliveryText(po, orders);
+    expect(text).toMatch(/^\*Daftar antar PO Sabtu\*\nKirim Sab, 24 Okt\n/);
     expect(text).toContain("1. Rina (0812-3456-7890) #AAAAA");
     expect(text).toContain("   Jl. Mawar 2 (pagar hijau)");
     expect(text).toContain("   Risoles ×2, Bolu ×1");

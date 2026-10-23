@@ -48,13 +48,19 @@ async function PoList() {
   const origin = `${h.get("x-forwarded-proto") ?? "http"}://${h.get("x-forwarded-host") ?? h.get("host")}`;
   const storeUrl = `${origin}/${store.slug}`;
   const tz = TIMEZONE_LABEL[store.timezone as StoreTimezone] ?? "WIB";
-  const pos = data ?? [];
+  // PO yang sedang dibuka di atas, lalu tanggal kirim terbaru.
+  const pos = (data ?? []).sort(
+    (a, b) =>
+      Number(isPoOpen(b)) - Number(isPoOpen(a)) ||
+      b.delivery_date.localeCompare(a.delivery_date),
+  );
 
   return (
     <>
       <div className="bg-field mb-6 rounded-md p-4">
         <p className="text-ink-soft text-sm">
-          Link toko untuk bio Instagram dan WhatsApp
+          Link toko untuk bio Instagram dan WhatsApp. Link ini selalu membuka PO
+          yang sedang dibuka.
         </p>
         <p className="mt-1 font-semibold break-all">{storeUrl}</p>
         <div className="mt-3">
@@ -99,17 +105,17 @@ async function PoList() {
                   </span>
                   <span className="text-ink-soft mt-0.5 block text-sm">
                     {dates} · Tutup{" "}
-                    {formatShortDateTime(po.closes_at, store.timezone)} {tz} ·{" "}
-                    {count} pesanan
+                    {formatShortDateTime(po.closes_at, store.timezone)} {tz}
+                    {count === 0 && " · Belum ada pesanan"}
                   </span>
                 </Link>
-                {open && (
-                  <div className="mt-2">
-                    <CopyButton
-                      text={`${storeUrl}/${po.id}`}
-                      label="Salin link PO"
-                    />
-                  </div>
+                {count > 0 && (
+                  <Link
+                    href={`/dashboard?po=${po.id}`}
+                    className="text-accent mt-1 inline-flex h-10 items-center gap-1 font-semibold underline"
+                  >
+                    Lihat {count} pesanan
+                  </Link>
                 )}
               </li>
             );

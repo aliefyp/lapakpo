@@ -289,7 +289,7 @@ The system is deliberately thin. One type family (Archivo) does all the voicing 
 
 Density is phone-first and generous to beginners: a single 32rem column, 16px gutters, 44px minimum touch targets, 48px for the primary action. Surfaces are flat. The storefront has no cards and no shadows, with one exception, the sticky cart bar, which earns its lift because it floats over the scrolling menu.
 
-The owner side (dashboard, order editor, login) speaks the same language in the Larisin neutral set rather than a store theme. The spanduk becomes a date banner announcing one delivery day, its order count and its money; under it, orders sit in flat bordered cards grouped under status headings like columns on a kitchen board. Status gets color only as a small dot beside its heading, so each card's single solid accent button, the next status, stays the loudest thing on it.
+The owner side (dashboard, order editor, login) speaks the same language in the Larisin neutral set rather than a store theme. The spanduk becomes a PO banner on the owner board announcing one PO, its single delivery day, its order count and its money; under it, orders sit in flat bordered cards grouped under status headings like columns on a kitchen board. Status gets color only as a small dot beside its heading, so each card's single solid accent button, the next status, stays the loudest thing on it.
 
 **Key Characteristics:**
 
@@ -298,7 +298,7 @@ The owner side (dashboard, order editor, login) speaks the same language in the 
 - Menu as a price board: flat rows divided by 1px hairlines, prices right-aligned above the stepper, tabular figures everywhere money or quantity appears.
 - Ten role tokens, six store presets plus one neutral set; components never carry raw color.
 - Flat at rest; the sticky cart bar is the only shadowed object, and it slides in once.
-- Owner board: a full-bleed date banner, status headings marked by a 12px role-colored dot, flat bordered order cards with one solid accent advance button each.
+- Owner board: PO chips, then a full-bleed PO banner, status headings marked by a 12px role-colored dot, flat bordered order cards with one solid accent advance button each.
 - Selection is always an inversion to ink, never accent.
 
 ## Colors
@@ -369,7 +369,7 @@ Each preset re-declares the nine theme roles under `[data-theme="…"]` in `src/
 
 ### Hierarchy
 
-- **Display** (800, 2.75rem, line-height 0.95, -0.025em, uppercase, width 75%): the PO title in the full banner on the PO page, "PO tutup" when closed, and the day ("Hari ini" or "Min, 25 Okt") in the dashboard date banner. Balanced wrapping.
+- **Display** (800, 2.75rem, line-height 0.95, -0.025em, uppercase, width 75%): the PO title in the full banner on the PO page, "PO tutup" when closed, and the PO title in the dashboard PO banner. Balanced wrapping.
 - **Headline** (800, 1.875rem, 0.95, -0.025em, uppercase, width 75%): the PO title in compact banners on the store's PO list; the not-found heading uses the same size and width without uppercase. Under a closed display line, the PO name drops to 700, 1.25rem, uppercase, width 75%. Owner page titles ("#9ZVEB", "Pesanan manual", "Toko belum terhubung") and the "Larisin" wordmark on the login banner use the same size, weight and width at line-height 1.
 - **Section** (800, 1.25rem, uppercase, width 75%): owner-side group headings: status headings on the board ("Baru", "Dikonfirmasi"), "Diantar" and "Ambil sendiri", and the order editor's "Isi pesanan", "Pemesan", "Tagihan & status". A status heading is followed by its count in 600, 1rem, `ink-soft`, tabular.
 - **Price** (800, 1.5rem, line-height 1, width 75%, tabular figures): every menu price and the cart total; the order editor's Total. The same 800 / 75% / tabular voice scales down to 1.125rem for the total on an order card and up to 1.875rem for production-recap quantities.
@@ -395,7 +395,7 @@ Rhythm is built from 8, 12, 16 and 20px: 20px banner padding, 16px menu-row padd
 
 The column is a flex column that fills the viewport height, so the menu section grows and the cart bar sticks to the bottom (respecting the safe-area inset) with the attribution footer below it.
 
-**Owner dashboard.** The one wider surface: a centered container up to 72rem with the same 16px gutter. Top to bottom: a header row (store name, "Lihat toko", "Keluar"); the date chips in a horizontal snap row, with the PO select beside them from 768px (a 20rem slot) and below them on phones; the full-bleed date banner (20px vertical padding) holding the day, a summary line ("3 pesanan · 2 antar · 1 ambil · Rp 447.000", 500 weight) and "Tambah pesanan", stacked on phones and set in one bottom-aligned row from 640px; then the view switcher, sticky to the top. On the Pesanan view the status board stacks its groups 32px apart on phones, sits in 2 columns from 768px and 3 from 1024px (16px column gap), with 12px between cards. The Rekap produksi and Antar & ambil views fall back to a 32rem column of hairline rows.
+**Owner dashboard.** The one wider surface: a centered container up to 72rem with the same 16px gutter. Top to bottom: a header row (store name, "Lihat toko", "Keluar"); the PO chips in a horizontal snap row (shown only when there is more than one PO; each 56px tall, 7–12rem wide, "Kirim besok · Dibuka" in 0.75rem over the truncated PO title at 700, 87.5% width); the full-bleed PO banner (20px vertical padding) holding the PO title, a meta line ("Kirim besok · Dibuka sampai Sab, 24 Okt 19.25 WIB"), a summary line ("3 pesanan · 2 antar · 1 ambil · Rp 447.000", 500 weight) and "Tambah pesanan", stacked on phones and set in one bottom-aligned row from 640px; then the view switcher, sticky to the top. On the Pesanan view the status board stacks its groups 32px apart on phones, sits in 2 columns from 768px and 3 from 1024px (16px column gap), with 12px between cards. The Rekap produksi and Antar & ambil views fall back to a 32rem column of hairline rows.
 
 **Owner forms.** The order editor uses the 32rem column: a "Kembali" text link, a headline page title, then sections 32px apart with fields 20px apart; paired short fields (Ongkir and Diskon, Pembayaran and Metode) sit in a 2-column grid with a 12px gap. A save bar sticks to the bottom of the column. Login uses a 24rem column under a banner strip.
 
@@ -483,9 +483,9 @@ A small 1px-bordered tag at 4px radius, 6px side padding, body small at 600. "Be
 
 A section-type heading (800, 1.25rem, uppercase, 75% width) led by a 12px `st-*` dot and followed by the group's count in `ink-soft` tabular. The dot is decorative (`aria-hidden`); the label carries the meaning.
 
-### Date Banner (signature, owner)
+### Owner PO Banner (signature, owner)
 
-The dashboard's spanduk: the full-bleed `banner` strip in the neutral set, square, 20px vertical padding. The day in display type ("Hari ini" or "Min, 25 Okt"), the day's summary line in 500 weight with a tabular total, and the on-banner "Tambah pesanan". The login page reuses the strip with the "Larisin" wordmark in headline type over a 600, 1.125rem sentence.
+The dashboard's spanduk: the full-bleed `banner` strip in the neutral set, square, 20px vertical padding. One PO per view, because every PO has one delivery date and only one PO is open at a time. The PO title in display type, a meta line with the delivery day ("Kirim besok") and the PO state ("Dibuka sampai …", "Ditutup", "Draf"), the summary line in 500 weight with a tabular total, and the on-banner "Tambah pesanan". PO chips above it switch between recent POs and use the date-chip tokens. The login page reuses the strip with the "Larisin" wordmark in headline type over a 600, 1.125rem sentence.
 
 ### Totals Panel and Save Bar (owner editor)
 

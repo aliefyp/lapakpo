@@ -38,7 +38,7 @@ async function EditOrder({
   const order = await getOrderForEdit(supabase, store.id, id);
   if (!order) notFound();
   const menu = await getEditorMenu(supabase, order.pre_order_id, order.id);
-  const back = `/dashboard?tanggal=${order.delivery_date}`;
+  const back = `/dashboard?po=${order.pre_order_id}`;
 
   return (
     <main className="mx-auto w-full max-w-lg flex-1 px-4 pt-3">

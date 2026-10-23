@@ -6,7 +6,12 @@ import { PoBanner } from "@/components/store/po-banner";
 import { StoreShell } from "@/components/store/store-shell";
 import { StoreSkeleton } from "@/components/store/skeleton";
 import { isPoOpen } from "@/lib/domain/schedule";
-import { getMenu, getPreOrder, getStore } from "@/lib/storefront";
+import {
+  getMenu,
+  getPreOrder,
+  getStore,
+  getVisiblePreOrders,
+} from "@/lib/storefront";
 
 type Props = PageProps<"/[slug]/[poId]">;
 
@@ -33,12 +38,33 @@ async function PoContent({ params }: Pick<Props, "params">) {
   if (!po) notFound();
 
   const open = isPoOpen(po);
-  const items = await getMenu(po.id);
+  const [items, preOrders] = await Promise.all([
+    getMenu(po.id),
+    open ? [] : getVisiblePreOrders(store.id),
+  ]);
+  // Link PO lama: arahkan pemesan ke PO yang sedang dibuka (paling banyak satu per toko).
+  const current = preOrders.find((p) => p.id !== po.id && isPoOpen(p));
   const base = `/${slug}/${po.id}`;
 
   return (
     <StoreShell store={store}>
       <PoBanner store={store} po={po} showAskOwner={false} />
+      {current && (
+        <section aria-labelledby="po-dibuka" className="pt-6">
+          <h2
+            id="po-dibuka"
+            className="text-ink-soft px-4 pb-2 text-sm font-semibold"
+          >
+            PO yang sedang dibuka
+          </h2>
+          <PoBanner
+            store={store}
+            po={current}
+            href={`/${slug}/${current.id}`}
+            size="compact"
+          />
+        </section>
+      )}
       {po.description && (
         <p className="text-ink-soft px-4 pt-4">{po.description}</p>
       )}

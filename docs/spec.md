@@ -9,7 +9,7 @@ Aplikasi pre-order untuk UMKM homemade F&B.
 
 Owner UMKM homemade F&B memasang satu link di bio Instagram / WhatsApp. Pemesan membuka link,
 memilih PO dan menu, checkout, lalu mengirim ringkasan pesanan ke WhatsApp owner. Owner memantau
-pesanan per PO dan per tanggal kirim (rekap produksi, daftar antar/ambil) dari HP.
+pesanan per PO (setiap PO punya satu tanggal kirim: rekap produksi, daftar antar/ambil) dari HP.
 
 **Pengguna awal:** 1–3 UMKM yang didaftarkan manual oleh admin (tanpa pendaftaran mandiri).
 
@@ -34,7 +34,8 @@ pesanan per PO dan per tanggal kirim (rekap produksi, daftar antar/ambil) dari H
 ### Pemesan (tanpa login)
 
 1. **Halaman toko** `/{slug}`: logo + tema toko, langsung ke menu PO yang sedang dibuka; bila tidak ada, pesan "belum ada PO" + PO sebelumnya.
-   PO tutup / menu habis ditampilkan dengan tombol **"Tanya owner via WhatsApp"**.
+   PO tutup / menu habis ditampilkan dengan tombol **"Tanya owner via WhatsApp"**. Link PO lama yang sudah
+   tutup menampilkan pita PO yang sedang dibuka sebagai jalan ke menu terbaru.
 2. **Menu PO**: tanggal kirim PO, menu + sisa kuota, bar keranjang menempel di bawah.
 3. **Checkout**: nama, nomor WA, ambil sendiri / diantar.
    - Ambil: tampil alamat pengambilan, link Google Maps, jam ambil.
@@ -47,15 +48,17 @@ pesanan per PO dan per tanggal kirim (rekap produksi, daftar antar/ambil) dari H
 
 ### Owner (login), navigasi bawah: Pesanan · PO · Menu · Toko
 
-1. **Pesanan**: filter per PO & tanggal kirim (default: tanggal kirim terdekat). Tab:
+1. **Pesanan**: dipilih per PO lewat chip PO (default: PO dengan tanggal kirim terdekat mulai hari ini;
+   draf tanpa pesanan disembunyikan). Pita PO: nama, tanggal kirim, status PO, ringkasan. Tab:
    - _Daftar pesanan_: kartu per pesanan, ubah status sekali tap, chat pemesan sekali tap.
    - _Rekap produksi_: total qty per menu (tanpa pesanan Batal). Tombol **Salin rekap**.
    - _Daftar antar / ambil_: alamat, WA, link Maps. Tombol **Salin daftar antar**.
-   - **Ubah pesanan**: item & qty, tanggal, alamat, ongkir, diskon, DP, catatan internal; total dihitung ulang.
+   - **Ubah pesanan**: item & qty, alamat, ongkir, diskon, DP, catatan internal; total dihitung ulang.
    - **+ Pesanan manual**: form seperti checkout; boleh melewati kuota & batas waktu.
 2. **PO**: buat/ubah PO: judul, deskripsi, menu PO (dari katalog, harga & kuota per PO), jadwal,
    opsi ambil/antar, alamat ambil (override), status draf → dibuka → ditutup. Satu toko hanya bisa membuka satu PO dalam satu waktu.
-   Memperpanjang batas waktu membuka kembali PO.
+   Memperpanjang batas waktu membuka kembali PO. Daftar PO: PO yang dibuka di atas, tautan "Lihat n pesanan"
+   ke dashboard PO itu; link toko (satu-satunya link yang dibagikan) selalu membuka PO yang sedang dibuka.
 3. **Menu (katalog)**: produk induk: foto, nama, deskripsi, harga dasar, aktif/nonaktif.
 4. **Toko**: nama, slug, nomor WA, alamat ambil default, zona waktu (default WIB), logo, tema preset.
 
@@ -88,7 +91,7 @@ Tanpa UI. Toko & akun owner dibuat via dashboard Supabase / script seed.
 **PO dianggap dibuka** bila `status = open` dan `now() < closes_at` (tanpa cron).
 Paling banyak satu PO berstatus `open` per toko (indeks unik); membuka PO menutup otomatis PO
 `open` lain yang sudah lewat batas tutup.
-**Kuota** = per `po_item` per `delivery_date`; terpakai = jumlah qty pesanan non-Batal.
+**Kuota** = per `po_item` (per PO); terpakai = jumlah qty pesanan non-Batal.
 
 ### Status
 
@@ -137,3 +140,7 @@ Coklat Bakery, Minimal Hitam-Putih, Ceria. Dashboard owner satu gaya.
 - **PO satu tanggal kirim** (migrasi `20261024000000_po_single_delivery_date.sql`): setiap PO punya satu
   `delivery_date`; semua pesanannya dikirim di tanggal itu dan ikut pindah bila tanggal PO diubah. Mode
   "pemesan memilih tanggal" (rentang, H-n, tanggal libur) dihapus. Kuota kini per PO (`po_items.quota`).
+- **Satu PO dibuka per toko** (migrasi `20261025000000_one_open_po.sql`): link toko selalu langsung ke menu
+  PO yang dibuka; form PO menonaktifkan "Dibuka" selama PO lain masih menerima pesanan.
+- **Dashboard per PO**: chip tanggal + pilihan PO diganti chip PO; rekap produksi dan daftar antar yang
+  disalin menyebut nama PO dan tanggal kirimnya.

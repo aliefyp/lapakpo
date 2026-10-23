@@ -5,7 +5,7 @@ import type { Metadata } from "next";
 import { ArrowLeft } from "lucide-react";
 import { Attribution } from "@/components/attribution";
 import { OrderEditor } from "@/components/owner/order-editor";
-import { addDays, localToday } from "@/lib/domain/schedule";
+import { formatShortDate } from "@/lib/domain/format";
 import { getEditorMenu, requireOwner } from "@/lib/owner";
 import { createManualOrder } from "../actions";
 
@@ -40,14 +40,12 @@ async function NewOrder({ searchParams }: Pick<Props, "searchParams">) {
     .eq("store_id", store.id)
     .order("created_at", { ascending: false });
   const pos = preOrders ?? [];
-  // PO dari tautan, atau PO yang dikirim di tanggal dashboard yang sedang dibuka, atau PO yang dibuka.
+  // PO dari dashboard, atau PO yang sedang dibuka.
   const po =
     pos.find((p) => p.id === pick("po")) ??
-    pos.find((p) => p.delivery_date === pick("tanggal")) ??
     pos.find((p) => p.status === "open") ??
     pos[0];
-  const date = po?.delivery_date ?? addDays(localToday(store.timezone), 1);
-  const back = `/dashboard?tanggal=${date}`;
+  const back = po ? `/dashboard?po=${po.id}` : "/dashboard";
 
   return (
     <main className="mx-auto w-full max-w-lg flex-1 px-4 pt-3">
@@ -73,7 +71,10 @@ async function NewOrder({ searchParams }: Pick<Props, "searchParams">) {
           submitLabel="Simpan pesanan"
           cancelHref={back}
           poPicker={{
-            options: pos.map((p) => ({ id: p.id, title: p.title })),
+            options: pos.map((p) => ({
+              id: p.id,
+              title: `${p.title} · Kirim ${formatShortDate(p.delivery_date)}`,
+            })),
             value: po.id,
           }}
           initial={{
@@ -82,7 +83,7 @@ async function NewOrder({ searchParams }: Pick<Props, "searchParams">) {
             fulfillment: null,
             address: "",
             address_note: "",
-            delivery_date: date,
+            delivery_date: po.delivery_date,
             time_note: "",
             notes: "",
             internal_note: "",

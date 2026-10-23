@@ -103,11 +103,14 @@ export function productionRecap(orders: KitchenOrder[]) {
     .sort((a, b) => b.qty - a.qty || a.name.localeCompare(b.name, "id"));
 }
 
-export function recapText(date: string, orders: KitchenOrder[]): string {
+/** PO yang direkap: setiap PO punya satu tanggal kirim. */
+export type KitchenPo = { title: string; delivery_date: string };
+
+export function recapText(po: KitchenPo, orders: KitchenOrder[]): string {
   const recap = productionRecap(orders);
   return [
-    `*Rekap produksi ${formatShortDate(date)}*`,
-    `${orders.filter(active).length} pesanan`,
+    `*Rekap produksi ${po.title}*`,
+    `Kirim ${formatShortDate(po.delivery_date)} · ${orders.filter(active).length} pesanan`,
     "",
     ...recap.map((r) => `• ${r.name}: ${r.qty}`),
   ].join("\n");
@@ -125,11 +128,14 @@ function dueLine(order: KitchenOrder) {
 }
 
 /** Daftar antar (untuk kurir) dan daftar ambil, siap ditempel ke WhatsApp. */
-export function deliveryText(date: string, orders: KitchenOrder[]): string {
+export function deliveryText(po: KitchenPo, orders: KitchenOrder[]): string {
   const live = orders.filter(active);
   const deliveries = live.filter((o) => o.fulfillment === "delivery");
   const pickups = live.filter((o) => o.fulfillment === "pickup");
-  const lines = [`*Daftar antar ${formatShortDate(date)}*`];
+  const lines = [
+    `*Daftar antar ${po.title}*`,
+    `Kirim ${formatShortDate(po.delivery_date)}`,
+  ];
   if (deliveries.length === 0) lines.push("Tidak ada pesanan antar.");
   deliveries.forEach((o, i) => {
     lines.push(

@@ -31,60 +31,76 @@ export type OwnerClient = Owner["supabase"];
 export type DashboardOrder = KitchenOrder & {
   id: string;
   pre_order_id: string;
-  po_title: string;
 };
 
+export type DashboardPo = {
+  id: string;
+  title: string;
+  status: "draft" | "open" | "closed";
+  closes_at: string;
+  delivery_date: string;
+};
+
+/**
+ * Dashboard Pesanan berpusat pada PO: setiap PO punya satu tanggal kirim, jadi rekap produksi
+ * dan daftar antar dihitung per PO. Default: PO dengan tanggal kirim terdekat mulai hari ini.
+ */
 export async function getDashboard(
   { supabase, store }: { supabase: Owner["supabase"]; store: OwnerStore },
-  filter: { date?: string; poId?: string },
+  filter: { poId?: string; date?: string },
 ) {
   const today = localToday(store.timezone);
-  const [{ data: preOrders }, { data: dateRows }] = await Promise.all([
-    supabase
-      .from("pre_orders")
-      .select("id, title, status")
-      .eq("store_id", store.id)
-      .order("created_at", { ascending: false }),
-    supabase
-      .from("orders")
-      .select("delivery_date")
-      .eq("store_id", store.id)
-      .neq("status", "batal")
-      .gte("delivery_date", addDays(today, -7))
-      .order("delivery_date"),
-  ]);
-
-  const dates = [...new Set((dateRows ?? []).map((r) => r.delivery_date))];
-  const date =
-    filter.date && /^\d{4}-\d{2}-\d{2}$/.test(filter.date)
-      ? filter.date
-      : (dates.find((d) => d >= today) ?? dates.at(-1) ?? addDays(today, 1));
-  if (!dates.includes(date)) dates.push(date);
-  dates.sort();
-
-  const poId = preOrders?.some((po) => po.id === filter.poId)
-    ? filter.poId
-    : undefined;
-  let query = supabase
-    .from("orders")
-    .select(
-      "id, pre_order_id, code, customer_name, customer_wa, fulfillment, address, address_note, time_note, notes, status, payment_status, paid_amount, shipping_fee, discount, created_at, order_items(product_name, price, qty), pre_orders(title)",
-    )
+  const { data } = await supabase
+    .from("pre_orders")
+    .select("id, title, status, closes_at, delivery_date, orders(count)")
     .eq("store_id", store.id)
-    .eq("delivery_date", date)
+    .order("delivery_date")
     .order("created_at");
-  if (poId) query = query.eq("pre_order_id", poId);
-  const { data: rows } = await query;
-
-  const orders: DashboardOrder[] = (rows ?? []).map(
-    ({ order_items, pre_orders, ...o }) => ({
-      ...o,
-      items: order_items,
-      po_title: pre_orders?.title ?? "",
-    }),
+  // Draf tanpa pesanan belum relevan untuk dapur.
+  const all = (data ?? []).filter(
+    (po) => po.status !== "draft" || (po.orders?.[0]?.count ?? 0) > 0,
   );
 
-  return { today, date, dates, poId, preOrders: preOrders ?? [], orders };
+  const po =
+    all.find((p) => p.id === filter.poId) ??
+    // Tautan lama memakai ?tanggal=.
+    all.find((p) => p.delivery_date === filter.date) ??
+    all.find((p) => p.delivery_date >= today) ??
+    all.at(-1) ??
+    null;
+  // Chip: PO seminggu terakhir dan sesudahnya, plus PO yang dipilih.
+  const preOrders: DashboardPo[] = all
+    .filter((p) => p.delivery_date >= addDays(today, -7) || p.id === po?.id)
+    .map((p) => ({
+      id: p.id,
+      title: p.title,
+      status: p.status,
+      closes_at: p.closes_at,
+      delivery_date: p.delivery_date,
+    }));
+
+  let orders: DashboardOrder[] = [];
+  if (po) {
+    const { data: rows } = await supabase
+      .from("orders")
+      .select(
+        "id, pre_order_id, code, customer_name, customer_wa, fulfillment, address, address_note, time_note, notes, status, payment_status, paid_amount, shipping_fee, discount, created_at, order_items(product_name, price, qty)",
+      )
+      .eq("store_id", store.id)
+      .eq("pre_order_id", po.id)
+      .order("created_at");
+    orders = (rows ?? []).map(({ order_items, ...o }) => ({
+      ...o,
+      items: order_items,
+    }));
+  }
+
+  return {
+    today,
+    po: preOrders.find((p) => p.id === po?.id) ?? null,
+    preOrders,
+    orders,
+  };
 }
 
 export type EditorMenuItem = {

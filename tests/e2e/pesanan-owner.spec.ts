@@ -9,11 +9,7 @@ const admin = createClient(
   { auth: { persistSession: false } },
 );
 
-function seededDate() {
-  const d = new Date(Date.now() + 7 * 3600_000);
-  d.setUTCDate(d.getUTCDate() + 2);
-  return d.toISOString().slice(0, 10);
-}
+const RISOLES_PO = "44444444-0000-0000-0000-000000000002";
 
 async function signIn(page: Page) {
   await page.goto("/masuk");
@@ -21,9 +17,7 @@ async function signIn(page: Page) {
   await page.getByLabel("Kata sandi").fill("demo12345");
   await page.getByRole("button", { name: "Masuk" }).click();
   await expect(page).toHaveURL(/\/dashboard/);
-  await page.goto(
-    `/dashboard?tanggal=${seededDate()}&po=44444444-0000-0000-0000-000000000002`,
-  );
+  await page.goto(`/dashboard?po=${RISOLES_PO}`);
 }
 
 test.describe.configure({ mode: "serial" });
@@ -55,7 +49,7 @@ test("owner adds a manual order from a chat", async ({ page }) => {
   await expect(page.getByText("Rp 53.000")).toBeVisible();
   await page.getByRole("button", { name: "Simpan pesanan" }).click();
 
-  await expect(page).toHaveURL(/\/dashboard\?tanggal=/);
+  await expect(page).toHaveURL(`/dashboard?po=${RISOLES_PO}`);
   const card = page.getByRole("article", { name: /Pak Joko/ });
   await expect(card).toContainText("Rp 53.000");
   await expect(
@@ -78,7 +72,7 @@ test("owner edits items, payment and status of an order", async ({ page }) => {
   await expect(page.getByText("Rp 123.000")).toBeVisible();
   await page.getByRole("button", { name: "Simpan perubahan" }).click();
 
-  await expect(page).toHaveURL(/\/dashboard\?tanggal=/);
+  await expect(page).toHaveURL(`/dashboard?po=${RISOLES_PO}`);
   const card = page.getByRole("article", { name: /Pak Joko/ });
   await expect(card).toContainText("Bolu Pandan ×1");
   await expect(card).toContainText("DP · sisa Rp 103.000");

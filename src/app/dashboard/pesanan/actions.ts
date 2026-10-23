@@ -100,7 +100,7 @@ export async function updateOrder(
     .update(order)
     .eq("id", orderId)
     .eq("store_id", store.id)
-    .select("id, delivery_date")
+    .select("id, pre_order_id")
     .maybeSingle();
   if (error || !updated)
     return { error: "Perubahan belum tersimpan. Coba lagi." };
@@ -115,7 +115,7 @@ export async function updateOrder(
         "Data pemesan tersimpan, tapi isi pesanan belum. Coba simpan lagi.",
     };
 
-  redirect(`/dashboard?tanggal=${updated.delivery_date}`);
+  redirect(`/dashboard?po=${updated.pre_order_id}`);
 }
 
 export async function createManualOrder(
@@ -128,7 +128,7 @@ export async function createManualOrder(
   const poId = text(form, "po", 36);
   const { data: po } = await supabase
     .from("pre_orders")
-    .select("id, delivery_date")
+    .select("id")
     .eq(
       "id",
       /^[0-9a-f-]{36}$/i.test(poId)
@@ -147,5 +147,5 @@ export async function createManualOrder(
   });
   if (error) return { error: "Pesanan belum tersimpan. Coba lagi." };
 
-  redirect(`/dashboard?tanggal=${po!.delivery_date}`);
+  redirect(`/dashboard?po=${po!.id}`);
 }

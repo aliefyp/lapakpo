@@ -10,20 +10,12 @@ const admin = createClient(
 );
 const RINA = "55555555-0000-0000-0000-000000000001";
 
-/** Tanggal pesanan demo di seed: H+2 (WIB). */
-function seededDate() {
-  const d = new Date(Date.now() + 7 * 3600_000);
-  d.setUTCDate(d.getUTCDate() + 2);
-  return d.toISOString().slice(0, 10);
-}
-
 async function signIn(page: Page) {
   await page.goto("/masuk");
   await page.getByLabel("Email").fill("owner@demo.larisin.id");
   await page.getByLabel("Kata sandi").fill("demo12345");
   await page.getByRole("button", { name: "Masuk" }).click();
   await expect(page).toHaveURL(/\/dashboard/);
-  await page.goto(`/dashboard?tanggal=${seededDate()}`);
 }
 
 test("guests are sent to the login page and wrong passwords are explained", async ({
@@ -39,11 +31,18 @@ test("guests are sent to the login page and wrong passwords are explained", asyn
   ).toBeVisible();
 });
 
-test("owner sees the nearest delivery day and advances an order", async ({
+test("owner sees the PO delivered next and advances an order", async ({
   page,
 }) => {
   await admin.from("orders").update({ status: "baru" }).eq("id", RINA);
   await signIn(page);
+
+  // Default: PO dengan tanggal kirim terdekat. Draf tanpa pesanan tidak muncul.
+  await expect(
+    page.getByRole("heading", { level: 1, name: "PO Risoles & Bolu" }),
+  ).toBeVisible();
+  await expect(page.getByText(/^· Dibuka sampai /)).toBeVisible();
+  await expect(page.getByText("PO Brownies & Nastar")).toHaveCount(0);
 
   await expect(page.getByText("3 pesanan · 2 antar · 1 ambil")).toBeVisible();
   const card = page.getByRole("article", { name: /Contoh Rina/ });
@@ -78,9 +77,9 @@ test("production recap and delivery list can be copied", async ({
   await expect(recap).toContainText("5");
   await page.getByRole("button", { name: "Salin rekap" }).click();
   await expect(page.getByText("Tersalin")).toBeVisible();
-  expect(await page.evaluate(() => navigator.clipboard.readText())).toContain(
-    "• Risoles Mayo (isi 10): 5",
-  );
+  const recapText = await page.evaluate(() => navigator.clipboard.readText());
+  expect(recapText).toContain("*Rekap produksi PO Risoles & Bolu*");
+  expect(recapText).toContain("• Risoles Mayo (isi 10): 5");
 
   await page.getByRole("link", { name: "Antar & ambil" }).click();
   await expect(page.getByText("Jl. Mawar 2, RT 03/RW 04")).toBeVisible();
