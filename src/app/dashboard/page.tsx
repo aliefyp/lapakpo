@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { headers } from "next/headers";
 import type { Metadata } from "next";
-import { LogOut } from "lucide-react";
+import { LogOut, MapPin, MessageCircle } from "lucide-react";
 import { Attribution } from "@/components/attribution";
 import { CopyButton } from "@/components/owner/copy-button";
 import { OrderCard } from "@/components/owner/order-card";
@@ -27,6 +27,16 @@ export const metadata: Metadata = {
 
 type Props = PageProps<"/dashboard">;
 type Tab = "pesanan" | "rekap" | "antar";
+
+const STATUS_DOT: Record<OrderStatus, string> = {
+  baru: "bg-st-new",
+  dikonfirmasi: "bg-st-work",
+  diproses: "bg-st-work",
+  siap: "bg-st-ready",
+  dikirim: "bg-st-ready",
+  selesai: "bg-st-done",
+  batal: "bg-st-done",
+};
 
 const STATUS_ORDER: OrderStatus[] = [
   "baru",
@@ -103,7 +113,7 @@ async function Dashboard({ searchParams }: Pick<Props, "searchParams">) {
         </p>
         <Link
           href={`/${store.slug}`}
-          className="text-ink-soft text-sm font-semibold underline"
+          className="text-ink-soft hover:bg-field inline-flex h-10 items-center rounded-full px-3 text-sm font-semibold underline"
         >
           Lihat toko
         </Link>
@@ -118,8 +128,11 @@ async function Dashboard({ searchParams }: Pick<Props, "searchParams">) {
         </form>
       </header>
 
-      <nav aria-label="Tanggal kirim" className="mx-auto w-full max-w-6xl">
-        <ul className="flex snap-x scroll-px-4 [scrollbar-width:none] gap-2 overflow-x-auto px-4 pb-3">
+      <nav
+        aria-label="Tanggal kirim"
+        className="mx-auto w-full max-w-6xl md:flex md:items-start md:gap-4"
+      >
+        <ul className="flex min-w-0 snap-x scroll-px-4 [scrollbar-width:none] gap-2 overflow-x-auto px-4 pb-3 md:flex-1">
           {data.dates.map((d) => {
             const [weekday, rest] = formatShortDate(d).split(", ");
             const selected = d === data.date;
@@ -143,7 +156,7 @@ async function Dashboard({ searchParams }: Pick<Props, "searchParams">) {
           <li aria-hidden className="w-2 shrink-0" />
         </ul>
         {data.preOrders.length > 1 && (
-          <div className="px-4 pb-3 md:max-w-md">
+          <div className="px-4 pb-3 md:w-80 md:shrink-0 md:pt-2">
             <PoFilter
               options={data.preOrders.map((po) => ({
                 id: po.id,
@@ -170,8 +183,7 @@ async function Dashboard({ searchParams }: Pick<Props, "searchParams">) {
       </section>
 
       <div className="border-line bg-ground sticky top-0 z-10 border-b">
-        <div
-          role="tablist"
+        <nav
           aria-label="Tampilan"
           className="mx-auto grid max-w-6xl grid-cols-3 gap-1 px-4 py-2 md:grid-cols-[repeat(3,minmax(9rem,max-content))]"
         >
@@ -184,8 +196,7 @@ async function Dashboard({ searchParams }: Pick<Props, "searchParams">) {
           ).map(([key, label]) => (
             <Link
               key={key}
-              role="tab"
-              aria-selected={tab === key}
+              aria-current={tab === key ? "page" : undefined}
               href={href({ tab: key })}
               scroll={false}
               className={`flex h-11 items-center justify-center rounded-md px-2 text-center text-sm leading-tight font-semibold ${
@@ -197,7 +208,7 @@ async function Dashboard({ searchParams }: Pick<Props, "searchParams">) {
               {label}
             </Link>
           ))}
-        </div>
+        </nav>
       </div>
 
       <main className="mx-auto w-full max-w-6xl flex-1 px-4 pt-4 pb-10">
@@ -229,6 +240,10 @@ function StatusBoard({ orders }: { orders: DashboardOrder[] }) {
             id={`status-${group.status}`}
             className="mb-3 flex items-baseline gap-2 text-xl font-extrabold uppercase [font-stretch:75%]"
           >
+            <span
+              aria-hidden
+              className={`size-3 shrink-0 self-center rounded-full ${STATUS_DOT[group.status]}`}
+            />
             {ORDER_STATUS_LABEL[group.status]}
             <span className="text-ink-soft text-base font-semibold tabular-nums">
               {group.orders.length}
@@ -251,7 +266,7 @@ function Recap({ date, orders }: { date: string; orders: DashboardOrder[] }) {
   const recap = productionRecap(orders);
   return (
     <div className="max-w-lg">
-      <ul className="divide-line border-line divide-y border-y">
+      <ul className="divide-line border-line divide-y border-b">
         {recap.map((r) => (
           <li key={r.name} className="flex items-baseline gap-3 py-3">
             <span className="min-w-0 flex-1 text-lg font-bold [font-stretch:87.5%]">
@@ -295,7 +310,7 @@ function Deliveries({
       {deliveries.length === 0 && (
         <p className="text-ink-soft mt-2">Tidak ada pesanan antar.</p>
       )}
-      <ol className="divide-line border-line mt-2 divide-y border-y">
+      <ol className="divide-line border-line mt-2 divide-y border-b">
         {deliveries.map((o, i) => (
           <li key={o.id} className="py-3">
             <p className="font-bold">
@@ -312,16 +327,18 @@ function Deliveries({
               {o.items.map((it) => `${it.product_name} ×${it.qty}`).join(", ")}
               {o.time_note && ` · ${o.time_note}`}
             </p>
-            <p className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm font-semibold">
+            <p className="mt-2 flex flex-wrap gap-2">
               <a
                 href={mapsSearchUrl(o.address ?? "")}
                 target="_blank"
                 rel="noopener"
-                className="text-accent underline"
+                className={outlineButton}
               >
+                <MapPin aria-hidden className="size-4" />
                 Buka Maps
               </a>
-              <a href={waLink(o.customer_wa)} className="text-accent underline">
+              <a href={waLink(o.customer_wa)} className={outlineButton}>
+                <MessageCircle aria-hidden className="size-4" />
                 Chat {displayWa(o.customer_wa)}
               </a>
             </p>
@@ -334,9 +351,9 @@ function Deliveries({
       {pickups.length === 0 && (
         <p className="text-ink-soft mt-2">Tidak ada pesanan ambil sendiri.</p>
       )}
-      <ol className="divide-line border-line mt-2 divide-y border-y">
+      <ol className="divide-line border-line mt-2 divide-y border-b">
         {pickups.map((o, i) => (
-          <li key={o.id} className="flex items-baseline gap-3 py-3">
+          <li key={o.id} className="flex items-center gap-3 py-3">
             <span className="min-w-0 flex-1">
               <span className="font-bold">
                 {i + 1}. {o.customer_name}
@@ -348,10 +365,8 @@ function Deliveries({
                   .join(", ")}
               </span>
             </span>
-            <a
-              href={waLink(o.customer_wa)}
-              className="text-accent text-sm font-semibold underline"
-            >
+            <a href={waLink(o.customer_wa)} className={outlineButton}>
+              <MessageCircle aria-hidden className="size-4" />
               Chat
             </a>
           </li>
@@ -396,3 +411,6 @@ function DashboardSkeleton() {
     </div>
   );
 }
+
+const outlineButton =
+  "inline-flex h-11 items-center gap-1.5 rounded-md border-2 border-accent px-3 text-sm font-bold text-accent";

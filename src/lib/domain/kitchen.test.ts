@@ -3,6 +3,7 @@ import {
   daySummary,
   deliveryText,
   nextStatus,
+  previousStatus,
   productionRecap,
   recapText,
   type KitchenOrder,
@@ -57,6 +58,24 @@ describe("nextStatus", () => {
     expect(nextStatus("dikirim", "delivery")).toBe("selesai");
     expect(nextStatus("selesai", "delivery")).toBeNull();
     expect(nextStatus("batal", "delivery")).toBeNull();
+  });
+
+  it("can step back to undo a mistaken tap", () => {
+    for (const fulfillment of ["pickup", "delivery"] as const) {
+      for (const status of [
+        "baru",
+        "dikonfirmasi",
+        "diproses",
+        "siap",
+        "dikirim",
+      ] as const) {
+        if (fulfillment === "pickup" && status === "dikirim") continue; // ambil tidak pernah dikirim
+        const next = nextStatus(status, fulfillment);
+        if (next) expect(previousStatus(next, fulfillment)).toBe(status);
+      }
+    }
+    expect(previousStatus("baru", "pickup")).toBeNull();
+    expect(previousStatus("batal", "pickup")).toBeNull();
   });
 });
 

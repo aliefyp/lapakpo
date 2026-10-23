@@ -16,6 +16,10 @@
   --color-accent: var(--accent);
   --color-accent-ink: var(--accent-ink);
   --color-danger: var(--danger);
+  --color-st-new: var(--st-new);
+  --color-st-work: var(--st-work);
+  --color-st-ready: var(--st-ready);
+  --color-st-done: var(--st-done);
 }
 
 /* Netral Larisin, dipakai di luar halaman toko (dashboard owner, halaman umum). */
@@ -30,6 +34,11 @@
   --accent: oklch(0.45 0.13 262);
   --accent-ink: oklch(0.99 0 0);
   --danger: oklch(0.5 0.19 27);
+  /* Warna peran status pesanan (dashboard): hanya untuk titik status. */
+  --st-new: oklch(0.72 0.16 70);
+  --st-work: oklch(0.6 0.1 230);
+  --st-ready: oklch(0.6 0.14 150);
+  --st-done: oklch(0.7 0.01 260);
 }
 
 [data-theme="krem-klasik"] {

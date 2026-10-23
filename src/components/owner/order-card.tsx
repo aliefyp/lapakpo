@@ -1,26 +1,27 @@
-import { Bike, MessageCircle, Store } from "lucide-react";
+import { Bike, MessageCircle, Store, Undo2 } from "lucide-react";
 import { setOrderStatus } from "@/app/dashboard/actions";
 import { StatusSubmit } from "@/components/owner/status-button";
 import { formatRupiah } from "@/lib/domain/format";
-import { nextStatus, totalOf } from "@/lib/domain/kitchen";
+import { nextStatus, previousStatus, totalOf } from "@/lib/domain/kitchen";
 import { ORDER_STATUS_LABEL, PAYMENT_STATUS_LABEL } from "@/lib/domain/status";
 import { waLink } from "@/lib/domain/whatsapp";
 import type { DashboardOrder } from "@/lib/owner";
 
 const PAYMENT_STYLE = {
   belum_bayar: "border-danger text-danger",
-  dp: "border-accent text-accent",
+  dp: "border-ink text-ink",
   lunas: "border-line bg-field text-ink-soft",
 } as const;
 
 export function OrderCard({ order }: { order: DashboardOrder }) {
   const next = nextStatus(order.status, order.fulfillment);
+  const previous = previousStatus(order.status, order.fulfillment);
   const { total, due } = totalOf(order);
   const cancelled = order.status === "batal";
 
   return (
     <article
-      className={`border-line bg-ground rounded-md border p-4 ${cancelled ? "opacity-60" : ""}`}
+      className={`border-line bg-ground rounded-md border p-4 ${cancelled ? "text-ink-soft" : ""}`}
       aria-label={`Pesanan ${order.code} dari ${order.customer_name}`}
     >
       <div className="flex items-baseline gap-2">
@@ -45,14 +46,16 @@ export function OrderCard({ order }: { order: DashboardOrder }) {
           {order.fulfillment === "delivery" ? "Antar" : "Ambil"}
           {order.time_note && ` · ${order.time_note}`}
         </span>
-        <span
-          className={`rounded-sm border px-1.5 font-semibold ${PAYMENT_STYLE[order.payment_status]}`}
-        >
-          {PAYMENT_STATUS_LABEL[order.payment_status]}
-          {order.payment_status === "dp" &&
-            due > 0 &&
-            ` · sisa ${formatRupiah(due)}`}
-        </span>
+        {!cancelled && (
+          <span
+            className={`rounded-sm border px-1.5 font-semibold ${PAYMENT_STYLE[order.payment_status]}`}
+          >
+            {PAYMENT_STATUS_LABEL[order.payment_status]}
+            {order.payment_status === "dp" &&
+              due > 0 &&
+              ` · sisa ${formatRupiah(due)}`}
+          </span>
+        )}
         <span className="ml-auto text-lg font-extrabold [font-stretch:75%] tabular-nums">
           {formatRupiah(total)}
         </span>
@@ -81,6 +84,18 @@ export function OrderCard({ order }: { order: DashboardOrder }) {
           <MessageCircle aria-hidden className="size-5" />
           Chat
         </a>
+        {previous && (
+          <form action={setOrderStatus.bind(null, order.id, previous)}>
+            <button
+              type="submit"
+              aria-label={`Kembalikan ke ${ORDER_STATUS_LABEL[previous]}`}
+              title={`Kembalikan ke ${ORDER_STATUS_LABEL[previous]}`}
+              className="text-ink-soft hover:bg-field inline-flex size-11 items-center justify-center rounded-md"
+            >
+              <Undo2 aria-hidden className="size-5" />
+            </button>
+          </form>
+        )}
       </div>
     </article>
   );

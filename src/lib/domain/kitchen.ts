@@ -47,6 +47,27 @@ export function nextStatus(
   }
 }
 
+/** Kebalikan nextStatus, untuk membatalkan tap yang keliru. */
+export function previousStatus(
+  status: OrderStatus,
+  fulfillment: KitchenOrder["fulfillment"],
+): OrderStatus | null {
+  switch (status) {
+    case "dikonfirmasi":
+      return "baru";
+    case "diproses":
+      return "dikonfirmasi";
+    case "siap":
+      return "diproses";
+    case "dikirim":
+      return "siap";
+    case "selesai":
+      return fulfillment === "delivery" ? "dikirim" : "siap";
+    default:
+      return null;
+  }
+}
+
 export function totalOf(order: KitchenOrder) {
   return orderTotals({
     lines: order.items,

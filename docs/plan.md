@@ -47,7 +47,7 @@ dan dites, dan dikerjakan di branch/PR sendiri.
 
 ## Tahap 5 — Dashboard owner: pantau pesanan
 
-- Login email owner (Supabase Auth), layout PWA dengan navigasi bawah.
+- Login email owner (Supabase Auth). Navigasi bawah (Pesanan · PO · Menu · Toko) dibuat di Tahap 7, saat halaman PO dan Menu sudah ada.
 - Pesanan per PO & tanggal (default terdekat): daftar kartu, ubah status sekali tap, chat pemesan.
 - Rekap produksi & daftar antar/ambil + tombol salin teks.
 - **Selesai bila:** owner demo bisa melihat dan memproses pesanan dari Tahap 4.
@@ -61,6 +61,7 @@ dan dites, dan dikerjakan di branch/PR sendiri.
 
 ## Tahap 7 — Kelola PO & katalog
 
+- Navigasi bawah dashboard: Pesanan · PO · Menu · Toko (ditunda dari Tahap 5).
 - Katalog: CRUD produk, upload foto ke Supabase Storage dengan kompresi.
 - PO: buat/ubah (menu PO, harga, kuota, jadwal, opsi ambil/antar, alamat override),
   draf → dibuka → ditutup, perpanjang batas waktu.

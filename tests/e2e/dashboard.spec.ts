@@ -52,6 +52,10 @@ test("owner sees the nearest delivery day and advances an order", async ({
   ).toBeVisible();
   await expect(page.getByRole("heading", { name: /^Baru/ })).toHaveCount(0);
 
+  // Tap yang keliru bisa dibatalkan.
+  await card.getByRole("button", { name: "Kembalikan ke Baru" }).click();
+  await expect(card.getByRole("button", { name: "Tandai Dikonfirmasi" })).toBeVisible();
+
   await admin.from("orders").update({ status: "baru" }).eq("id", RINA);
 });
 
@@ -62,7 +66,7 @@ test("production recap and delivery list can be copied", async ({
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
   await signIn(page);
 
-  await page.getByRole("tab", { name: "Rekap produksi" }).click();
+  await page.getByRole("link", { name: "Rekap produksi" }).click();
   await expect(page.getByRole("button", { name: "Salin rekap" })).toBeVisible();
   const recap = page
     .getByRole("listitem")
@@ -74,7 +78,7 @@ test("production recap and delivery list can be copied", async ({
     "• Risoles Mayo (isi 10): 5",
   );
 
-  await page.getByRole("tab", { name: "Antar & ambil" }).click();
+  await page.getByRole("link", { name: "Antar & ambil" }).click();
   await expect(page.getByText("Jl. Mawar 2, RT 03/RW 04")).toBeVisible();
   await page.getByRole("button", { name: "Salin daftar antar" }).click();
   const text = await page.evaluate(() => navigator.clipboard.readText());
