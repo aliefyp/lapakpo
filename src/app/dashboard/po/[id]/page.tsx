@@ -5,7 +5,7 @@ import { OwnerPage } from "@/components/owner/owner-page";
 import { PoForm } from "@/components/owner/po-form";
 import { TIMEZONE_LABEL, type StoreTimezone } from "@/lib/domain/schedule";
 import { requireOwner } from "@/lib/owner";
-import { poFormInitial } from "@/lib/po-form-data";
+import { getOtherOpenPo, poFormInitial } from "@/lib/po-form-data";
 import { savePo } from "../actions";
 
 export const metadata: Metadata = {
@@ -29,7 +29,7 @@ async function EditPo({ params }: Pick<Props, "params">) {
   const { id } = await params;
   const { supabase, store } = await requireOwner();
   if (!store || !/^[0-9a-f-]{36}$/i.test(id)) notFound();
-  const [{ data: po }, { data: products }] = await Promise.all([
+  const [{ data: po }, { data: products }, openPo] = await Promise.all([
     supabase
       .from("pre_orders")
       .select("*, po_items(product_id, price, quota, sort)")
@@ -42,6 +42,7 @@ async function EditPo({ params }: Pick<Props, "params">) {
       .eq("store_id", store.id)
       .order("sort")
       .order("name"),
+    getOtherOpenPo(supabase, store.id, id),
   ]);
   if (!po) notFound();
   return (
@@ -52,6 +53,7 @@ async function EditPo({ params }: Pick<Props, "params">) {
       timezoneLabel={TIMEZONE_LABEL[store.timezone as StoreTimezone] ?? "WIB"}
       storePickupAddress={store.pickup_address}
       submitLabel="Simpan perubahan"
+      openPo={openPo}
     />
   );
 }

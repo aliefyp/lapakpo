@@ -2,8 +2,7 @@ import { createClient } from "@supabase/supabase-js";
 import { expect, test, type Page } from "@playwright/test";
 
 // Butuh Supabase lokal dengan seed demo (`npm run db -- db reset`).
-const FIXED_PO = "44444444-0000-0000-0000-000000000001";
-const RANGE_PO = "44444444-0000-0000-0000-000000000002";
+const RISOLES_PO = "44444444-0000-0000-0000-000000000002";
 
 const admin = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL ?? "http://127.0.0.1:54321",
@@ -19,7 +18,7 @@ test.afterAll(async () => {
 });
 
 async function addRisoles(page: Page, times: number) {
-  await page.goto(`/dapur-demo/${RANGE_PO}`);
+  await page.goto(`/dapur-demo/${RISOLES_PO}`);
   await page
     .getByRole("button", { name: /^Tambah$/ })
     .first()
@@ -57,7 +56,7 @@ test("customer places a delivery order and sends it to WhatsApp", async ({
   await expect(page.getByText("Menunggu konfirmasi")).toBeVisible();
 
   // Keranjang dikosongkan setelah pesanan berhasil.
-  await page.goto(`/dapur-demo/${RANGE_PO}`);
+  await page.goto(`/dapur-demo/${RISOLES_PO}`);
   await expect(page.getByRole("link", { name: "Lanjut" })).toHaveCount(0);
 
   // Data pemesan diingat untuk pesanan berikutnya.
@@ -86,17 +85,26 @@ test("checkout explains missing fields", async ({ page }) => {
 test("quota shortfall offers to adjust the cart", async ({ page }) => {
   const { data: item } = await admin
     .from("po_items")
-    .select("id")
-    .eq("pre_order_id", FIXED_PO)
-    .eq("quota", 30)
+    .select("id, quota")
+    .eq("pre_order_id", RISOLES_PO)
+    .not("quota", "is", null)
     .single();
-  await page.goto(`/dapur-demo/${FIXED_PO}`);
+  const { data: usage } = await admin.rpc("po_item_usage", {
+    p_pre_order_id: RISOLES_PO,
+  });
+  const used =
+    (usage as { po_item_id: string; used: number }[] | null)?.find(
+      (u) => u.po_item_id === item!.id,
+    )?.used ?? 0;
+  const remaining = item!.quota! - used;
+
+  await page.goto(`/dapur-demo/${RISOLES_PO}`);
   await page.evaluate(
-    ([po, id]) =>
-      localStorage.setItem(`larisin:cart:${po}`, JSON.stringify({ [id]: 31 })),
-    [FIXED_PO, item!.id],
+    ([po, id, qty]) =>
+      localStorage.setItem(`larisin:cart:${po}`, JSON.stringify({ [id]: qty })),
+    [RISOLES_PO, item!.id, remaining + 1] as const,
   );
-  await page.goto(`/dapur-demo/${FIXED_PO}/pesan`);
+  await page.goto(`/dapur-demo/${RISOLES_PO}/pesan`);
   await page.getByLabel("Nama").fill("Budi Tes");
   await page.getByLabel("Nomor WhatsApp").fill("081211112222");
   await page.getByText("Ambil sendiri", { exact: true }).click();
@@ -106,9 +114,11 @@ test("quota shortfall offers to adjust the cart", async ({ page }) => {
   await page.getByRole("button", { name: /^Pesan/ }).click();
 
   await expect(page.getByText("Sebagian menu sudah tidak cukup")).toBeVisible();
-  await expect(page.getByText("Brownies Panggang: sisa 30")).toBeVisible();
+  await expect(
+    page.getByText(`Risoles Mayo (isi 10): sisa ${remaining}`),
+  ).toBeVisible();
   await page.getByRole("button", { name: "Sesuaikan ke sisa kuota" }).click();
-  await expect(page.getByText("× 30")).toBeVisible();
+  await expect(page.getByText(`× ${remaining}`)).toBeVisible();
 });
 
 test("closed PO sends the customer to the owner", async ({ page }) => {
@@ -116,7 +126,7 @@ test("closed PO sends the customer to the owner", async ({ page }) => {
   await admin
     .from("pre_orders")
     .update({ status: "closed" })
-    .eq("id", RANGE_PO);
+    .eq("id", RISOLES_PO);
   try {
     await page.getByLabel("Nama").fill("Sari Tes");
     await page.getByLabel("Nomor WhatsApp").fill("081233334444");
@@ -131,6 +141,6 @@ test("closed PO sends the customer to the owner", async ({ page }) => {
     await admin
       .from("pre_orders")
       .update({ status: "open" })
-      .eq("id", RANGE_PO);
+      .eq("id", RISOLES_PO);
   }
 });

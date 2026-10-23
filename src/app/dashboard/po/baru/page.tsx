@@ -4,7 +4,7 @@ import { OwnerPage } from "@/components/owner/owner-page";
 import { PoForm } from "@/components/owner/po-form";
 import { TIMEZONE_LABEL, type StoreTimezone } from "@/lib/domain/schedule";
 import { requireOwner } from "@/lib/owner";
-import { poFormInitial } from "@/lib/po-form-data";
+import { getOtherOpenPo, poFormInitial } from "@/lib/po-form-data";
 import { savePo } from "../actions";
 
 export const metadata: Metadata = {
@@ -25,12 +25,15 @@ export default function NewPoPage() {
 async function NewPo() {
   const { supabase, store } = await requireOwner();
   if (!store) return <p>Toko belum terhubung.</p>;
-  const { data: products } = await supabase
-    .from("products")
-    .select("id, name, base_price, is_active")
-    .eq("store_id", store.id)
-    .order("sort")
-    .order("name");
+  const [{ data: products }, openPo] = await Promise.all([
+    supabase
+      .from("products")
+      .select("id, name, base_price, is_active")
+      .eq("store_id", store.id)
+      .order("sort")
+      .order("name"),
+    getOtherOpenPo(supabase, store.id),
+  ]);
   return (
     <PoForm
       action={savePo.bind(null, null)}
@@ -39,6 +42,7 @@ async function NewPo() {
       timezoneLabel={TIMEZONE_LABEL[store.timezone as StoreTimezone] ?? "WIB"}
       storePickupAddress={store.pickup_address}
       submitLabel="Simpan PO"
+      openPo={openPo}
     />
   );
 }

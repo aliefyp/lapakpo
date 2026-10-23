@@ -1,6 +1,6 @@
 import "server-only";
 import { addDays, localToday, utcToLocalDateTime } from "@/lib/domain/schedule";
-import type { OwnerStore } from "@/lib/owner";
+import type { OwnerStore, OwnerClient } from "@/lib/owner";
 import type { PoFormInitial } from "@/components/owner/po-form";
 import type { Database } from "@/lib/supabase/database.types";
 
@@ -53,4 +53,21 @@ export function poFormInitial(
     pickup_time_note: "",
     items: [],
   };
+}
+
+/** PO lain di toko ini yang masih menerima pesanan (paling banyak satu). */
+export async function getOtherOpenPo(
+  supabase: OwnerClient,
+  storeId: string,
+  excludeId?: string,
+): Promise<{ id: string; title: string } | null> {
+  let query = supabase
+    .from("pre_orders")
+    .select("id, title")
+    .eq("store_id", storeId)
+    .eq("status", "open")
+    .gt("closes_at", new Date().toISOString());
+  if (excludeId) query = query.neq("id", excludeId);
+  const { data } = await query.maybeSingle();
+  return data;
 }

@@ -3,11 +3,10 @@ import { expect, test } from "@playwright/test";
 // Butuh Supabase lokal dengan seed demo (`npm run db -- db reset`).
 const RISOLES_PO = "/dapur-demo/44444444-0000-0000-0000-000000000002";
 
-test("store page lists open POs and links to the menu", async ({ page }) => {
+test("store link goes straight to the open PO", async ({ page }) => {
   await page.goto("/dapur-demo");
-  await expect(page.getByText("Dapur Demo").first()).toBeVisible();
-  await page.getByRole("link", { name: /PO Risoles & Bolu/i }).click();
   await expect(page).toHaveURL(new RegExp(RISOLES_PO));
+  await expect(page.getByText("Dapur Demo").first()).toBeVisible();
   await expect(
     page.getByRole("heading", { level: 1, name: /PO Risoles & Bolu/i }),
   ).toBeVisible();

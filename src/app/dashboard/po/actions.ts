@@ -4,7 +4,8 @@ import { redirect } from "next/navigation";
 import { requireOwner } from "@/lib/owner";
 import { localDateTimeToUtc } from "@/lib/domain/schedule";
 
-export type PoField = "title" | "dates" | "closes_at" | "fulfillment" | "items";
+export type PoField =
+  "title" | "dates" | "closes_at" | "fulfillment" | "items" | "status";
 export type PoState = {
   fields?: Partial<Record<PoField, string>>;
   error?: string;
@@ -79,6 +80,23 @@ export async function savePo(
     pickup_time_note: text(form, "pickup_time_note", 200) || null,
   };
 
+  // Satu toko hanya boleh punya satu PO yang dibuka (indeks unik di database).
+  const openConflict = async (error: { code?: string } | null) => {
+    if (error?.code !== "23505") return null;
+    const { data: other } = await supabase
+      .from("pre_orders")
+      .select("title")
+      .eq("store_id", store.id)
+      .eq("status", "open")
+      .neq("id", poId ?? "00000000-0000-0000-0000-000000000000")
+      .maybeSingle();
+    return {
+      fields: {
+        status: `${other ? `"${other.title}"` : "PO lain"} masih dibuka. Tutup PO itu dulu, atau simpan PO ini sebagai draf.`,
+      },
+    } satisfies PoState;
+  };
+
   let id = poId;
   if (id) {
     const { data, error } = await supabase
@@ -88,6 +106,8 @@ export async function savePo(
       .eq("store_id", store.id)
       .select("id")
       .maybeSingle();
+    const conflict = await openConflict(error);
+    if (conflict) return conflict;
     if (error || !data) return { error: "PO belum tersimpan. Coba lagi." };
   } else {
     const { data, error } = await supabase
@@ -95,6 +115,8 @@ export async function savePo(
       .insert({ ...record, store_id: store.id })
       .select("id")
       .single();
+    const conflict = await openConflict(error);
+    if (conflict) return conflict;
     if (error || !data) return { error: "PO belum tersimpan. Coba lagi." };
     id = data.id;
   }

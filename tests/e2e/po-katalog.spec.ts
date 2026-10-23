@@ -17,10 +17,17 @@ async function signIn(page: Page) {
   await expect(page).toHaveURL(/\/dashboard/);
 }
 
+const RISOLES_PO = "44444444-0000-0000-0000-000000000002";
+
 test.describe.configure({ mode: "serial" });
 test.afterAll(async () => {
   await admin.from("pre_orders").delete().like("title", "PO Tes Kue Kering%");
   await admin.from("products").delete().like("name", "Kastengel Tes%");
+  // Tes membuka PO baru dengan menutup PO demo; buka lagi untuk tes berikutnya.
+  await admin
+    .from("pre_orders")
+    .update({ status: "open" })
+    .eq("id", RISOLES_PO);
 });
 
 test("owner adds a menu item with a photo", async ({ page }) => {
@@ -60,18 +67,37 @@ test("owner adds a menu item with a photo", async ({ page }) => {
   );
 });
 
-test("owner creates a PO, opens it and customers can see it", async ({
-  page,
-}) => {
+test("only one PO can be open at a time", async ({ page }) => {
   await signIn(page);
   await page.goto("/dashboard/po/baru");
   await page.getByLabel("Nama PO").fill("PO Tes Kue Kering");
   await page.getByRole("checkbox", { name: "Kastengel Tes" }).check();
   await page.getByLabel("Kuota", { exact: true }).fill("20");
-  await page.getByRole("radio", { name: /^Dibuka/ }).check();
-  await page.getByRole("button", { name: "Simpan PO" }).click();
 
+  // PO demo masih dibuka, jadi PO baru hanya bisa disimpan sebagai draf.
+  await expect(page.getByRole("radio", { name: /^Dibuka/ })).toBeDisabled();
+  await expect(
+    page.getByText(/Hanya satu PO yang bisa dibuka\. PO Risoles & Bolu masih/),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "Simpan PO" }).click();
   await expect(page).toHaveURL(/\/dashboard\/po$/);
+  await expect(
+    page.getByRole("listitem").filter({ hasText: "PO Tes Kue Kering" }),
+  ).toContainText("Draf");
+
+  // Tutup PO demo, lalu PO baru bisa dibuka.
+  await page.getByRole("link", { name: /PO Risoles & Bolu/ }).click();
+  await expect(page.getByRole("heading", { name: "Ubah PO" })).toBeVisible();
+  await page.getByRole("radio", { name: /^Ditutup/ }).check();
+  await page.getByRole("button", { name: "Simpan perubahan" }).click();
+  await expect(
+    page.getByRole("listitem").filter({ hasText: "PO Risoles & Bolu" }),
+  ).toContainText("Ditutup");
+
+  await page.getByRole("link", { name: /PO Tes Kue Kering/ }).click();
+  await expect(page.getByRole("heading", { name: "Ubah PO" })).toBeVisible();
+  await page.getByRole("radio", { name: /^Dibuka/ }).check();
+  await page.getByRole("button", { name: "Simpan perubahan" }).click();
   const row = page
     .getByRole("listitem")
     .filter({ hasText: "PO Tes Kue Kering" });
@@ -80,8 +106,11 @@ test("owner creates a PO, opens it and customers can see it", async ({
     row.getByRole("button", { name: "Salin link PO" }),
   ).toBeVisible();
 
+  // Link toko langsung membuka menu PO yang sedang dibuka.
   await page.goto("/dapur-demo");
-  await page.getByRole("link", { name: /PO Tes Kue Kering/i }).click();
+  await expect(
+    page.getByRole("heading", { level: 1, name: /PO Tes Kue Kering/i }),
+  ).toBeVisible();
   await expect(page.getByText("Kastengel Tes")).toBeVisible();
   await expect(page.getByText("Sisa 20")).toBeVisible();
 });

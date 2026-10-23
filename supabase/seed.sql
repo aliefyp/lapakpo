@@ -38,18 +38,18 @@ insert into public.products (id, store_id, name, description, base_price, sort) 
   ('33333333-0000-0000-0000-000000000004', '22222222-2222-2222-2222-222222222222',
    'Bolu Pandan', 'Diameter 22 cm.', 70000, 4);
 
--- PO 1: kirim 5 hari lagi, tutup 3 hari lagi.
+-- PO 1: draf PO berikutnya (satu toko hanya boleh membuka satu PO), kirim 5 hari lagi.
 insert into public.pre_orders (id, store_id, title, description, status, closes_at, delivery_date)
 values (
   '44444444-0000-0000-0000-000000000001', '22222222-2222-2222-2222-222222222222',
-  'PO Brownies & Nastar', 'Produksi sekali, kirim serentak.', 'open',
+  'PO Brownies & Nastar', 'Produksi sekali, kirim serentak.', 'draft',
   now() + interval '3 days', current_date + 5
 );
 insert into public.po_items (pre_order_id, product_id, price, quota, sort) values
   ('44444444-0000-0000-0000-000000000001', '33333333-0000-0000-0000-000000000001', 85000, 30, 1),
   ('44444444-0000-0000-0000-000000000001', '33333333-0000-0000-0000-000000000002', 115000, 20, 2);
 
--- PO 2: kirim lusa, tutup besok. Pesanan demo di bawah memakai PO ini.
+-- PO 2: PO yang sedang dibuka, kirim lusa, tutup besok. Pesanan demo di bawah memakai PO ini.
 insert into public.pre_orders (id, store_id, title, description, status, closes_at, delivery_date)
 values (
   '44444444-0000-0000-0000-000000000002', '22222222-2222-2222-2222-222222222222',

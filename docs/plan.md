@@ -32,7 +32,7 @@ dan dites, dan dikerjakan di branch/PR sendiri.
 
 ## Tahap 3 — Halaman pemesan (lihat & pilih)
 
-- `/{slug}`: logo, tema, daftar PO dibuka (langsung ke menu bila satu), PO tutup + "Tanya owner".
+- `/{slug}`: logo, tema, langsung ke menu PO yang dibuka (satu PO per toko), PO tutup + "Tanya owner".
 - Menu PO: kartu menu + sisa kuota, keranjang (localStorage), bar keranjang bawah.
 - 6 tema preset sebagai variabel CSS.
 - **Selesai bila:** toko demo bisa dijelajahi di HP, ganti tema di DB mengubah tampilan.

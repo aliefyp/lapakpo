@@ -38,6 +38,8 @@ type Props = {
   timezoneLabel: string;
   storePickupAddress: string | null;
   submitLabel: string;
+  /** PO lain yang sedang menerima pesanan; selama ada, PO ini tidak bisa dibuka. */
+  openPo: { id: string; title: string } | null;
 };
 
 const STATUS_OPTIONS = [
@@ -57,6 +59,7 @@ export function PoForm({
   timezoneLabel,
   storePickupAddress,
   submitLabel,
+  openPo,
 }: Props) {
   const [state, formAction, pending] = useActionState(action, {} as PoState);
   const [status, setStatus] = useState(initial.status);
@@ -344,28 +347,48 @@ export function PoForm({
       <fieldset>
         <legend className={`${sectionTitle} mb-3`}>Status</legend>
         <div className="space-y-2">
-          {STATUS_OPTIONS.map(([value, label, hint]) => (
-            <label
-              key={value}
-              className={`has-focus-visible:outline-accent flex cursor-pointer items-start gap-3 rounded-md border-2 p-3 has-focus-visible:outline-2 ${
-                status === value ? "border-ink" : "border-line"
-              }`}
-            >
-              <input
-                type="radio"
-                name="status"
-                value={value}
-                checked={status === value}
-                onChange={() => setStatus(value)}
-                className="mt-1 size-5"
-              />
-              <span>
-                <span className="block font-bold">{label}</span>
-                <span className="text-ink-soft block text-sm">{hint}</span>
-              </span>
-            </label>
-          ))}
+          {STATUS_OPTIONS.map(([value, label, hint]) => {
+            const blocked = value === "open" && openPo !== null;
+            return (
+              <label
+                key={value}
+                className={`has-focus-visible:outline-accent flex items-start gap-3 rounded-md border-2 p-3 has-focus-visible:outline-2 ${
+                  status === value ? "border-ink" : "border-line"
+                } ${blocked ? "text-ink-soft" : "cursor-pointer"}`}
+              >
+                <input
+                  type="radio"
+                  name="status"
+                  value={value}
+                  checked={status === value}
+                  onChange={() => setStatus(value)}
+                  disabled={blocked}
+                  aria-describedby={blocked ? "status-blocked" : undefined}
+                  className="mt-1 size-5"
+                />
+                <span>
+                  <span className="block font-bold">{label}</span>
+                  <span className="text-ink-soft block text-sm">{hint}</span>
+                </span>
+              </label>
+            );
+          })}
         </div>
+        {openPo && (
+          <p id="status-blocked" className="mt-2 text-sm">
+            Hanya satu PO yang bisa dibuka.{" "}
+            <Link
+              href={`/dashboard/po/${openPo.id}`}
+              className="font-semibold underline"
+            >
+              {openPo.title}
+            </Link>{" "}
+            masih dibuka; tutup PO itu dulu untuk membuka PO ini.
+          </p>
+        )}
+        {err.status && (
+          <p className="text-danger mt-2 text-sm font-semibold">{err.status}</p>
+        )}
       </fieldset>
 
       <div className="border-line bg-ground sticky bottom-0 -mx-4 flex gap-2 border-t px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">

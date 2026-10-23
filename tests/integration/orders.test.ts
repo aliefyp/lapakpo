@@ -165,7 +165,7 @@ describe("create_order", () => {
   it("rejects items from another PO, empty carts and bad quantities", async () => {
     const db = admin();
     const a = await createPo(db);
-    const b = await createPo(db);
+    const b = await createPo(db, { status: "draft" });
     const bad = [
       [{ po_item_id: b.nastar.id, qty: 1 }],
       [],
@@ -410,7 +410,7 @@ describe("row level security", () => {
   it("keeps orders consistent with their PO and store", async () => {
     const db = admin();
     const a = await createPo(db);
-    const b = await createPo(db);
+    const b = await createPo(db, { status: "draft" });
     const created = await createOrder(
       db,
       orderArgs({

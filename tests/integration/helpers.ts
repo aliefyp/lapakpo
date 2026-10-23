@@ -84,13 +84,22 @@ type PoOverrides = Partial<
   Database["public"]["Tables"]["pre_orders"]["Insert"]
 >;
 
-/** Membuat PO baru di toko demo berisi brownies (kuota) dan nastar (tanpa kuota). */
+/** Membuat PO baru di toko tes berisi brownies (kuota) dan nastar (tanpa kuota). */
 export async function createPo(
   db: Db,
   overrides: PoOverrides = {},
   browniesQuota: number | null = 5,
 ) {
   const store = await getTestStore();
+  // Satu toko hanya boleh punya satu PO dibuka; tutup PO tes sebelumnya.
+  if ((overrides.status ?? "open") === "open") {
+    const { error: closeError } = await admin()
+      .from("pre_orders")
+      .update({ status: "closed" })
+      .eq("store_id", store.storeId)
+      .eq("status", "open");
+    if (closeError) throw closeError;
+  }
   const { data: po, error } = await db
     .from("pre_orders")
     .insert({

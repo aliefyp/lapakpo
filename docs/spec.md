@@ -33,7 +33,7 @@ pesanan per PO dan per tanggal kirim (rekap produksi, daftar antar/ambil) dari H
 
 ### Pemesan (tanpa login)
 
-1. **Halaman toko** `/{slug}`: logo + tema toko, daftar PO yang sedang dibuka (langsung ke menu bila hanya satu).
+1. **Halaman toko** `/{slug}`: logo + tema toko, langsung ke menu PO yang sedang dibuka; bila tidak ada, pesan "belum ada PO" + PO sebelumnya.
    PO tutup / menu habis ditampilkan dengan tombol **"Tanya owner via WhatsApp"**.
 2. **Menu PO**: tanggal kirim PO, menu + sisa kuota, bar keranjang menempel di bawah.
 3. **Checkout**: nama, nomor WA, ambil sendiri / diantar.
@@ -54,7 +54,7 @@ pesanan per PO dan per tanggal kirim (rekap produksi, daftar antar/ambil) dari H
    - **Ubah pesanan**: item & qty, tanggal, alamat, ongkir, diskon, DP, catatan internal; total dihitung ulang.
    - **+ Pesanan manual**: form seperti checkout; boleh melewati kuota & batas waktu.
 2. **PO**: buat/ubah PO: judul, deskripsi, menu PO (dari katalog, harga & kuota per PO), jadwal,
-   opsi ambil/antar, alamat ambil (override), status draf → dibuka → ditutup.
+   opsi ambil/antar, alamat ambil (override), status draf → dibuka → ditutup. Satu toko hanya bisa membuka satu PO dalam satu waktu.
    Memperpanjang batas waktu membuka kembali PO.
 3. **Menu (katalog)**: produk induk: foto, nama, deskripsi, harga dasar, aktif/nonaktif.
 4. **Toko**: nama, slug, nomor WA, alamat ambil default, zona waktu (default WIB), logo, tema preset.
@@ -86,6 +86,8 @@ Tanpa UI. Toko & akun owner dibuat via dashboard Supabase / script seed.
 | `order_items` | order_id, po_item_id, product_name (snapshot), price (snapshot), qty                                                                                                                                                                                                                                                                           |
 
 **PO dianggap dibuka** bila `status = open` dan `now() < closes_at` (tanpa cron).
+Paling banyak satu PO berstatus `open` per toko (indeks unik); membuka PO menutup otomatis PO
+`open` lain yang sudah lewat batas tutup.
 **Kuota** = per `po_item` per `delivery_date`; terpakai = jumlah qty pesanan non-Batal.
 
 ### Status

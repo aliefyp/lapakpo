@@ -26,6 +26,7 @@ export async function requireOwner() {
 
 type Owner = Awaited<ReturnType<typeof requireOwner>>;
 export type OwnerStore = NonNullable<Owner["store"]>;
+export type OwnerClient = Owner["supabase"];
 
 export type DashboardOrder = KitchenOrder & {
   id: string;
