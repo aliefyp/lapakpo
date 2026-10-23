@@ -57,7 +57,7 @@ export function PoBanner({
     open ? `Tutup ${deadline}` : `Sudah tutup ${deadline}`,
   ].filter((p): p is string => Boolean(p));
   const meta = (
-    <span className="mt-3 block text-[0.95rem] leading-snug font-medium">
+    <span className="mt-3 block text-base leading-snug font-medium">
       {parts.map((part, i) => (
         <span key={part}>
           {i > 0 && " · "}

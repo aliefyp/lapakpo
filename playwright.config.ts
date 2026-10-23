@@ -4,6 +4,8 @@ const PORT = 3100;
 
 export default defineConfig({
   testDir: "tests/e2e",
+  // Tes berbagi data demo di Supabase lokal; jalankan berurutan.
+  workers: 1,
   use: {
     baseURL: `http://localhost:${PORT}`,
     ...devices["Pixel 7"],
