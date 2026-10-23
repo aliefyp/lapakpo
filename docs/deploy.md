@@ -62,3 +62,16 @@ Skrip mencetak kata sandi sementara. Kirim ke owner bersama link `https://<domai
 - Batas pesanan per IP disimpan di memori server, jadi berlaku per instance Vercel. Ini cukup untuk uji coba;
   pindahkan ke penyimpanan bersama (mis. Upstash) bila trafik besar.
 - Pemesan memakai link pesanan bertoken; jangan membagikan link pesanan orang lain.
+
+## Pemecahan masalah
+
+**Halaman toko "Halaman tidak ditemukan"**: toko dengan slug itu memang tidak ada di database.
+Cek di SQL Editor: `select slug, name from stores;`. Untuk data demo, jalankan isi `supabase/seed.sql`
+di SQL Editor; untuk toko sungguhan, pakai `scripts/tambah-toko.mjs`.
+
+**Halaman toko "Toko belum bisa dimuat"**: aplikasi tidak bisa membaca Supabase. Penyebabnya tercetak di
+terminal `npm run dev` (baris `[storefront] gagal membaca ...`). Yang paling sering:
+
+- `.env.local` salah atau belum terisi. Setelah mengubahnya, hentikan dan jalankan ulang `npm run dev`.
+- Migrasi belum dijalankan (`relation ... does not exist` / `PGRST205`): jalankan `npx supabase db push`.
+- Key salah (`Invalid API key`): salin ulang publishable key dari **Project Settings → API Keys**.
