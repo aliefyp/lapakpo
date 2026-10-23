@@ -1,0 +1,145 @@
+@import "tailwindcss";
+
+/*
+ * Tema toko: setiap preset hanya mengisi token di bawah. Komponen memakai token,
+ * tidak pernah warna mentah, sehingga ganti tema tidak mengubah markup.
+ */
+@theme inline {
+  --font-sans: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
+  --color-ground: var(--ground);
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-line: var(--line);
+  --color-field: var(--field);
+  --color-banner: var(--banner);
+  --color-banner-ink: var(--banner-ink);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-danger: var(--danger);
+  --color-st-new: var(--st-new);
+  --color-st-work: var(--st-work);
+  --color-st-ready: var(--st-ready);
+  --color-st-done: var(--st-done);
+}
+
+/* Netral Larisin, dipakai di luar halaman toko (dashboard owner, halaman umum). */
+:root {
+  --ground: oklch(0.985 0.004 95);
+  --ink: oklch(0.24 0.02 260);
+  --ink-soft: oklch(0.47 0.02 260);
+  --line: oklch(0.89 0.01 260);
+  --field: oklch(0.955 0.006 260);
+  --banner: oklch(0.32 0.06 262);
+  --banner-ink: oklch(0.98 0.01 95);
+  --accent: oklch(0.45 0.13 262);
+  --accent-ink: oklch(0.99 0 0);
+  --danger: oklch(0.5 0.19 27);
+  /* Warna peran status pesanan (dashboard): hanya untuk titik status. */
+  --st-new: oklch(0.72 0.16 70);
+  --st-work: oklch(0.6 0.1 230);
+  --st-ready: oklch(0.6 0.14 150);
+  --st-done: oklch(0.7 0.01 260);
+}
+
+[data-theme="krem-klasik"] {
+  --ground: oklch(0.97 0.018 85);
+  --ink: oklch(0.25 0.035 45);
+  --ink-soft: oklch(0.45 0.04 50);
+  --line: oklch(0.87 0.03 75);
+  --field: oklch(0.93 0.03 80);
+  --banner: oklch(0.42 0.12 35);
+  --banner-ink: oklch(0.97 0.018 85);
+  --accent: oklch(0.42 0.12 35);
+  --accent-ink: oklch(0.98 0.01 85);
+}
+
+[data-theme="pastel"] {
+  --ground: oklch(0.985 0.01 350);
+  --ink: oklch(0.28 0.06 330);
+  --ink-soft: oklch(0.47 0.06 330);
+  --line: oklch(0.9 0.03 350);
+  --field: oklch(0.955 0.025 350);
+  --banner: oklch(0.83 0.08 350);
+  --banner-ink: oklch(0.26 0.07 330);
+  --accent: oklch(0.5 0.16 350);
+  --accent-ink: oklch(0.99 0.005 350);
+}
+
+[data-theme="hijau-daun"] {
+  --ground: oklch(0.975 0.012 140);
+  --ink: oklch(0.25 0.045 150);
+  --ink-soft: oklch(0.44 0.04 150);
+  --line: oklch(0.88 0.03 140);
+  --field: oklch(0.94 0.03 140);
+  --banner: oklch(0.43 0.11 148);
+  --banner-ink: oklch(0.98 0.015 120);
+  --accent: oklch(0.43 0.11 148);
+  --accent-ink: oklch(0.98 0.015 120);
+}
+
+[data-theme="coklat-bakery"] {
+  --ground: oklch(0.97 0.012 65);
+  --ink: oklch(0.24 0.04 45);
+  --ink-soft: oklch(0.44 0.05 50);
+  --line: oklch(0.87 0.025 60);
+  --field: oklch(0.93 0.025 65);
+  --banner: oklch(0.33 0.06 45);
+  --banner-ink: oklch(0.9 0.08 80);
+  --accent: oklch(0.5 0.13 55);
+  --accent-ink: oklch(0.99 0.01 80);
+}
+
+[data-theme="minimal"] {
+  --ground: oklch(1 0 0);
+  --ink: oklch(0.18 0 0);
+  --ink-soft: oklch(0.42 0 0);
+  --line: oklch(0.88 0 0);
+  --field: oklch(0.955 0 0);
+  --banner: oklch(0.18 0 0);
+  --banner-ink: oklch(1 0 0);
+  --accent: oklch(0.18 0 0);
+  --accent-ink: oklch(1 0 0);
+}
+
+[data-theme="ceria"] {
+  --ground: oklch(0.985 0.02 95);
+  --ink: oklch(0.27 0.09 275);
+  --ink-soft: oklch(0.45 0.08 275);
+  --line: oklch(0.88 0.05 95);
+  --field: oklch(0.95 0.05 95);
+  --banner: oklch(0.83 0.16 85);
+  --banner-ink: oklch(0.25 0.1 275);
+  --accent: oklch(0.47 0.1 200);
+  --accent-ink: oklch(0.99 0.01 95);
+}
+
+html {
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  background: var(--ground);
+  color: var(--ink);
+  font-family: var(--font-sans);
+}
+
+::selection {
+  background: var(--banner);
+  color: var(--banner-ink);
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+a {
+  text-underline-offset: 0.2em;
+}
+
+@keyframes cart-in {
+  from {
+    opacity: 0;
+    transform: translateY(100%);
+  }
+}

@@ -1,0 +1,153 @@
+"use server";
+
+import { redirect } from "next/navigation";
+import { requireOwner } from "@/lib/owner";
+import { normalizeWa } from "@/lib/domain/whatsapp";
+import {
+  ORDER_STATUS_LABEL,
+  PAYMENT_METHOD_LABEL,
+  PAYMENT_STATUS_LABEL,
+  type OrderStatus,
+  type PaymentStatusKey,
+} from "@/lib/domain/status";
+
+export type EditorField =
+  "name" | "wa" | "fulfillment" | "address" | "date" | "items" | "po";
+export type EditorState = {
+  fields?: Partial<Record<EditorField, string>>;
+  error?: string;
+};
+
+const text = (form: FormData, key: string, max = 300) =>
+  String(form.get(key) ?? "")
+    .trim()
+    .slice(0, max);
+
+/** "10.000" atau "Rp 10.000" → 10000. Kosong → 0. */
+const money = (form: FormData, key: string) => {
+  const digits = text(form, key, 20).replace(/\D/g, "");
+  return digits ? Math.min(Number(digits), 1_000_000_000) : 0;
+};
+
+function parse(form: FormData) {
+  const fields: EditorState["fields"] = {};
+  const name = text(form, "name", 80);
+  const wa = normalizeWa(text(form, "wa", 30));
+  const fulfillment = text(form, "fulfillment");
+  const address = text(form, "address", 500);
+  const date = text(form, "date", 10);
+  if (!name) fields.name = "Isi nama pemesan.";
+  if (!wa) fields.wa = "Nomor WhatsApp belum benar. Contoh: 0812 3456 7890.";
+  if (fulfillment !== "pickup" && fulfillment !== "delivery")
+    fields.fulfillment = "Pilih ambil sendiri atau diantar.";
+  if (fulfillment === "delivery" && !address)
+    fields.address = "Isi alamat pengantaran.";
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) fields.date = "Pilih tanggal kirim.";
+
+  let items: { po_item_id: string; qty: number }[] = [];
+  try {
+    const raw = JSON.parse(text(form, "items", 5000)) as Record<string, number>;
+    items = Object.entries(raw)
+      .map(([po_item_id, qty]) => ({
+        po_item_id,
+        qty: Math.max(0, Math.floor(Number(qty))),
+      }))
+      .filter((i) => i.qty > 0);
+  } catch {}
+  if (items.length === 0)
+    fields.items = "Pesanan harus berisi minimal satu menu.";
+
+  const status = text(form, "status") as OrderStatus;
+  const paymentStatus = text(form, "payment_status") as PaymentStatusKey;
+  const method = text(form, "payment_method");
+
+  const order = {
+    customer_name: name,
+    customer_wa: wa ?? "",
+    fulfillment: fulfillment as "pickup" | "delivery",
+    address: fulfillment === "delivery" ? address : null,
+    address_note:
+      fulfillment === "delivery"
+        ? text(form, "address_note", 200) || null
+        : null,
+    delivery_date: date,
+    time_note: text(form, "time_note", 100) || null,
+    notes: text(form, "notes", 500) || null,
+    internal_note: text(form, "internal_note", 1000) || null,
+    shipping_fee: money(form, "shipping_fee"),
+    discount: money(form, "discount"),
+    status: status in ORDER_STATUS_LABEL ? status : "baru",
+    payment_status:
+      paymentStatus in PAYMENT_STATUS_LABEL ? paymentStatus : "belum_bayar",
+    paid_amount: paymentStatus === "dp" ? money(form, "paid_amount") : 0,
+    payment_method:
+      method in PAYMENT_METHOD_LABEL
+        ? (method as keyof typeof PAYMENT_METHOD_LABEL)
+        : null,
+  };
+  return { fields, order, items };
+}
+
+export async function updateOrder(
+  orderId: string,
+  _prev: EditorState,
+  form: FormData,
+): Promise<EditorState> {
+  const { supabase, store } = await requireOwner();
+  if (!store) return { error: "Toko tidak ditemukan." };
+  const { fields, order, items } = parse(form);
+  if (Object.keys(fields!).length > 0) return { fields };
+
+  const { data: updated, error } = await supabase
+    .from("orders")
+    .update(order)
+    .eq("id", orderId)
+    .eq("store_id", store.id)
+    .select("id")
+    .maybeSingle();
+  if (error || !updated)
+    return { error: "Perubahan belum tersimpan. Coba lagi." };
+
+  const { error: itemsError } = await supabase.rpc("replace_order_items", {
+    p_order_id: orderId,
+    p_items: items,
+  });
+  if (itemsError)
+    return {
+      error:
+        "Data pemesan tersimpan, tapi isi pesanan belum. Coba simpan lagi.",
+    };
+
+  redirect(`/dashboard?tanggal=${order.delivery_date}`);
+}
+
+export async function createManualOrder(
+  _prev: EditorState,
+  form: FormData,
+): Promise<EditorState> {
+  const { supabase, store } = await requireOwner();
+  if (!store) return { error: "Toko tidak ditemukan." };
+  const { fields, order, items } = parse(form);
+  const poId = text(form, "po", 36);
+  const { data: po } = await supabase
+    .from("pre_orders")
+    .select("id")
+    .eq(
+      "id",
+      /^[0-9a-f-]{36}$/i.test(poId)
+        ? poId
+        : "00000000-0000-0000-0000-000000000000",
+    )
+    .eq("store_id", store.id)
+    .maybeSingle();
+  if (!po) fields!.po = "Pilih PO.";
+  if (Object.keys(fields!).length > 0) return { fields };
+
+  const { error } = await supabase.rpc("create_manual_order", {
+    p_order: { ...order, store_id: store.id, pre_order_id: po!.id },
+    p_items: items,
+  });
+  if (error) return { error: "Pesanan belum tersimpan. Coba lagi." };
+
+  redirect(`/dashboard?tanggal=${order.delivery_date}`);
+}

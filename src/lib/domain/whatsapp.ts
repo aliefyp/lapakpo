@@ -1,0 +1,95 @@
+import { formatDate, formatRupiah } from "./format";
+
+/**
+ * Seragamkan nomor WA Indonesia ke format 62xxxxxxxxxx.
+ * Menerima "0812-3456-7890", "+62 812 3456 7890", "62812...", "812...". Null bila tidak valid.
+ */
+export function normalizeWa(input: string): string | null {
+  let digits = input.replace(/[^\d]/g, "");
+  if (digits.startsWith("0")) digits = `62${digits.slice(1)}`;
+  else if (digits.startsWith("8")) digits = `62${digits}`;
+  return /^62\d{8,13}$/.test(digits) ? digits : null;
+}
+
+/** 6281234567890 → "0812-3456-7890" untuk ditampilkan. */
+export function displayWa(wa: string): string {
+  const local = `0${wa.slice(2)}`;
+  return local.replace(/^(\d{4})(\d{4})(\d+)$/, "$1-$2-$3");
+}
+
+export function waLink(number: string, text?: string): string {
+  const base = `https://wa.me/${number}`;
+  return text ? `${base}?text=${encodeURIComponent(text)}` : base;
+}
+
+export type OrderMessageInput = {
+  storeName: string;
+  poTitle: string;
+  code: string;
+  customerName: string;
+  customerWa: string;
+  deliveryDate: string;
+  fulfillment: "pickup" | "delivery";
+  address?: string | null;
+  addressNote?: string | null;
+  pickupAddress?: string | null;
+  timeNote?: string | null;
+  notes?: string | null;
+  items: { name: string; qty: number; price: number }[];
+  subtotal: number;
+  orderUrl: string;
+};
+
+/** Pesan yang dikirim pemesan ke WA owner setelah checkout. */
+export function orderMessage(o: OrderMessageInput): string {
+  const lines = [
+    `Halo ${o.storeName}, saya mau konfirmasi pesanan *#${o.code}*`,
+    `PO: ${o.poTitle}`,
+    "",
+    ...o.items.map(
+      (i) => `• ${i.name} × ${i.qty} = ${formatRupiah(i.price * i.qty)}`,
+    ),
+    `*Subtotal: ${formatRupiah(o.subtotal)}*`,
+    "",
+    `Nama: ${o.customerName}`,
+    `WA: ${displayWa(o.customerWa)}`,
+    `Tanggal: ${formatDate(o.deliveryDate)}`,
+  ];
+  if (o.fulfillment === "pickup") {
+    lines.push(
+      `Ambil sendiri${o.pickupAddress ? ` di ${o.pickupAddress}` : ""}`,
+    );
+  } else {
+    lines.push(
+      `Diantar ke: ${o.address}${o.addressNote ? ` (${o.addressNote})` : ""}`,
+    );
+    lines.push("Ongkir: menunggu konfirmasi");
+  }
+  if (o.timeNote) lines.push(`Jam: ${o.timeNote}`);
+  if (o.notes) lines.push(`Catatan: ${o.notes}`);
+  lines.push("", `Detail pesanan: ${o.orderUrl}`);
+  return lines.join("\n");
+}
+
+export type AskOwnerReason = "po_closed" | "quota_exceeded";
+
+/** Pesan "Tanya owner" saat PO tutup atau kuota habis. */
+export function askOwnerMessage(input: {
+  storeName: string;
+  poTitle: string;
+  reason: AskOwnerReason;
+  deliveryDate?: string | null;
+  items: { name: string; qty: number }[];
+}): string {
+  const what = input.items.length
+    ? input.items.map((i) => `${i.name} ${i.qty}`).join(", ")
+    : "dari PO ini";
+  const when = input.deliveryDate
+    ? ` untuk ${formatDate(input.deliveryDate)}`
+    : "";
+  const why =
+    input.reason === "po_closed"
+      ? "tapi PO-nya sudah tutup"
+      : "tapi kuotanya sudah habis";
+  return `Halo ${input.storeName}, saya mau pesan ${what}${when} (${input.poTitle}), ${why}. Apakah masih bisa?`;
+}

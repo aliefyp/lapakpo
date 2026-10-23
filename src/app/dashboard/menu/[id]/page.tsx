@@ -1,0 +1,52 @@
+import { Suspense } from "react";
+import { notFound } from "next/navigation";
+import type { Metadata } from "next";
+import { OwnerPage } from "@/components/owner/owner-page";
+import { ProductForm } from "@/components/owner/product-form";
+import { requireOwner } from "@/lib/owner";
+import { saveProduct } from "../actions";
+
+export const metadata: Metadata = {
+  title: "Ubah menu · Larisin",
+  robots: { index: false },
+};
+
+type Props = PageProps<"/dashboard/menu/[id]">;
+
+export default function EditProductPage({ params }: Props) {
+  return (
+    <OwnerPage title="Ubah menu" back="/dashboard/menu">
+      <Suspense fallback={<p className="text-ink-soft">Memuat…</p>}>
+        <EditProduct params={params} />
+      </Suspense>
+    </OwnerPage>
+  );
+}
+
+async function EditProduct({ params }: Pick<Props, "params">) {
+  const { id } = await params;
+  const { supabase, store } = await requireOwner();
+  if (!store || !/^[0-9a-f-]{36}$/i.test(id)) notFound();
+  const { data: product } = await supabase
+    .from("products")
+    .select("*")
+    .eq("id", id)
+    .eq("store_id", store.id)
+    .maybeSingle();
+  if (!product) notFound();
+  return (
+    <ProductForm
+      action={saveProduct.bind(null, product.id)}
+      storeId={store.id}
+      publicBase={`${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public`}
+      initial={{
+        name: product.name,
+        description: product.description ?? "",
+        base_price: product.base_price,
+        photo_path: product.photo_path,
+        is_active: product.is_active,
+      }}
+      submitLabel="Simpan perubahan"
+    />
+  );
+}

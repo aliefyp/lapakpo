@@ -1,0 +1,106 @@
+"use client";
+
+import { useRef, useState } from "react";
+import { ImagePlus, Trash2 } from "lucide-react";
+import { compressImage } from "@/lib/image";
+import { createBrowserSupabase } from "@/lib/supabase/browser";
+
+/**
+ * Pilih foto → dikompres di HP → diunggah ke folder toko di Storage.
+ * Nilai yang dikirim form adalah path "toko/<store_id>/<file>".
+ */
+export function PhotoInput({
+  name,
+  storeId,
+  initialPath,
+  publicBase,
+  label,
+  prefix,
+}: {
+  name: string;
+  storeId: string;
+  initialPath: string | null;
+  publicBase: string;
+  label: string;
+  prefix: string;
+}) {
+  const [path, setPath] = useState(initialPath ?? "");
+  const [status, setStatus] = useState<"idle" | "uploading" | "error">("idle");
+  const input = useRef<HTMLInputElement>(null);
+
+  async function onPick(file: File | undefined) {
+    if (!file) return;
+    setStatus("uploading");
+    try {
+      const blob = await compressImage(file);
+      const objectPath = `${storeId}/${prefix}-${crypto.randomUUID()}.webp`;
+      const { error } = await createBrowserSupabase()
+        .storage.from("toko")
+        .upload(objectPath, blob, { contentType: "image/webp" });
+      if (error) throw error;
+      setPath(`toko/${objectPath}`);
+      setStatus("idle");
+    } catch {
+      setStatus("error");
+    } finally {
+      if (input.current) input.current.value = "";
+    }
+  }
+
+  return (
+    <div>
+      <p className="mb-1.5 font-semibold">{label}</p>
+      <input type="hidden" name={name} value={path} />
+      <div className="flex items-center gap-3">
+        {path ? (
+          // eslint-disable-next-line @next/next/no-img-element -- pratinjau dari Supabase Storage
+          <img
+            src={`${publicBase}/${path}`}
+            alt=""
+            className="size-20 rounded-md object-cover"
+          />
+        ) : (
+          <div
+            aria-hidden
+            className="bg-field text-ink-soft grid size-20 place-items-center rounded-md"
+          >
+            <ImagePlus className="size-6" />
+          </div>
+        )}
+        <div className="flex flex-col items-start gap-1">
+          <label className="border-accent text-accent has-focus-visible:outline-accent inline-flex h-11 cursor-pointer items-center gap-1.5 rounded-md border-2 px-3 font-bold has-focus-visible:outline-2">
+            <ImagePlus aria-hidden className="size-4" />
+            {status === "uploading"
+              ? "Mengunggah…"
+              : path
+                ? "Ganti foto"
+                : "Pilih foto"}
+            <input
+              ref={input}
+              type="file"
+              accept="image/*"
+              className="sr-only"
+              disabled={status === "uploading"}
+              onChange={(e) => onPick(e.target.files?.[0])}
+            />
+          </label>
+          {path && (
+            <button
+              type="button"
+              onClick={() => setPath("")}
+              className="text-ink-soft hover:bg-field inline-flex h-10 items-center gap-1.5 rounded-md px-2 text-sm font-semibold"
+            >
+              <Trash2 aria-hidden className="size-4" />
+              Hapus foto
+            </button>
+          )}
+        </div>
+      </div>
+      {status === "error" && (
+        <p className="text-danger mt-1.5 text-sm font-semibold">
+          Foto gagal diunggah. Periksa sinyal lalu coba lagi.
+        </p>
+      )}
+    </div>
+  );
+}
