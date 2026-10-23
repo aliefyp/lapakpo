@@ -1,0 +1,590 @@
+export type Json =
+  | string
+  | number
+  | boolean
+  | null
+  | { [key: string]: Json | undefined }
+  | Json[];
+
+export type Database = {
+  graphql_public: {
+    Tables: {
+      [_ in never]: never;
+    };
+    Views: {
+      [_ in never]: never;
+    };
+    Functions: {
+      graphql: {
+        Args: {
+          extensions?: Json;
+          operationName?: string;
+          query?: string;
+          variables?: Json;
+        };
+        Returns: Json;
+      };
+    };
+    Enums: {
+      [_ in never]: never;
+    };
+    CompositeTypes: {
+      [_ in never]: never;
+    };
+  };
+  public: {
+    Tables: {
+      order_items: {
+        Row: {
+          id: string;
+          order_id: string;
+          po_item_id: string;
+          price: number;
+          product_name: string;
+          qty: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          id?: string;
+          order_id: string;
+          po_item_id: string;
+          price: number;
+          product_name: string;
+          qty: number;
+        };
+        Update: {
+          id?: string;
+          order_id?: string;
+          po_item_id?: string;
+          price?: number;
+          product_name?: string;
+          qty?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "order_items_order_id_fkey";
+            columns: ["order_id"];
+            isOneToOne: false;
+            referencedRelation: "orders";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "order_items_po_item_id_fkey";
+            columns: ["po_item_id"];
+            isOneToOne: false;
+            referencedRelation: "po_items";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      orders: {
+        Row: {
+          access_token: string;
+          address: string | null;
+          address_note: string | null;
+          code: string;
+          created_at: string;
+          customer_name: string;
+          customer_wa: string;
+          delivery_date: string;
+          discount: number;
+          fulfillment: Database["public"]["Enums"]["fulfillment"];
+          id: string;
+          idempotency_key: string | null;
+          internal_note: string | null;
+          notes: string | null;
+          paid_amount: number;
+          payment_method: Database["public"]["Enums"]["payment_method"] | null;
+          payment_status: Database["public"]["Enums"]["payment_status"];
+          pre_order_id: string;
+          shipping_fee: number;
+          source: Database["public"]["Enums"]["order_source"];
+          status: Database["public"]["Enums"]["order_status"];
+          store_id: string;
+          subtotal: number;
+          time_note: string | null;
+          total: number | null;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          access_token?: string;
+          address?: string | null;
+          address_note?: string | null;
+          code: string;
+          created_at?: string;
+          customer_name: string;
+          customer_wa: string;
+          delivery_date: string;
+          discount?: number;
+          fulfillment: Database["public"]["Enums"]["fulfillment"];
+          id?: string;
+          idempotency_key?: string | null;
+          internal_note?: string | null;
+          notes?: string | null;
+          paid_amount?: number;
+          payment_method?: Database["public"]["Enums"]["payment_method"] | null;
+          payment_status?: Database["public"]["Enums"]["payment_status"];
+          pre_order_id: string;
+          shipping_fee?: number;
+          source?: Database["public"]["Enums"]["order_source"];
+          status?: Database["public"]["Enums"]["order_status"];
+          store_id: string;
+          subtotal?: number;
+          time_note?: string | null;
+          total?: never;
+          updated_at?: string;
+        };
+        Update: {
+          access_token?: string;
+          address?: string | null;
+          address_note?: string | null;
+          code?: string;
+          created_at?: string;
+          customer_name?: string;
+          customer_wa?: string;
+          delivery_date?: string;
+          discount?: number;
+          fulfillment?: Database["public"]["Enums"]["fulfillment"];
+          id?: string;
+          idempotency_key?: string | null;
+          internal_note?: string | null;
+          notes?: string | null;
+          paid_amount?: number;
+          payment_method?: Database["public"]["Enums"]["payment_method"] | null;
+          payment_status?: Database["public"]["Enums"]["payment_status"];
+          pre_order_id?: string;
+          shipping_fee?: number;
+          source?: Database["public"]["Enums"]["order_source"];
+          status?: Database["public"]["Enums"]["order_status"];
+          store_id?: string;
+          subtotal?: number;
+          time_note?: string | null;
+          total?: never;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "orders_pre_order_id_fkey";
+            columns: ["pre_order_id"];
+            isOneToOne: false;
+            referencedRelation: "pre_orders";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "orders_store_id_fkey";
+            columns: ["store_id"];
+            isOneToOne: false;
+            referencedRelation: "stores";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      po_items: {
+        Row: {
+          id: string;
+          pre_order_id: string;
+          price: number;
+          product_id: string;
+          quota_per_date: number | null;
+          sort: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          id?: string;
+          pre_order_id: string;
+          price: number;
+          product_id: string;
+          quota_per_date?: number | null;
+          sort?: number;
+        };
+        Update: {
+          id?: string;
+          pre_order_id?: string;
+          price?: number;
+          product_id?: string;
+          quota_per_date?: number | null;
+          sort?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "po_items_pre_order_id_fkey";
+            columns: ["pre_order_id"];
+            isOneToOne: false;
+            referencedRelation: "pre_orders";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "po_items_product_id_fkey";
+            columns: ["product_id"];
+            isOneToOne: false;
+            referencedRelation: "products";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      pre_orders: {
+        Row: {
+          allow_delivery: boolean;
+          allow_pickup: boolean;
+          blocked_dates: string[];
+          closes_at: string;
+          created_at: string;
+          date_mode: Database["public"]["Enums"]["date_mode"];
+          description: string | null;
+          fixed_date: string | null;
+          id: string;
+          min_lead_days: number;
+          pickup_address: string | null;
+          pickup_maps_url: string | null;
+          pickup_time_note: string | null;
+          range_end: string | null;
+          range_start: string | null;
+          status: Database["public"]["Enums"]["po_status"];
+          store_id: string;
+          title: string;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          allow_delivery?: boolean;
+          allow_pickup?: boolean;
+          blocked_dates?: string[];
+          closes_at: string;
+          created_at?: string;
+          date_mode: Database["public"]["Enums"]["date_mode"];
+          description?: string | null;
+          fixed_date?: string | null;
+          id?: string;
+          min_lead_days?: number;
+          pickup_address?: string | null;
+          pickup_maps_url?: string | null;
+          pickup_time_note?: string | null;
+          range_end?: string | null;
+          range_start?: string | null;
+          status?: Database["public"]["Enums"]["po_status"];
+          store_id: string;
+          title: string;
+          updated_at?: string;
+        };
+        Update: {
+          allow_delivery?: boolean;
+          allow_pickup?: boolean;
+          blocked_dates?: string[];
+          closes_at?: string;
+          created_at?: string;
+          date_mode?: Database["public"]["Enums"]["date_mode"];
+          description?: string | null;
+          fixed_date?: string | null;
+          id?: string;
+          min_lead_days?: number;
+          pickup_address?: string | null;
+          pickup_maps_url?: string | null;
+          pickup_time_note?: string | null;
+          range_end?: string | null;
+          range_start?: string | null;
+          status?: Database["public"]["Enums"]["po_status"];
+          store_id?: string;
+          title?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "pre_orders_store_id_fkey";
+            columns: ["store_id"];
+            isOneToOne: false;
+            referencedRelation: "stores";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      products: {
+        Row: {
+          base_price: number;
+          created_at: string;
+          description: string | null;
+          id: string;
+          is_active: boolean;
+          name: string;
+          photo_path: string | null;
+          sort: number;
+          store_id: string;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          base_price: number;
+          created_at?: string;
+          description?: string | null;
+          id?: string;
+          is_active?: boolean;
+          name: string;
+          photo_path?: string | null;
+          sort?: number;
+          store_id: string;
+          updated_at?: string;
+        };
+        Update: {
+          base_price?: number;
+          created_at?: string;
+          description?: string | null;
+          id?: string;
+          is_active?: boolean;
+          name?: string;
+          photo_path?: string | null;
+          sort?: number;
+          store_id?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "products_store_id_fkey";
+            columns: ["store_id"];
+            isOneToOne: false;
+            referencedRelation: "stores";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      stores: {
+        Row: {
+          created_at: string;
+          description: string | null;
+          id: string;
+          logo_path: string | null;
+          name: string;
+          owner_id: string;
+          pickup_address: string | null;
+          pickup_maps_url: string | null;
+          slug: string;
+          theme_key: string;
+          timezone: string;
+          updated_at: string;
+          wa_number: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          description?: string | null;
+          id?: string;
+          logo_path?: string | null;
+          name: string;
+          owner_id: string;
+          pickup_address?: string | null;
+          pickup_maps_url?: string | null;
+          slug: string;
+          theme_key?: string;
+          timezone?: string;
+          updated_at?: string;
+          wa_number: string;
+        };
+        Update: {
+          created_at?: string;
+          description?: string | null;
+          id?: string;
+          logo_path?: string | null;
+          name?: string;
+          owner_id?: string;
+          pickup_address?: string | null;
+          pickup_maps_url?: string | null;
+          slug?: string;
+          theme_key?: string;
+          timezone?: string;
+          updated_at?: string;
+          wa_number?: string;
+        };
+        Relationships: [];
+      };
+    };
+    Views: {
+      [_ in never]: never;
+    };
+    Functions: {
+      create_order: {
+        Args: {
+          p_address: string;
+          p_address_note: string;
+          p_customer_name: string;
+          p_customer_wa: string;
+          p_delivery_date: string;
+          p_fulfillment: Database["public"]["Enums"]["fulfillment"];
+          p_idempotency_key: string;
+          p_items: Json;
+          p_notes: string;
+          p_pre_order_id: string;
+          p_time_note: string;
+        };
+        Returns: Json;
+      };
+      owns_store: { Args: { p_store_id: string }; Returns: boolean };
+      po_item_usage: {
+        Args: { p_delivery_date: string; p_pre_order_id: string };
+        Returns: {
+          po_item_id: string;
+          used: number;
+        }[];
+      };
+    };
+    Enums: {
+      date_mode: "fixed" | "range";
+      fulfillment: "pickup" | "delivery";
+      order_source: "link" | "manual";
+      order_status:
+        | "baru"
+        | "dikonfirmasi"
+        | "diproses"
+        | "siap"
+        | "dikirim"
+        | "selesai"
+        | "batal";
+      payment_method: "transfer" | "qris" | "cod" | "tunai";
+      payment_status: "belum_bayar" | "dp" | "lunas";
+      po_status: "draft" | "open" | "closed";
+    };
+    CompositeTypes: {
+      [_ in never]: never;
+    };
+  };
+};
+
+type DatabaseWithoutInternals = Omit<Database, "__InternalSupabase">;
+
+type DefaultSchema = DatabaseWithoutInternals[Extract<
+  keyof Database,
+  "public"
+>];
+
+export type Tables<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals;
+  }
+    ? keyof (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+        DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])
+    : never) = never,
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals;
+}
+  ? (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+      DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])[TableName] extends {
+      Row: infer R;
+    }
+    ? R
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof (DefaultSchema["Tables"] &
+        DefaultSchema["Views"])
+    ? (DefaultSchema["Tables"] &
+        DefaultSchema["Views"])[DefaultSchemaTableNameOrOptions] extends {
+        Row: infer R;
+      }
+      ? R
+      : never
+    : never;
+
+export type TablesInsert<
+  DefaultSchemaTableNameOrOptions extends
+    keyof DefaultSchema["Tables"] | { schema: keyof DatabaseWithoutInternals },
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals;
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    : never) = never,
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals;
+}
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+      Insert: infer I;
+    }
+    ? I
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+    ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+        Insert: infer I;
+      }
+      ? I
+      : never
+    : never;
+
+export type TablesUpdate<
+  DefaultSchemaTableNameOrOptions extends
+    keyof DefaultSchema["Tables"] | { schema: keyof DatabaseWithoutInternals },
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals;
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    : never) = never,
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals;
+}
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+      Update: infer U;
+    }
+    ? U
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+    ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+        Update: infer U;
+      }
+      ? U
+      : never
+    : never;
+
+export type Enums<
+  DefaultSchemaEnumNameOrOptions extends
+    keyof DefaultSchema["Enums"] | { schema: keyof DatabaseWithoutInternals },
+  EnumName extends (DefaultSchemaEnumNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals;
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"]
+    : never) = never,
+> = DefaultSchemaEnumNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals;
+}
+  ? DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"][EnumName]
+  : DefaultSchemaEnumNameOrOptions extends keyof DefaultSchema["Enums"]
+    ? DefaultSchema["Enums"][DefaultSchemaEnumNameOrOptions]
+    : never;
+
+export type CompositeTypes<
+  PublicCompositeTypeNameOrOptions extends
+    | keyof DefaultSchema["CompositeTypes"]
+    | { schema: keyof DatabaseWithoutInternals },
+  CompositeTypeName extends (PublicCompositeTypeNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals;
+  }
+    ? keyof DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"]
+    : never) = never,
+> = PublicCompositeTypeNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals;
+}
+  ? DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"][CompositeTypeName]
+  : PublicCompositeTypeNameOrOptions extends keyof DefaultSchema["CompositeTypes"]
+    ? DefaultSchema["CompositeTypes"][PublicCompositeTypeNameOrOptions]
+    : never;
+
+export const Constants = {
+  graphql_public: {
+    Enums: {},
+  },
+  public: {
+    Enums: {
+      date_mode: ["fixed", "range"],
+      fulfillment: ["pickup", "delivery"],
+      order_source: ["link", "manual"],
+      order_status: [
+        "baru",
+        "dikonfirmasi",
+        "diproses",
+        "siap",
+        "dikirim",
+        "selesai",
+        "batal",
+      ],
+      payment_method: ["transfer", "qris", "cod", "tunai"],
+      payment_status: ["belum_bayar", "dp", "lunas"],
+      po_status: ["draft", "open", "closed"],
+    },
+  },
+} as const;
