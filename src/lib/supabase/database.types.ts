@@ -111,7 +111,7 @@ export type Database = {
           access_token?: string;
           address?: string | null;
           address_note?: string | null;
-          code: string;
+          code?: string;
           created_at?: string;
           customer_name: string;
           customer_wa: string;

@@ -108,7 +108,7 @@ create table public.orders (
   id uuid primary key default gen_random_uuid(),
   store_id uuid not null references public.stores (id) on delete cascade,
   pre_order_id uuid not null references public.pre_orders (id) on delete restrict,
-  code text not null,
+  code text not null default '', -- diisi trigger assign_order_code
   access_token text not null default replace(gen_random_uuid()::text, '-', ''),
   customer_name text not null check (char_length(customer_name) between 1 and 80),
   customer_wa text not null check (customer_wa ~ '^62[0-9]{8,13}$'),
@@ -157,7 +157,7 @@ declare
   alphabet constant text := '23456789ABCDEFGHJKMNPQRSTUVWXYZ';
   candidate text;
 begin
-  if new.code is not null then
+  if new.code <> '' then
     return new;
   end if;
   loop
