@@ -63,7 +63,7 @@ export function Menu({
       </ul>
 
       {(count > 0 || !open) && (
-        <div className="border-line bg-ground sticky bottom-0 z-20 mt-auto border-t px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-[0_-6px_16px_-10px_rgb(0_0_0/0.25)]">
+        <div className="border-line bg-field sticky bottom-0 z-20 mt-auto border-t px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-[0_-6px_16px_-10px_rgb(0_0_0/0.25)] motion-safe:animate-[cart-in_240ms_cubic-bezier(0.16,1,0.3,1)]">
           {open && overLimit && (
             <p className="text-danger mb-2 text-sm font-medium">
               Ada menu yang melebihi sisa kuota. Kurangi jumlahnya atau{" "}
@@ -79,12 +79,12 @@ export function Menu({
                 <span className="text-ink-soft block text-sm">
                   {count} item
                 </span>
-                <span className="block text-xl font-extrabold [font-stretch:87.5%] tabular-nums">
+                <span className="block text-2xl font-extrabold [font-stretch:75%] tabular-nums">
                   {formatRupiah(total)}
                 </span>
               </p>
               {overLimit ? (
-                <span className="bg-field text-ink-soft inline-flex h-12 items-center rounded-md px-6 font-semibold">
+                <span className="border-line bg-ground text-ink-soft inline-flex h-12 items-center rounded-md border-2 px-6 font-semibold">
                   Lanjut
                 </span>
               ) : (
@@ -143,9 +143,6 @@ function MenuRow({
         {item.description && (
           <p className="text-ink-soft mt-0.5 text-sm">{item.description}</p>
         )}
-        <p className="mt-1 text-xl font-extrabold [font-stretch:75%] tabular-nums">
-          {formatRupiah(item.price)}
-        </p>
         {open && item.remaining !== null && (
           <p
             className={`mt-0.5 text-sm ${soldOut || over ? "text-danger font-semibold" : "text-ink-soft"}`}
@@ -158,46 +155,51 @@ function MenuRow({
           </p>
         )}
       </div>
-      {open && (
-        <div className="flex shrink-0 items-start pt-1">
-          {qty === 0 ? (
-            <button
-              type="button"
-              disabled={soldOut}
-              onClick={() => setQty(poId, item.id, 1)}
-              className="border-accent text-accent disabled:border-line disabled:text-ink-soft h-11 rounded-md border-2 px-4 font-bold"
-            >
-              Tambah
-            </button>
-          ) : (
-            <div className="border-accent flex items-center rounded-md border-2">
+      <div className="flex shrink-0 flex-col items-end gap-2">
+        <p className="text-2xl leading-none font-extrabold [font-stretch:75%] tabular-nums">
+          {formatRupiah(item.price)}
+        </p>
+        {open && (
+          <div>
+            {qty === 0 ? (
               <button
                 type="button"
-                aria-label={`Kurangi ${item.name}`}
-                onClick={() => setQty(poId, item.id, qty - 1)}
-                className="text-accent grid size-11 place-items-center"
+                disabled={soldOut}
+                onClick={() => setQty(poId, item.id, 1)}
+                className="border-accent text-accent disabled:border-line disabled:text-ink-soft h-11 rounded-md border-2 px-4 font-bold"
               >
-                <Minus aria-hidden className="size-5" />
+                Tambah
               </button>
-              <output
-                aria-live="polite"
-                className="min-w-7 text-center text-lg font-bold tabular-nums"
-              >
-                {qty}
-              </output>
-              <button
-                type="button"
-                aria-label={`Tambah ${item.name}`}
-                disabled={qty >= max}
-                onClick={() => setQty(poId, item.id, qty + 1)}
-                className="text-accent disabled:text-line grid size-11 place-items-center"
-              >
-                <Plus aria-hidden className="size-5" />
-              </button>
-            </div>
-          )}
-        </div>
-      )}
+            ) : (
+              <div className="border-accent flex items-center rounded-md border-2">
+                <button
+                  type="button"
+                  aria-label={`Kurangi ${item.name}`}
+                  onClick={() => setQty(poId, item.id, qty - 1)}
+                  className="text-accent grid size-11 place-items-center"
+                >
+                  <Minus aria-hidden className="size-5" />
+                </button>
+                <output
+                  aria-live="polite"
+                  className="min-w-7 text-center text-lg font-bold tabular-nums"
+                >
+                  {qty}
+                </output>
+                <button
+                  type="button"
+                  aria-label={`Tambah ${item.name}`}
+                  disabled={qty >= max}
+                  onClick={() => setQty(poId, item.id, qty + 1)}
+                  className="text-accent disabled:text-line grid size-11 place-items-center"
+                >
+                  <Plus aria-hidden className="size-5" />
+                </button>
+              </div>
+            )}
+          </div>
+        )}
+      </div>
     </li>
   );
 }

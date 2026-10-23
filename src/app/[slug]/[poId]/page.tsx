@@ -66,30 +66,37 @@ async function PoContent({
             Pilih tanggal kirim
           </h2>
           {dates.length > 0 ? (
-            <ul className="mt-2 flex snap-x scroll-px-4 [scrollbar-width:none] gap-2 overflow-x-auto px-4 pb-2 md:[scrollbar-width:thin]">
-              {dates.map((d) => {
-                const [weekday, rest] = formatShortDate(d).split(", ");
-                const selected = d === date;
-                return (
-                  <li key={d} className="snap-start">
-                    <Link
-                      href={`${base}?tanggal=${d}`}
-                      replace
-                      scroll={false}
-                      aria-current={selected ? "date" : undefined}
-                      className={`flex h-16 w-16 flex-col items-center justify-center rounded-md leading-tight ${
-                        selected ? "bg-ink text-ground" : "bg-field text-ink"
-                      }`}
-                    >
-                      <span className="text-xs">{weekday}</span>
-                      <span className="font-bold [font-stretch:87.5%]">
-                        {rest}
-                      </span>
-                    </Link>
-                  </li>
-                );
-              })}
-            </ul>
+            <div className="relative">
+              <ul className="mt-2 flex snap-x scroll-px-4 [scrollbar-width:none] gap-2 overflow-x-auto px-4 pb-2 md:[scrollbar-width:thin]">
+                {dates.map((d) => {
+                  const [weekday, rest] = formatShortDate(d).split(", ");
+                  const selected = d === date;
+                  return (
+                    <li key={d} className="snap-start">
+                      <Link
+                        href={`${base}?tanggal=${d}`}
+                        replace
+                        scroll={false}
+                        aria-current={selected ? "date" : undefined}
+                        className={`flex h-16 w-16 flex-col items-center justify-center rounded-md leading-tight ${
+                          selected ? "bg-ink text-ground" : "bg-field text-ink"
+                        }`}
+                      >
+                        <span className="text-xs">{weekday}</span>
+                        <span className="font-bold [font-stretch:87.5%]">
+                          {rest}
+                        </span>
+                      </Link>
+                    </li>
+                  );
+                })}
+                <li aria-hidden className="w-2 shrink-0" />
+              </ul>
+              <div
+                aria-hidden
+                className="from-ground pointer-events-none absolute inset-y-0 right-0 hidden w-12 bg-linear-to-l md:block"
+              />
+            </div>
           ) : (
             <p className="px-4 pt-2">
               Semua tanggal untuk PO ini sudah penuh atau lewat.

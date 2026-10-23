@@ -100,7 +100,7 @@
   --field: oklch(0.95 0.05 95);
   --banner: oklch(0.83 0.16 85);
   --banner-ink: oklch(0.25 0.1 275);
-  --accent: oklch(0.55 0.2 30);
+  --accent: oklch(0.47 0.1 200);
   --accent-ink: oklch(0.99 0.01 95);
 }
 
@@ -126,4 +126,11 @@ body {
 
 a {
   text-underline-offset: 0.2em;
+}
+
+@keyframes cart-in {
+  from {
+    opacity: 0;
+    transform: translateY(100%);
+  }
 }

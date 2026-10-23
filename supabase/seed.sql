@@ -55,7 +55,7 @@ insert into public.pre_orders (
   range_start, range_end, min_lead_days, blocked_dates
 ) values (
   '44444444-0000-0000-0000-000000000002', '22222222-2222-2222-2222-222222222222',
-  'PO Harian', 'Pilih tanggal kirim sendiri.', 'open',
+  'PO Harian', 'Risoles dan bolu, dibuat tiap pagi.', 'open',
   now() + interval '14 days', 'range', current_date + 1, current_date + 14, 1,
   array[current_date + 7]
 );

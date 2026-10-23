@@ -14,7 +14,7 @@ export function StoreShell({
   return (
     <div
       data-theme={themeKey(store.theme_key)}
-      className="bg-ground text-ink flex min-h-dvh flex-col"
+      className="bg-ground text-ink flex min-h-dvh flex-col overflow-x-clip"
     >
       <div className="mx-auto flex w-full max-w-lg flex-1 flex-col">
         <header className="flex items-center gap-3 px-4 py-3">
