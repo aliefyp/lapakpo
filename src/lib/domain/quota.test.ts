@@ -5,9 +5,9 @@ describe("quota", () => {
   it("computes remaining per item, never below zero", () => {
     const remaining = remainingByItem(
       [
-        { id: "a", quota_per_date: 10 },
-        { id: "b", quota_per_date: 3 },
-        { id: "c", quota_per_date: null },
+        { id: "a", quota: 10 },
+        { id: "b", quota: 3 },
+        { id: "c", quota: null },
       ],
       [
         { po_item_id: "a", used: 4 },

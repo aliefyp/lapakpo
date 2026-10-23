@@ -22,14 +22,14 @@ Dipilih user saat brainstorming. Spesifikasi lengkap: `docs/spec.md`, rencana: `
 
 ## Product Purpose
 
-Menggantikan pencatatan PO manual lewat chat. Pemesan memilih PO, tanggal kirim dan menu dari satu link,
+Menggantikan pencatatan PO manual lewat chat. Pemesan memilih PO dan menu dari satu link (setiap PO punya satu tanggal kirim),
 lalu ringkasan pesanan dikirim ke WhatsApp owner. Owner melihat rekap produksi dan daftar antar/ambil
 per tanggal kirim sehingga bisa menyiapkan semuanya.
 Berhasil bila owner berhenti merekap pesanan dari chat secara manual.
 
 ## Positioning
 
-Dibuat khusus untuk alur pre-order rumahan (PO per batch atau per tanggal, kuota, batas tutup),
+Dibuat khusus untuk alur pre-order rumahan (PO per batch dengan satu tanggal kirim, kuota, batas tutup),
 tetap berpusat pada WhatsApp alih-alih menggantikannya, dan gratis sebagai media promosi bitbaki.com.
 
 ## Operating Context

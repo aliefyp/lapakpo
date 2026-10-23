@@ -452,7 +452,7 @@ In the owner's order editor every menu line shows its stepper at once, and it is
 ### Chips (Date picker)
 
 - **Style:** 64px square, 6px radius, weekday in 0.75rem over the day-and-month at 700 and 87.5% width. Unselected: `field` fill, `ink` type.
-- **State:** selected chip inverts to `ink` fill with `ground` type and carries `aria-current="date"`. Only shown for range-mode POs on the storefront; always shown on the dashboard, where today's chip reads "Hari ini" in place of the weekday.
+- **State:** selected chip inverts to `ink` fill with `ground` type and carries `aria-current="date"`. Used on the owner dashboard (the storefront has no date picker since every PO has a single delivery date); today's chip reads "Hari ini" in place of the weekday.
 
 ### Segmented controls
 

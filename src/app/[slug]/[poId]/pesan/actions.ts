@@ -17,7 +17,6 @@ export type CheckoutState =
       error:
         | "po_closed"
         | "po_not_found"
-        | "invalid_date"
         | "invalid_items"
         | "quota_exceeded"
         | "rate_limited"
@@ -86,7 +85,6 @@ export async function placeOrder(
   const idempotencyKey = text(form, "idempotency_key", 36);
   const { data, error } = await createAdminClient().rpc("create_order", {
     p_pre_order_id: context.poId,
-    p_delivery_date: text(form, "date", 10),
     p_customer_name: name,
     p_customer_wa: wa!,
     p_fulfillment: fulfillment as "pickup" | "delivery",
@@ -130,7 +128,6 @@ export async function placeOrder(
     const known = [
       "po_closed",
       "po_not_found",
-      "invalid_date",
       "invalid_items",
       "quota_exceeded",
     ] as const;

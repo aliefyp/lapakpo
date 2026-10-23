@@ -93,26 +93,19 @@ export type EditorMenuItem = {
   remaining: number | null;
 };
 
-/**
- * Menu PO untuk editor owner. Sisa kuota dihitung untuk tanggal kirim tersebut,
- * tanpa menghitung pesanan yang sedang diubah.
- */
+/** Menu PO untuk editor owner, dengan sisa kuota tanpa menghitung pesanan yang sedang diubah. */
 export async function getEditorMenu(
   supabase: Owner["supabase"],
   poId: string,
-  date: string,
   excludeOrderId?: string,
 ): Promise<EditorMenuItem[]> {
   const [{ data: items }, { data: usage }, { data: own }] = await Promise.all([
     supabase
       .from("po_items")
-      .select("id, price, quota_per_date, sort, products(name)")
+      .select("id, price, quota, sort, products(name)")
       .eq("pre_order_id", poId)
       .order("sort"),
-    supabase.rpc("po_item_usage", {
-      p_pre_order_id: poId,
-      p_delivery_date: date,
-    }),
+    supabase.rpc("po_item_usage", { p_pre_order_id: poId }),
     excludeOrderId
       ? supabase
           .from("order_items")
@@ -128,12 +121,9 @@ export async function getEditorMenu(
     name: item.products?.name ?? "",
     price: item.price,
     remaining:
-      item.quota_per_date === null
+      item.quota === null
         ? null
-        : Math.max(
-            item.quota_per_date - Math.max(used.get(item.id) ?? 0, 0),
-            0,
-          ),
+        : Math.max(item.quota - Math.max(used.get(item.id) ?? 0, 0), 0),
   }));
 }
 

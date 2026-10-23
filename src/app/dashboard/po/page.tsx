@@ -41,9 +41,7 @@ async function PoList() {
   if (!store) return <p>Toko belum terhubung.</p>;
   const { data } = await supabase
     .from("pre_orders")
-    .select(
-      "id, title, status, closes_at, date_mode, fixed_date, range_start, range_end, orders(count)",
-    )
+    .select("id, title, status, closes_at, delivery_date, orders(count)")
     .eq("store_id", store.id)
     .order("created_at", { ascending: false });
   const h = await headers();
@@ -80,12 +78,7 @@ async function PoList() {
                   : po.status === "open"
                     ? "Lewat batas"
                     : "Ditutup";
-            const dates =
-              po.date_mode === "fixed" && po.fixed_date
-                ? `Kirim ${formatShortDate(po.fixed_date)}`
-                : po.range_start && po.range_end
-                  ? `Kirim ${formatShortDate(po.range_start)} – ${formatShortDate(po.range_end)}`
-                  : "";
+            const dates = `Kirim ${formatShortDate(po.delivery_date)}`;
             const count = po.orders?.[0]?.count ?? 0;
             return (
               <li key={po.id} className="py-3">

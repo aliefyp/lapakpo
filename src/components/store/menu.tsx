@@ -148,7 +148,7 @@ function MenuRow({
             className={`mt-0.5 text-sm ${soldOut || over ? "text-danger font-semibold" : "text-ink-soft"}`}
           >
             {soldOut
-              ? "Habis untuk tanggal ini"
+              ? "Habis"
               : over
                 ? `Sisa ${item.remaining}, kurangi pesanan`
                 : `Sisa ${item.remaining}`}

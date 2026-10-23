@@ -36,21 +36,17 @@ async function NewOrder({ searchParams }: Pick<Props, "searchParams">) {
 
   const { data: preOrders } = await supabase
     .from("pre_orders")
-    .select("id, title, status, date_mode, fixed_date")
+    .select("id, title, status, delivery_date")
     .eq("store_id", store.id)
     .order("created_at", { ascending: false });
   const pos = preOrders ?? [];
+  // PO dari tautan, atau PO yang dikirim di tanggal dashboard yang sedang dibuka, atau PO yang dibuka.
   const po =
     pos.find((p) => p.id === pick("po")) ??
+    pos.find((p) => p.delivery_date === pick("tanggal")) ??
     pos.find((p) => p.status === "open") ??
     pos[0];
-  const requestedDate = pick("tanggal");
-  const date =
-    requestedDate && /^\d{4}-\d{2}-\d{2}$/.test(requestedDate)
-      ? requestedDate
-      : po?.date_mode === "fixed" && po.fixed_date
-        ? po.fixed_date
-        : addDays(localToday(store.timezone), 1);
+  const date = po?.delivery_date ?? addDays(localToday(store.timezone), 1);
   const back = `/dashboard?tanggal=${date}`;
 
   return (
@@ -73,7 +69,7 @@ async function NewOrder({ searchParams }: Pick<Props, "searchParams">) {
         <OrderEditor
           key={po.id}
           action={createManualOrder}
-          menu={await getEditorMenu(supabase, po.id, date)}
+          menu={await getEditorMenu(supabase, po.id)}
           submitLabel="Simpan pesanan"
           cancelHref={back}
           poPicker={{

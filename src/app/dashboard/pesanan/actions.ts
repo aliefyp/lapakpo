@@ -12,7 +12,7 @@ import {
 } from "@/lib/domain/status";
 
 export type EditorField =
-  "name" | "wa" | "fulfillment" | "address" | "date" | "items" | "po";
+  "name" | "wa" | "fulfillment" | "address" | "items" | "po";
 export type EditorState = {
   fields?: Partial<Record<EditorField, string>>;
   error?: string;
@@ -35,14 +35,12 @@ function parse(form: FormData) {
   const wa = normalizeWa(text(form, "wa", 30));
   const fulfillment = text(form, "fulfillment");
   const address = text(form, "address", 500);
-  const date = text(form, "date", 10);
   if (!name) fields.name = "Isi nama pemesan.";
   if (!wa) fields.wa = "Nomor WhatsApp belum benar. Contoh: 0812 3456 7890.";
   if (fulfillment !== "pickup" && fulfillment !== "delivery")
     fields.fulfillment = "Pilih ambil sendiri atau diantar.";
   if (fulfillment === "delivery" && !address)
     fields.address = "Isi alamat pengantaran.";
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) fields.date = "Pilih tanggal kirim.";
 
   let items: { po_item_id: string; qty: number }[] = [];
   try {
@@ -70,7 +68,6 @@ function parse(form: FormData) {
       fulfillment === "delivery"
         ? text(form, "address_note", 200) || null
         : null,
-    delivery_date: date,
     time_note: text(form, "time_note", 100) || null,
     notes: text(form, "notes", 500) || null,
     internal_note: text(form, "internal_note", 1000) || null,
@@ -103,7 +100,7 @@ export async function updateOrder(
     .update(order)
     .eq("id", orderId)
     .eq("store_id", store.id)
-    .select("id")
+    .select("id, delivery_date")
     .maybeSingle();
   if (error || !updated)
     return { error: "Perubahan belum tersimpan. Coba lagi." };
@@ -118,7 +115,7 @@ export async function updateOrder(
         "Data pemesan tersimpan, tapi isi pesanan belum. Coba simpan lagi.",
     };
 
-  redirect(`/dashboard?tanggal=${order.delivery_date}`);
+  redirect(`/dashboard?tanggal=${updated.delivery_date}`);
 }
 
 export async function createManualOrder(
@@ -131,7 +128,7 @@ export async function createManualOrder(
   const poId = text(form, "po", 36);
   const { data: po } = await supabase
     .from("pre_orders")
-    .select("id")
+    .select("id, delivery_date")
     .eq(
       "id",
       /^[0-9a-f-]{36}$/i.test(poId)
@@ -144,10 +141,11 @@ export async function createManualOrder(
   if (Object.keys(fields!).length > 0) return { fields };
 
   const { error } = await supabase.rpc("create_manual_order", {
+    // Tanggal kirim diisi database dari PO.
     p_order: { ...order, store_id: store.id, pre_order_id: po!.id },
     p_items: items,
   });
   if (error) return { error: "Pesanan belum tersimpan. Coba lagi." };
 
-  redirect(`/dashboard?tanggal=${order.delivery_date}`);
+  redirect(`/dashboard?tanggal=${po!.delivery_date}`);
 }

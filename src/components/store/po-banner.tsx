@@ -10,12 +10,7 @@ import { askOwnerMessage, waLink } from "@/lib/domain/whatsapp";
 import type { PreOrder, Store } from "@/lib/storefront";
 
 function deliveryLabel(po: PreOrder) {
-  if (po.date_mode === "fixed" && po.fixed_date)
-    return `Kirim ${formatShortDate(po.fixed_date)}`;
-  if (po.range_start && po.range_end) {
-    return `Kirim ${formatShortDate(po.range_start)} – ${formatShortDate(po.range_end)}`;
-  }
-  return null;
+  return `Kirim ${formatShortDate(po.delivery_date)}`;
 }
 
 /**

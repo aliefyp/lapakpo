@@ -19,7 +19,7 @@ const isDate = (v: string) => /^\d{4}-\d{2}-\d{2}$/.test(v);
 type ItemInput = {
   product_id: string;
   price: number;
-  quota_per_date: number | null;
+  quota: number | null;
   sort: number;
 };
 
@@ -33,11 +33,7 @@ export async function savePo(
 
   const fields: PoState["fields"] = {};
   const title = text(form, "title", 80);
-  const mode: "fixed" | "range" =
-    text(form, "date_mode") === "range" ? "range" : "fixed";
-  const fixedDate = text(form, "fixed_date", 10);
-  const rangeStart = text(form, "range_start", 10);
-  const rangeEnd = text(form, "range_end", 10);
+  const deliveryDate = text(form, "delivery_date", 10);
   const closesAt = localDateTimeToUtc(
     text(form, "closes_at", 16),
     store.timezone,
@@ -50,18 +46,7 @@ export async function savePo(
     ) ?? "draft";
 
   if (!title) fields.title = "Isi nama PO.";
-  if (mode === "fixed" && !isDate(fixedDate))
-    fields.dates = "Pilih tanggal kirim.";
-  if (mode === "range" && (!isDate(rangeStart) || !isDate(rangeEnd)))
-    fields.dates = "Isi tanggal mulai dan selesai.";
-  if (
-    mode === "range" &&
-    isDate(rangeStart) &&
-    isDate(rangeEnd) &&
-    rangeEnd < rangeStart
-  ) {
-    fields.dates = "Tanggal selesai tidak boleh sebelum tanggal mulai.";
-  }
+  if (!isDate(deliveryDate)) fields.dates = "Pilih tanggal kirim.";
   if (!closesAt) fields.closes_at = "Isi batas tutup pesanan.";
   if (!allowPickup && !allowDelivery)
     fields.fulfillment = "Pilih minimal satu: ambil sendiri atau diantar.";
@@ -72,9 +57,7 @@ export async function savePo(
       (i, index) => ({
         product_id: String(i.product_id),
         price: Math.max(0, Math.floor(Number(i.price) || 0)),
-        quota_per_date: i.quota_per_date
-          ? Math.max(1, Math.floor(Number(i.quota_per_date)))
-          : null,
+        quota: i.quota ? Math.max(1, Math.floor(Number(i.quota))) : null,
         sort: index,
       }),
     );
@@ -83,24 +66,12 @@ export async function savePo(
     fields.items = "Pilih minimal satu menu sebelum PO dibuka.";
   if (Object.keys(fields).length > 0) return { fields };
 
-  const blocked = text(form, "blocked_dates", 2000)
-    .split(",")
-    .map((d) => d.trim())
-    .filter(isDate);
   const record = {
     title,
     description: text(form, "description", 500) || null,
     status,
     closes_at: closesAt!,
-    date_mode: mode,
-    fixed_date: mode === "fixed" ? fixedDate : null,
-    range_start: mode === "range" ? rangeStart : null,
-    range_end: mode === "range" ? rangeEnd : null,
-    min_lead_days: Math.min(
-      60,
-      Math.max(0, Number(text(form, "min_lead_days", 3)) || 0),
-    ),
-    blocked_dates: mode === "range" ? blocked : [],
+    delivery_date: deliveryDate,
     allow_pickup: allowPickup,
     allow_delivery: allowDelivery,
     pickup_address: text(form, "pickup_address", 300) || null,

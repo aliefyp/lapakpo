@@ -186,7 +186,7 @@ export type Database = {
           pre_order_id: string;
           price: number;
           product_id: string;
-          quota_per_date: number | null;
+          quota: number | null;
           sort: number;
         };
         ComputedFields: never;
@@ -195,7 +195,7 @@ export type Database = {
           pre_order_id: string;
           price: number;
           product_id: string;
-          quota_per_date?: number | null;
+          quota?: number | null;
           sort?: number;
         };
         Update: {
@@ -203,7 +203,7 @@ export type Database = {
           pre_order_id?: string;
           price?: number;
           product_id?: string;
-          quota_per_date?: number | null;
+          quota?: number | null;
           sort?: number;
         };
         Relationships: [
@@ -227,19 +227,14 @@ export type Database = {
         Row: {
           allow_delivery: boolean;
           allow_pickup: boolean;
-          blocked_dates: string[];
           closes_at: string;
           created_at: string;
-          date_mode: Database["public"]["Enums"]["date_mode"];
+          delivery_date: string;
           description: string | null;
-          fixed_date: string | null;
           id: string;
-          min_lead_days: number;
           pickup_address: string | null;
           pickup_maps_url: string | null;
           pickup_time_note: string | null;
-          range_end: string | null;
-          range_start: string | null;
           status: Database["public"]["Enums"]["po_status"];
           store_id: string;
           title: string;
@@ -249,19 +244,14 @@ export type Database = {
         Insert: {
           allow_delivery?: boolean;
           allow_pickup?: boolean;
-          blocked_dates?: string[];
           closes_at: string;
           created_at?: string;
-          date_mode: Database["public"]["Enums"]["date_mode"];
+          delivery_date: string;
           description?: string | null;
-          fixed_date?: string | null;
           id?: string;
-          min_lead_days?: number;
           pickup_address?: string | null;
           pickup_maps_url?: string | null;
           pickup_time_note?: string | null;
-          range_end?: string | null;
-          range_start?: string | null;
           status?: Database["public"]["Enums"]["po_status"];
           store_id: string;
           title: string;
@@ -270,19 +260,14 @@ export type Database = {
         Update: {
           allow_delivery?: boolean;
           allow_pickup?: boolean;
-          blocked_dates?: string[];
           closes_at?: string;
           created_at?: string;
-          date_mode?: Database["public"]["Enums"]["date_mode"];
+          delivery_date?: string;
           description?: string | null;
-          fixed_date?: string | null;
           id?: string;
-          min_lead_days?: number;
           pickup_address?: string | null;
           pickup_maps_url?: string | null;
           pickup_time_note?: string | null;
-          range_end?: string | null;
-          range_start?: string | null;
           status?: Database["public"]["Enums"]["po_status"];
           store_id?: string;
           title?: string;
@@ -410,7 +395,6 @@ export type Database = {
           p_address_note: string;
           p_customer_name: string;
           p_customer_wa: string;
-          p_delivery_date: string;
           p_fulfillment: Database["public"]["Enums"]["fulfillment"];
           p_idempotency_key: string;
           p_items: Json;
@@ -423,7 +407,7 @@ export type Database = {
       owns_store: { Args: { p_store_id: string }; Returns: boolean };
       owns_store_folder: { Args: { p_name: string }; Returns: boolean };
       po_item_usage: {
-        Args: { p_delivery_date: string; p_pre_order_id: string };
+        Args: { p_pre_order_id: string };
         Returns: {
           po_item_id: string;
           used: number;
@@ -439,7 +423,6 @@ export type Database = {
       };
     };
     Enums: {
-      date_mode: "fixed" | "range";
       fulfillment: "pickup" | "delivery";
       order_source: "link" | "manual";
       order_status:
@@ -583,7 +566,6 @@ export const Constants = {
   },
   public: {
     Enums: {
-      date_mode: ["fixed", "range"],
       fulfillment: ["pickup", "delivery"],
       order_source: ["link", "manual"],
       order_status: [

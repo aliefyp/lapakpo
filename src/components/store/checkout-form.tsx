@@ -22,7 +22,8 @@ type Props = {
   slug: string;
   poId: string;
   poTitle: string;
-  date: string | null;
+  open: boolean;
+  date: string;
   items: MenuItem[];
   store: { name: string; wa_number: string };
   allowPickup: boolean;
@@ -59,6 +60,7 @@ export function CheckoutForm(props: Props) {
     slug,
     poId,
     poTitle,
+    open,
     date,
     items,
     store,
@@ -111,11 +113,11 @@ export function CheckoutForm(props: Props) {
       }),
     );
 
-  if (!date) {
+  if (!open) {
     return (
       <Notice
-        title="Tanggal kirim ini sudah tidak tersedia"
-        body="PO mungkin sudah tutup atau tanggalnya sudah penuh. Pilih tanggal lain, atau tanya owner apakah masih bisa."
+        title="PO ini sudah ditutup"
+        body="Pesanan baru tidak bisa dikirim lewat link ini lagi. Owner mungkin masih bisa menerima, coba tanyakan langsung."
         actions={
           <>
             <Link href={backHref} className={secondaryButton}>
@@ -153,7 +155,6 @@ export function CheckoutForm(props: Props) {
     idempotencyKey.current ??= crypto.randomUUID();
     form.set("idempotency_key", idempotencyKey.current);
     form.set("items", JSON.stringify(cart));
-    form.set("date", date);
     try {
       const remember: SavedCustomer = {
         name: String(form.get("name") ?? ""),
@@ -451,19 +452,6 @@ function RejectedNotice({
               </button>
               {ask(askOwnerQuota)}
             </>
-          }
-        />
-      );
-    case "invalid_date":
-      return (
-        <Notice
-          tone="danger"
-          title="Tanggal kirim ini sudah tidak tersedia"
-          body="Pilih tanggal lain di halaman menu."
-          actions={
-            <Link href={backHref} className={secondaryButton}>
-              Pilih tanggal lain
-            </Link>
           }
         />
       );

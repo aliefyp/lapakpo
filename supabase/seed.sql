@@ -38,32 +38,29 @@ insert into public.products (id, store_id, name, description, base_price, sort) 
   ('33333333-0000-0000-0000-000000000004', '22222222-2222-2222-2222-222222222222',
    'Bolu Pandan', 'Diameter 22 cm.', 70000, 4);
 
--- PO tanggal tetap: kirim 5 hari lagi, tutup 3 hari lagi.
-insert into public.pre_orders (id, store_id, title, description, status, closes_at, date_mode, fixed_date)
+-- PO 1: kirim 5 hari lagi, tutup 3 hari lagi.
+insert into public.pre_orders (id, store_id, title, description, status, closes_at, delivery_date)
 values (
   '44444444-0000-0000-0000-000000000001', '22222222-2222-2222-2222-222222222222',
   'PO Brownies & Nastar', 'Produksi sekali, kirim serentak.', 'open',
-  now() + interval '3 days', 'fixed', current_date + 5
+  now() + interval '3 days', current_date + 5
 );
-insert into public.po_items (pre_order_id, product_id, price, quota_per_date, sort) values
+insert into public.po_items (pre_order_id, product_id, price, quota, sort) values
   ('44444444-0000-0000-0000-000000000001', '33333333-0000-0000-0000-000000000001', 85000, 30, 1),
   ('44444444-0000-0000-0000-000000000001', '33333333-0000-0000-0000-000000000002', 115000, 20, 2);
 
--- PO rentang tanggal: pemesan memilih tanggal, minimal H-1, 14 hari ke depan.
-insert into public.pre_orders (
-  id, store_id, title, description, status, closes_at, date_mode,
-  range_start, range_end, min_lead_days, blocked_dates
-) values (
+-- PO 2: kirim lusa, tutup besok. Pesanan demo di bawah memakai PO ini.
+insert into public.pre_orders (id, store_id, title, description, status, closes_at, delivery_date)
+values (
   '44444444-0000-0000-0000-000000000002', '22222222-2222-2222-2222-222222222222',
-  'PO Harian', 'Risoles dan bolu, dibuat tiap pagi.', 'open',
-  now() + interval '14 days', 'range', current_date + 1, current_date + 14, 1,
-  array[current_date + 7]
+  'PO Risoles & Bolu', 'Risoles dan bolu, dibuat pagi hari kirim.', 'open',
+  now() + interval '1 day', current_date + 2
 );
-insert into public.po_items (pre_order_id, product_id, price, quota_per_date, sort) values
+insert into public.po_items (pre_order_id, product_id, price, quota, sort) values
   ('44444444-0000-0000-0000-000000000002', '33333333-0000-0000-0000-000000000003', 45000, 15, 1),
   ('44444444-0000-0000-0000-000000000002', '33333333-0000-0000-0000-000000000004', 70000, null, 2);
 
--- Pesanan DEMO (PO Harian, H+2) untuk mencoba dashboard owner.
+-- Pesanan DEMO (PO Risoles & Bolu, H+2) untuk mencoba dashboard owner.
 with risoles as (
   select id from public.po_items
    where pre_order_id = '44444444-0000-0000-0000-000000000002'

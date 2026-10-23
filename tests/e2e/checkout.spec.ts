@@ -13,6 +13,10 @@ const admin = createClient(
 );
 
 test.describe.configure({ mode: "serial" });
+// Pesanan tes masuk ke PO demo; hapus supaya tes dashboard tetap melihat data demo saja.
+test.afterAll(async () => {
+  await admin.from("orders").delete().like("customer_name", "% Tes");
+});
 
 async function addRisoles(page: Page, times: number) {
   await page.goto(`/dapur-demo/${RANGE_PO}`);
@@ -84,7 +88,7 @@ test("quota shortfall offers to adjust the cart", async ({ page }) => {
     .from("po_items")
     .select("id")
     .eq("pre_order_id", FIXED_PO)
-    .eq("quota_per_date", 30)
+    .eq("quota", 30)
     .single();
   await page.goto(`/dapur-demo/${FIXED_PO}`);
   await page.evaluate(

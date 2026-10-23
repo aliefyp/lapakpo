@@ -32,7 +32,7 @@ async function EditPo({ params }: Pick<Props, "params">) {
   const [{ data: po }, { data: products }] = await Promise.all([
     supabase
       .from("pre_orders")
-      .select("*, po_items(product_id, price, quota_per_date, sort)")
+      .select("*, po_items(product_id, price, quota, sort)")
       .eq("id", id)
       .eq("store_id", store.id)
       .maybeSingle(),

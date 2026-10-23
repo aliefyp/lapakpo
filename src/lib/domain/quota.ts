@@ -1,7 +1,7 @@
-export type QuotaItem = { id: string; quota_per_date: number | null };
+export type QuotaItem = { id: string; quota: number | null };
 export type Usage = { po_item_id: string; used: number };
 
-/** Sisa kuota per menu untuk satu tanggal; null berarti tanpa batas. */
+/** Sisa kuota per menu dalam satu PO; null berarti tanpa batas. */
 export function remainingByItem(
   items: QuotaItem[],
   usage: Usage[],
@@ -10,9 +10,9 @@ export function remainingByItem(
   return new Map(
     items.map((item) => [
       item.id,
-      item.quota_per_date === null
+      item.quota === null
         ? null
-        : Math.max(item.quota_per_date - (used.get(item.id) ?? 0), 0),
+        : Math.max(item.quota - (used.get(item.id) ?? 0), 0),
     ]),
   );
 }

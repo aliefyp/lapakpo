@@ -78,38 +78,27 @@ export async function getPreOrder(
   );
 }
 
-/** Menu PO beserta sisa kuota untuk satu tanggal kirim (null: tanggal belum dipilih). */
-export async function getMenu(
-  poId: string,
-  deliveryDate: string | null,
-): Promise<MenuItem[]> {
+/** Menu PO beserta sisa kuotanya. */
+export async function getMenu(poId: string): Promise<MenuItem[]> {
   const db = createPublicClient();
-  const [itemsResult, usage] = await Promise.all([
+  const [itemsResult, usageResult] = await Promise.all([
     db
       .from("po_items")
-      .select(
-        "id, price, quota_per_date, sort, products(name, description, photo_path)",
-      )
+      .select("id, price, quota, sort, products(name, description, photo_path)")
       .eq("pre_order_id", poId)
       .order("sort"),
-    deliveryDate
-      ? db
-          .rpc("po_item_usage", {
-            p_pre_order_id: poId,
-            p_delivery_date: deliveryDate,
-          })
-          .then((r) => unwrap(r, "sisa kuota") ?? [])
-      : Promise.resolve([]),
+    db.rpc("po_item_usage", { p_pre_order_id: poId }),
   ]);
   const rows = unwrap(itemsResult, "menu PO") ?? [];
-  const remaining = remainingByItem(rows, usage);
+  const remaining = remainingByItem(
+    rows,
+    unwrap(usageResult, "sisa kuota") ?? [],
+  );
   return rows.map((row) => ({
     id: row.id,
     price: row.price,
-    quota: row.quota_per_date,
-    remaining: deliveryDate
-      ? (remaining.get(row.id) ?? null)
-      : row.quota_per_date,
+    quota: row.quota,
+    remaining: remaining.get(row.id) ?? null,
     name: row.products?.name ?? "",
     description: row.products?.description ?? null,
     photoUrl: storagePublicUrl(row.products?.photo_path ?? null),

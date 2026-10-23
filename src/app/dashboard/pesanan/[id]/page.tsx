@@ -37,12 +37,7 @@ async function EditOrder({
   if (!store) notFound();
   const order = await getOrderForEdit(supabase, store.id, id);
   if (!order) notFound();
-  const menu = await getEditorMenu(
-    supabase,
-    order.pre_order_id,
-    order.delivery_date,
-    order.id,
-  );
+  const menu = await getEditorMenu(supabase, order.pre_order_id, order.id);
   const back = `/dashboard?tanggal=${order.delivery_date}`;
 
   return (

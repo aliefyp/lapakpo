@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { startTransition, useActionState, useState } from "react";
 import { Minus, Plus } from "lucide-react";
 import type { EditorState } from "@/app/dashboard/pesanan/actions";
-import { formatRupiah } from "@/lib/domain/format";
+import { formatDate, formatRupiah } from "@/lib/domain/format";
 import { orderTotals } from "@/lib/domain/pricing";
 import {
   ORDER_STATUS_LABEL,
@@ -210,15 +210,14 @@ export function OrderEditor({
             className={inputClass}
           />
         </Field>
-        <Field label="Tanggal kirim" htmlFor="date" error={err.date}>
-          <input
-            id="date"
-            name="date"
-            type="date"
-            defaultValue={initial.delivery_date}
-            className={inputClass}
-          />
-        </Field>
+        <p className="bg-field rounded-md px-3 py-2 text-sm">
+          Tanggal kirim{" "}
+          <span className="font-semibold">
+            {formatDate(initial.delivery_date)}
+          </span>
+          , mengikuti PO. Ubah tanggal di halaman PO bila semua pesanan pindah
+          hari.
+        </p>
         <fieldset>
           <legend className="mb-2 font-semibold">Cara terima</legend>
           <div className="grid grid-cols-2 gap-2">

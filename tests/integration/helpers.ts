@@ -98,8 +98,7 @@ export async function createPo(
       title: "PO Tes",
       status: "open",
       closes_at: new Date(Date.now() + 86_400_000).toISOString(),
-      date_mode: "fixed",
-      fixed_date: isoDate(3),
+      delivery_date: isoDate(3),
       ...overrides,
     })
     .select()
@@ -112,13 +111,13 @@ export async function createPo(
         pre_order_id: po.id,
         product_id: store.brownies,
         price: 80000,
-        quota_per_date: browniesQuota,
+        quota: browniesQuota,
       },
       {
         pre_order_id: po.id,
         product_id: store.nastar,
         price: 100000,
-        quota_per_date: null,
+        quota: null,
       },
     ])
     .select();
@@ -134,7 +133,6 @@ export function orderArgs(
   overrides: Partial<OrderArgs> & Pick<OrderArgs, "p_pre_order_id" | "p_items">,
 ): OrderArgs {
   return {
-    p_delivery_date: isoDate(3),
     p_customer_name: "Pemesan Tes",
     p_customer_wa: "6281111111111",
     p_fulfillment: "pickup",

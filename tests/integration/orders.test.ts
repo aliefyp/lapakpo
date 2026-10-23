@@ -90,47 +90,39 @@ describe("create_order", () => {
     expect(result).toEqual({ ok: false, error: "po_not_found" });
   });
 
-  it("validates dates for fixed and range POs", async () => {
+  it("takes the delivery date from the PO and moves orders with it", async () => {
     const db = admin();
-    const fixed = await createPo(db);
-    const range = await createPo(db, {
-      date_mode: "range",
-      fixed_date: null,
-      range_start: isoDate(0),
-      range_end: isoDate(10),
-      min_lead_days: 2,
-      blocked_dates: [isoDate(5)],
-    });
+    const { po, nastar } = await createPo(db);
+    const created = await createOrder(
+      db,
+      orderArgs({
+        p_pre_order_id: po.id,
+        p_items: [{ po_item_id: nastar.id, qty: 1 }],
+      }),
+    );
+    if (!created.ok) throw new Error("order not created");
+    const read = async () =>
+      (
+        await db
+          .from("orders")
+          .select("delivery_date")
+          .eq("id", created.order_id)
+          .single()
+      ).data?.delivery_date;
+    expect(await read()).toBe(isoDate(3));
 
-    const attempt = (po: typeof fixed, date: string) =>
-      createOrder(
-        db,
-        orderArgs({
-          p_pre_order_id: po.po.id,
-          p_delivery_date: date,
-          p_items: [{ po_item_id: po.nastar.id, qty: 1 }],
-        }),
-      );
+    // Tanggal dari aplikasi diabaikan; selalu mengikuti PO.
+    await db
+      .from("orders")
+      .update({ delivery_date: isoDate(9) })
+      .eq("id", created.order_id);
+    expect(await read()).toBe(isoDate(3));
 
-    expect(await attempt(fixed, isoDate(4))).toEqual({
-      ok: false,
-      error: "invalid_date",
-    });
-    expect((await attempt(fixed, isoDate(3))).ok).toBe(true);
-
-    expect(await attempt(range, isoDate(1))).toEqual({
-      ok: false,
-      error: "invalid_date",
-    }); // < H-2
-    expect(await attempt(range, isoDate(5))).toEqual({
-      ok: false,
-      error: "invalid_date",
-    }); // ditutup
-    expect(await attempt(range, isoDate(11))).toEqual({
-      ok: false,
-      error: "invalid_date",
-    }); // di luar rentang
-    expect((await attempt(range, isoDate(2))).ok).toBe(true);
+    await db
+      .from("pre_orders")
+      .update({ delivery_date: isoDate(6) })
+      .eq("id", po.id);
+    expect(await read()).toBe(isoDate(6));
   });
 
   it("checks fulfillment options and delivery address", async () => {

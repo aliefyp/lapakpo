@@ -67,7 +67,7 @@ test("owner creates a PO, opens it and customers can see it", async ({
   await page.goto("/dashboard/po/baru");
   await page.getByLabel("Nama PO").fill("PO Tes Kue Kering");
   await page.getByRole("checkbox", { name: "Kastengel Tes" }).check();
-  await page.getByLabel("Kuota / tanggal").fill("20");
+  await page.getByLabel("Kuota", { exact: true }).fill("20");
   await page.getByRole("radio", { name: /^Dibuka/ }).check();
   await page.getByRole("button", { name: "Simpan PO" }).click();
 

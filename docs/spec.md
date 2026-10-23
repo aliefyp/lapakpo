@@ -35,7 +35,7 @@ pesanan per PO dan per tanggal kirim (rekap produksi, daftar antar/ambil) dari H
 
 1. **Halaman toko** `/{slug}`: logo + tema toko, daftar PO yang sedang dibuka (langsung ke menu bila hanya satu).
    PO tutup / menu habis ditampilkan dengan tombol **"Tanya owner via WhatsApp"**.
-2. **Menu PO**: pilih tanggal kirim (bila PO bertipe rentang), menu + sisa kuota, bar keranjang menempel di bawah.
+2. **Menu PO**: tanggal kirim PO, menu + sisa kuota, bar keranjang menempel di bawah.
 3. **Checkout**: nama, nomor WA, ambil sendiri / diantar.
    - Ambil: tampil alamat pengambilan, link Google Maps, jam ambil.
    - Antar: isi alamat + patokan; ongkir "menyusul, dikonfirmasi owner".
@@ -80,8 +80,8 @@ Tanpa UI. Toko & akun owner dibuat via dashboard Supabase / script seed.
 | ------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `stores`      | slug, name, logo_url, theme_key, wa_number, pickup_address, pickup_maps_url, timezone, owner_id                                                                                                                                                                                                                                                |
 | `products`    | store_id, name, description, photo_url, base_price, is_active                                                                                                                                                                                                                                                                                  |
-| `pre_orders`  | store_id, title, description, status (draft/open/closed), closes_at, date_mode (fixed/range), fixed_date, range_start, range_end, min_lead_days, blocked_dates[], allow_pickup, allow_delivery, pickup_address, pickup_time_note                                                                                                               |
-| `po_items`    | pre_order_id, product_id, price, quota_per_date (nullable), sort                                                                                                                                                                                                                                                                               |
+| `pre_orders`  | store_id, title, description, status (draft/open/closed), closes_at, delivery_date, allow_pickup, allow_delivery, pickup_address, pickup_maps_url, pickup_time_note                                                                                                                                                                            |
+| `po_items`    | pre_order_id, product_id, price, quota (nullable, per PO), sort                                                                                                                                                                                                                                                                                |
 | `orders`      | store_id, pre_order_id, code (mis. `BB-7K3P`), access_token, customer_name, customer_wa, fulfillment (pickup/delivery), address, address_note, delivery_date, time_note, notes, subtotal, shipping_fee, discount, total, status, payment_status, paid_amount, payment_method, source (link/manual), internal_note, idempotency_key, timestamps |
 | `order_items` | order_id, po_item_id, product_name (snapshot), price (snapshot), qty                                                                                                                                                                                                                                                                           |
 
@@ -123,9 +123,15 @@ Coklat Bakery, Minimal Hitam-Putih, Ceria. Dashboard owner satu gaya.
 
 ## 8. Pengujian
 
-- **Unit:** logika jadwal (tanggal, H-n, tanggal ditutup, batas tutup per zona waktu), sisa kuota,
+- **Unit:** logika jadwal (PO dibuka, batas tutup per zona waktu), sisa kuota,
   total (subtotal + ongkir − diskon, DP/sisa), normalisasi nomor WA, penyusun pesan WA.
 - **Integrasi:** pembuatan pesanan ke Supabase lokal, termasuk dua pesanan bersamaan berebut kuota terakhir.
 - **E2E (Playwright, viewport HP):** alur pemesan (PO → menu → checkout → link WA);
   alur owner (buat PO, ubah status, pesanan manual, perpanjang PO).
 - **Pilot:** satu UMKM menjalankan satu siklus PO penuh sebelum UMKM berikutnya.
+
+## Perubahan setelah MVP
+
+- **PO satu tanggal kirim** (migrasi `20261024000000_po_single_delivery_date.sql`): setiap PO punya satu
+  `delivery_date`; semua pesanannya dikirim di tanggal itu dan ikut pindah bila tanggal PO diubah. Mode
+  "pemesan memilih tanggal" (rentang, H-n, tanggal libur) dihapus. Kuota kini per PO (`po_items.quota`).

@@ -18,17 +18,15 @@ describe("save_po_items", () => {
 
     const { error } = await owner.rpc("save_po_items", {
       p_pre_order_id: po.id,
-      p_items: [
-        { product_id: store.nastar, price: 110000, quota_per_date: 0, sort: 1 },
-      ],
+      p_items: [{ product_id: store.nastar, price: 110000, quota: 0, sort: 1 }],
     });
     expect(error).toBeNull();
     const { data } = await owner
       .from("po_items")
-      .select("product_id, price, quota_per_date")
+      .select("product_id, price, quota")
       .eq("pre_order_id", po.id);
     expect(data).toEqual([
-      { product_id: store.nastar, price: 110000, quota_per_date: null },
+      { product_id: store.nastar, price: 110000, quota: null },
     ]);
     expect(brownies.id).toBeTruthy();
   });
@@ -49,9 +47,7 @@ describe("save_po_items", () => {
     const owner = await signIn(DEMO_OWNER.email, DEMO_OWNER.password);
     const { error } = await owner.rpc("save_po_items", {
       p_pre_order_id: po.id,
-      p_items: [
-        { product_id: store.nastar, price: 100000, quota_per_date: 0, sort: 1 },
-      ],
+      p_items: [{ product_id: store.nastar, price: 100000, quota: 0, sort: 1 }],
     });
     expect(error?.message).toContain("Brownies Panggang");
     const { count } = await db
