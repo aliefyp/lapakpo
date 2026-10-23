@@ -78,3 +78,34 @@ export function orderableDates(
   }
   return dates;
 }
+
+const UTC_OFFSET_HOURS: Record<StoreTimezone, number> = {
+  "Asia/Jakarta": 7,
+  "Asia/Makassar": 8,
+  "Asia/Jayapura": 9,
+};
+
+function offsetOf(timezone: string) {
+  return UTC_OFFSET_HOURS[timezone as StoreTimezone] ?? 7;
+}
+
+/** Nilai input datetime-local ("2026-10-29T20:00") di zona toko → ISO UTC. Indonesia tanpa DST. */
+export function localDateTimeToUtc(
+  local: string,
+  timezone: string,
+): string | null {
+  const match = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})$/.exec(local);
+  if (!match) return null;
+  const [, y, mo, d, h, mi] = match.map(Number);
+  return new Date(
+    Date.UTC(y, mo - 1, d, h - offsetOf(timezone), mi),
+  ).toISOString();
+}
+
+/** ISO UTC → nilai input datetime-local di zona toko. */
+export function utcToLocalDateTime(iso: string, timezone: string): string {
+  const shifted = new Date(
+    new Date(iso).getTime() + offsetOf(timezone) * 3600_000,
+  );
+  return shifted.toISOString().slice(0, 16);
+}

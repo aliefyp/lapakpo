@@ -1,0 +1,44 @@
+import { Suspense } from "react";
+import type { Metadata } from "next";
+import { OwnerPage } from "@/components/owner/owner-page";
+import { PoForm } from "@/components/owner/po-form";
+import { TIMEZONE_LABEL, type StoreTimezone } from "@/lib/domain/schedule";
+import { requireOwner } from "@/lib/owner";
+import { poFormInitial } from "@/lib/po-form-data";
+import { savePo } from "../actions";
+
+export const metadata: Metadata = {
+  title: "Buat PO · Larisin",
+  robots: { index: false },
+};
+
+export default function NewPoPage() {
+  return (
+    <OwnerPage title="Buat PO" back="/dashboard/po">
+      <Suspense fallback={<p className="text-ink-soft">Memuat…</p>}>
+        <NewPo />
+      </Suspense>
+    </OwnerPage>
+  );
+}
+
+async function NewPo() {
+  const { supabase, store } = await requireOwner();
+  if (!store) return <p>Toko belum terhubung.</p>;
+  const { data: products } = await supabase
+    .from("products")
+    .select("id, name, base_price, is_active")
+    .eq("store_id", store.id)
+    .order("sort")
+    .order("name");
+  return (
+    <PoForm
+      action={savePo.bind(null, null)}
+      initial={poFormInitial(store)}
+      products={products ?? []}
+      timezoneLabel={TIMEZONE_LABEL[store.timezone as StoreTimezone] ?? "WIB"}
+      storePickupAddress={store.pickup_address}
+      submitLabel="Simpan PO"
+    />
+  );
+}

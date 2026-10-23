@@ -3,8 +3,10 @@ import {
   addDays,
   isDateOrderable,
   isPoOpen,
+  localDateTimeToUtc,
   localToday,
   orderableDates,
+  utcToLocalDateTime,
   type PoSchedule,
 } from "./schedule";
 
@@ -75,6 +77,24 @@ describe("orderableDates", () => {
     expect(orderableDates(fixed, "Asia/Jakarta", NOW)).toEqual(["2026-10-31"]);
     expect(isDateOrderable(fixed, "2026-10-30", "Asia/Jakarta", NOW)).toBe(
       false,
+    );
+  });
+});
+
+describe("store-local date-times", () => {
+  it("converts datetime-local values to UTC and back", () => {
+    expect(localDateTimeToUtc("2026-10-29T20:00", "Asia/Jakarta")).toBe(
+      "2026-10-29T13:00:00.000Z",
+    );
+    expect(localDateTimeToUtc("2026-10-30T02:00", "Asia/Jayapura")).toBe(
+      "2026-10-29T17:00:00.000Z",
+    );
+    expect(localDateTimeToUtc("bukan tanggal", "Asia/Jakarta")).toBeNull();
+    expect(utcToLocalDateTime("2026-10-29T13:00:00Z", "Asia/Jakarta")).toBe(
+      "2026-10-29T20:00",
+    );
+    expect(utcToLocalDateTime("2026-10-29T13:00:00Z", "Asia/Makassar")).toBe(
+      "2026-10-29T21:00",
     );
   });
 });

@@ -421,6 +421,7 @@ export type Database = {
         Returns: Json;
       };
       owns_store: { Args: { p_store_id: string }; Returns: boolean };
+      owns_store_folder: { Args: { p_name: string }; Returns: boolean };
       po_item_usage: {
         Args: { p_delivery_date: string; p_pre_order_id: string };
         Returns: {
@@ -430,6 +431,10 @@ export type Database = {
       };
       replace_order_items: {
         Args: { p_items: Json; p_order_id: string };
+        Returns: undefined;
+      };
+      save_po_items: {
+        Args: { p_items: Json; p_pre_order_id: string };
         Returns: undefined;
       };
     };

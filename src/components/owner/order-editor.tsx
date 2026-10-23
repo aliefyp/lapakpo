@@ -15,6 +15,7 @@ import {
   type PaymentStatusKey,
 } from "@/lib/domain/status";
 import type { EditorMenuItem } from "@/lib/owner";
+import { Field, MoneyInput, inputClass, sectionTitle } from "./fields";
 
 export type EditorInitial = {
   customer_name: string;
@@ -416,62 +417,3 @@ export function OrderEditor({
     </form>
   );
 }
-
-function MoneyInput({
-  id,
-  value,
-  onChange,
-}: {
-  id: string;
-  value: string;
-  onChange: (v: string) => void;
-}) {
-  const digits = value.replace(/\D/g, "");
-  return (
-    <div className="relative">
-      <span
-        aria-hidden
-        className="text-ink-soft pointer-events-none absolute inset-y-0 left-3 flex items-center"
-      >
-        Rp
-      </span>
-      <input
-        id={id}
-        name={id}
-        inputMode="numeric"
-        value={digits ? Number(digits).toLocaleString("id-ID") : ""}
-        onChange={(e) => onChange(e.target.value)}
-        placeholder="0"
-        className={`${inputClass} pl-10 tabular-nums`}
-      />
-    </div>
-  );
-}
-
-function Field({
-  label,
-  htmlFor,
-  error,
-  children,
-}: {
-  label: string;
-  htmlFor: string;
-  error?: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <div>
-      <label htmlFor={htmlFor} className="mb-1.5 block font-semibold">
-        {label}
-      </label>
-      {children}
-      {error && (
-        <p className="text-danger mt-1.5 text-sm font-semibold">{error}</p>
-      )}
-    </div>
-  );
-}
-
-const sectionTitle = "text-xl font-extrabold uppercase [font-stretch:75%]";
-const inputClass =
-  "block h-12 w-full rounded-md border-2 border-line bg-ground px-3 text-base text-ink focus:border-accent focus:outline-none";
