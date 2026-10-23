@@ -62,3 +62,44 @@ insert into public.pre_orders (
 insert into public.po_items (pre_order_id, product_id, price, quota_per_date, sort) values
   ('44444444-0000-0000-0000-000000000002', '33333333-0000-0000-0000-000000000003', 45000, 15, 1),
   ('44444444-0000-0000-0000-000000000002', '33333333-0000-0000-0000-000000000004', 70000, null, 2);
+
+-- Pesanan DEMO (PO Harian, H+2) untuk mencoba dashboard owner.
+with risoles as (
+  select id from public.po_items
+   where pre_order_id = '44444444-0000-0000-0000-000000000002'
+     and product_id = '33333333-0000-0000-0000-000000000003'
+), bolu as (
+  select id from public.po_items
+   where pre_order_id = '44444444-0000-0000-0000-000000000002'
+     and product_id = '33333333-0000-0000-0000-000000000004'
+), new_orders as (
+  insert into public.orders (
+    id, store_id, pre_order_id, customer_name, customer_wa, fulfillment, address, address_note,
+    delivery_date, time_note, notes, status, payment_status, paid_amount, shipping_fee, source
+  ) values
+    ('55555555-0000-0000-0000-000000000001', '22222222-2222-2222-2222-222222222222',
+     '44444444-0000-0000-0000-000000000002', 'Contoh Rina', '6281300000001', 'delivery',
+     'Jl. Mawar 2, RT 03/RW 04', 'pagar hijau', current_date + 2, 'sore', null,
+     'baru', 'belum_bayar', 0, 0, 'link'),
+    ('55555555-0000-0000-0000-000000000002', '22222222-2222-2222-2222-222222222222',
+     '44444444-0000-0000-0000-000000000002', 'Contoh Budi', '6281300000002', 'pickup',
+     null, null, current_date + 2, null, 'tanpa sambal', 'dikonfirmasi', 'dp', 50000, 0, 'link'),
+    ('55555555-0000-0000-0000-000000000003', '22222222-2222-2222-2222-222222222222',
+     '44444444-0000-0000-0000-000000000002', 'Contoh Sari', '6281300000003', 'delivery',
+     'Perum Griya Asri Blok C7', null, current_date + 2, 'jam 10', null,
+     'diproses', 'lunas', 0, 12000, 'manual'),
+    ('55555555-0000-0000-0000-000000000004', '22222222-2222-2222-2222-222222222222',
+     '44444444-0000-0000-0000-000000000002', 'Contoh Dewi', '6281300000004', 'pickup',
+     null, null, current_date + 2, null, null, 'batal', 'belum_bayar', 0, 0, 'link')
+  returning id
+)
+insert into public.order_items (order_id, po_item_id, product_name, price, qty)
+select o.id, i.po_item_id, i.name, i.price, i.qty
+  from (values
+    ('55555555-0000-0000-0000-000000000001'::uuid, (select id from risoles), 'Risoles Mayo (isi 10)', 45000, 2),
+    ('55555555-0000-0000-0000-000000000001'::uuid, (select id from bolu), 'Bolu Pandan', 70000, 1),
+    ('55555555-0000-0000-0000-000000000002'::uuid, (select id from risoles), 'Risoles Mayo (isi 10)', 45000, 3),
+    ('55555555-0000-0000-0000-000000000003'::uuid, (select id from bolu), 'Bolu Pandan', 70000, 2),
+    ('55555555-0000-0000-0000-000000000004'::uuid, (select id from risoles), 'Risoles Mayo (isi 10)', 45000, 1)
+  ) as i(order_id, po_item_id, name, price, qty)
+  join new_orders o on o.id = i.order_id;

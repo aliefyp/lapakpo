@@ -1,0 +1,94 @@
+import { describe, expect, it } from "vitest";
+import {
+  daySummary,
+  deliveryText,
+  nextStatus,
+  productionRecap,
+  recapText,
+  type KitchenOrder,
+} from "./kitchen";
+
+const base: KitchenOrder = {
+  code: "AAAAA",
+  customer_name: "Rina",
+  customer_wa: "6281234567890",
+  fulfillment: "delivery",
+  address: "Jl. Mawar 2",
+  address_note: "pagar hijau",
+  time_note: null,
+  notes: null,
+  status: "baru",
+  payment_status: "belum_bayar",
+  paid_amount: 0,
+  shipping_fee: 10000,
+  discount: 0,
+  items: [
+    { product_name: "Risoles", price: 45000, qty: 2 },
+    { product_name: "Bolu", price: 70000, qty: 1 },
+  ],
+};
+
+const orders: KitchenOrder[] = [
+  base,
+  {
+    ...base,
+    code: "BBBBB",
+    customer_name: "Budi",
+    fulfillment: "pickup",
+    address: null,
+    address_note: null,
+    shipping_fee: 0,
+    payment_status: "lunas",
+    items: [{ product_name: "Risoles", price: 45000, qty: 3 }],
+  },
+  {
+    ...base,
+    code: "CCCCC",
+    status: "batal",
+    items: [{ product_name: "Bolu", price: 70000, qty: 9 }],
+  },
+];
+
+describe("nextStatus", () => {
+  it("walks the kitchen flow and skips delivery for pickups", () => {
+    expect(nextStatus("baru", "pickup")).toBe("dikonfirmasi");
+    expect(nextStatus("siap", "pickup")).toBe("selesai");
+    expect(nextStatus("siap", "delivery")).toBe("dikirim");
+    expect(nextStatus("dikirim", "delivery")).toBe("selesai");
+    expect(nextStatus("selesai", "delivery")).toBeNull();
+    expect(nextStatus("batal", "delivery")).toBeNull();
+  });
+});
+
+describe("day summary and recap", () => {
+  it("ignores cancelled orders", () => {
+    expect(daySummary(orders)).toEqual({
+      count: 2,
+      delivery: 1,
+      pickup: 1,
+      total: 170000 + 135000,
+    });
+    expect(productionRecap(orders)).toEqual([
+      { name: "Risoles", qty: 5 },
+      { name: "Bolu", qty: 1 },
+    ]);
+  });
+
+  it("renders copyable recap text", () => {
+    expect(recapText("2026-10-24", orders)).toBe(
+      "*Rekap produksi Sab, 24 Okt*\n2 pesanan\n\n• Risoles: 5\n• Bolu: 1",
+    );
+  });
+
+  it("renders the delivery list with amounts to collect", () => {
+    const text = deliveryText("2026-10-24", orders);
+    expect(text).toContain("1. Rina (0812-3456-7890) #AAAAA");
+    expect(text).toContain("   Jl. Mawar 2 (pagar hijau)");
+    expect(text).toContain("   Risoles ×2, Bolu ×1");
+    expect(text).toContain("   Belum bayar, tagih Rp 170.000");
+    expect(text).toContain(
+      "*Ambil sendiri*\n1. Budi #BBBBB: Risoles ×3 · Lunas",
+    );
+    expect(text).not.toContain("CCCCC");
+  });
+});
