@@ -1,0 +1,125 @@
+# Larisin — Desain MVP
+
+Aplikasi pre-order untuk UMKM homemade F&B.
+
+> Status: disetujui (brainstorming) · Nama sementara: **Larisin** · Domain: belum ditentukan
+> Dipersembahkan gratis oleh **bitbaki.com** (atribusi di dalam aplikasi)
+
+## 1. Tujuan & cakupan
+
+Owner UMKM homemade F&B memasang satu link di bio Instagram / WhatsApp. Pemesan membuka link,
+memilih PO dan menu, checkout, lalu mengirim ringkasan pesanan ke WhatsApp owner. Owner memantau
+pesanan per PO dan per tanggal kirim (rekap produksi, daftar antar/ambil) dari HP.
+
+**Pengguna awal:** 1–3 UMKM yang didaftarkan manual oleh admin (tanpa pendaftaran mandiri).
+
+**Di luar cakupan MVP (ditunda):**
+- Pembayaran di aplikasi (QRIS). Pembayaran diurus di luar aplikasi; owner menandai status bayar manual.
+  Opsi lanjutan: QRIS statis → dinamis (nominal pas + kode unik, mis. lib `verssache/qris-dinamis`),
+  lalu payment gateway bila volume besar.
+- Ongkir otomatis (zona/jarak). Ongkir "menyusul", diisi owner per pesanan.
+- Notifikasi WhatsApp otomatis (API). Diganti tombol `wa.me` dengan pesan terisi otomatis.
+- Pendaftaran owner mandiri, langganan berbayar, halaman admin.
+
+## 2. Stack
+
+- **Next.js** (App Router, TypeScript), server-rendered, mobile-first, PWA untuk dashboard owner.
+- **Supabase**: Postgres, Auth (login email owner), Storage (logo & foto menu), Row Level Security.
+- **Vercel** untuk hosting.
+- Semua teks UI dalam Bahasa Indonesia.
+
+## 3. Halaman
+
+### Pemesan (tanpa login)
+1. **Halaman toko** `/{slug}`: logo + tema toko, daftar PO yang sedang dibuka (langsung ke menu bila hanya satu).
+   PO tutup / menu habis ditampilkan dengan tombol **"Tanya owner via WhatsApp"**.
+2. **Menu PO**: pilih tanggal kirim (bila PO bertipe rentang), menu + sisa kuota, bar keranjang menempel di bawah.
+3. **Checkout**: nama, nomor WA, ambil sendiri / diantar.
+   - Ambil: tampil alamat pengambilan, link Google Maps, jam ambil.
+   - Antar: isi alamat + patokan; ongkir "menyusul, dikonfirmasi owner".
+   - Jam (opsional), catatan. Data pemesan diingat di perangkat (localStorage).
+4. **Pesanan berhasil** `/{slug}/pesanan/{kode}?t={token}`: ringkasan, alamat ambil (bila ambil),
+   tombol **"Kirim ke WhatsApp owner"** (pesan terisi otomatis).
+5. **Atribusi**: footer "Dibuat dengan ❤ oleh bitbaki.com" di semua halaman pemesan & dashboard;
+   opsional satu baris di pesan WA.
+
+### Owner (login), navigasi bawah: Pesanan · PO · Menu · Toko
+1. **Pesanan**: filter per PO & tanggal kirim (default: tanggal kirim terdekat). Tab:
+   - *Daftar pesanan*: kartu per pesanan, ubah status sekali tap, chat pemesan sekali tap.
+   - *Rekap produksi*: total qty per menu (tanpa pesanan Batal). Tombol **Salin rekap**.
+   - *Daftar antar / ambil*: alamat, WA, link Maps. Tombol **Salin daftar antar**.
+   - **Ubah pesanan**: item & qty, tanggal, alamat, ongkir, diskon, DP, catatan internal; total dihitung ulang.
+   - **+ Pesanan manual**: form seperti checkout; boleh melewati kuota & batas waktu.
+2. **PO**: buat/ubah PO: judul, deskripsi, menu PO (dari katalog, harga & kuota per PO), jadwal,
+   opsi ambil/antar, alamat ambil (override), status draf → dibuka → ditutup.
+   Memperpanjang batas waktu membuka kembali PO.
+3. **Menu (katalog)**: produk induk: foto, nama, deskripsi, harga dasar, aktif/nonaktif.
+4. **Toko**: nama, slug, nomor WA, alamat ambil default, zona waktu (default WIB), logo, tema preset.
+
+### Admin
+Tanpa UI. Toko & akun owner dibuat via dashboard Supabase / script seed.
+
+## 4. Modul (batas tanggung jawab)
+
+| Modul | Tanggung jawab |
+|---|---|
+| **Katalog** | CRUD produk |
+| **Jadwal** | "PO ini, tanggal X: boleh dipesan? menu apa? sisa kuota berapa?" (fungsi murni + query) |
+| **Pemesanan** | Buat pesanan di server: validasi batas waktu, tanggal, kuota, harga dalam satu transaksi |
+| **Owner** | Baca/rekap/ubah pesanan, kelola PO, toko |
+| **WhatsApp** | Normalisasi nomor (`08…`/`+62…` → `62…`), penyusun pesan `wa.me` |
+| **Tema** | Preset → variabel CSS (warna + font) untuk halaman pemesan |
+
+## 5. Data
+
+| Tabel | Kolom utama |
+|---|---|
+| `stores` | slug, name, logo_url, theme_key, wa_number, pickup_address, pickup_maps_url, timezone, owner_id |
+| `products` | store_id, name, description, photo_url, base_price, is_active |
+| `pre_orders` | store_id, title, description, status (draft/open/closed), closes_at, date_mode (fixed/range), fixed_date, range_start, range_end, min_lead_days, blocked_dates[], allow_pickup, allow_delivery, pickup_address, pickup_time_note |
+| `po_items` | pre_order_id, product_id, price, quota_per_date (nullable), sort |
+| `orders` | store_id, pre_order_id, code (mis. `BB-7K3P`), access_token, customer_name, customer_wa, fulfillment (pickup/delivery), address, address_note, delivery_date, time_note, notes, subtotal, shipping_fee, discount, total, status, payment_status, paid_amount, payment_method, source (link/manual), internal_note, idempotency_key, timestamps |
+| `order_items` | order_id, po_item_id, product_name (snapshot), price (snapshot), qty |
+
+**PO dianggap dibuka** bila `status = open` dan `now() < closes_at` (tanpa cron).
+**Kuota** = per `po_item` per `delivery_date`; terpakai = jumlah qty pesanan non-Batal.
+
+### Status
+- **Pesanan:** Baru → Dikonfirmasi → Diproses → Siap → Dikirim (khusus antar) → Selesai; atau **Batal**.
+  Owner boleh melompati tahap. Batal tidak dihitung ke kuota & rekap.
+- **Bayar:** Belum Bayar → DP (nominal, tampil sisa tagihan) → Lunas.
+  Metode bayar opsional: Transfer / QRIS / COD / Tunai.
+
+### Keamanan (RLS)
+- Publik: baca toko, PO yang dibuka, menu PO. Tidak bisa insert langsung ke `orders`.
+- Pesanan dibuat lewat server action (service role) dengan validasi penuh; harga diambil dari DB.
+- Pemesan melihat pesanan hanya via link bertoken acak.
+- Owner: baca/tulis hanya baris milik tokonya.
+
+## 6. Kasus khusus
+
+- **PO tutup saat checkout** → ditolak dengan pesan jelas + tombol "Tanya owner via WhatsApp"
+  (pesan berisi isi keranjang, PO, tanggal, alasan).
+- **Kuota habis saat submit** → sebut menu & sisa kuota; pemesan bisa kurangi qty, atau "Tanya owner".
+  Cek kuota + insert dalam satu transaksi (lock baris `po_items`).
+- Owner menindaklanjuti dengan perpanjang PO / tambah kuota / pesanan manual.
+- **Edit owner melebihi kuota** → peringatan, tetap boleh disimpan.
+- **Tap ganda / sinyal putus** → `idempotency_key` per checkout.
+- **Pemesan tidak menekan tombol WA** → pesanan tetap tercatat (Baru); owner bisa chat dari dashboard.
+- **Spam** → rate limit per IP + honeypot; owner menandai Batal.
+- **Zona waktu** → batas tutup & "besok" dihitung sesuai zona waktu toko.
+- **Foto besar** → kompres saat upload.
+
+## 7. Tema preset
+
+5–6 preset (warna + font), hanya untuk halaman pemesan: Krem Klasik, Pastel, Hijau Daun,
+Coklat Bakery, Minimal Hitam-Putih, Ceria. Dashboard owner satu gaya.
+
+## 8. Pengujian
+
+- **Unit:** logika jadwal (tanggal, H-n, tanggal ditutup, batas tutup per zona waktu), sisa kuota,
+  total (subtotal + ongkir − diskon, DP/sisa), normalisasi nomor WA, penyusun pesan WA.
+- **Integrasi:** pembuatan pesanan ke Supabase lokal, termasuk dua pesanan bersamaan berebut kuota terakhir.
+- **E2E (Playwright, viewport HP):** alur pemesan (PO → menu → checkout → link WA);
+  alur owner (buat PO, ubah status, pesanan manual, perpanjang PO).
+- **Pilot:** satu UMKM menjalankan satu siklus PO penuh sebelum UMKM berikutnya.
