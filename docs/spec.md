@@ -14,6 +14,7 @@ pesanan per PO dan per tanggal kirim (rekap produksi, daftar antar/ambil) dari H
 **Pengguna awal:** 1–3 UMKM yang didaftarkan manual oleh admin (tanpa pendaftaran mandiri).
 
 **Di luar cakupan MVP (ditunda):**
+
 - Pembayaran di aplikasi (QRIS). Pembayaran diurus di luar aplikasi; owner menandai status bayar manual.
   Opsi lanjutan: QRIS statis → dinamis (nominal pas + kode unik, mis. lib `verssache/qris-dinamis`),
   lalu payment gateway bila volume besar.
@@ -31,6 +32,7 @@ pesanan per PO dan per tanggal kirim (rekap produksi, daftar antar/ambil) dari H
 ## 3. Halaman
 
 ### Pemesan (tanpa login)
+
 1. **Halaman toko** `/{slug}`: logo + tema toko, daftar PO yang sedang dibuka (langsung ke menu bila hanya satu).
    PO tutup / menu habis ditampilkan dengan tombol **"Tanya owner via WhatsApp"**.
 2. **Menu PO**: pilih tanggal kirim (bila PO bertipe rentang), menu + sisa kuota, bar keranjang menempel di bawah.
@@ -44,10 +46,11 @@ pesanan per PO dan per tanggal kirim (rekap produksi, daftar antar/ambil) dari H
    opsional satu baris di pesan WA.
 
 ### Owner (login), navigasi bawah: Pesanan · PO · Menu · Toko
+
 1. **Pesanan**: filter per PO & tanggal kirim (default: tanggal kirim terdekat). Tab:
-   - *Daftar pesanan*: kartu per pesanan, ubah status sekali tap, chat pemesan sekali tap.
-   - *Rekap produksi*: total qty per menu (tanpa pesanan Batal). Tombol **Salin rekap**.
-   - *Daftar antar / ambil*: alamat, WA, link Maps. Tombol **Salin daftar antar**.
+   - _Daftar pesanan_: kartu per pesanan, ubah status sekali tap, chat pemesan sekali tap.
+   - _Rekap produksi_: total qty per menu (tanpa pesanan Batal). Tombol **Salin rekap**.
+   - _Daftar antar / ambil_: alamat, WA, link Maps. Tombol **Salin daftar antar**.
    - **Ubah pesanan**: item & qty, tanggal, alamat, ongkir, diskon, DP, catatan internal; total dihitung ulang.
    - **+ Pesanan manual**: form seperti checkout; boleh melewati kuota & batas waktu.
 2. **PO**: buat/ubah PO: judul, deskripsi, menu PO (dari katalog, harga & kuota per PO), jadwal,
@@ -57,40 +60,43 @@ pesanan per PO dan per tanggal kirim (rekap produksi, daftar antar/ambil) dari H
 4. **Toko**: nama, slug, nomor WA, alamat ambil default, zona waktu (default WIB), logo, tema preset.
 
 ### Admin
+
 Tanpa UI. Toko & akun owner dibuat via dashboard Supabase / script seed.
 
 ## 4. Modul (batas tanggung jawab)
 
-| Modul | Tanggung jawab |
-|---|---|
-| **Katalog** | CRUD produk |
-| **Jadwal** | "PO ini, tanggal X: boleh dipesan? menu apa? sisa kuota berapa?" (fungsi murni + query) |
+| Modul         | Tanggung jawab                                                                           |
+| ------------- | ---------------------------------------------------------------------------------------- |
+| **Katalog**   | CRUD produk                                                                              |
+| **Jadwal**    | "PO ini, tanggal X: boleh dipesan? menu apa? sisa kuota berapa?" (fungsi murni + query)  |
 | **Pemesanan** | Buat pesanan di server: validasi batas waktu, tanggal, kuota, harga dalam satu transaksi |
-| **Owner** | Baca/rekap/ubah pesanan, kelola PO, toko |
-| **WhatsApp** | Normalisasi nomor (`08…`/`+62…` → `62…`), penyusun pesan `wa.me` |
-| **Tema** | Preset → variabel CSS (warna + font) untuk halaman pemesan |
+| **Owner**     | Baca/rekap/ubah pesanan, kelola PO, toko                                                 |
+| **WhatsApp**  | Normalisasi nomor (`08…`/`+62…` → `62…`), penyusun pesan `wa.me`                         |
+| **Tema**      | Preset → variabel CSS (warna + font) untuk halaman pemesan                               |
 
 ## 5. Data
 
-| Tabel | Kolom utama |
-|---|---|
-| `stores` | slug, name, logo_url, theme_key, wa_number, pickup_address, pickup_maps_url, timezone, owner_id |
-| `products` | store_id, name, description, photo_url, base_price, is_active |
-| `pre_orders` | store_id, title, description, status (draft/open/closed), closes_at, date_mode (fixed/range), fixed_date, range_start, range_end, min_lead_days, blocked_dates[], allow_pickup, allow_delivery, pickup_address, pickup_time_note |
-| `po_items` | pre_order_id, product_id, price, quota_per_date (nullable), sort |
-| `orders` | store_id, pre_order_id, code (mis. `BB-7K3P`), access_token, customer_name, customer_wa, fulfillment (pickup/delivery), address, address_note, delivery_date, time_note, notes, subtotal, shipping_fee, discount, total, status, payment_status, paid_amount, payment_method, source (link/manual), internal_note, idempotency_key, timestamps |
-| `order_items` | order_id, po_item_id, product_name (snapshot), price (snapshot), qty |
+| Tabel         | Kolom utama                                                                                                                                                                                                                                                                                                                                    |
+| ------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `stores`      | slug, name, logo_url, theme_key, wa_number, pickup_address, pickup_maps_url, timezone, owner_id                                                                                                                                                                                                                                                |
+| `products`    | store_id, name, description, photo_url, base_price, is_active                                                                                                                                                                                                                                                                                  |
+| `pre_orders`  | store_id, title, description, status (draft/open/closed), closes_at, date_mode (fixed/range), fixed_date, range_start, range_end, min_lead_days, blocked_dates[], allow_pickup, allow_delivery, pickup_address, pickup_time_note                                                                                                               |
+| `po_items`    | pre_order_id, product_id, price, quota_per_date (nullable), sort                                                                                                                                                                                                                                                                               |
+| `orders`      | store_id, pre_order_id, code (mis. `BB-7K3P`), access_token, customer_name, customer_wa, fulfillment (pickup/delivery), address, address_note, delivery_date, time_note, notes, subtotal, shipping_fee, discount, total, status, payment_status, paid_amount, payment_method, source (link/manual), internal_note, idempotency_key, timestamps |
+| `order_items` | order_id, po_item_id, product_name (snapshot), price (snapshot), qty                                                                                                                                                                                                                                                                           |
 
 **PO dianggap dibuka** bila `status = open` dan `now() < closes_at` (tanpa cron).
 **Kuota** = per `po_item` per `delivery_date`; terpakai = jumlah qty pesanan non-Batal.
 
 ### Status
+
 - **Pesanan:** Baru → Dikonfirmasi → Diproses → Siap → Dikirim (khusus antar) → Selesai; atau **Batal**.
   Owner boleh melompati tahap. Batal tidak dihitung ke kuota & rekap.
 - **Bayar:** Belum Bayar → DP (nominal, tampil sisa tagihan) → Lunas.
   Metode bayar opsional: Transfer / QRIS / COD / Tunai.
 
 ### Keamanan (RLS)
+
 - Publik: baca toko, PO yang dibuka, menu PO. Tidak bisa insert langsung ke `orders`.
 - Pesanan dibuat lewat server action (service role) dengan validasi penuh; harga diambil dari DB.
 - Pemesan melihat pesanan hanya via link bertoken acak.
