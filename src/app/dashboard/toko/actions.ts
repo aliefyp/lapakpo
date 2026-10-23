@@ -78,3 +78,19 @@ export async function updateStore(
   refresh();
   return { saved: true };
 }
+
+export type PasswordState = { error?: string; saved?: boolean };
+
+export async function changePassword(
+  _prev: PasswordState,
+  form: FormData,
+): Promise<PasswordState> {
+  const { supabase } = await requireOwner();
+  const password = String(form.get("password") ?? "");
+  const confirm = String(form.get("confirm") ?? "");
+  if (password.length < 8) return { error: "Kata sandi minimal 8 karakter." };
+  if (password !== confirm) return { error: "Kedua kata sandi belum sama." };
+  const { error } = await supabase.auth.updateUser({ password });
+  if (error) return { error: "Kata sandi belum tersimpan. Coba lagi." };
+  return { saved: true };
+}

@@ -71,3 +71,58 @@ test("the owner app can be installed", async ({ request }) => {
   for (const icon of manifest.icons)
     expect((await request.get(icon.src)).ok()).toBe(true);
 });
+
+test("owner replaces the temporary password", async ({ page }) => {
+  const email = `sandi-${crypto.randomUUID().slice(0, 8)}@contoh.id`;
+  const { data } = await admin.auth.admin.createUser({
+    email,
+    password: "sementara1",
+    email_confirm: true,
+  });
+  const { data: store } = await admin
+    .from("stores")
+    .insert({
+      owner_id: data.user!.id,
+      name: "Toko Sandi",
+      slug: `sandi-${Date.now()}`,
+      wa_number: "6281299990000",
+    })
+    .select("id")
+    .single();
+  try {
+    await page.goto("/masuk");
+    await page
+      .getByLabel("Email", { exact: true })
+      .filter({ visible: true })
+      .fill(email);
+    await page
+      .getByLabel("Kata sandi", { exact: true })
+      .filter({ visible: true })
+      .fill("sementara1");
+    await page.getByRole("button", { name: "Masuk" }).click();
+    await expect(page).toHaveURL(/\/dashboard/);
+    await page.goto("/dashboard/toko");
+    await page
+      .getByLabel("Kata sandi baru", { exact: true })
+      .fill("rahasia-baru-123");
+    await page.getByLabel("Ulangi kata sandi baru").fill("rahasia-baru-123");
+    await page.getByRole("button", { name: "Ganti kata sandi" }).click();
+    await expect(page.getByText("Kata sandi diganti.")).toBeVisible();
+
+    await page.getByRole("button", { name: "Keluar" }).click();
+    await expect(page).toHaveURL(/\/masuk$/);
+    await page
+      .getByLabel("Email", { exact: true })
+      .filter({ visible: true })
+      .fill(email);
+    await page
+      .getByLabel("Kata sandi", { exact: true })
+      .filter({ visible: true })
+      .fill("rahasia-baru-123");
+    await page.getByRole("button", { name: "Masuk" }).click();
+    await expect(page).toHaveURL(/\/dashboard/);
+  } finally {
+    await admin.from("stores").delete().eq("id", store!.id);
+    await admin.auth.admin.deleteUser(data.user!.id);
+  }
+});
