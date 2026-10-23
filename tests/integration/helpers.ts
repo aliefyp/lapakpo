@@ -19,14 +19,52 @@ export const anon = (): Db =>
 export const admin = (): Db => createClient<Database>(URL, SECRET, noSession);
 
 export const DEMO_STORE_ID = "22222222-2222-2222-2222-222222222222";
+export const DEMO_OWNER_ID = "11111111-1111-1111-1111-111111111111";
 export const DEMO_OWNER = {
   email: "owner@demo.larisin.id",
   password: "demo12345",
 };
-export const PRODUCTS = {
-  brownies: "33333333-0000-0000-0000-000000000001",
-  nastar: "33333333-0000-0000-0000-000000000002",
-};
+
+/**
+ * Toko khusus tes (milik owner demo) agar data tes tidak mengotori toko demo.
+ * Dibuat sekali per proses tes.
+ */
+let testStore: Promise<{
+  storeId: string;
+  brownies: string;
+  nastar: string;
+}> | null = null;
+
+export function getTestStore() {
+  testStore ??= (async () => {
+    const db = admin();
+    const { data: store, error } = await db
+      .from("stores")
+      .insert({
+        owner_id: DEMO_OWNER_ID,
+        slug: `tes-${crypto.randomUUID().slice(0, 8)}`,
+        name: "Toko Tes",
+        wa_number: "6281200000000",
+      })
+      .select()
+      .single();
+    if (error) throw error;
+    const { data: products, error: productError } = await db
+      .from("products")
+      .insert([
+        { store_id: store.id, name: "Brownies Panggang", base_price: 85000 },
+        { store_id: store.id, name: "Nastar Premium", base_price: 120000 },
+      ])
+      .select();
+    if (productError) throw productError;
+    return {
+      storeId: store.id,
+      brownies: products.find((p) => p.name === "Brownies Panggang")!.id,
+      nastar: products.find((p) => p.name === "Nastar Premium")!.id,
+    };
+  })();
+  return testStore;
+}
 
 export async function signIn(email: string, password: string): Promise<Db> {
   const client = anon();
@@ -52,10 +90,11 @@ export async function createPo(
   overrides: PoOverrides = {},
   browniesQuota: number | null = 5,
 ) {
+  const store = await getTestStore();
   const { data: po, error } = await db
     .from("pre_orders")
     .insert({
-      store_id: DEMO_STORE_ID,
+      store_id: store.storeId,
       title: "PO Tes",
       status: "open",
       closes_at: new Date(Date.now() + 86_400_000).toISOString(),
@@ -71,21 +110,21 @@ export async function createPo(
     .insert([
       {
         pre_order_id: po.id,
-        product_id: PRODUCTS.brownies,
+        product_id: store.brownies,
         price: 80000,
         quota_per_date: browniesQuota,
       },
       {
         pre_order_id: po.id,
-        product_id: PRODUCTS.nastar,
+        product_id: store.nastar,
         price: 100000,
         quota_per_date: null,
       },
     ])
     .select();
   if (itemsError) throw itemsError;
-  const brownies = items.find((i) => i.product_id === PRODUCTS.brownies)!;
-  const nastar = items.find((i) => i.product_id === PRODUCTS.nastar)!;
+  const brownies = items.find((i) => i.product_id === store.brownies)!;
+  const nastar = items.find((i) => i.product_id === store.nastar)!;
   return { po, brownies, nastar };
 }
 

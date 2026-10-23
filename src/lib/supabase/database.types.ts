@@ -165,11 +165,11 @@ export type Database = {
         };
         Relationships: [
           {
-            foreignKeyName: "orders_pre_order_id_fkey";
-            columns: ["pre_order_id"];
+            foreignKeyName: "orders_pre_order_id_store_id_fkey";
+            columns: ["pre_order_id", "store_id"];
             isOneToOne: false;
             referencedRelation: "pre_orders";
-            referencedColumns: ["id"];
+            referencedColumns: ["id", "store_id"];
           },
           {
             foreignKeyName: "orders_store_id_fkey";

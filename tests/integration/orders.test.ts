@@ -6,6 +6,7 @@ import {
   anon,
   createOrder,
   createPo,
+  getTestStore,
   isoDate,
   orderArgs,
   signIn,
@@ -316,8 +317,9 @@ describe("row level security", () => {
     const { data: orders } = await pub.from("orders").select("id");
     expect(orders).toEqual([]);
 
+    const { storeId } = await getTestStore();
     const { error: insertError } = await pub.from("orders").insert({
-      store_id: DEMO_STORE_ID,
+      store_id: storeId,
       pre_order_id: open.po.id,
       customer_name: "x",
       customer_wa: "6281111111111",
@@ -375,10 +377,11 @@ describe("row level security", () => {
     expect(order).toEqual({ subtotal: 180000, total: 185000 });
 
     // Manual order: owner may insert directly, code is generated.
+    const { storeId } = await getTestStore();
     const { data: manual, error: manualError } = await owner
       .from("orders")
       .insert({
-        store_id: DEMO_STORE_ID,
+        store_id: storeId,
         pre_order_id: po.id,
         customer_name: "Bu Ani",
         customer_wa: "6282222222222",
@@ -410,5 +413,45 @@ describe("row level security", () => {
       .eq("id", DEMO_STORE_ID)
       .select();
     expect(updated).toEqual([]);
+  });
+
+  it("keeps orders consistent with their PO and store", async () => {
+    const db = admin();
+    const a = await createPo(db);
+    const b = await createPo(db);
+    const created = await createOrder(
+      db,
+      orderArgs({
+        p_pre_order_id: a.po.id,
+        p_items: [{ po_item_id: a.nastar.id, qty: 1 }],
+      }),
+    );
+    if (!created.ok) throw new Error("order not created");
+
+    const { error: foreignItem } = await db.from("order_items").insert({
+      order_id: created.order_id,
+      po_item_id: b.nastar.id,
+      product_name: "x",
+      price: 1,
+      qty: 1,
+    });
+    expect(foreignItem?.code).toBe("23514");
+
+    const { error: wrongStore } = await db.from("orders").insert({
+      store_id: DEMO_STORE_ID,
+      pre_order_id: a.po.id,
+      customer_name: "x",
+      customer_wa: "6281111111111",
+      fulfillment: "pickup",
+      delivery_date: isoDate(3),
+    });
+    expect(wrongStore?.code).toBe("23503");
+
+    const { error: foreignProduct } = await db.from("po_items").insert({
+      pre_order_id: a.po.id,
+      product_id: "33333333-0000-0000-0000-000000000003",
+      price: 1,
+    });
+    expect(foreignProduct?.code).toBe("23514");
   });
 });

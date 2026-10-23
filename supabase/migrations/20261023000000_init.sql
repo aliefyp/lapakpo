@@ -86,7 +86,8 @@ create table public.pre_orders (
     or (date_mode = 'range' and range_start is not null and range_end is not null
         and range_end >= range_start)
   ),
-  check (allow_pickup or allow_delivery)
+  check (allow_pickup or allow_delivery),
+  unique (id, store_id)
 );
 create index on public.pre_orders (store_id, status);
 create trigger pre_orders_touch before update on public.pre_orders
@@ -107,7 +108,7 @@ create table public.po_items (
 create table public.orders (
   id uuid primary key default gen_random_uuid(),
   store_id uuid not null references public.stores (id) on delete cascade,
-  pre_order_id uuid not null references public.pre_orders (id) on delete restrict,
+  pre_order_id uuid not null,
   code text not null default '', -- diisi trigger assign_order_code
   access_token text not null default replace(gen_random_uuid()::text, '-', ''),
   customer_name text not null check (char_length(customer_name) between 1 and 80),
@@ -132,6 +133,9 @@ create table public.orders (
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
   unique (store_id, code),
+  -- PO harus milik toko yang sama dengan pesanan.
+  foreign key (pre_order_id, store_id) references public.pre_orders (id, store_id)
+    on delete restrict,
   check (fulfillment <> 'delivery' or coalesce(btrim(address), '') <> '')
 );
 create index on public.orders (store_id, delivery_date);
@@ -149,6 +153,37 @@ create table public.order_items (
 );
 create index on public.order_items (order_id);
 create index on public.order_items (po_item_id);
+
+-- Menu PO harus produk toko yang sama; item pesanan harus dari PO pesanan tersebut.
+create or replace function public.check_po_item_store() returns trigger
+language plpgsql as $$
+begin
+  if not exists (
+    select 1 from public.pre_orders po join public.products p on p.store_id = po.store_id
+     where po.id = new.pre_order_id and p.id = new.product_id
+  ) then
+    raise exception 'produk bukan milik toko PO ini' using errcode = 'check_violation';
+  end if;
+  return new;
+end;
+$$;
+create trigger po_items_check_store before insert or update on public.po_items
+  for each row execute function public.check_po_item_store();
+
+create or replace function public.check_order_item_po() returns trigger
+language plpgsql as $$
+begin
+  if not exists (
+    select 1 from public.orders o join public.po_items pi on pi.pre_order_id = o.pre_order_id
+     where o.id = new.order_id and pi.id = new.po_item_id
+  ) then
+    raise exception 'menu bukan bagian dari PO pesanan ini' using errcode = 'check_violation';
+  end if;
+  return new;
+end;
+$$;
+create trigger order_items_check_po before insert or update on public.order_items
+  for each row execute function public.check_order_item_po();
 
 -- Kode pesanan pendek, unik per toko. Huruf/angka yang mirip (0/O, 1/I/L) dibuang.
 create or replace function public.assign_order_code() returns trigger
