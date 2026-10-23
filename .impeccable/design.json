@@ -1,0 +1,385 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-10-23T07:03:14+00:00",
+  "title": "Design System: Larisin",
+  "extensions": {
+    "colorMeta": {
+      "ground": {
+        "role": "neutral",
+        "displayName": "Cream Paper",
+        "canonical": "oklch(0.97 0.018 85)",
+        "tonalRamp": [
+          "oklch(15% 0.018 85)",
+          "oklch(26% 0.018 85)",
+          "oklch(38% 0.018 85)",
+          "oklch(49% 0.018 85)",
+          "oklch(61% 0.018 85)",
+          "oklch(72% 0.018 85)",
+          "oklch(84% 0.018 85)",
+          "oklch(95% 0.018 85)"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Roasted Brown Ink",
+        "canonical": "oklch(0.25 0.035 45)",
+        "tonalRamp": [
+          "oklch(15% 0.035 45)",
+          "oklch(26% 0.035 45)",
+          "oklch(38% 0.035 45)",
+          "oklch(49% 0.035 45)",
+          "oklch(61% 0.035 45)",
+          "oklch(72% 0.035 45)",
+          "oklch(84% 0.035 45)",
+          "oklch(95% 0.035 45)"
+        ]
+      },
+      "ink-soft": {
+        "role": "neutral",
+        "displayName": "Muted Cocoa",
+        "canonical": "oklch(0.45 0.04 50)",
+        "tonalRamp": [
+          "oklch(15% 0.04 50)",
+          "oklch(26% 0.04 50)",
+          "oklch(38% 0.04 50)",
+          "oklch(49% 0.04 50)",
+          "oklch(61% 0.04 50)",
+          "oklch(72% 0.04 50)",
+          "oklch(84% 0.04 50)",
+          "oklch(95% 0.04 50)"
+        ]
+      },
+      "line": {
+        "role": "neutral",
+        "displayName": "Wheat Hairline",
+        "canonical": "oklch(0.87 0.03 75)",
+        "tonalRamp": [
+          "oklch(15% 0.03 75)",
+          "oklch(26% 0.03 75)",
+          "oklch(38% 0.03 75)",
+          "oklch(49% 0.03 75)",
+          "oklch(61% 0.03 75)",
+          "oklch(72% 0.03 75)",
+          "oklch(84% 0.03 75)",
+          "oklch(95% 0.03 75)"
+        ]
+      },
+      "field": {
+        "role": "neutral",
+        "displayName": "Biscuit Field",
+        "canonical": "oklch(0.93 0.03 80)",
+        "tonalRamp": [
+          "oklch(15% 0.03 80)",
+          "oklch(26% 0.03 80)",
+          "oklch(38% 0.03 80)",
+          "oklch(49% 0.03 80)",
+          "oklch(61% 0.03 80)",
+          "oklch(72% 0.03 80)",
+          "oklch(84% 0.03 80)",
+          "oklch(95% 0.03 80)"
+        ]
+      },
+      "banner": {
+        "role": "primary",
+        "displayName": "Brick Banner",
+        "canonical": "oklch(0.42 0.12 35)",
+        "tonalRamp": [
+          "oklch(15% 0.12 35)",
+          "oklch(26% 0.12 35)",
+          "oklch(38% 0.12 35)",
+          "oklch(49% 0.12 35)",
+          "oklch(61% 0.12 35)",
+          "oklch(72% 0.12 35)",
+          "oklch(84% 0.12 35)",
+          "oklch(95% 0.12 35)"
+        ]
+      },
+      "banner-ink": {
+        "role": "primary",
+        "displayName": "Banner Cream",
+        "canonical": "oklch(0.97 0.018 85)",
+        "tonalRamp": [
+          "oklch(15% 0.018 85)",
+          "oklch(26% 0.018 85)",
+          "oklch(38% 0.018 85)",
+          "oklch(49% 0.018 85)",
+          "oklch(61% 0.018 85)",
+          "oklch(72% 0.018 85)",
+          "oklch(84% 0.018 85)",
+          "oklch(95% 0.018 85)"
+        ]
+      },
+      "accent": {
+        "role": "primary",
+        "displayName": "Brick Action",
+        "canonical": "oklch(0.42 0.12 35)",
+        "tonalRamp": [
+          "oklch(15% 0.12 35)",
+          "oklch(26% 0.12 35)",
+          "oklch(38% 0.12 35)",
+          "oklch(49% 0.12 35)",
+          "oklch(61% 0.12 35)",
+          "oklch(72% 0.12 35)",
+          "oklch(84% 0.12 35)",
+          "oklch(95% 0.12 35)"
+        ]
+      },
+      "accent-ink": {
+        "role": "primary",
+        "displayName": "Action Cream",
+        "canonical": "oklch(0.98 0.01 85)",
+        "tonalRamp": [
+          "oklch(15% 0.01 85)",
+          "oklch(26% 0.01 85)",
+          "oklch(38% 0.01 85)",
+          "oklch(49% 0.01 85)",
+          "oklch(61% 0.01 85)",
+          "oklch(72% 0.01 85)",
+          "oklch(84% 0.01 85)",
+          "oklch(95% 0.01 85)"
+        ]
+      },
+      "danger": {
+        "role": "semantic",
+        "displayName": "Chili Red",
+        "canonical": "oklch(0.5 0.19 27)",
+        "tonalRamp": [
+          "oklch(15% 0.19 27)",
+          "oklch(26% 0.19 27)",
+          "oklch(38% 0.19 27)",
+          "oklch(49% 0.19 27)",
+          "oklch(61% 0.19 27)",
+          "oklch(72% 0.19 27)",
+          "oklch(84% 0.19 27)",
+          "oklch(95% 0.19 27)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "PO title in the full banner and the 'PO tutup' line; uppercase, 75% width."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "PO title in compact banners on the store's PO list; not-found heading."
+      },
+      "price": {
+        "displayName": "Price",
+        "purpose": "Menu prices and the cart total; 75% width, tabular figures."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Menu item names at 87.5% width; date-chip numerals share the width."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Store and PO descriptions, empty-state sentences."
+      },
+      "body-sm": {
+        "displayName": "Body small",
+        "purpose": "Item descriptions, remaining-quota lines, cart item count."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Control and group labels such as 'Pilih tanggal kirim' in ink-soft."
+      },
+      "button": {
+        "displayName": "Button",
+        "purpose": "The primary 'Lanjut' action."
+      },
+      "caption": {
+        "displayName": "Caption",
+        "purpose": "Footer attribution only."
+      }
+    },
+    "shadows": [
+      {
+        "name": "sticky-lift",
+        "value": "0 -6px 16px -10px rgb(0 0 0 / 0.25)",
+        "purpose": "Sticky cart bar only, cast upward onto the scrolling menu."
+      }
+    ],
+    "motion": [
+      {
+        "name": "cart-in",
+        "value": "240ms cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Cart bar slides up from below (translateY 100% plus fade) on first appearance; motion-safe only."
+      },
+      {
+        "name": "ease-out-expo",
+        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Entrance easing for the cart bar."
+      },
+      {
+        "name": "skeleton-pulse",
+        "value": "Tailwind animate-pulse",
+        "purpose": "Loading skeleton while store and PO data stream in."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "md",
+        "value": "768px"
+      }
+    ],
+    "themes": {
+      "attribute": "data-theme",
+      "default": "krem-klasik",
+      "presets": [
+        "krem-klasik",
+        "pastel",
+        "hijau-daun",
+        "coklat-bakery",
+        "minimal",
+        "ceria"
+      ],
+      "neutral": ":root (outside storefronts)",
+      "source": "src/app/globals.css"
+    }
+  },
+  "components": [
+    {
+      "name": "PO Banner (open)",
+      "kind": "custom",
+      "refersTo": "po-banner",
+      "description": "The signature spanduk: full-bleed square strip carrying the PO title, delivery date and closing deadline.",
+      "html": "<section class=\"ds-po-banner\"><h1 class=\"ds-po-banner__title\">PO Harian</h1><p class=\"ds-po-banner__meta\"><span>Kirim Sab, 24 Okt – Jum, 6 Nov</span> · <span>Tutup Jum, 6 Nov 13.57 WIB</span></p></section>",
+      "css": ".ds-po-banner { background: var(--banner); color: var(--banner-ink); padding: 20px 16px; border-radius: 0; font-family: var(--font-sans, Archivo, ui-sans-serif, system-ui, sans-serif); } .ds-po-banner__title { margin: 0; font-size: 2.75rem; line-height: 0.95; font-weight: 800; letter-spacing: -0.025em; text-transform: uppercase; font-stretch: 75%; text-wrap: balance; } .ds-po-banner__meta { margin: 12px 0 0; font-size: 0.95rem; line-height: 1.375; font-weight: 500; } .ds-po-banner__meta span { white-space: nowrap; }"
+    },
+    {
+      "name": "PO Banner (closed)",
+      "kind": "custom",
+      "refersTo": "po-banner-closed",
+      "description": "The same strip flipped to ink: 'PO tutup' leads, the PO name follows, with a WhatsApp way out to the owner.",
+      "html": "<section class=\"ds-po-closed\"><h2 class=\"ds-po-closed__title\">PO tutup</h2><p class=\"ds-po-closed__name\">PO Brownies &amp; Nastar</p><p class=\"ds-po-closed__meta\">Kirim Rab, 28 Okt · Sudah tutup Sen, 26 Okt 13.57 WIB</p><a class=\"ds-po-closed__ask\" href=\"#\"><svg aria-hidden=\"true\" width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719\"/></svg>Tanya owner via WhatsApp</a></section>",
+      "css": ".ds-po-closed { background: var(--ink); color: var(--ground); padding: 20px 16px; font-family: var(--font-sans, Archivo, ui-sans-serif, system-ui, sans-serif); } .ds-po-closed__title { margin: 0; font-size: 1.875rem; line-height: 0.95; font-weight: 800; letter-spacing: -0.025em; text-transform: uppercase; font-stretch: 75%; } .ds-po-closed__name { margin: 4px 0 0; font-size: 1.25rem; line-height: 1.25; font-weight: 700; text-transform: uppercase; font-stretch: 75%; } .ds-po-closed__meta { margin: 12px 0 0; font-size: 0.95rem; line-height: 1.375; font-weight: 500; } .ds-po-closed__ask { margin-top: 16px; display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 16px; border-radius: 6px; background: var(--ground); color: var(--ink); font-weight: 600; text-decoration: none; } .ds-po-closed__ask:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }"
+    },
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The one primary action per screen ('Lanjut'), solid accent.",
+      "html": "<a class=\"ds-btn-primary\" href=\"#\">Lanjut</a>",
+      "css": ".ds-btn-primary { display: inline-flex; align-items: center; height: 48px; padding: 0 24px; border-radius: 6px; background: var(--accent); color: var(--accent-ink); font-size: 1.125rem; font-weight: 700; text-decoration: none; font-family: var(--font-sans, Archivo, ui-sans-serif, system-ui, sans-serif); } .ds-btn-primary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }"
+    },
+    {
+      "name": "Add Button",
+      "kind": "button",
+      "refersTo": "button-add",
+      "description": "'Tambah' outline that adds the first unit of a menu item; disabled when sold out.",
+      "html": "<button class=\"ds-btn-add\" type=\"button\">Tambah</button> <button class=\"ds-btn-add\" type=\"button\" disabled>Tambah</button>",
+      "css": ".ds-btn-add { height: 44px; padding: 0 16px; border-radius: 6px; border: 2px solid var(--accent); background: transparent; color: var(--accent); font-size: 1rem; font-weight: 700; cursor: pointer; font-family: var(--font-sans, Archivo, ui-sans-serif, system-ui, sans-serif); } .ds-btn-add:disabled { border-color: var(--line); color: var(--ink-soft); cursor: default; } .ds-btn-add:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }"
+    },
+    {
+      "name": "Quantity Stepper",
+      "kind": "custom",
+      "refersTo": "qty-stepper",
+      "description": "Minus, tabular count, plus; replaces 'Tambah' once the quantity is above zero.",
+      "html": "<div class=\"ds-stepper\"><button type=\"button\" aria-label=\"Kurangi\"><svg aria-hidden=\"true\" width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M5 12h14\"/></svg></button><output>3</output><button type=\"button\" aria-label=\"Tambah\"><svg aria-hidden=\"true\" width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M5 12h14\"/><path d=\"M12 5v14\"/></svg></button></div>",
+      "css": ".ds-stepper { display: inline-flex; align-items: center; border: 2px solid var(--accent); border-radius: 6px; color: var(--ink); font-family: var(--font-sans, Archivo, ui-sans-serif, system-ui, sans-serif); } .ds-stepper button { display: grid; place-items: center; width: 44px; height: 44px; border: 0; background: transparent; color: var(--accent); cursor: pointer; } .ds-stepper button:disabled { color: var(--line); } .ds-stepper button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; } .ds-stepper output { min-width: 28px; text-align: center; font-size: 1.125rem; font-weight: 700; font-variant-numeric: tabular-nums; }"
+    },
+    {
+      "name": "Date Chip",
+      "kind": "chip",
+      "refersTo": "date-chip",
+      "description": "64px square delivery-date chips in a horizontal snap row; the selected one inverts to ink.",
+      "html": "<div class=\"ds-dates\"><a class=\"ds-date\" aria-current=\"date\" href=\"#\"><span>Sab</span><b>24 Okt</b></a><a class=\"ds-date\" href=\"#\"><span>Min</span><b>25 Okt</b></a><a class=\"ds-date\" href=\"#\"><span>Sen</span><b>26 Okt</b></a></div>",
+      "css": ".ds-dates { display: flex; gap: 8px; font-family: var(--font-sans, Archivo, ui-sans-serif, system-ui, sans-serif); } .ds-date { display: flex; flex-direction: column; align-items: center; justify-content: center; width: 64px; height: 64px; border-radius: 6px; background: var(--field); color: var(--ink); line-height: 1.25; text-decoration: none; } .ds-date span { font-size: 0.75rem; } .ds-date b { font-weight: 700; font-stretch: 87.5%; } .ds-date[aria-current] { background: var(--ink); color: var(--ground); } .ds-date:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }"
+    },
+    {
+      "name": "Menu Row",
+      "kind": "card",
+      "refersTo": "menu-row",
+      "description": "Price-board row: narrow bold name and details left, big tabular price right-aligned above the add control, hairline below.",
+      "html": "<ul class=\"ds-menu\"><li class=\"ds-row\"><div class=\"ds-row__text\"><h3>Risoles Mayo (isi 10)</h3><p>Frozen, tinggal goreng.</p><p>Sisa 15</p></div><div class=\"ds-row__side\"><p class=\"ds-row__price\">Rp 45.000</p><button class=\"ds-row__add\" type=\"button\">Tambah</button></div></li><li class=\"ds-row\"><div class=\"ds-row__text\"><h3>Bolu Pandan</h3><p>Diameter 22 cm.</p><p class=\"ds-row__danger\">Habis untuk tanggal ini</p></div><div class=\"ds-row__side\"><p class=\"ds-row__price\">Rp 70.000</p></div></li></ul>",
+      "css": ".ds-menu { list-style: none; margin: 0; padding: 0 16px; color: var(--ink); font-family: var(--font-sans, Archivo, ui-sans-serif, system-ui, sans-serif); } .ds-row { display: flex; gap: 12px; padding: 16px 0; border-bottom: 1px solid var(--line); } .ds-row:last-child { border-bottom: 0; } .ds-row__text { flex: 1; min-width: 0; } .ds-row__text h3 { margin: 0; font-size: 1.125rem; line-height: 1.25; font-weight: 700; font-stretch: 87.5%; } .ds-row__text p { margin: 2px 0 0; font-size: 0.875rem; color: var(--ink-soft); } .ds-row__text .ds-row__danger { color: var(--danger); font-weight: 600; } .ds-row__side { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; } .ds-row__price { margin: 0; font-size: 1.5rem; line-height: 1; font-weight: 800; font-stretch: 75%; font-variant-numeric: tabular-nums; } .ds-row__add { height: 44px; padding: 0 16px; border-radius: 6px; border: 2px solid var(--accent); background: transparent; color: var(--accent); font: inherit; font-weight: 700; } .ds-row__add:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }"
+    },
+    {
+      "name": "Cart Bar",
+      "kind": "custom",
+      "refersTo": "cart-bar",
+      "description": "Sticky bottom bar with item count, total and the primary action; the only shadowed element.",
+      "html": "<div class=\"ds-cart\"><p class=\"ds-cart__sum\"><span>3 item</span><b>Rp 135.000</b></p><a class=\"ds-cart__go\" href=\"#\">Lanjut</a></div>",
+      "css": ".ds-cart { display: flex; align-items: center; gap: 12px; padding: 12px 16px; background: var(--field); color: var(--ink); border-top: 1px solid var(--line); box-shadow: 0 -6px 16px -10px rgb(0 0 0 / 0.25); font-family: var(--font-sans, Archivo, ui-sans-serif, system-ui, sans-serif); } @media (prefers-reduced-motion: no-preference) { .ds-cart { animation: ds-cart-in 240ms cubic-bezier(0.16, 1, 0.3, 1); } } @keyframes ds-cart-in { from { opacity: 0; transform: translateY(100%); } } .ds-cart__sum { flex: 1; min-width: 0; margin: 0; line-height: 1.25; } .ds-cart__sum span { display: block; font-size: 0.875rem; color: var(--ink-soft); } .ds-cart__sum b { display: block; font-size: 1.5rem; font-weight: 800; font-stretch: 75%; font-variant-numeric: tabular-nums; } .ds-cart__go { display: inline-flex; align-items: center; height: 48px; padding: 0 24px; border-radius: 6px; background: var(--accent); color: var(--accent-ink); font-size: 1.125rem; font-weight: 700; text-decoration: none; } .ds-cart__go:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }"
+    },
+    {
+      "name": "Store Header",
+      "kind": "nav",
+      "refersTo": "store-mark",
+      "description": "Logo or banner-colored letter mark, store name, and a quiet 'Chat' pill to the owner's WhatsApp.",
+      "html": "<header class=\"ds-header\"><span class=\"ds-header__mark\" aria-hidden=\"true\">D</span><p class=\"ds-header__name\">Dapur Demo</p><a class=\"ds-header__chat\" href=\"#\"><svg aria-hidden=\"true\" width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719\"/></svg>Chat</a></header>",
+      "css": ".ds-header { display: flex; align-items: center; gap: 12px; padding: 12px 16px; background: var(--ground); color: var(--ink); font-family: var(--font-sans, Archivo, ui-sans-serif, system-ui, sans-serif); } .ds-header__mark { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 6px; background: var(--banner); color: var(--banner-ink); font-size: 1.125rem; font-weight: 800; } .ds-header__name { flex: 1; min-width: 0; margin: 0; font-size: 1.125rem; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .ds-header__chat { display: inline-flex; align-items: center; gap: 6px; height: 40px; padding: 0 12px; border-radius: 9999px; color: var(--ink-soft); font-size: 0.875rem; font-weight: 600; text-decoration: none; } .ds-header__chat:hover { background: var(--field); } .ds-header__chat:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Spanduk PO",
+    "overview": "A Larisin storefront is a pre-order announcement you can order from directly, like the \"PO DIBUKA\" banner strung in front of a warung. A solid, square-edged strip carries the PO name, the delivery date and the closing deadline; under it, the menu reads like a price board: narrow bold names on the left, big tabular prices on the right, a hairline between rows. The order total lives in one sticky bar at the bottom with a single primary action.\n\nThe system is deliberately thin. One type family (Archivo) does all the voicing through its width axis: condensed and heavy for the announcement and for money, normal width for anything read as a sentence. Color is never decided by a component. Every store picks one of six preset themes, and a preset does nothing except fill ten role tokens; markup only ever names roles. That is what keeps the owner's store in front: the banner wears the store's color, the Larisin brand shrinks to a footer attribution.\n\nDensity is phone-first and generous to beginners: a single 32rem column, 16px gutters, 44px minimum touch targets, 48px for the primary action. Surfaces are flat. There are no cards and no shadows, with one exception, the sticky cart bar, which earns its lift because it floats over the scrolling menu.",
+    "keyCharacteristics": [
+      "One full-bleed, square-cornered banner strip per PO, filled with the theme's banner color and inverse type; it flips to ink when the PO closes.",
+      "Archivo on its width axis: 75% for PO titles and prices, 87.5% for item names and date numerals, 100% for prose.",
+      "Menu as a price board: flat rows divided by 1px hairlines, prices right-aligned above the stepper, tabular figures everywhere money or quantity appears.",
+      "Ten role tokens, six store presets plus one neutral set; components never carry raw color.",
+      "Flat at rest; the sticky cart bar is the only shadowed object, and it slides in once."
+    ],
+    "rules": [
+      {
+        "name": "The Preset Fills Roles Rule",
+        "body": "A component names roles (`ground`, `ink`, `banner`, `accent`…), never a value. A new preset adds one `[data-theme]` block filling the nine theme roles and changes no markup.",
+        "section": "colors"
+      },
+      {
+        "name": "The Inverted Strip Rule",
+        "body": "The PO banner is a solid field with inverse type: `banner` on `banner-ink` while open, `ink` on `ground` once closed. The swap itself is the \"closed\" signal.",
+        "section": "colors"
+      },
+      {
+        "name": "The One Action Rule",
+        "body": "`accent` belongs to the act of ordering (add, step, continue, ask the owner) and to focus. Nothing decorative takes it.",
+        "section": "colors"
+      },
+      {
+        "name": "The Width Axis Rule",
+        "body": "75% width is for the announcement and for money (PO titles, prices, totals). 87.5% is for names you scan (menu items, date numerals). Anything read as a sentence stays at 100%. Width is set with `font-stretch`, which drives Archivo's `wdth` axis.",
+        "section": "typography"
+      },
+      {
+        "name": "The Tabular Money Rule",
+        "body": "Prices, totals and quantities always use tabular figures so the price column and the stepper count do not jitter.",
+        "section": "typography"
+      },
+      {
+        "name": "The Price Board Rule",
+        "body": "A menu row is text on the left (name, description, quota) and a right-aligned column on the right: price on top, the add control under it. An optional 80px square photo leads the row; it is never a hero.",
+        "section": "layout"
+      },
+      {
+        "name": "The One Shadow Rule",
+        "body": "The sticky cart bar is the only shadowed element. Rows, chips, banners and buttons stay flat.",
+        "section": "elevation"
+      },
+      {
+        "name": "The Square Strip Rule",
+        "body": "The banner never gets corners, insets or a border. Rounding belongs to things you press.",
+        "section": "shapes"
+      }
+    ],
+    "dos": [
+      "**Do** set PO titles uppercase at 800 weight, 75% width, line-height 0.95 and -0.025em tracking, on a full-bleed square banner strip.",
+      "**Do** set every price and total in the price style (800, 75% width, tabular figures), right-aligned above the add control.",
+      "**Do** flip the banner to `ink` on `ground` and lead with \"PO tutup\" when a PO closes, and always give a WhatsApp way out to the owner.",
+      "**Do** reference role tokens only (`ground`, `ink`, `ink-soft`, `line`, `field`, `banner`, `banner-ink`, `accent`, `accent-ink`, `danger`), so any of the six presets restyles the page without markup changes.",
+      "**Do** keep touch targets at 44px minimum and the primary action at 48px, inside a 32rem column with 16px gutters.",
+      "**Do** gate entrance motion behind `prefers-reduced-motion` (`motion-safe`)."
+    ],
+    "donts": [
+      "**Don't** put menu items or POs in cards or tiles; menu rows are flat and separated by 1px `line` hairlines.",
+      "**Don't** add shadows to anything but the sticky cart bar.",
+      "**Don't** round, inset or border the PO banner.",
+      "**Don't** write raw colors (hex, Tailwind palette colors, black/white alphas) in components; add or adjust a role token instead.",
+      "**Don't** introduce a second typeface; vary Archivo's width and weight instead.",
+      "**Don't** spend `accent` on decoration; it marks ordering actions and focus.",
+      "**Don't** let Larisin or bitbaki.com branding appear on a storefront anywhere but the caption-size footer attribution."
+    ]
+  }
+}
