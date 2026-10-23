@@ -1,11 +1,14 @@
 import "server-only";
 import { redirect } from "next/navigation";
+import { connection } from "next/server";
 import { createSessionClient } from "@/lib/supabase/server";
 import { addDays, localToday } from "@/lib/domain/schedule";
 import type { KitchenOrder } from "@/lib/domain/kitchen";
 
 /** Sesi owner dan tokonya. Mengarahkan ke /masuk bila belum masuk. */
 export async function requireOwner() {
+  // Sesi selalu dibaca saat request; Supabase memakai waktu saat ini untuk memeriksa token.
+  await connection();
   const supabase = await createSessionClient();
   const {
     data: { user },

@@ -2,7 +2,12 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { CalendarRange, ClipboardList, UtensilsCrossed } from "lucide-react";
+import {
+  CalendarRange,
+  ClipboardList,
+  Store,
+  UtensilsCrossed,
+} from "lucide-react";
 
 const ITEMS = [
   {
@@ -23,6 +28,12 @@ const ITEMS = [
     icon: UtensilsCrossed,
     match: (p: string) => p.startsWith("/dashboard/menu"),
   },
+  {
+    href: "/dashboard/toko",
+    label: "Toko",
+    icon: Store,
+    match: (p: string) => p.startsWith("/dashboard/toko"),
+  },
 ];
 
 /** Navigasi bawah owner. Disembunyikan di halaman form yang punya tombol simpan menempel. */
@@ -35,7 +46,7 @@ export function OwnerNav() {
       aria-label="Menu owner"
       className="border-line bg-ground fixed inset-x-0 bottom-0 z-30 border-t pb-[env(safe-area-inset-bottom)]"
     >
-      <ul className="mx-auto grid max-w-lg grid-cols-3">
+      <ul className="mx-auto grid max-w-lg grid-cols-4">
         {ITEMS.map(({ href, label, icon: Icon, match }) => {
           const active = match(pathname);
           return (

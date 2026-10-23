@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { OwnerNav } from "@/components/owner/owner-nav";
 
 export default function DashboardLayout({
@@ -6,7 +7,9 @@ export default function DashboardLayout({
   return (
     <div className="pb-[calc(4rem+env(safe-area-inset-bottom))]">
       {children}
-      <OwnerNav />
+      <Suspense fallback={null}>
+        <OwnerNav />
+      </Suspense>
     </div>
   );
 }
