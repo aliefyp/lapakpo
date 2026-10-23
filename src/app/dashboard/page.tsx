@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { headers } from "next/headers";
 import type { Metadata } from "next";
-import { LogOut, MapPin, MessageCircle } from "lucide-react";
+import { LogOut, MapPin, MessageCircle, Plus } from "lucide-react";
 import { Attribution } from "@/components/attribution";
 import { CopyButton } from "@/components/owner/copy-button";
 import { OrderCard } from "@/components/owner/order-card";
@@ -132,7 +132,7 @@ async function Dashboard({ searchParams }: Pick<Props, "searchParams">) {
         aria-label="Tanggal kirim"
         className="mx-auto w-full max-w-6xl md:flex md:items-start md:gap-4"
       >
-        <ul className="flex min-w-0 snap-x scroll-px-4 [scrollbar-width:none] gap-2 overflow-x-auto px-4 pb-3 md:flex-1">
+        <ul className="flex min-w-0 snap-x scroll-px-4 [scrollbar-width:none] gap-2 overflow-x-auto px-4 pb-3 md:max-w-2xl md:flex-none">
           {data.dates.map((d) => {
             const [weekday, rest] = formatShortDate(d).split(", ");
             const selected = d === data.date;
@@ -170,15 +170,28 @@ async function Dashboard({ searchParams }: Pick<Props, "searchParams">) {
       </nav>
 
       <section className="bg-banner text-banner-ink py-5">
-        <div className="mx-auto max-w-6xl px-4">
-          <h1 className="text-[2.75rem] leading-[0.95] font-extrabold tracking-tight uppercase [font-stretch:75%]">
-            {data.date === data.today ? "Hari ini" : formatShortDate(data.date)}
-          </h1>
-          <p className="mt-3 font-medium">
-            {summary.count} pesanan · {summary.delivery} antar ·{" "}
-            {summary.pickup} ambil ·{" "}
-            <span className="tabular-nums">{formatRupiah(summary.total)}</span>
-          </p>
+        <div className="mx-auto flex max-w-6xl flex-col gap-4 px-4 sm:flex-row sm:items-end">
+          <div className="min-w-0 flex-1">
+            <h1 className="text-[2.75rem] leading-[0.95] font-extrabold tracking-tight uppercase [font-stretch:75%]">
+              {data.date === data.today
+                ? "Hari ini"
+                : formatShortDate(data.date)}
+            </h1>
+            <p className="mt-3 font-medium">
+              {summary.count} pesanan · {summary.delivery} antar ·{" "}
+              {summary.pickup} ambil ·{" "}
+              <span className="tabular-nums">
+                {formatRupiah(summary.total)}
+              </span>
+            </p>
+          </div>
+          <Link
+            href={`/dashboard/pesanan/baru?${new URLSearchParams({ tanggal: data.date, ...(data.poId ? { po: data.poId } : {}) })}`}
+            className="bg-banner-ink text-banner inline-flex h-11 items-center justify-center gap-1.5 self-start rounded-md px-4 font-bold sm:self-auto"
+          >
+            <Plus aria-hidden className="size-5" />
+            Tambah pesanan
+          </Link>
         </div>
       </section>
 

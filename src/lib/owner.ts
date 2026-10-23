@@ -82,3 +82,71 @@ export async function getDashboard(
 
   return { today, date, dates, poId, preOrders: preOrders ?? [], orders };
 }
+
+export type EditorMenuItem = {
+  id: string;
+  name: string;
+  price: number;
+  remaining: number | null;
+};
+
+/**
+ * Menu PO untuk editor owner. Sisa kuota dihitung untuk tanggal kirim tersebut,
+ * tanpa menghitung pesanan yang sedang diubah.
+ */
+export async function getEditorMenu(
+  supabase: Owner["supabase"],
+  poId: string,
+  date: string,
+  excludeOrderId?: string,
+): Promise<EditorMenuItem[]> {
+  const [{ data: items }, { data: usage }, { data: own }] = await Promise.all([
+    supabase
+      .from("po_items")
+      .select("id, price, quota_per_date, sort, products(name)")
+      .eq("pre_order_id", poId)
+      .order("sort"),
+    supabase.rpc("po_item_usage", {
+      p_pre_order_id: poId,
+      p_delivery_date: date,
+    }),
+    excludeOrderId
+      ? supabase
+          .from("order_items")
+          .select("po_item_id, qty")
+          .eq("order_id", excludeOrderId)
+      : Promise.resolve({ data: [] as { po_item_id: string; qty: number }[] }),
+  ]);
+  const used = new Map((usage ?? []).map((u) => [u.po_item_id, u.used]));
+  for (const line of own ?? [])
+    used.set(line.po_item_id, (used.get(line.po_item_id) ?? 0) - line.qty);
+  return (items ?? []).map((item) => ({
+    id: item.id,
+    name: item.products?.name ?? "",
+    price: item.price,
+    remaining:
+      item.quota_per_date === null
+        ? null
+        : Math.max(
+            item.quota_per_date - Math.max(used.get(item.id) ?? 0, 0),
+            0,
+          ),
+  }));
+}
+
+export async function getOrderForEdit(
+  supabase: Owner["supabase"],
+  storeId: string,
+  orderId: string,
+) {
+  if (!/^[0-9a-f-]{36}$/i.test(orderId)) return null;
+  const { data } = await supabase
+    .from("orders")
+    .select(
+      "*, order_items(po_item_id, product_name, price, qty), pre_orders(title)",
+    )
+    .eq("id", orderId)
+    .eq("store_id", storeId)
+    .maybeSingle();
+  return data;
+}

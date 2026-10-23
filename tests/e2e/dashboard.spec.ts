@@ -34,7 +34,9 @@ test("guests are sent to the login page and wrong passwords are explained", asyn
   await page.getByLabel("Email").fill("owner@demo.larisin.id");
   await page.getByLabel("Kata sandi").fill("salah");
   await page.getByRole("button", { name: "Masuk" }).click();
-  await expect(page.getByText(/Email atau kata sandi belum cocok/)).toBeVisible();
+  await expect(
+    page.getByText(/Email atau kata sandi belum cocok/),
+  ).toBeVisible();
 });
 
 test("owner sees the nearest delivery day and advances an order", async ({
@@ -54,7 +56,9 @@ test("owner sees the nearest delivery day and advances an order", async ({
 
   // Tap yang keliru bisa dibatalkan.
   await card.getByRole("button", { name: "Kembalikan ke Baru" }).click();
-  await expect(card.getByRole("button", { name: "Tandai Dikonfirmasi" })).toBeVisible();
+  await expect(
+    card.getByRole("button", { name: "Tandai Dikonfirmasi" }),
+  ).toBeVisible();
 
   await admin.from("orders").update({ status: "baru" }).eq("id", RINA);
 });

@@ -1,4 +1,5 @@
-import { Bike, MessageCircle, Store, Undo2 } from "lucide-react";
+import Link from "next/link";
+import { Bike, MessageCircle, Pencil, Store, Undo2 } from "lucide-react";
 import { setOrderStatus } from "@/app/dashboard/actions";
 import { StatusSubmit } from "@/components/owner/status-button";
 import { formatRupiah } from "@/lib/domain/format";
@@ -84,15 +85,23 @@ export function OrderCard({ order }: { order: DashboardOrder }) {
           <MessageCircle aria-hidden className="size-5" />
           Chat
         </a>
+      </div>
+      <div className="mt-1 flex flex-wrap items-center gap-x-2">
+        <Link
+          href={`/dashboard/pesanan/${order.id}`}
+          className="text-ink-soft hover:bg-field -ml-2 inline-flex h-10 items-center gap-1.5 rounded-md px-2 text-sm font-semibold"
+        >
+          <Pencil aria-hidden className="size-4" />
+          Ubah
+        </Link>
         {previous && (
           <form action={setOrderStatus.bind(null, order.id, previous)}>
             <button
               type="submit"
-              aria-label={`Kembalikan ke ${ORDER_STATUS_LABEL[previous]}`}
-              title={`Kembalikan ke ${ORDER_STATUS_LABEL[previous]}`}
-              className="text-ink-soft hover:bg-field inline-flex size-11 items-center justify-center rounded-md"
+              className="text-ink-soft hover:bg-field inline-flex h-10 items-center gap-1.5 rounded-md px-2 text-sm font-semibold"
             >
-              <Undo2 aria-hidden className="size-5" />
+              <Undo2 aria-hidden className="size-4" />
+              Kembalikan ke {ORDER_STATUS_LABEL[previous]}
             </button>
           </form>
         )}

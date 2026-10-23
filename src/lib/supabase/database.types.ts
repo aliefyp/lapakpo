@@ -400,6 +400,10 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
+      create_manual_order: {
+        Args: { p_items: Json; p_order: Json };
+        Returns: Json;
+      };
       create_order: {
         Args: {
           p_address: string;
@@ -423,6 +427,10 @@ export type Database = {
           po_item_id: string;
           used: number;
         }[];
+      };
+      replace_order_items: {
+        Args: { p_items: Json; p_order_id: string };
+        Returns: undefined;
       };
     };
     Enums: {
