@@ -57,18 +57,18 @@ export function PhotoInput({
           <img
             src={`${publicBase}/${path}`}
             alt=""
-            className="size-20 rounded-md object-cover"
+            className="size-20 rounded-xl object-cover"
           />
         ) : (
           <div
             aria-hidden
-            className="bg-field text-ink-soft grid size-20 place-items-center rounded-md"
+            className="bg-ground text-ink-soft grid size-20 place-items-center rounded-xl"
           >
             <ImagePlus className="size-6" />
           </div>
         )}
         <div className="flex flex-col items-start gap-1">
-          <label className="border-accent text-accent has-focus-visible:outline-accent inline-flex h-11 cursor-pointer items-center gap-1.5 rounded-md border-2 px-3 font-bold has-focus-visible:outline-2">
+          <label className="border-control bg-ground hover:bg-field has-focus-visible:outline-accent inline-flex h-11 cursor-pointer items-center gap-1.5 rounded-full border px-4 text-sm font-semibold transition-colors has-focus-visible:outline-2">
             <ImagePlus aria-hidden className="size-4" />
             {status === "uploading"
               ? "Mengunggah…"
@@ -88,7 +88,7 @@ export function PhotoInput({
             <button
               type="button"
               onClick={() => setPath("")}
-              className="text-ink-soft hover:bg-field inline-flex h-10 items-center gap-1.5 rounded-md px-2 text-sm font-semibold"
+              className="text-ink-soft hover:bg-field inline-flex h-10 items-center gap-1.5 rounded-full px-3 text-sm font-semibold"
             >
               <Trash2 aria-hidden className="size-4" />
               Hapus foto

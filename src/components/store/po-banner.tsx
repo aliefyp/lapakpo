@@ -33,7 +33,7 @@ export function PoBanner({
   const open = isPoOpen(po);
   const tz = TIMEZONE_LABEL[store.timezone as StoreTimezone] ?? "WIB";
   const deadline = `${formatShortDateTime(po.closes_at, store.timezone)} ${tz}`;
-  const display = `block leading-[0.95] font-extrabold tracking-tight text-balance uppercase [font-stretch:75%] ${
+  const display = `t-display block ${
     size === "large" ? "text-[2.75rem]" : "text-3xl"
   }`;
   // Saat tutup, pita itu sendiri berganti: "PO TUTUP" menjadi baris utama, nama PO di bawahnya.
@@ -42,9 +42,7 @@ export function PoBanner({
   ) : (
     <>
       <span className={display}>PO tutup</span>
-      <span className="mt-1 block text-xl leading-tight font-bold uppercase [font-stretch:75%]">
-        {po.title}
-      </span>
+      <span className="t-subdisplay mt-1 block text-xl">{po.title}</span>
     </>
   );
   const parts = [
@@ -65,9 +63,8 @@ export function PoBanner({
 
   return (
     <section
-      className={`relative py-5 md:mx-[calc(50%-50vw)] ${
-        open ? "bg-banner text-banner-ink" : "bg-ink text-ground"
-      }`}
+      data-closed={open ? undefined : ""}
+      className="t-banner t-bleed relative py-5"
     >
       <div className="px-4 md:mx-auto md:max-w-lg">
         {href ? (
@@ -96,7 +93,7 @@ export function PoBanner({
                 items: [],
               }),
             )}
-            className="bg-ground text-ink relative z-10 mt-4 inline-flex h-11 items-center gap-2 rounded-md px-4 font-semibold"
+            className="t-btn-ground relative z-10 mt-4 inline-flex h-11 items-center gap-2 px-4"
           >
             <MessageCircle aria-hidden className="size-4" />
             Tanya owner via WhatsApp

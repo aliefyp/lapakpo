@@ -3,6 +3,8 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { Plus } from "lucide-react";
 import { OwnerPage, addButton } from "@/components/owner/owner-page";
+import { ConfirmButton } from "@/components/owner/confirm-button";
+import { Pill, Tile, card, textAction } from "@/components/owner/ui";
 import { formatRupiah } from "@/lib/domain/format";
 import { requireOwner } from "@/lib/owner";
 import { storagePublicUrl } from "@/lib/supabase/public";
@@ -17,6 +19,8 @@ export default function MenuPage() {
   return (
     <OwnerPage
       title="Menu"
+      description="Menu yang biasa Anda jual. Harga dan kuota diatur lagi di setiap PO."
+      wide
       action={
         <Link href="/dashboard/menu/baru" className={addButton}>
           <Plus aria-hidden className="size-5" />
@@ -24,7 +28,9 @@ export default function MenuPage() {
         </Link>
       }
     >
-      <Suspense fallback={<p className="text-ink-soft">Memuat menu…</p>}>
+      <Suspense
+        fallback={<p className="text-ink-soft text-sm">Memuat menu…</p>}
+      >
         <ProductList />
       </Suspense>
     </OwnerPage>
@@ -44,49 +50,68 @@ async function ProductList() {
   const products = data ?? [];
   if (products.length === 0) {
     return (
-      <p className="text-ink-soft">
+      <p className="border-control text-ink-soft rounded-2xl border border-dashed px-4 py-3 text-sm">
         Belum ada menu. Tambahkan menu yang biasa Anda jual; nanti tinggal
         dipilih saat membuat PO.
       </p>
     );
   }
   return (
-    <ul className="divide-line border-line divide-y border-b">
-      {products.map((p) => {
+    <ul className="grid gap-3 lg:grid-cols-2">
+      {products.map((p, index) => {
         const photo = storagePublicUrl(p.photo_path);
         return (
           <li
             key={p.id}
-            className={`flex items-center gap-3 py-3 ${p.is_active ? "" : "text-ink-soft"}`}
+            className={`${card} flex items-center gap-3 p-3 sm:gap-4`}
           >
             {photo ? (
               // eslint-disable-next-line @next/next/no-img-element -- foto dari Supabase Storage
               <img
                 src={photo}
                 alt=""
-                className="size-14 shrink-0 rounded-md object-cover"
+                loading="lazy"
+                decoding="async"
+                className={`size-14 shrink-0 rounded-xl object-cover ${p.is_active ? "" : "opacity-50"}`}
               />
             ) : (
-              <span
-                aria-hidden
-                className="bg-field size-14 shrink-0 rounded-md"
-              />
+              <Tile
+                index={index}
+                className={`size-14 text-lg font-bold ${p.is_active ? "" : "opacity-50"}`}
+              >
+                {p.name.trim().slice(0, 2)}
+              </Tile>
             )}
-            <Link href={`/dashboard/menu/${p.id}`} className="min-w-0 flex-1">
-              <span className="block font-bold">{p.name}</span>
-              <span className="text-ink-soft block text-sm tabular-nums">
+            <Link
+              href={`/dashboard/menu/${p.id}`}
+              className="group min-w-0 flex-1"
+            >
+              <span
+                className={`flex flex-wrap items-center gap-x-2 gap-y-1 font-semibold group-hover:underline ${p.is_active ? "" : "text-ink-soft"}`}
+              >
+                {p.name}
+                {!p.is_active && <Pill tone="neutral">Nonaktif</Pill>}
+              </span>
+              <span className="text-ink-soft mt-0.5 block text-sm tabular-nums">
                 {formatRupiah(p.base_price)}
-                {!p.is_active && " · nonaktif"}
               </span>
             </Link>
-            <form action={setProductActive.bind(null, p.id, !p.is_active)}>
-              <button
-                type="submit"
-                className="text-ink-soft hover:bg-field inline-flex h-10 items-center rounded-md px-2 text-sm font-semibold"
-              >
-                {p.is_active ? "Nonaktifkan" : "Aktifkan"}
-              </button>
-            </form>
+            {p.is_active ? (
+              <ConfirmButton
+                action={setProductActive.bind(null, p.id, false)}
+                label="Nonaktifkan"
+                question="Sembunyikan dari pemesan?"
+                confirmLabel="Ya"
+                stack
+                className={textAction}
+              />
+            ) : (
+              <form action={setProductActive.bind(null, p.id, true)}>
+                <button type="submit" className={textAction}>
+                  Aktifkan
+                </button>
+              </form>
+            )}
           </li>
         );
       })}

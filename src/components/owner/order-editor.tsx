@@ -102,14 +102,14 @@ export function OrderEditor({
       {state.error && (
         <p
           role="alert"
-          className="border-danger text-danger rounded-md border-2 p-3 font-semibold"
+          className="bg-pill-negative text-pill-negative-ink rounded-xl p-3 text-sm font-medium"
         >
           {state.error}
         </p>
       )}
 
       {poPicker && (
-        <Field label="PO" htmlFor="po" error={err.po}>
+        <Field label="Pre Order" htmlFor="po" error={err.po}>
           <select
             id="po"
             name="po"
@@ -153,7 +153,7 @@ export function OrderEditor({
                     </p>
                   )}
                 </div>
-                <div className="border-line flex items-center rounded-md border-2">
+                <div className="border-control bg-ground flex items-center rounded-full border">
                   <button
                     type="button"
                     aria-label={`Kurangi ${row.name}`}
@@ -210,7 +210,7 @@ export function OrderEditor({
             className={inputClass}
           />
         </Field>
-        <p className="bg-field rounded-md px-3 py-2 text-sm">
+        <p className="bg-ground rounded-xl px-3 py-2 text-sm">
           Tanggal kirim{" "}
           <span className="font-semibold">
             {formatDate(initial.delivery_date)}
@@ -229,7 +229,7 @@ export function OrderEditor({
             ).map(([value, label]) => (
               <label
                 key={value}
-                className={`has-focus-visible:outline-accent flex h-12 cursor-pointer items-center justify-center rounded-md border-2 font-semibold has-focus-visible:outline-2 ${
+                className={`has-focus-visible:outline-accent bg-ground flex h-12 cursor-pointer items-center justify-center rounded-xl border-2 font-semibold has-focus-visible:outline-2 ${
                   fulfillment === value
                     ? "border-ink bg-ink text-ground"
                     : "border-line"
@@ -315,14 +315,14 @@ export function OrderEditor({
             <MoneyInput id="discount" value={discount} onChange={setDiscount} />
           </Field>
         </div>
-        <dl className="bg-field space-y-1 rounded-md p-4 tabular-nums">
+        <dl className="bg-ground space-y-1 rounded-2xl p-4 tabular-nums">
           <div className="flex justify-between">
             <dt className="text-ink-soft">Subtotal</dt>
             <dd>{formatRupiah(totals.subtotal)}</dd>
           </div>
-          <div className="flex justify-between text-lg font-extrabold">
+          <div className="flex justify-between text-lg font-semibold">
             <dt>Total</dt>
-            <dd className="text-2xl leading-none [font-stretch:75%]">
+            <dd className="text-2xl leading-none">
               {formatRupiah(totals.total)}
             </dd>
           </div>
@@ -398,17 +398,17 @@ export function OrderEditor({
         </Field>
       </section>
 
-      <div className="border-line bg-ground sticky bottom-0 -mx-4 flex gap-2 border-t px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+      <div className="border-line bg-frame sticky bottom-0 -mx-4 flex gap-2 border-t px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] lg:-mx-8 lg:px-8">
         <Link
           href={cancelHref}
-          className="border-line inline-flex h-12 items-center justify-center rounded-md border-2 px-5 font-bold"
+          className="border-control bg-ground hover:bg-field inline-flex h-12 items-center justify-center rounded-full border px-5 font-semibold transition-colors"
         >
           Batal
         </Link>
         <button
           type="submit"
           disabled={pending}
-          className="bg-accent text-accent-ink flex h-12 flex-1 items-center justify-center rounded-md text-lg font-bold disabled:opacity-70"
+          className="bg-accent text-accent-ink hover:bg-accent/90 flex h-12 flex-1 items-center justify-center rounded-full font-semibold transition-colors disabled:opacity-70"
         >
           {pending ? "Menyimpan…" : submitLabel}
         </button>

@@ -1,110 +1,228 @@
+"use client";
+
+import { useId, useState } from "react";
 import Link from "next/link";
-import { Bike, MessageCircle, Pencil, Store, Undo2 } from "lucide-react";
-import { setOrderStatus } from "@/app/dashboard/actions";
-import { StatusSubmit } from "@/components/owner/status-button";
+import {
+  Bike,
+  ChevronDown,
+  FileText,
+  MessageCircle,
+  Pencil,
+  Store,
+  StickyNote,
+} from "lucide-react";
+import { PaymentButton } from "@/components/owner/payment-button";
+import { ShippingButton } from "@/components/owner/shipping-button";
+import { AdvanceButton } from "@/components/owner/status-button";
+import { secondaryButton, textAction } from "@/components/owner/ui";
 import { formatRupiah } from "@/lib/domain/format";
-import { nextStatus, previousStatus, totalOf } from "@/lib/domain/kitchen";
-import { ORDER_STATUS_LABEL, PAYMENT_STATUS_LABEL } from "@/lib/domain/status";
-import { waLink } from "@/lib/domain/whatsapp";
+import { nextStatus, totalOf } from "@/lib/domain/kitchen";
+import { PAYMENT_METHOD_LABEL } from "@/lib/domain/status";
+import { displayWa, waLink } from "@/lib/domain/whatsapp";
 import type { DashboardOrder } from "@/lib/owner";
 
-const PAYMENT_STYLE = {
-  belum_bayar: "border-danger text-danger",
-  dp: "border-ink text-ink",
-  lunas: "border-line bg-field text-ink-soft",
-} as const;
-
+/**
+ * Satu pesanan di papan: ringkas sampai dibutuhkan. Yang tampil hanya siapa, apa, berapa, status
+ * bayar (bisa diketuk untuk mencatat pembayaran) dan langkah berikutnya. Ketuk nama untuk membuka
+ * detail di tempat: kode, cara terima, alamat, catatan, Chat, Ubah, Invoice.
+ */
 export function OrderCard({ order }: { order: DashboardOrder }) {
+  const [open, setOpen] = useState(false);
+  const detailId = useId();
   const next = nextStatus(order.status, order.fulfillment);
-  const previous = previousStatus(order.status, order.fulfillment);
-  const { total, due } = totalOf(order);
+  const { total } = totalOf(order);
   const cancelled = order.status === "batal";
+  const delivery = order.fulfillment === "delivery";
+  const missingShipping = delivery && order.shipping_fee === 0 && !cancelled;
+  const items = order.items
+    .map((i) => `${i.product_name} ×${i.qty}`)
+    .join(", ");
 
   return (
     <article
-      className={`border-line bg-ground rounded-md border p-4 ${cancelled ? "text-ink-soft" : ""}`}
+      className={cancelled ? "text-ink-soft" : ""}
       aria-label={`Pesanan ${order.code} dari ${order.customer_name}`}
     >
-      <div className="flex items-baseline gap-2">
-        <h3 className="min-w-0 flex-1 truncate text-lg font-bold">
-          {order.customer_name}
-        </h3>
-        <span className="text-ink-soft text-sm">#{order.code}</span>
-      </div>
-      <p className="mt-1">
-        {order.items.map((i) => `${i.product_name} ×${i.qty}`).join(", ")}
-      </p>
-      {order.notes && (
-        <p className="text-ink-soft mt-1 text-sm">Catatan: {order.notes}</p>
-      )}
-      <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
-        <span className="text-ink-soft inline-flex items-center gap-1">
-          {order.fulfillment === "delivery" ? (
-            <Bike aria-hidden className="size-4" />
-          ) : (
-            <Store aria-hidden className="size-4" />
-          )}
-          {order.fulfillment === "delivery" ? "Antar" : "Ambil"}
-          {order.time_note && ` · ${order.time_note}`}
-        </span>
-        {!cancelled && (
-          <span
-            className={`rounded-sm border px-1.5 font-semibold ${PAYMENT_STYLE[order.payment_status]}`}
-          >
-            {PAYMENT_STATUS_LABEL[order.payment_status]}
-            {order.payment_status === "dp" &&
-              due > 0 &&
-              ` · sisa ${formatRupiah(due)}`}
+      <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2.5 p-4 @2xl:grid-cols-[minmax(0,1fr)_auto_auto] @2xl:gap-x-5 @2xl:px-5">
+        <button
+          type="button"
+          aria-expanded={open}
+          aria-controls={detailId}
+          onClick={() => setOpen((v) => !v)}
+          className="group col-start-1 row-start-1 -m-2 flex min-w-0 items-center gap-2 rounded-xl p-2 text-left focus-visible:[outline-offset:-2px]"
+        >
+          <span className="min-w-0 flex-1">
+            <span className="flex min-w-0 items-center gap-1.5">
+              <span className="truncate font-semibold group-hover:underline group-hover:underline-offset-2">
+                {order.customer_name}
+              </span>
+              {order.notes && (
+                <StickyNote
+                  role="img"
+                  aria-label="Ada catatan"
+                  className="text-ink-soft size-3.5 shrink-0"
+                />
+              )}
+            </span>
+            <span className="text-ink-soft mt-0.5 block truncate text-sm">
+              {items}
+            </span>
           </span>
-        )}
-        <span className="ml-auto text-lg font-extrabold [font-stretch:75%] tabular-nums">
+          <ChevronDown
+            aria-hidden
+            className={`text-ink-soft size-4 shrink-0 transition-transform ${open ? "rotate-180" : ""}`}
+          />
+        </button>
+
+        <p className="col-start-2 row-start-1 self-start text-right font-semibold whitespace-nowrap tabular-nums @2xl:col-start-2 @2xl:self-center">
           {formatRupiah(total)}
-        </span>
+        </p>
+
+        <div className="col-span-2 row-start-2 flex flex-wrap items-center gap-2 @2xl:col-span-1 @2xl:col-start-3 @2xl:row-start-1">
+          {!cancelled && (
+            <PaymentButton
+              orderId={order.id}
+              name={order.customer_name}
+              total={total}
+              payment={{
+                payment_status: order.payment_status,
+                paid_amount: order.paid_amount,
+                payment_method: order.payment_method,
+              }}
+            />
+          )}
+          {missingShipping && (
+            <ShippingButton
+              orderId={order.id}
+              name={order.customer_name}
+              fee={order.shipping_fee}
+              missing
+            />
+          )}
+          {/* Di kartu sangat sempit (HP 320px) tombol ini turun ke barisnya sendiri. */}
+          {next && (
+            <span className="ml-auto">
+              <AdvanceButton
+                orderId={order.id}
+                name={order.customer_name}
+                current={order.status}
+                next={next}
+              />
+            </span>
+          )}
+        </div>
       </div>
-      {order.fulfillment === "delivery" &&
-        order.shipping_fee === 0 &&
-        !cancelled && (
-          <p className="text-danger mt-1 text-sm font-medium">
-            Ongkir belum diisi
-          </p>
-        )}
-      <div className="mt-3 flex gap-2">
-        {next && (
-          <form
-            action={setOrderStatus.bind(null, order.id, next)}
-            className="flex flex-1"
+
+      <div
+        id={detailId}
+        hidden={!open}
+        className="border-rule mx-4 border-t pt-3 pb-4 text-sm @2xl:mx-5"
+      >
+        <dl className="grid gap-x-6 gap-y-2.5 @lg:grid-cols-2">
+          <div className="@lg:col-span-2">
+            <dt className="text-ink-soft text-xs">Pesanan</dt>
+            <dd>
+              <ul className="mt-0.5">
+                {order.items.map((i, index) => (
+                  <li key={index} className="tabular-nums">
+                    {i.product_name}{" "}
+                    <span className="text-ink-soft">×{i.qty}</span>
+                  </li>
+                ))}
+              </ul>
+            </dd>
+          </div>
+          <div>
+            <dt className="text-ink-soft text-xs">Kode</dt>
+            <dd className="font-medium tabular-nums">#{order.code}</dd>
+          </div>
+          <div>
+            <dt className="text-ink-soft text-xs">Cara terima</dt>
+            <dd className="flex items-center gap-1.5">
+              {delivery ? (
+                <Bike aria-hidden className="size-4" strokeWidth={1.75} />
+              ) : (
+                <Store aria-hidden className="size-4" strokeWidth={1.75} />
+              )}
+              {delivery ? "Diantar" : "Ambil sendiri"}
+              {order.time_note && ` · ${order.time_note}`}
+            </dd>
+          </div>
+          {delivery && (
+            <div className="@lg:col-span-2">
+              <dt className="text-ink-soft text-xs">Alamat</dt>
+              <dd>
+                {order.address}
+                {order.address_note && (
+                  <span className="text-ink-soft"> ({order.address_note})</span>
+                )}
+              </dd>
+            </div>
+          )}
+          {order.notes && (
+            <div className="@lg:col-span-2">
+              <dt className="text-ink-soft text-xs">Catatan pemesan</dt>
+              <dd>{order.notes}</dd>
+            </div>
+          )}
+          {order.payment_method && (
+            <div>
+              <dt className="text-ink-soft text-xs">Dibayar lewat</dt>
+              <dd>{PAYMENT_METHOD_LABEL[order.payment_method]}</dd>
+            </div>
+          )}
+          {delivery && !cancelled && (
+            <div>
+              <dt className="text-ink-soft text-xs">Ongkir</dt>
+              <dd>
+                {missingShipping ? (
+                  <span className="text-pill-warning-ink font-medium">
+                    Belum diisi
+                  </span>
+                ) : (
+                  <span className="flex items-center gap-2">
+                    <span className="tabular-nums">
+                      {formatRupiah(order.shipping_fee)}
+                    </span>
+                    <ShippingButton
+                      orderId={order.id}
+                      name={order.customer_name}
+                      fee={order.shipping_fee}
+                      missing={false}
+                    />
+                  </span>
+                )}
+              </dd>
+            </div>
+          )}
+        </dl>
+        <div className="mt-4 flex flex-wrap items-center gap-2">
+          <a
+            href={waLink(order.customer_wa)}
+            target="_blank"
+            rel="noopener"
+            className={secondaryButton}
           >
-            <StatusSubmit>Tandai {ORDER_STATUS_LABEL[next]}</StatusSubmit>
-          </form>
-        )}
-        <a
-          href={waLink(order.customer_wa)}
-          aria-label={`Chat ${order.customer_name} di WhatsApp`}
-          className="border-accent text-accent inline-flex h-11 items-center justify-center gap-1.5 rounded-md border-2 px-3 font-bold"
-        >
-          <MessageCircle aria-hidden className="size-5" />
-          Chat
-        </a>
-      </div>
-      <div className="mt-1 flex flex-wrap items-center gap-x-2">
-        <Link
-          href={`/dashboard/pesanan/${order.id}`}
-          className="text-ink-soft hover:bg-field -ml-2 inline-flex h-10 items-center gap-1.5 rounded-md px-2 text-sm font-semibold"
-        >
-          <Pencil aria-hidden className="size-4" />
-          Ubah
-        </Link>
-        {previous && (
-          <form action={setOrderStatus.bind(null, order.id, previous)}>
-            <button
-              type="submit"
-              className="text-ink-soft hover:bg-field inline-flex h-10 items-center gap-1.5 rounded-md px-2 text-sm font-semibold"
-            >
-              <Undo2 aria-hidden className="size-4" />
-              Kembalikan ke {ORDER_STATUS_LABEL[previous]}
-            </button>
-          </form>
-        )}
+            <MessageCircle aria-hidden className="size-4" />
+            Chat {displayWa(order.customer_wa)}
+            <span className="sr-only">
+              {" "}
+              {order.customer_name} di WhatsApp (tab baru)
+            </span>
+          </a>
+          <Link href={`/dashboard/pesanan/${order.id}`} className={textAction}>
+            <Pencil aria-hidden className="size-3.5" />
+            Ubah
+          </Link>
+          <Link
+            href={`/dashboard/pesanan/${order.id}/invoice`}
+            aria-label={`Invoice ${order.customer_name}`}
+            className={textAction}
+          >
+            <FileText aria-hidden className="size-3.5" />
+            Invoice
+          </Link>
+        </div>
       </div>
     </article>
   );

@@ -1,9 +1,8 @@
 "use client";
 
 export const inputClass =
-  "block h-12 w-full rounded-md border-2 border-line bg-ground px-3 text-base text-ink focus:border-accent focus:outline-none aria-invalid:border-danger";
-export const sectionTitle =
-  "text-xl font-extrabold uppercase [font-stretch:75%]";
+  "block h-12 w-full rounded-xl border border-control bg-ground px-3 text-base text-ink transition-shadow focus:border-ink focus:ring-3 focus:ring-ink/10 focus:outline-none aria-invalid:border-danger";
+export const sectionTitle = "text-base font-semibold";
 
 export function Field({
   label,
@@ -20,7 +19,7 @@ export function Field({
 }) {
   return (
     <div>
-      <label htmlFor={htmlFor} className="mb-1.5 block font-semibold">
+      <label htmlFor={htmlFor} className="mb-1.5 block font-medium">
         {label}
       </label>
       {children}

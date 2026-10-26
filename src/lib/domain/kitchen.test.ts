@@ -1,10 +1,14 @@
 import { describe, expect, it } from "vitest";
 import {
+  attention,
+  matchesFilter,
+  matchesSearch,
   daySummary,
   deliveryText,
   nextStatus,
   previousStatus,
   productionRecap,
+  quotaRecap,
   recapText,
   type KitchenOrder,
 } from "./kitchen";
@@ -112,5 +116,49 @@ describe("day summary and recap", () => {
       "*Ambil sendiri*\n1. Budi #BBBBB: Risoles ×3 · Lunas",
     );
     expect(text).not.toContain("CCCCC");
+  });
+});
+
+describe("quota recap and attention", () => {
+  it("lists every PO menu line against its quota", () => {
+    expect(
+      quotaRecap(orders, [
+        { name: "Bolu", quota: 10 },
+        { name: "Nastar", quota: null },
+      ]),
+    ).toEqual([
+      { name: "Risoles", qty: 5, quota: null },
+      { name: "Bolu", qty: 1, quota: 10 },
+      { name: "Nastar", qty: 0, quota: null },
+    ]);
+  });
+
+  it("counts what still waits on the owner, without cancelled orders", () => {
+    expect(attention(orders)).toEqual({
+      waiting: 2,
+      unpaidCount: 1,
+      unpaidTotal: 170000,
+      missingShipping: 0,
+    });
+  });
+});
+
+describe("filter and search", () => {
+  it("filters live orders by what waits on the owner", () => {
+    const codes = (f: Parameters<typeof matchesFilter>[1]) =>
+      orders.filter((o) => matchesFilter(o, f)).map((o) => o.code);
+    expect(codes(null)).toEqual(["AAAAA", "BBBBB", "CCCCC"]);
+    expect(codes("baru")).toEqual(["AAAAA", "BBBBB"]);
+    expect(codes("belum-bayar")).toEqual(["AAAAA"]);
+    expect(codes("ongkir")).toEqual([]);
+  });
+
+  it("searches by name, code and menu item", () => {
+    const codes = (q: string) =>
+      orders.filter((o) => matchesSearch(o, q)).map((o) => o.code);
+    expect(codes("budi")).toEqual(["BBBBB"]);
+    expect(codes("#ccccc")).toEqual(["CCCCC"]);
+    expect(codes("bolu")).toEqual(["AAAAA", "CCCCC"]);
+    expect(codes("  ")).toEqual(["AAAAA", "BBBBB", "CCCCC"]);
   });
 });

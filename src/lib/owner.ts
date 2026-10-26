@@ -1,12 +1,16 @@
 import "server-only";
+import { cache } from "react";
 import { redirect } from "next/navigation";
 import { connection } from "next/server";
 import { createSessionClient } from "@/lib/supabase/server";
-import { addDays, localToday } from "@/lib/domain/schedule";
+import { localToday } from "@/lib/domain/schedule";
 import type { KitchenOrder } from "@/lib/domain/kitchen";
 
-/** Sesi owner dan tokonya. Mengarahkan ke /masuk bila belum masuk. */
-export async function requireOwner() {
+/**
+ * Sesi owner dan tokonya. Mengarahkan ke /masuk bila belum masuk. Di-cache per request karena
+ * kerangka dashboard dan halamannya sama-sama membutuhkannya.
+ */
+export const requireOwner = cache(async function requireOwner() {
   // Sesi selalu dibaca saat request; Supabase memakai waktu saat ini untuk memeriksa token.
   await connection();
   const supabase = await createSessionClient();
@@ -22,7 +26,7 @@ export async function requireOwner() {
     .limit(1)
     .maybeSingle();
   return { supabase, user, store };
-}
+});
 
 type Owner = Awaited<ReturnType<typeof requireOwner>>;
 export type OwnerStore = NonNullable<Owner["store"]>;
@@ -31,7 +35,11 @@ export type OwnerClient = Owner["supabase"];
 export type DashboardOrder = KitchenOrder & {
   id: string;
   pre_order_id: string;
+  payment_method: "transfer" | "qris" | "cod" | "tunai" | null;
 };
+
+/** Menu PO dengan kuotanya (null: tanpa batas), untuk rekap produksi. */
+export type QuotaLine = { name: string; quota: number | null };
 
 export type DashboardPo = {
   id: string;
@@ -42,65 +50,50 @@ export type DashboardPo = {
 };
 
 /**
- * Dashboard Pesanan berpusat pada PO: setiap PO punya satu tanggal kirim, jadi rekap produksi
- * dan daftar antar dihitung per PO. Default: PO dengan tanggal kirim terdekat mulai hari ini.
+ * Papan pesanan satu Pre Order: setiap PO punya satu tanggal kirim, jadi rekap produksi dan
+ * daftar antar dihitung per PO. `po` null bila PO tidak ada atau bukan milik toko ini.
  */
 export async function getDashboard(
   { supabase, store }: { supabase: Owner["supabase"]; store: OwnerStore },
-  filter: { poId?: string; date?: string },
+  poId: string,
 ) {
   const today = localToday(store.timezone);
-  const { data } = await supabase
+  const { data: po } = await supabase
     .from("pre_orders")
-    .select("id, title, status, closes_at, delivery_date, orders(count)")
+    .select("id, title, status, closes_at, delivery_date")
     .eq("store_id", store.id)
-    .order("delivery_date")
-    .order("created_at");
-  // Draf tanpa pesanan belum relevan untuk dapur.
-  const all = (data ?? []).filter(
-    (po) => po.status !== "draft" || (po.orders?.[0]?.count ?? 0) > 0,
-  );
-
-  const po =
-    all.find((p) => p.id === filter.poId) ??
-    // Tautan lama memakai ?tanggal=.
-    all.find((p) => p.delivery_date === filter.date) ??
-    all.find((p) => p.delivery_date >= today) ??
-    all.at(-1) ??
-    null;
-  // Chip: PO seminggu terakhir dan sesudahnya, plus PO yang dipilih.
-  const preOrders: DashboardPo[] = all
-    .filter((p) => p.delivery_date >= addDays(today, -7) || p.id === po?.id)
-    .map((p) => ({
-      id: p.id,
-      title: p.title,
-      status: p.status,
-      closes_at: p.closes_at,
-      delivery_date: p.delivery_date,
-    }));
+    .eq("id", poId)
+    .maybeSingle();
 
   let orders: DashboardOrder[] = [];
+  let menu: QuotaLine[] = [];
   if (po) {
-    const { data: rows } = await supabase
-      .from("orders")
-      .select(
-        "id, pre_order_id, code, customer_name, customer_wa, fulfillment, address, address_note, time_note, notes, status, payment_status, paid_amount, shipping_fee, discount, created_at, order_items(product_name, price, qty)",
-      )
-      .eq("store_id", store.id)
-      .eq("pre_order_id", po.id)
-      .order("created_at");
+    const [{ data: rows }, { data: items }] = await Promise.all([
+      supabase
+        .from("orders")
+        .select(
+          "id, pre_order_id, code, customer_name, customer_wa, fulfillment, address, address_note, time_note, notes, status, payment_status, paid_amount, payment_method, shipping_fee, discount, created_at, order_items(product_name, price, qty)",
+        )
+        .eq("store_id", store.id)
+        .eq("pre_order_id", po.id)
+        .order("created_at"),
+      supabase
+        .from("po_items")
+        .select("quota, sort, products(name)")
+        .eq("pre_order_id", po.id)
+        .order("sort"),
+    ]);
     orders = (rows ?? []).map(({ order_items, ...o }) => ({
       ...o,
       items: order_items,
     }));
+    menu = (items ?? []).map((item) => ({
+      name: item.products?.name ?? "",
+      quota: item.quota,
+    }));
   }
 
-  return {
-    today,
-    po: preOrders.find((p) => p.id === po?.id) ?? null,
-    preOrders,
-    orders,
-  };
+  return { today, po: po as DashboardPo | null, orders, menu };
 }
 
 export type EditorMenuItem = {

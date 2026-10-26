@@ -50,7 +50,7 @@ export function Menu({
 
   return (
     <>
-      <ul className="px-4">
+      <ul className="t-menu px-4">
         {items.map((item) => (
           <MenuRow
             key={item.id}
@@ -63,7 +63,7 @@ export function Menu({
       </ul>
 
       {(count > 0 || !open) && (
-        <div className="border-line bg-field sticky bottom-0 z-20 mt-auto border-t px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-[0_-6px_16px_-10px_rgb(0_0_0/0.25)] motion-safe:animate-[cart-in_240ms_cubic-bezier(0.16,1,0.3,1)]">
+        <div className="t-bar sticky bottom-0 z-20 mt-auto px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] motion-safe:animate-[cart-in_240ms_cubic-bezier(0.16,1,0.3,1)]">
           {open && overLimit && (
             <p className="text-danger mb-2 text-sm font-medium">
               Ada menu yang melebihi sisa kuota. Kurangi jumlahnya atau{" "}
@@ -79,18 +79,18 @@ export function Menu({
                 <span className="text-ink-soft block text-sm">
                   {count} item
                 </span>
-                <span className="block text-2xl font-extrabold [font-stretch:75%] tabular-nums">
+                <span className="t-price block text-2xl">
                   {formatRupiah(total)}
                 </span>
               </p>
               {overLimit ? (
-                <span className="border-line bg-ground text-ink-soft inline-flex h-12 items-center rounded-md border-2 px-6 font-semibold">
+                <span className="t-btn-off inline-flex h-12 items-center px-6">
                   Lanjut
                 </span>
               ) : (
                 <Link
                   href={checkoutHref}
-                  className="bg-accent text-accent-ink inline-flex h-12 items-center rounded-md px-6 text-lg font-bold"
+                  className="t-btn inline-flex h-12 items-center px-6 text-lg"
                 >
                   Lanjut
                 </Link>
@@ -99,7 +99,7 @@ export function Menu({
           ) : (
             <a
               href={askOwner}
-              className="bg-accent text-accent-ink flex h-12 items-center justify-center gap-2 rounded-md font-bold"
+              className="t-btn flex h-12 items-center justify-center gap-2"
             >
               <MessageCircle aria-hidden className="size-5" />
               Tanya owner via WhatsApp
@@ -127,19 +127,18 @@ function MenuRow({
   const over = item.remaining !== null && qty > item.remaining;
 
   return (
-    <li className="border-line flex gap-3 border-b py-4 last:border-b-0">
-      {item.photoUrl && (
+    <li className="t-item">
+      {item.photoUrl ? (
         // eslint-disable-next-line @next/next/no-img-element -- foto menu dari Supabase Storage
-        <img
-          src={item.photoUrl}
-          alt=""
-          className="size-20 shrink-0 rounded-md object-cover"
-        />
+        <img src={item.photoUrl} alt="" className="t-photo" />
+      ) : (
+        // Hanya tampil di tema yang menu-nya berupa galeri foto.
+        <span aria-hidden className="t-placeholder">
+          {item.name.slice(0, 1).toUpperCase()}
+        </span>
       )}
-      <div className="min-w-0 flex-1">
-        <h3 className="text-lg leading-tight font-bold [font-stretch:87.5%]">
-          {item.name}
-        </h3>
+      <div className="t-item-body min-w-0 flex-1">
+        <h3 className="t-title text-lg">{item.name}</h3>
         {item.description && (
           <p className="text-ink-soft mt-0.5 text-sm">{item.description}</p>
         )}
@@ -155,10 +154,8 @@ function MenuRow({
           </p>
         )}
       </div>
-      <div className="flex shrink-0 flex-col items-end gap-2">
-        <p className="text-2xl leading-none font-extrabold [font-stretch:75%] tabular-nums">
-          {formatRupiah(item.price)}
-        </p>
+      <div className="t-item-side">
+        <p className="t-price text-2xl">{formatRupiah(item.price)}</p>
         {open && (
           <div>
             {qty === 0 ? (
@@ -166,17 +163,17 @@ function MenuRow({
                 type="button"
                 disabled={soldOut}
                 onClick={() => setQty(poId, item.id, 1)}
-                className="border-accent text-accent disabled:border-line disabled:text-ink-soft h-11 rounded-md border-2 px-4 font-bold"
+                className="t-btn-line h-11 px-4"
               >
                 Tambah
               </button>
             ) : (
-              <div className="border-accent flex items-center rounded-md border-2">
+              <div className="t-btn-line t-stepper flex items-center">
                 <button
                   type="button"
                   aria-label={`Kurangi ${item.name}`}
                   onClick={() => setQty(poId, item.id, qty - 1)}
-                  className="text-accent grid size-11 place-items-center"
+                  className="grid size-11 place-items-center"
                 >
                   <Minus aria-hidden className="size-5" />
                 </button>
@@ -191,7 +188,7 @@ function MenuRow({
                   aria-label={`Tambah ${item.name}`}
                   disabled={qty >= max}
                   onClick={() => setQty(poId, item.id, qty + 1)}
-                  className="text-accent disabled:text-line grid size-11 place-items-center"
+                  className="grid size-11 place-items-center disabled:opacity-35"
                 >
                   <Plus aria-hidden className="size-5" />
                 </button>

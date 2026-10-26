@@ -207,9 +207,7 @@ export function CheckoutForm(props: Props) {
         </ul>
         <p className="border-line mt-3 flex items-baseline gap-3 border-t pt-3">
           <span className="flex-1 font-semibold">Subtotal</span>
-          <span className="text-xl font-extrabold [font-stretch:87.5%] tabular-nums">
-            {formatRupiah(subtotal)}
-          </span>
+          <span className="t-price text-xl">{formatRupiah(subtotal)}</span>
         </p>
         <Link
           href={backHref}
@@ -296,7 +294,7 @@ export function CheckoutForm(props: Props) {
         </fieldset>
 
         {fulfillment === "pickup" && (
-          <div className="bg-field rounded-md p-4">
+          <div className="t-panel p-4">
             <p className="font-semibold">Alamat pengambilan</p>
             <p className="mt-1">
               {pickup.address ?? "Alamat akan dikirim owner lewat WhatsApp."}
@@ -384,11 +382,11 @@ export function CheckoutForm(props: Props) {
         </div>
       </div>
 
-      <div className="border-line bg-ground sticky bottom-0 z-20 mt-6 border-t px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+      <div className="t-bar-plain sticky bottom-0 z-20 mt-6 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
         <button
           type="submit"
           disabled={pending}
-          className="bg-accent text-accent-ink flex h-12 w-full items-center justify-center rounded-md text-lg font-bold disabled:opacity-70"
+          className="t-btn flex h-12 w-full items-center justify-center text-lg"
         >
           {pending ? "Mengirim pesanan…" : `Pesan · ${formatRupiah(subtotal)}`}
         </button>
@@ -503,7 +501,7 @@ function Notice({
   return (
     <div
       role={tone === "danger" ? "alert" : undefined}
-      className={`mx-4 mt-4 rounded-md p-4 ${tone === "danger" ? "border-danger bg-ground border-2" : "bg-field"}`}
+      className={`mx-4 mt-4 p-4 ${tone === "danger" ? "t-panel-danger" : "t-panel"}`}
     >
       <p
         className={`text-lg font-bold ${tone === "danger" ? "text-danger" : ""}`}
@@ -565,13 +563,7 @@ function Choice({
   onChange: () => void;
 }) {
   return (
-    <label
-      className={`has-focus-visible:outline-accent flex h-12 cursor-pointer items-center justify-center rounded-md border-2 font-semibold has-focus-visible:outline-2 ${
-        checked
-          ? "border-accent bg-accent text-accent-ink"
-          : "border-line bg-ground"
-      }`}
-    >
+    <label className="t-choice flex h-12 cursor-pointer items-center justify-center">
       <input
         type="radio"
         name="fulfillment"
@@ -593,9 +585,8 @@ function safeParse(raw: string): SavedCustomer {
   }
 }
 
-const inputClass =
-  "block h-12 w-full rounded-md border-2 border-line bg-ground px-3 text-base text-ink placeholder:text-ink-soft/70 focus:border-accent focus:outline-none aria-invalid:border-danger";
+const inputClass = "t-input block h-12 w-full px-3 text-base";
 const primaryButton =
-  "inline-flex h-12 items-center justify-center gap-2 rounded-md bg-accent px-5 font-bold text-accent-ink";
+  "t-btn inline-flex h-12 items-center justify-center gap-2 px-5";
 const secondaryButton =
-  "inline-flex h-12 items-center justify-center rounded-md border-2 border-accent px-5 font-bold text-accent";
+  "t-btn-line inline-flex h-12 items-center justify-center px-5";

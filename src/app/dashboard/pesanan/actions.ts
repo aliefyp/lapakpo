@@ -115,7 +115,7 @@ export async function updateOrder(
         "Data pemesan tersimpan, tapi isi pesanan belum. Coba simpan lagi.",
     };
 
-  redirect(`/dashboard?po=${updated.pre_order_id}`);
+  redirect(`/dashboard/po/${updated.pre_order_id}`);
 }
 
 export async function createManualOrder(
@@ -137,7 +137,7 @@ export async function createManualOrder(
     )
     .eq("store_id", store.id)
     .maybeSingle();
-  if (!po) fields!.po = "Pilih PO.";
+  if (!po) fields!.po = "Pilih Pre Order.";
   if (Object.keys(fields!).length > 0) return { fields };
 
   const { error } = await supabase.rpc("create_manual_order", {
@@ -147,5 +147,5 @@ export async function createManualOrder(
   });
   if (error) return { error: "Pesanan belum tersimpan. Coba lagi." };
 
-  redirect(`/dashboard?po=${po!.id}`);
+  redirect(`/dashboard/po/${po!.id}`);
 }

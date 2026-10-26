@@ -8,13 +8,13 @@ import { getOtherOpenPo, poFormInitial } from "@/lib/po-form-data";
 import { savePo } from "../actions";
 
 export const metadata: Metadata = {
-  title: "Buat PO · Larisin",
+  title: "Buat Pre Order · Larisin",
   robots: { index: false },
 };
 
 export default function NewPoPage() {
   return (
-    <OwnerPage title="Buat PO" back="/dashboard/po">
+    <OwnerPage title="Buat Pre Order" back="/dashboard">
       <Suspense fallback={<p className="text-ink-soft">Memuat…</p>}>
         <NewPo />
       </Suspense>

@@ -1,10 +1,38 @@
+/**
+ * Tema halaman toko. Setiap tema membawa gaya bentuknya sendiri (lihat kelas `t-*` di
+ * globals.css), bukan hanya warna. Kunci tetap sama dengan versi pertama supaya toko lama aman.
+ */
 export const THEMES = [
-  { key: "krem-klasik", label: "Krem Klasik" },
-  { key: "pastel", label: "Pastel" },
-  { key: "hijau-daun", label: "Hijau Daun" },
-  { key: "coklat-bakery", label: "Coklat Bakery" },
-  { key: "minimal", label: "Minimal Hitam-Putih" },
-  { key: "ceria", label: "Ceria" },
+  {
+    key: "krem-klasik",
+    label: "Klasik",
+    description: "Huruf rapat tebal, krem dan bata.",
+  },
+  {
+    key: "ceria",
+    label: "Neo Brutalism",
+    description: "Garis hitam tebal, bayangan keras, warna terang.",
+  },
+  {
+    key: "minimal",
+    label: "Flat",
+    description: "Hitam-putih, tanpa garis dan bayangan.",
+  },
+  {
+    key: "pastel",
+    label: "Lembut",
+    description: "Kartu bulat melayang, warna pastel.",
+  },
+  {
+    key: "coklat-bakery",
+    label: "Kartu Menu",
+    description: "Serif klasik seperti menu cetak toko roti.",
+  },
+  {
+    key: "hijau-daun",
+    label: "Galeri",
+    description: "Menu berupa grid foto besar.",
+  },
 ] as const;
 
 export type ThemeKey = (typeof THEMES)[number]["key"];

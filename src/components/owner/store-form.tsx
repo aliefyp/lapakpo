@@ -59,7 +59,7 @@ export function StoreForm({
       {state.error && (
         <p
           role="alert"
-          className="border-danger text-danger rounded-md border-2 p-3 font-semibold"
+          className="bg-pill-negative text-pill-negative-ink rounded-xl p-3 text-sm font-medium"
         >
           {state.error}
         </p>
@@ -174,7 +174,8 @@ export function StoreForm({
       <fieldset>
         <legend className={`${sectionTitle} mb-1`}>Tema halaman toko</legend>
         <p className="text-ink-soft mb-3 text-sm">
-          Hanya mengubah tampilan yang dilihat pemesan.
+          Setiap tema punya gaya sendiri: huruf, bentuk kartu, tombol, dan tata
+          letak menu. Hanya mengubah tampilan yang dilihat pemesan.
         </p>
         <div className="grid grid-cols-2 gap-3">
           {THEMES.map((t) => {
@@ -182,7 +183,7 @@ export function StoreForm({
             return (
               <label
                 key={t.key}
-                className={`has-focus-visible:outline-accent relative cursor-pointer overflow-hidden rounded-md border-2 has-focus-visible:outline-2 ${
+                className={`has-focus-visible:outline-accent bg-ground relative cursor-pointer overflow-hidden rounded-xl border-2 has-focus-visible:outline-2 ${
                   selected ? "border-ink" : "border-line"
                 }`}
               >
@@ -198,23 +199,24 @@ export function StoreForm({
                 <span
                   data-theme={t.key}
                   aria-hidden
-                  className="bg-ground block"
+                  className="bg-ground text-ink block p-2.5"
                 >
-                  <span className="bg-banner text-banner-ink block px-3 py-2 text-lg leading-none font-extrabold uppercase [font-stretch:75%]">
-                    PO Kue
+                  <span className="t-banner block px-3 py-2.5">
+                    <span className="t-display block text-xl">PO Kue</span>
                   </span>
-                  <span className="flex items-center justify-between px-3 py-2">
-                    <span className="text-ink text-sm font-extrabold [font-stretch:75%] tabular-nums">
-                      Rp 85.000
-                    </span>
-                    <span className="bg-accent text-accent-ink rounded-sm px-2 py-0.5 text-xs font-bold">
-                      Pesan
-                    </span>
+                  <span className="mt-2.5 flex items-center justify-between gap-2 px-0.5">
+                    <span className="t-price text-base">Rp 85.000</span>
+                    <span className="t-btn px-2.5 py-1 text-xs">Tambah</span>
                   </span>
                 </span>
-                <span className="border-line flex items-center justify-between border-t px-3 py-2 text-sm font-semibold">
-                  {t.label}
-                  {selected && <Check aria-hidden className="size-4" />}
+                <span className="border-line block border-t px-3 py-2">
+                  <span className="flex items-center justify-between text-sm font-semibold">
+                    {t.label}
+                    {selected && <Check aria-hidden className="size-4" />}
+                  </span>
+                  <span className="text-ink-soft mt-0.5 block text-[0.8125rem] leading-snug">
+                    {t.description}
+                  </span>
                 </span>
               </label>
             );
@@ -222,7 +224,7 @@ export function StoreForm({
         </div>
       </fieldset>
 
-      <div className="border-line bg-ground sticky bottom-[calc(4rem+env(safe-area-inset-bottom))] -mx-4 border-t px-4 py-3">
+      <div className="border-line bg-frame sticky bottom-[calc(4rem+env(safe-area-inset-bottom))] -mx-4 border-t px-4 py-3 lg:bottom-0 lg:-mx-8 lg:px-8">
         {state.saved && !pending && (
           <p role="status" className="text-ink mb-2 text-sm font-semibold">
             Pengaturan tersimpan.
@@ -231,7 +233,7 @@ export function StoreForm({
         <button
           type="submit"
           disabled={pending}
-          className="bg-accent text-accent-ink flex h-12 w-full items-center justify-center rounded-md text-lg font-bold disabled:opacity-70"
+          className="bg-accent text-accent-ink hover:bg-accent/90 flex h-12 w-full items-center justify-center rounded-full font-semibold transition-colors disabled:opacity-70"
         >
           {pending ? "Menyimpan…" : "Simpan pengaturan"}
         </button>

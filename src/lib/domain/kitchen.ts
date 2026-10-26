@@ -160,3 +160,68 @@ export function deliveryText(po: KitchenPo, orders: KitchenOrder[]): string {
 export function mapsSearchUrl(address: string): string {
   return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}`;
 }
+
+/**
+ * Rekap produksi terhadap kuota PO: setiap menu PO muncul (yang belum dipesan bernilai 0), plus
+ * menu yang sudah dipesan tetapi tidak lagi ada di PO. Terbanyak dulu.
+ */
+export function quotaRecap(
+  orders: KitchenOrder[],
+  menu: { name: string; quota: number | null }[],
+) {
+  const ordered = new Map(productionRecap(orders).map((r) => [r.name, r.qty]));
+  const rows = menu.map((m) => ({
+    name: m.name,
+    qty: ordered.get(m.name) ?? 0,
+    quota: m.quota,
+  }));
+  for (const [name, qty] of ordered)
+    if (!menu.some((m) => m.name === name))
+      rows.push({ name, qty, quota: null });
+  return rows.sort(
+    (a, b) => b.qty - a.qty || a.name.localeCompare(b.name, "id"),
+  );
+}
+
+/** Hal yang menunggu owner di satu PO: konfirmasi, tagihan dan ongkir yang belum diisi. */
+export function attention(orders: KitchenOrder[]) {
+  const live = orders.filter(active);
+  const unpaid = live.map((o) => totalOf(o).due).filter((due) => due > 0);
+  return {
+    waiting: live.filter((o) => o.status === "baru").length,
+    unpaidCount: unpaid.length,
+    unpaidTotal: unpaid.reduce((sum, due) => sum + due, 0),
+    missingShipping: live.filter(
+      (o) => o.fulfillment === "delivery" && o.shipping_fee === 0,
+    ).length,
+  };
+}
+
+export type OrderFilter = "baru" | "belum-bayar" | "ongkir";
+
+export const ORDER_FILTERS: OrderFilter[] = ["baru", "belum-bayar", "ongkir"];
+
+/** Saring pesanan aktif menurut hal yang menunggu owner. Tanpa filter: semua pesanan. */
+export function matchesFilter(order: KitchenOrder, filter: OrderFilter | null) {
+  if (!filter) return true;
+  if (!active(order)) return false;
+  switch (filter) {
+    case "baru":
+      return order.status === "baru";
+    case "belum-bayar":
+      return totalOf(order).due > 0;
+    case "ongkir":
+      return order.fulfillment === "delivery" && order.shipping_fee === 0;
+  }
+}
+
+/** Cari pesanan lewat nama pemesan, kode (#ABCDE) atau nama menu. */
+export function matchesSearch(order: KitchenOrder, query: string) {
+  const q = query.trim().toLocaleLowerCase("id").replace(/^#/, "");
+  if (!q) return true;
+  return [
+    order.customer_name,
+    order.code,
+    ...order.items.map((i) => i.product_name),
+  ].some((text) => text.toLocaleLowerCase("id").includes(q));
+}

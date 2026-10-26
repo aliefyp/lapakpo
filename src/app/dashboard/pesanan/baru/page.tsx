@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { ArrowLeft } from "lucide-react";
 import { Attribution } from "@/components/attribution";
+import { textAction } from "@/components/owner/ui";
 import { OrderEditor } from "@/components/owner/order-editor";
 import { formatShortDate } from "@/lib/domain/format";
 import { getEditorMenu, requireOwner } from "@/lib/owner";
@@ -18,7 +19,7 @@ type Props = PageProps<"/dashboard/pesanan/baru">;
 
 export default function NewOrderPage({ searchParams }: Props) {
   return (
-    <div className="bg-ground text-ink flex min-h-dvh flex-col">
+    <div className="flex flex-1 flex-col">
       <Suspense fallback={<p className="text-ink-soft p-4">Memuat…</p>}>
         <NewOrder searchParams={searchParams} />
       </Suspense>
@@ -45,21 +46,18 @@ async function NewOrder({ searchParams }: Pick<Props, "searchParams">) {
     pos.find((p) => p.id === pick("po")) ??
     pos.find((p) => p.status === "open") ??
     pos[0];
-  const back = po ? `/dashboard?po=${po.id}` : "/dashboard";
+  const back = po ? `/dashboard/po/${po.id}` : "/dashboard";
 
   return (
-    <main className="mx-auto w-full max-w-lg flex-1 px-4 pt-3">
-      <Link
-        href={back}
-        className="text-ink-soft -ml-2 inline-flex h-10 items-center gap-1.5 rounded-md px-2 font-semibold"
-      >
+    <main className="w-full max-w-xl flex-1 px-4 pt-4 lg:px-8 lg:pt-6">
+      <Link href={back} className={`${textAction} -ml-3`}>
         <ArrowLeft aria-hidden className="size-4" />
         Kembali
       </Link>
-      <h1 className="mt-2 mb-2 text-3xl leading-none font-extrabold uppercase [font-stretch:75%]">
+      <h1 className="mt-2 mb-2 text-2xl leading-tight font-bold tracking-[-0.01em]">
         Pesanan manual
       </h1>
-      <p className="text-ink-soft mb-6">
+      <p className="text-ink-soft mb-6 text-sm">
         Untuk pesanan yang masuk lewat chat. Kuota dan batas waktu PO tidak
         membatasi pesanan ini.
       </p>

@@ -132,5 +132,5 @@ export async function savePo(
         : "Data PO tersimpan, tapi daftar menu belum. Coba simpan lagi.",
     };
   }
-  redirect("/dashboard/po");
+  redirect("/dashboard");
 }

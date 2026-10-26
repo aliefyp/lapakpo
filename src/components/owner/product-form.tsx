@@ -49,7 +49,7 @@ export function ProductForm({
       {state.error && (
         <p
           role="alert"
-          className="border-danger text-danger rounded-md border-2 p-3 font-semibold"
+          className="bg-pill-negative text-pill-negative-ink rounded-xl p-3 text-sm font-medium"
         >
           {state.error}
         </p>
@@ -100,17 +100,17 @@ export function ProductForm({
         />
         Aktif di katalog
       </label>
-      <div className="border-line bg-ground sticky bottom-0 -mx-4 flex gap-2 border-t px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+      <div className="border-line bg-frame sticky bottom-0 -mx-4 flex gap-2 border-t px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] lg:-mx-8 lg:px-8">
         <Link
           href="/dashboard/menu"
-          className="border-line inline-flex h-12 items-center justify-center rounded-md border-2 px-5 font-bold"
+          className="border-control bg-ground hover:bg-field inline-flex h-12 items-center justify-center rounded-full border px-5 font-semibold transition-colors"
         >
           Batal
         </Link>
         <button
           type="submit"
           disabled={pending}
-          className="bg-accent text-accent-ink flex h-12 flex-1 items-center justify-center rounded-md text-lg font-bold disabled:opacity-70"
+          className="bg-accent text-accent-ink hover:bg-accent/90 flex h-12 flex-1 items-center justify-center rounded-full font-semibold transition-colors disabled:opacity-70"
         >
           {pending ? "Menyimpan…" : submitLabel}
         </button>

@@ -23,17 +23,17 @@ export function StoreShell({
             <img
               src={store.logoUrl}
               alt=""
-              className="size-10 rounded-md object-cover"
+              className="t-mark size-10 object-cover"
             />
           ) : (
             <span
               aria-hidden
-              className="bg-banner text-banner-ink grid size-10 place-items-center rounded-md text-lg font-extrabold"
+              className="t-mark grid size-10 place-items-center text-lg"
             >
               {store.name.slice(0, 1).toUpperCase()}
             </span>
           )}
-          <p className="min-w-0 flex-1 truncate text-lg font-bold">
+          <p className="t-title min-w-0 flex-1 truncate text-lg">
             {store.name}
           </p>
           <a

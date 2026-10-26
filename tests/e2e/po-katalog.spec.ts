@@ -80,22 +80,26 @@ test("only one PO can be open at a time", async ({ page }) => {
     page.getByText(/Hanya satu PO yang bisa dibuka\. PO Risoles & Bolu masih/),
   ).toBeVisible();
   await page.getByRole("button", { name: "Simpan PO" }).click();
-  await expect(page).toHaveURL(/\/dashboard\/po$/);
+  await expect(page).toHaveURL(/\/dashboard$/);
   await expect(
     page.getByRole("listitem").filter({ hasText: "PO Tes Kue Kering" }),
   ).toContainText("Draf");
 
   // Tutup PO demo, lalu PO baru bisa dibuka.
-  await page.getByRole("link", { name: /PO Risoles & Bolu/ }).click();
-  await expect(page.getByRole("heading", { name: "Ubah PO" })).toBeVisible();
+  await page.getByRole("link", { name: "Ubah PO Risoles & Bolu" }).click();
+  await expect(
+    page.getByRole("heading", { name: "Ubah Pre Order" }),
+  ).toBeVisible();
   await page.getByRole("radio", { name: /^Ditutup/ }).check();
   await page.getByRole("button", { name: "Simpan perubahan" }).click();
   await expect(
     page.getByRole("listitem").filter({ hasText: "PO Risoles & Bolu" }),
   ).toContainText("Ditutup");
 
-  await page.getByRole("link", { name: /PO Tes Kue Kering/ }).click();
-  await expect(page.getByRole("heading", { name: "Ubah PO" })).toBeVisible();
+  await page.getByRole("link", { name: "Ubah PO Tes Kue Kering" }).click();
+  await expect(
+    page.getByRole("heading", { name: "Ubah Pre Order" }),
+  ).toBeVisible();
   await page.getByRole("radio", { name: /^Dibuka/ }).check();
   await page.getByRole("button", { name: "Simpan perubahan" }).click();
   const row = page
@@ -120,17 +124,21 @@ test("only one PO can be open at a time", async ({ page }) => {
 
 test("closing and extending a PO", async ({ page }) => {
   await signIn(page);
-  await page.goto("/dashboard/po");
-  await page.getByRole("link", { name: /PO Tes Kue Kering/ }).click();
-  await expect(page.getByRole("heading", { name: "Ubah PO" })).toBeVisible();
+  await page.goto("/dashboard");
+  await page.getByRole("link", { name: "Ubah PO Tes Kue Kering" }).click();
+  await expect(
+    page.getByRole("heading", { name: "Ubah Pre Order" }),
+  ).toBeVisible();
   await page.getByRole("radio", { name: /^Ditutup/ }).check();
   await page.getByRole("button", { name: "Simpan perubahan" }).click();
   await expect(
     page.getByRole("listitem").filter({ hasText: "PO Tes Kue Kering" }),
   ).toContainText("Ditutup");
 
-  await page.getByRole("link", { name: /PO Tes Kue Kering/ }).click();
-  await expect(page.getByRole("heading", { name: "Ubah PO" })).toBeVisible();
+  await page.getByRole("link", { name: "Ubah PO Tes Kue Kering" }).click();
+  await expect(
+    page.getByRole("heading", { name: "Ubah Pre Order" }),
+  ).toBeVisible();
   await page.getByRole("radio", { name: /^Dibuka/ }).check();
   await page.getByLabel(/Batas tutup pesanan/).fill("2030-12-31T20:00");
   await page.getByRole("button", { name: "Simpan perubahan" }).click();
@@ -138,5 +146,7 @@ test("closing and extending a PO", async ({ page }) => {
     .getByRole("listitem")
     .filter({ hasText: "PO Tes Kue Kering" });
   await expect(row).toContainText("Dibuka");
-  await expect(row).toContainText("Tutup Sel, 31 Des 20.00 WIB");
+  await expect(row.getByRole("definition").first()).toHaveText(
+    "Selasa, 31 Des, 20.00 WIB",
+  );
 });

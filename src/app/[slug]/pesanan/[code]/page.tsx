@@ -82,7 +82,7 @@ async function OrderContent({
   return (
     <StoreShell store={store}>
       {justPlaced && <ClearCart poId={order.pre_order_id} />}
-      <section className="bg-banner text-banner-ink py-5 md:mx-[calc(50%-50vw)]">
+      <section className="t-banner t-bleed py-5">
         <div className="px-4 md:mx-auto md:max-w-lg">
           <p className="flex items-center gap-2 font-semibold">
             <CheckCircle2 aria-hidden className="size-5" />
@@ -90,9 +90,7 @@ async function OrderContent({
               ? "Pesanan tercatat"
               : `Status: ${ORDER_STATUS_LABEL[order.status]}`}
           </p>
-          <h1 className="mt-2 text-[2.75rem] leading-[0.95] font-extrabold tracking-tight uppercase [font-stretch:75%]">
-            #{order.code}
-          </h1>
+          <h1 className="t-display mt-2 text-[2.75rem]">#{order.code}</h1>
           <p className="mt-3 font-medium">
             {po.title} · {formatDate(order.delivery_date)}
           </p>
@@ -101,7 +99,7 @@ async function OrderContent({
 
       <div className="px-4 pt-5">
         {justPlaced && (
-          <div className="bg-field rounded-md p-4">
+          <div className="t-panel p-4">
             <p className="text-lg font-bold">
               Satu langkah lagi: kirim pesanan ke WhatsApp {store.name}
             </p>
@@ -114,7 +112,7 @@ async function OrderContent({
         )}
         <a
           href={waLink(store.wa_number, message)}
-          className="bg-accent text-accent-ink mt-4 flex h-14 items-center justify-center gap-2 rounded-md text-lg font-bold"
+          className="t-btn mt-4 flex h-14 items-center justify-center gap-2 text-lg"
         >
           <MessageCircle aria-hidden className="size-5" />
           Kirim ke WhatsApp owner
@@ -217,7 +215,7 @@ function Row({
 }) {
   return (
     <div
-      className={`flex gap-3 ${strong ? "border-line border-t pt-2 text-lg font-extrabold" : ""}`}
+      className={`flex gap-3 ${strong ? "t-price border-line border-t pt-2 text-lg" : ""}`}
     >
       <dt className={`flex-1 ${strong ? "" : "text-ink-soft"}`}>{label}</dt>
       <dd className="text-right">{value}</dd>

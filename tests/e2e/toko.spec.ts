@@ -45,7 +45,7 @@ test("owner updates store settings and the storefront follows", async ({
 
   await page.getByLabel("Nama toko").fill("Dapur Demo Ceria");
   await page.getByLabel("Link toko").fill("dapur-demo-ceria");
-  await page.getByText("Ceria", { exact: true }).click();
+  await page.getByText("Neo Brutalism", { exact: true }).click();
   await page.getByRole("button", { name: "Simpan pengaturan" }).click();
   await expect(page.getByRole("status")).toHaveText("Pengaturan tersimpan.");
 
@@ -110,6 +110,7 @@ test("owner replaces the temporary password", async ({ page }) => {
     await expect(page.getByText("Kata sandi diganti.")).toBeVisible();
 
     await page.getByRole("button", { name: "Keluar" }).click();
+    await page.getByRole("button", { name: "Ya, keluar" }).click();
     await expect(page).toHaveURL(/\/masuk$/);
     await page
       .getByLabel("Email", { exact: true })

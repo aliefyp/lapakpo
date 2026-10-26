@@ -2,8 +2,9 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, FileText } from "lucide-react";
 import { Attribution } from "@/components/attribution";
+import { textAction } from "@/components/owner/ui";
 import { OrderEditor } from "@/components/owner/order-editor";
 import { getEditorMenu, getOrderForEdit, requireOwner } from "@/lib/owner";
 import { displayWa } from "@/lib/domain/whatsapp";
@@ -18,7 +19,7 @@ export default function EditOrderPage({
   params,
 }: PageProps<"/dashboard/pesanan/[id]">) {
   return (
-    <div className="bg-ground text-ink flex min-h-dvh flex-col">
+    <div className="flex flex-1 flex-col">
       <Suspense fallback={<p className="text-ink-soft p-4">Memuat pesanan…</p>}>
         <EditOrder params={params} />
       </Suspense>
@@ -38,21 +39,27 @@ async function EditOrder({
   const order = await getOrderForEdit(supabase, store.id, id);
   if (!order) notFound();
   const menu = await getEditorMenu(supabase, order.pre_order_id, order.id);
-  const back = `/dashboard?po=${order.pre_order_id}`;
+  const back = `/dashboard/po/${order.pre_order_id}`;
 
   return (
-    <main className="mx-auto w-full max-w-lg flex-1 px-4 pt-3">
-      <Link
-        href={back}
-        className="text-ink-soft -ml-2 inline-flex h-10 items-center gap-1.5 rounded-md px-2 font-semibold"
-      >
-        <ArrowLeft aria-hidden className="size-4" />
-        Kembali
-      </Link>
-      <h1 className="mt-2 text-3xl leading-none font-extrabold uppercase [font-stretch:75%]">
+    <main className="w-full max-w-xl flex-1 px-4 pt-4 lg:px-8 lg:pt-6">
+      <div className="-mx-3 flex items-center justify-between">
+        <Link href={back} className={textAction}>
+          <ArrowLeft aria-hidden className="size-4" />
+          Kembali
+        </Link>
+        <Link
+          href={`/dashboard/pesanan/${order.id}/invoice`}
+          className={textAction}
+        >
+          <FileText aria-hidden className="size-3.5" />
+          Invoice
+        </Link>
+      </div>
+      <h1 className="mt-2 text-2xl leading-tight font-bold tracking-[-0.01em]">
         #{order.code}
       </h1>
-      <p className="text-ink-soft mt-2 mb-6">
+      <p className="text-ink-soft mt-1 mb-6 text-sm">
         {order.pre_orders?.title} ·{" "}
         {order.source === "manual" ? "pesanan manual" : "dari link toko"}
       </p>

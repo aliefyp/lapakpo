@@ -123,7 +123,7 @@ export function PoForm({
       {state.error && (
         <p
           role="alert"
-          className="border-danger text-danger rounded-md border-2 p-3 font-semibold"
+          className="bg-pill-negative text-pill-negative-ink rounded-xl p-3 text-sm font-medium"
         >
           {state.error}
         </p>
@@ -215,7 +215,7 @@ export function PoForm({
         {err.fulfillment && (
           <p className="text-danger text-sm font-semibold">{err.fulfillment}</p>
         )}
-        <div className="bg-field rounded-md p-4">
+        <div className="bg-ground rounded-2xl p-4">
           <p className="text-ink-soft text-sm">Alamat ambil</p>
           <p className="font-semibold">
             {storePickupAddress ?? "Belum diisi di pengaturan toko."}
@@ -352,7 +352,7 @@ export function PoForm({
             return (
               <label
                 key={value}
-                className={`has-focus-visible:outline-accent flex items-start gap-3 rounded-md border-2 p-3 has-focus-visible:outline-2 ${
+                className={`has-focus-visible:outline-accent bg-ground flex items-start gap-3 rounded-xl border-2 p-3 has-focus-visible:outline-2 ${
                   status === value ? "border-ink" : "border-line"
                 } ${blocked ? "text-ink-soft" : "cursor-pointer"}`}
               >
@@ -378,7 +378,7 @@ export function PoForm({
           <p id="status-blocked" className="mt-2 text-sm">
             Hanya satu PO yang bisa dibuka.{" "}
             <Link
-              href={`/dashboard/po/${openPo.id}`}
+              href={`/dashboard/po/${openPo.id}/ubah`}
               className="font-semibold underline"
             >
               {openPo.title}
@@ -391,17 +391,17 @@ export function PoForm({
         )}
       </fieldset>
 
-      <div className="border-line bg-ground sticky bottom-0 -mx-4 flex gap-2 border-t px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+      <div className="border-line bg-frame sticky bottom-0 -mx-4 flex gap-2 border-t px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] lg:-mx-8 lg:px-8">
         <Link
-          href="/dashboard/po"
-          className="border-line inline-flex h-12 items-center justify-center rounded-md border-2 px-5 font-bold"
+          href="/dashboard"
+          className="border-control bg-ground hover:bg-field inline-flex h-12 items-center justify-center rounded-full border px-5 font-semibold transition-colors"
         >
           Batal
         </Link>
         <button
           type="submit"
           disabled={pending}
-          className="bg-accent text-accent-ink flex h-12 flex-1 items-center justify-center rounded-md text-lg font-bold disabled:opacity-70"
+          className="bg-accent text-accent-ink hover:bg-accent/90 flex h-12 flex-1 items-center justify-center rounded-full font-semibold transition-colors disabled:opacity-70"
         >
           {pending ? "Menyimpan…" : submitLabel}
         </button>
