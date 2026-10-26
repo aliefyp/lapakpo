@@ -1,3 +1,4 @@
+import { unitPrice } from "./addons";
 import { formatDate, formatRupiah } from "./format";
 
 /**
@@ -35,7 +36,12 @@ export type OrderMessageInput = {
   pickupAddress?: string | null;
   timeNote?: string | null;
   notes?: string | null;
-  items: { name: string; qty: number; price: number }[];
+  items: {
+    name: string;
+    qty: number;
+    price: number;
+    addons?: { name: string; price: number }[];
+  }[];
   subtotal: number;
   orderUrl: string;
 };
@@ -46,9 +52,12 @@ export function orderMessage(o: OrderMessageInput): string {
     `Halo ${o.storeName}, saya mau konfirmasi pesanan *#${o.code}*`,
     `PO: ${o.poTitle}`,
     "",
-    ...o.items.map(
-      (i) => `• ${i.name} × ${i.qty} = ${formatRupiah(i.price * i.qty)}`,
-    ),
+    ...o.items.flatMap((i) => [
+      `• ${i.name} × ${i.qty} = ${formatRupiah(unitPrice(i) * i.qty)}`,
+      ...(i.addons?.length
+        ? [`   + ${i.addons.map((a) => a.name).join(", ")}`]
+        : []),
+    ]),
     `*Subtotal: ${formatRupiah(o.subtotal)}*`,
     "",
     `Nama: ${o.customerName}`,

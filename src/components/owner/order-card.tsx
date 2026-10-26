@@ -15,6 +15,7 @@ import { PaymentButton } from "@/components/owner/payment-button";
 import { ShippingButton } from "@/components/owner/shipping-button";
 import { AdvanceButton } from "@/components/owner/status-button";
 import { secondaryButton, textAction } from "@/components/owner/ui";
+import { lineName } from "@/lib/domain/addons";
 import { formatRupiah } from "@/lib/domain/format";
 import { nextStatus, totalOf } from "@/lib/domain/kitchen";
 import { PAYMENT_METHOD_LABEL } from "@/lib/domain/status";
@@ -35,7 +36,7 @@ export function OrderCard({ order }: { order: DashboardOrder }) {
   const delivery = order.fulfillment === "delivery";
   const missingShipping = delivery && order.shipping_fee === 0 && !cancelled;
   const items = order.items
-    .map((i) => `${i.product_name} ×${i.qty}`)
+    .map((i) => `${lineName(i.product_name, i.addons)} ×${i.qty}`)
     .join(", ");
 
   return (
@@ -99,9 +100,14 @@ export function OrderCard({ order }: { order: DashboardOrder }) {
               missing
             />
           )}
-          {/* Di kartu sangat sempit (HP 320px) tombol ini turun ke barisnya sendiri. */}
+          {/* Di kartu sangat sempit (HP 320px) tombol ini turun ke barisnya sendiri. Di kartu lebar
+              garis tipis memisahkan status (bayar, ongkir) dari langkah berikutnya. */}
           {next && (
-            <span className="ml-auto">
+            <span className="ml-auto flex items-center gap-3 @2xl:ml-1">
+              <span
+                aria-hidden
+                className="bg-line hidden h-7 w-px @2xl:block"
+              />
               <AdvanceButton
                 orderId={order.id}
                 name={order.customer_name}
@@ -127,6 +133,11 @@ export function OrderCard({ order }: { order: DashboardOrder }) {
                   <li key={index} className="tabular-nums">
                     {i.product_name}{" "}
                     <span className="text-ink-soft">×{i.qty}</span>
+                    {i.addons && i.addons.length > 0 && (
+                      <span className="text-ink-soft block pl-3 text-[0.8125rem]">
+                        + {i.addons.map((a) => a.name).join(", ")}
+                      </span>
+                    )}
                   </li>
                 ))}
               </ul>

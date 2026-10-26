@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import { OwnerPage } from "@/components/owner/owner-page";
 import { ProductForm } from "@/components/owner/product-form";
-import { requireOwner } from "@/lib/owner";
+import { requireOwner, storeAddons } from "@/lib/owner";
 import { saveProduct } from "../actions";
 
 export const metadata: Metadata = {
@@ -21,12 +21,14 @@ export default function NewProductPage() {
 }
 
 async function NewProduct() {
-  const { store } = await requireOwner();
+  const { supabase, store } = await requireOwner();
   if (!store) return <p>Toko belum terhubung.</p>;
+  const addons = await storeAddons(supabase, store.id);
   return (
     <ProductForm
       action={saveProduct.bind(null, null)}
       storeId={store.id}
+      addons={addons}
       publicBase={`${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public`}
       initial={{
         name: "",
@@ -34,6 +36,7 @@ async function NewProduct() {
         base_price: 0,
         photo_path: null,
         is_active: true,
+        addon_ids: [],
       }}
       submitLabel="Simpan menu"
     />

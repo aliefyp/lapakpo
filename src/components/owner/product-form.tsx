@@ -3,19 +3,23 @@
 import Link from "next/link";
 import { startTransition, useActionState, useState } from "react";
 import type { ProductState } from "@/app/dashboard/menu/actions";
-import { Field, MoneyInput, inputClass } from "./fields";
+import { Field, MoneyInput, inputClass, sectionTitle } from "./fields";
 import { PhotoInput } from "./photo-input";
+import { formatRupiah } from "@/lib/domain/format";
 
 type Props = {
   action: (prev: ProductState, form: FormData) => Promise<ProductState>;
   storeId: string;
   publicBase: string;
+  /** Add-on toko yang bisa dipasang ke menu ini. */
+  addons: { id: string; name: string; price: number; is_active: boolean }[];
   initial: {
     name: string;
     description: string;
     base_price: number;
     photo_path: string | null;
     is_active: boolean;
+    addon_ids: string[];
   };
   submitLabel: string;
 };
@@ -24,6 +28,7 @@ export function ProductForm({
   action,
   storeId,
   publicBase,
+  addons,
   initial,
   submitLabel,
 }: Props) {
@@ -91,6 +96,59 @@ export function ProductForm({
         label="Foto (opsional)"
         prefix="menu"
       />
+      <fieldset>
+        <legend className={sectionTitle}>Add-on</legend>
+        <p className="text-ink-soft mt-1 text-sm">
+          Tambahan yang bisa dipilih pemesan untuk menu ini, mis. mentai atau
+          ekstra keju.
+        </p>
+        {addons.length === 0 ? (
+          <p className="mt-2 text-sm">
+            <Link
+              href="/dashboard/menu/addon/baru"
+              className="font-semibold underline underline-offset-2"
+            >
+              Buat add-on
+            </Link>
+          </p>
+        ) : (
+          <>
+            <input type="hidden" name="addons_present" value="1" />
+            <ul className="divide-line border-line mt-2 divide-y border-b">
+              {addons.map((a) => (
+                <li key={a.id}>
+                  <label className="flex min-h-12 items-center gap-3 py-1">
+                    <input
+                      type="checkbox"
+                      name="addon_ids"
+                      value={a.id}
+                      defaultChecked={initial.addon_ids.includes(a.id)}
+                      className="size-5 shrink-0 accent-[var(--accent)]"
+                    />
+                    <span
+                      className={`flex-1 ${a.is_active ? "" : "text-ink-soft"}`}
+                    >
+                      {a.name}
+                      {!a.is_active && " · nonaktif"}
+                    </span>
+                    <span className="text-ink-soft text-sm tabular-nums">
+                      {a.price > 0 ? `+${formatRupiah(a.price)}` : "Gratis"}
+                    </span>
+                  </label>
+                </li>
+              ))}
+            </ul>
+            <p className="mt-2 text-sm">
+              <Link
+                href="/dashboard/menu/addon/baru"
+                className="text-ink-soft font-medium underline underline-offset-2"
+              >
+                Buat add-on baru
+              </Link>
+            </p>
+          </>
+        )}
+      </fieldset>
       <label className="flex min-h-11 items-center gap-3 font-semibold">
         <input
           type="checkbox"

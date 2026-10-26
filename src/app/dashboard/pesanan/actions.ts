@@ -42,13 +42,19 @@ function parse(form: FormData) {
   if (fulfillment === "delivery" && !address)
     fields.address = "Isi alamat pengantaran.";
 
-  let items: { po_item_id: string; qty: number }[] = [];
+  // [{ po_item_id, qty, addon_ids }] dari lines.ts; database memeriksa add-on dan harganya.
+  let items: { po_item_id: string; qty: number; addon_ids: string[] }[] = [];
   try {
-    const raw = JSON.parse(text(form, "items", 5000)) as Record<string, number>;
-    items = Object.entries(raw)
-      .map(([po_item_id, qty]) => ({
-        po_item_id,
-        qty: Math.max(0, Math.floor(Number(qty))),
+    const raw = JSON.parse(text(form, "items", 20000)) as unknown;
+    if (!Array.isArray(raw)) throw new Error("bukan daftar");
+    items = raw
+      .slice(0, 200)
+      .map((line) => ({
+        po_item_id: String(line?.po_item_id ?? ""),
+        qty: Math.max(0, Math.floor(Number(line?.qty) || 0)),
+        addon_ids: Array.isArray(line?.addon_ids)
+          ? line.addon_ids.map(String).slice(0, 20)
+          : [],
       }))
       .filter((i) => i.qty > 0);
   } catch {}

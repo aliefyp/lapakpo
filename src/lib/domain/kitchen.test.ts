@@ -10,6 +10,7 @@ import {
   productionRecap,
   quotaRecap,
   recapText,
+  totalOf,
   type KitchenOrder,
 } from "./kitchen";
 
@@ -92,8 +93,8 @@ describe("day summary and recap", () => {
       total: 170000 + 135000,
     });
     expect(productionRecap(orders)).toEqual([
-      { name: "Risoles", qty: 5 },
-      { name: "Bolu", qty: 1 },
+      { name: "Risoles", qty: 5, addons: [] },
+      { name: "Bolu", qty: 1, addons: [] },
     ]);
   });
 
@@ -127,9 +128,9 @@ describe("quota recap and attention", () => {
         { name: "Nastar", quota: null },
       ]),
     ).toEqual([
-      { name: "Risoles", qty: 5, quota: null },
-      { name: "Bolu", qty: 1, quota: 10 },
-      { name: "Nastar", qty: 0, quota: null },
+      { name: "Risoles", qty: 5, addons: [], quota: null },
+      { name: "Bolu", qty: 1, addons: [], quota: 10 },
+      { name: "Nastar", qty: 0, addons: [], quota: null },
     ]);
   });
 
@@ -160,5 +161,45 @@ describe("filter and search", () => {
     expect(codes("#ccccc")).toEqual(["CCCCC"]);
     expect(codes("bolu")).toEqual(["AAAAA", "CCCCC"]);
     expect(codes("  ")).toEqual(["AAAAA", "BBBBB", "CCCCC"]);
+  });
+});
+
+describe("add-on", () => {
+  const mentai = { id: "m", name: "Mentai", price: 5000 };
+  const keju = { id: "k", name: "Keju", price: 3000 };
+  const withAddons: KitchenOrder = {
+    ...base,
+    code: "DDDDD",
+    customer_name: "Dina",
+    items: [
+      { product_name: "Dimsum", price: 25000, qty: 2, addons: [mentai, keju] },
+      { product_name: "Dimsum", price: 25000, qty: 1, addons: [mentai] },
+      { product_name: "Dimsum", price: 25000, qty: 1 },
+    ],
+  };
+
+  it("prices add-ons per portion", () => {
+    // 2 × 33.000 + 30.000 + 25.000
+    expect(totalOf(withAddons).subtotal).toBe(121000);
+  });
+
+  it("breaks the production recap down by add-on", () => {
+    expect(productionRecap([withAddons])).toEqual([
+      {
+        name: "Dimsum",
+        qty: 4,
+        addons: [
+          { name: "Mentai", qty: 3 },
+          { name: "Keju", qty: 2 },
+        ],
+      },
+    ]);
+    expect(
+      recapText({ title: "PO", delivery_date: "2026-10-24" }, [withAddons]),
+    ).toContain("• Dimsum: 4\n   + Mentai: 3\n   + Keju: 2");
+  });
+
+  it("finds orders by add-on name", () => {
+    expect(matchesSearch(withAddons, "mentai")).toBe(true);
   });
 });

@@ -1,3 +1,4 @@
+import { lineName, type AddonSnap } from "./addons";
 import { formatRupiah, formatShortDate } from "./format";
 import { orderTotals } from "./pricing";
 import {
@@ -21,8 +22,25 @@ export type KitchenOrder = {
   paid_amount: number;
   shipping_fee: number;
   discount: number;
-  items: { product_name: string; price: number; qty: number }[];
+  items: {
+    product_name: string;
+    price: number;
+    qty: number;
+    addons?: AddonSnap[];
+  }[];
 };
+
+export type RecapRow = {
+  name: string;
+  qty: number;
+  /** Porsi yang memakai tiap add-on, untuk disiapkan dapur. Terbanyak dulu. */
+  addons: { name: string; qty: number }[];
+};
+
+const byQty = (
+  a: { name: string; qty: number },
+  b: { name: string; qty: number },
+) => b.qty - a.qty || a.name.localeCompare(b.name, "id");
 
 const active = (o: KitchenOrder) => o.status !== "batal";
 
@@ -88,19 +106,39 @@ export function daySummary(orders: KitchenOrder[]) {
   };
 }
 
-/** Total qty per menu untuk dibuat, tanpa pesanan batal. Terbanyak dulu. */
-export function productionRecap(orders: KitchenOrder[]) {
-  const totals = new Map<string, number>();
+/**
+ * Total qty per menu untuk dibuat, tanpa pesanan batal, dengan rincian add-on per menu.
+ * Terbanyak dulu.
+ */
+export function productionRecap(orders: KitchenOrder[]): RecapRow[] {
+  const totals = new Map<
+    string,
+    { qty: number; addons: Map<string, number> }
+  >();
   for (const order of orders.filter(active)) {
-    for (const item of order.items)
-      totals.set(
-        item.product_name,
-        (totals.get(item.product_name) ?? 0) + item.qty,
-      );
+    for (const item of order.items) {
+      const row = totals.get(item.product_name) ?? {
+        qty: 0,
+        addons: new Map<string, number>(),
+      };
+      row.qty += item.qty;
+      for (const addon of item.addons ?? [])
+        row.addons.set(
+          addon.name,
+          (row.addons.get(addon.name) ?? 0) + item.qty,
+        );
+      totals.set(item.product_name, row);
+    }
   }
   return [...totals]
-    .map(([name, qty]) => ({ name, qty }))
-    .sort((a, b) => b.qty - a.qty || a.name.localeCompare(b.name, "id"));
+    .map(([name, row]) => ({
+      name,
+      qty: row.qty,
+      addons: [...row.addons]
+        .map(([addon, qty]) => ({ name: addon, qty }))
+        .sort(byQty),
+    }))
+    .sort(byQty);
 }
 
 /** PO yang direkap: setiap PO punya satu tanggal kirim. */
@@ -112,12 +150,17 @@ export function recapText(po: KitchenPo, orders: KitchenOrder[]): string {
     `*Rekap produksi ${po.title}*`,
     `Kirim ${formatShortDate(po.delivery_date)} · ${orders.filter(active).length} pesanan`,
     "",
-    ...recap.map((r) => `• ${r.name}: ${r.qty}`),
+    ...recap.flatMap((r) => [
+      `• ${r.name}: ${r.qty}`,
+      ...r.addons.map((a) => `   + ${a.name}: ${a.qty}`),
+    ]),
   ].join("\n");
 }
 
 function itemsLine(order: KitchenOrder) {
-  return order.items.map((i) => `${i.product_name} ×${i.qty}`).join(", ");
+  return order.items
+    .map((i) => `${lineName(i.product_name, i.addons)} ×${i.qty}`)
+    .join(", ");
 }
 
 function dueLine(order: KitchenOrder) {
@@ -169,18 +212,17 @@ export function quotaRecap(
   orders: KitchenOrder[],
   menu: { name: string; quota: number | null }[],
 ) {
-  const ordered = new Map(productionRecap(orders).map((r) => [r.name, r.qty]));
+  const ordered = new Map(productionRecap(orders).map((r) => [r.name, r]));
   const rows = menu.map((m) => ({
     name: m.name,
-    qty: ordered.get(m.name) ?? 0,
+    qty: ordered.get(m.name)?.qty ?? 0,
+    addons: ordered.get(m.name)?.addons ?? [],
     quota: m.quota,
   }));
-  for (const [name, qty] of ordered)
+  for (const [name, row] of ordered)
     if (!menu.some((m) => m.name === name))
-      rows.push({ name, qty, quota: null });
-  return rows.sort(
-    (a, b) => b.qty - a.qty || a.name.localeCompare(b.name, "id"),
-  );
+      rows.push({ name, qty: row.qty, addons: row.addons, quota: null });
+  return rows.sort(byQty);
 }
 
 /** Hal yang menunggu owner di satu PO: konfirmasi, tagihan dan ongkir yang belum diisi. */
@@ -222,6 +264,9 @@ export function matchesSearch(order: KitchenOrder, query: string) {
   return [
     order.customer_name,
     order.code,
-    ...order.items.map((i) => i.product_name),
+    ...order.items.flatMap((i) => [
+      i.product_name,
+      ...(i.addons ?? []).map((a) => a.name),
+    ]),
   ].some((text) => text.toLocaleLowerCase("id").includes(q));
 }

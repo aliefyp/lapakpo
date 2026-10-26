@@ -5,6 +5,7 @@ import { connection } from "next/server";
 import { createSessionClient } from "@/lib/supabase/server";
 import { localToday } from "@/lib/domain/schedule";
 import type { KitchenOrder } from "@/lib/domain/kitchen";
+import { parseAddons, type AddonSnap } from "@/lib/domain/addons";
 
 /**
  * Sesi owner dan tokonya. Mengarahkan ke /masuk bila belum masuk. Di-cache per request karena
@@ -72,7 +73,7 @@ export async function getDashboard(
       supabase
         .from("orders")
         .select(
-          "id, pre_order_id, code, customer_name, customer_wa, fulfillment, address, address_note, time_note, notes, status, payment_status, paid_amount, payment_method, shipping_fee, discount, created_at, order_items(product_name, price, qty)",
+          "id, pre_order_id, code, customer_name, customer_wa, fulfillment, address, address_note, time_note, notes, status, payment_status, paid_amount, payment_method, shipping_fee, discount, created_at, order_items(product_name, price, qty, addons)",
         )
         .eq("store_id", store.id)
         .eq("pre_order_id", po.id)
@@ -85,7 +86,7 @@ export async function getDashboard(
     ]);
     orders = (rows ?? []).map(({ order_items, ...o }) => ({
       ...o,
-      items: order_items,
+      items: order_items.map((i) => ({ ...i, addons: parseAddons(i.addons) })),
     }));
     menu = (items ?? []).map((item) => ({
       name: item.products?.name ?? "",
@@ -101,6 +102,8 @@ export type EditorMenuItem = {
   name: string;
   price: number;
   remaining: number | null;
+  /** Add-on aktif yang terpasang ke menu ini. */
+  addons: AddonSnap[];
 };
 
 /** Menu PO untuk editor owner, dengan sisa kuota tanpa menghitung pesanan yang sedang diubah. */
@@ -112,7 +115,9 @@ export async function getEditorMenu(
   const [{ data: items }, { data: usage }, { data: own }] = await Promise.all([
     supabase
       .from("po_items")
-      .select("id, price, quota, sort, products(name)")
+      .select(
+        "id, price, quota, sort, products(name, product_addons(addons(id, name, price, is_active, sort)))",
+      )
       .eq("pre_order_id", poId)
       .order("sort"),
     supabase.rpc("po_item_usage", { p_pre_order_id: poId }),
@@ -134,6 +139,10 @@ export async function getEditorMenu(
       item.quota === null
         ? null
         : Math.max(item.quota - Math.max(used.get(item.id) ?? 0, 0), 0),
+    addons: (item.products?.product_addons ?? [])
+      .flatMap((pa) => (pa.addons?.is_active ? [pa.addons] : []))
+      .sort((a, b) => a.sort - b.sort || a.name.localeCompare(b.name))
+      .map(({ id, name, price }) => ({ id, name, price })),
   }));
 }
 
@@ -146,10 +155,32 @@ export async function getOrderForEdit(
   const { data } = await supabase
     .from("orders")
     .select(
-      "*, order_items(po_item_id, product_name, price, qty), pre_orders(title)",
+      "*, order_items(po_item_id, product_name, price, qty, addons), pre_orders(title)",
     )
     .eq("id", orderId)
     .eq("store_id", storeId)
     .maybeSingle();
-  return data;
+  if (!data) return null;
+  return {
+    ...data,
+    order_items: data.order_items.map((i) => ({
+      ...i,
+      addons: parseAddons(i.addons),
+    })),
+  };
+}
+
+/** Add-on toko untuk form menu: aktif dulu, lalu urutan yang ditentukan owner. */
+export async function storeAddons(
+  supabase: Owner["supabase"],
+  storeId: string,
+) {
+  const { data } = await supabase
+    .from("addons")
+    .select("id, name, price, is_active")
+    .eq("store_id", storeId)
+    .order("is_active", { ascending: false })
+    .order("sort")
+    .order("name");
+  return data ?? [];
 }

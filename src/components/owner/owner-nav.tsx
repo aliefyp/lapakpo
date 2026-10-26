@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { CalendarRange, Store, UtensilsCrossed } from "lucide-react";
+import { CalendarRange, Package, Store } from "lucide-react";
 
 // Pesanan tidak punya menu sendiri: selalu dibuka dari Pre Order-nya.
 const ITEMS = [
@@ -18,7 +18,7 @@ const ITEMS = [
   {
     href: "/dashboard/menu",
     label: "Menu",
-    icon: UtensilsCrossed,
+    icon: Package,
     match: (p: string) => p.startsWith("/dashboard/menu"),
   },
   {
@@ -67,7 +67,7 @@ export function OwnerNav() {
   const pathname = usePathname();
   const isForm =
     /\/(baru|ubah)$/.test(pathname) ||
-    /\/(pesanan|menu)\/[0-9a-f-]{36}$/.test(pathname) ||
+    /\/(pesanan|menu|addon)\/[0-9a-f-]{36}$/.test(pathname) ||
     /\/invoice$/.test(pathname);
   if (isForm) return null;
   return (

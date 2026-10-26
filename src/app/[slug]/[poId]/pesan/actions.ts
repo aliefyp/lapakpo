@@ -19,9 +19,17 @@ export type CheckoutState =
         | "po_not_found"
         | "invalid_items"
         | "quota_exceeded"
+        | "addon_unavailable"
         | "rate_limited"
         | "server_error";
       items?: { po_item_id: string; product_name: string; remaining: number }[];
+      /** Add-on yang dinonaktifkan atau dilepas sejak halaman dibuka. */
+      addons?: {
+        po_item_id: string;
+        product_name: string;
+        addon_id: string;
+        addon_name: string;
+      }[];
     };
 
 // 5 pesanan per 10 menit per IP per toko.
@@ -55,15 +63,17 @@ export async function placeOrder(
     fields.address = "Isi alamat pengantaran.";
   if (Object.keys(fields).length > 0) return { status: "invalid", fields };
 
-  let items: { po_item_id: string; qty: number }[];
+  // [{ po_item_id, qty, addon_ids }] dari lines.ts; database memvalidasi isinya.
+  let items: { po_item_id: string; qty: number; addon_ids: string[] }[];
   try {
-    const parsed = JSON.parse(text(form, "items", 5000)) as Record<
-      string,
-      number
-    >;
-    items = Object.entries(parsed).map(([po_item_id, qty]) => ({
-      po_item_id,
-      qty: Number(qty),
+    const parsed = JSON.parse(text(form, "items", 20000)) as unknown;
+    if (!Array.isArray(parsed)) throw new Error("bukan daftar");
+    items = parsed.slice(0, 100).map((line) => ({
+      po_item_id: String(line?.po_item_id ?? ""),
+      qty: Number(line?.qty),
+      addon_ids: Array.isArray(line?.addon_ids)
+        ? line.addon_ids.map(String).slice(0, 20)
+        : [],
     }));
   } catch {
     return { status: "rejected", error: "invalid_items" };
@@ -111,6 +121,8 @@ export async function placeOrder(
           po_item_id: string;
           product_name: string;
           remaining: number;
+          addon_id: string;
+          addon_name: string;
         }[];
       };
   if (!result.ok) {
@@ -125,6 +137,12 @@ export async function placeOrder(
         fields: { fulfillment: "Cara terima ini tidak tersedia untuk PO ini." },
       };
     }
+    if (result.error === "addon_unavailable")
+      return {
+        status: "rejected",
+        error: "addon_unavailable",
+        addons: result.items,
+      };
     const known = [
       "po_closed",
       "po_not_found",

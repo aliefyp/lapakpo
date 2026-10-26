@@ -53,7 +53,13 @@ test("customer places a delivery order and sends it to WhatsApp", async ({
   expect(href).toContain("https://wa.me/6281234567890?text=");
   expect(href).toContain("Risoles Mayo (isi 10) × 2");
   expect(href).toContain("Diantar ke: Jl. Mawar 2, RT 3 (pagar hijau)");
-  await expect(page.getByText("Menunggu konfirmasi")).toBeVisible();
+  // Ongkir antar belum ada: pemesan diberi tahu akan dikabari lewat WhatsApp.
+  await expect(page.getByText("Diinfokan via WA")).toBeVisible();
+  await expect(
+    page.getByText(
+      /Ongkir belum termasuk\. Dapur Demo akan menginfokan ongkir dan total akhirnya lewat WhatsApp ke 0812-3456-7890/,
+    ),
+  ).toBeVisible();
 
   // Keranjang dikosongkan setelah pesanan berhasil.
   await page.goto(`/dapur-demo/${RISOLES_PO}`);
@@ -118,7 +124,37 @@ test("quota shortfall offers to adjust the cart", async ({ page }) => {
     page.getByText(`Risoles Mayo (isi 10): sisa ${remaining}`),
   ).toBeVisible();
   await page.getByRole("button", { name: "Sesuaikan ke sisa kuota" }).click();
-  await expect(page.getByText(`× ${remaining}`)).toBeVisible();
+  // Ringkasan memakai stepper per baris; keranjang format lama ({ id: qty }) tetap terbaca.
+  await expect(
+    page.locator('section[aria-labelledby="ringkasan"] output').first(),
+  ).toHaveText(String(remaining));
+});
+
+test("a cart line for a menu no longer in the PO does not block the order", async ({
+  page,
+}) => {
+  const { data: item } = await admin
+    .from("po_items")
+    .select("id")
+    .eq("pre_order_id", RISOLES_PO)
+    .not("quota", "is", null)
+    .single();
+  await page.goto(`/dapur-demo/${RISOLES_PO}`);
+  // Mis. sisa keranjang dari sebelum menu dilepas dari PO (atau data demo di-reset).
+  await page.evaluate(
+    ([po, id]) =>
+      localStorage.setItem(
+        `larisin:cart:${po}`,
+        JSON.stringify({ [id]: 1, "00000000-0000-0000-0000-000000000000": 2 }),
+      ),
+    [RISOLES_PO, item!.id] as const,
+  );
+  await page.goto(`/dapur-demo/${RISOLES_PO}/pesan`);
+  await page.getByLabel("Nama").fill("Lama Tes");
+  await page.getByLabel("Nomor WhatsApp").fill("081233334444");
+  await page.getByText("Ambil sendiri", { exact: true }).click();
+  await page.getByRole("button", { name: /^Pesan/ }).click();
+  await expect(page.getByText("Pesanan tercatat")).toBeVisible();
 });
 
 test("closed PO sends the customer to the owner", async ({ page }) => {

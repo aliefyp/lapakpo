@@ -1,8 +1,12 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
 import { MessageCircle, Minus, Plus } from "lucide-react";
-import { setQty, useCart } from "@/lib/cart/store";
+import { AddonSheet } from "@/components/store/addon-sheet";
+import { addLine, itemQty, resolveLines } from "@/lib/cart/lines";
+import { setQty, updateCart, useCart, usePrunedCart } from "@/lib/cart/store";
+import { lineName, unitPrice } from "@/lib/domain/addons";
 import { formatRupiah } from "@/lib/domain/format";
 import { maxSelectable } from "@/lib/domain/quota";
 import { askOwnerMessage, waLink } from "@/lib/domain/whatsapp";
@@ -28,13 +32,22 @@ export function Menu({
   deliveryDate,
 }: Props) {
   const cart = useCart(poId);
-  const lines = items
-    .filter((item) => (cart[item.id] ?? 0) > 0)
-    .map((item) => ({ item, qty: cart[item.id] }));
+  usePrunedCart(
+    poId,
+    items.map((i) => i.id),
+  );
+  // Lembar add-on dirender di luar daftar menu supaya tidak ikut gaya baris menu tema.
+  const [choosing, setChoosing] = useState<MenuItem | null>(null);
+  const lines = resolveLines(cart, items);
   const count = lines.reduce((sum, l) => sum + l.qty, 0);
-  const total = lines.reduce((sum, l) => sum + l.qty * l.item.price, 0);
-  const overLimit = lines.some(
-    (l) => l.item.remaining !== null && l.qty > l.item.remaining,
+  const total = lines.reduce(
+    (sum, l) =>
+      sum + l.qty * unitPrice({ price: l.item.price, addons: l.addons }),
+    0,
+  );
+  const overLimit = items.some(
+    (item) =>
+      item.remaining !== null && itemQty(cart, item.id) > item.remaining,
   );
 
   const askOwner = waLink(
@@ -44,7 +57,10 @@ export function Menu({
       poTitle,
       reason: open ? "quota_exceeded" : "po_closed",
       deliveryDate,
-      items: lines.map((l) => ({ name: l.item.name, qty: l.qty })),
+      items: lines.map((l) => ({
+        name: lineName(l.item.name, l.addons),
+        qty: l.qty,
+      })),
     }),
   );
 
@@ -56,11 +72,31 @@ export function Menu({
             key={item.id}
             poId={poId}
             item={item}
-            qty={cart[item.id] ?? 0}
+            qty={itemQty(cart, item.id)}
             open={open}
+            onChoose={() => setChoosing(item)}
           />
         ))}
       </ul>
+
+      {choosing && (
+        <AddonSheet
+          key={choosing.id}
+          name={choosing.name}
+          price={choosing.price}
+          addons={choosing.addons}
+          max={Math.max(
+            maxSelectable(choosing.remaining) - itemQty(cart, choosing.id),
+            0,
+          )}
+          onAdd={(addonIds, add) =>
+            updateCart(poId, (current) =>
+              addLine(current, choosing.id, addonIds, add),
+            )
+          }
+          onClose={() => setChoosing(null)}
+        />
+      )}
 
       {(count > 0 || !open) && (
         <div className="t-bar sticky bottom-0 z-20 mt-auto px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] motion-safe:animate-[cart-in_240ms_cubic-bezier(0.16,1,0.3,1)]">
@@ -116,15 +152,18 @@ function MenuRow({
   item,
   qty,
   open,
+  onChoose,
 }: {
   poId: string;
   item: MenuItem;
   qty: number;
   open: boolean;
+  onChoose: () => void;
 }) {
   const max = maxSelectable(item.remaining);
   const soldOut = item.remaining === 0;
   const over = item.remaining !== null && qty > item.remaining;
+  const hasAddons = item.addons.length > 0;
 
   return (
     <li className="t-item">
@@ -142,6 +181,12 @@ function MenuRow({
         {item.description && (
           <p className="text-ink-soft mt-0.5 text-sm">{item.description}</p>
         )}
+        {hasAddons && (
+          <p className="text-ink-soft mt-0.5 text-sm">
+            Bisa tambah{" "}
+            {item.addons.map((a) => a.name.toLowerCase()).join(", ")}
+          </p>
+        )}
         {open && item.remaining !== null && (
           <p
             className={`mt-0.5 text-sm ${soldOut || over ? "text-danger font-semibold" : "text-ink-soft"}`}
@@ -156,7 +201,25 @@ function MenuRow({
       </div>
       <div className="t-item-side">
         <p className="t-price text-2xl">{formatRupiah(item.price)}</p>
-        {open && (
+        {open && hasAddons && (
+          <div className="flex flex-col items-end gap-1">
+            <button
+              type="button"
+              disabled={soldOut || qty >= max}
+              onClick={onChoose}
+              aria-haspopup="dialog"
+              className="t-btn-line h-11 px-4"
+            >
+              Tambah
+            </button>
+            {qty > 0 && (
+              <p className="text-sm font-semibold tabular-nums">
+                {qty} di keranjang
+              </p>
+            )}
+          </div>
+        )}
+        {open && !hasAddons && (
           <div>
             {qty === 0 ? (
               <button

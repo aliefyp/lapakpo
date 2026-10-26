@@ -7,6 +7,7 @@ import { Attribution } from "@/components/attribution";
 import { textAction } from "@/components/owner/ui";
 import { OrderEditor } from "@/components/owner/order-editor";
 import { getEditorMenu, getOrderForEdit, requireOwner } from "@/lib/owner";
+import { lineKey } from "@/lib/cart/lines";
 import { displayWa } from "@/lib/domain/whatsapp";
 import { updateOrder } from "../actions";
 
@@ -71,6 +72,7 @@ async function EditOrder({
           name: i.product_name,
           price: i.price,
         }))}
+        knownAddons={order.order_items.flatMap((i) => i.addons)}
         submitLabel="Simpan perubahan"
         cancelHref={back}
         initial={{
@@ -90,7 +92,13 @@ async function EditOrder({
           paid_amount: order.paid_amount,
           payment_method: order.payment_method ?? "",
           items: Object.fromEntries(
-            order.order_items.map((i) => [i.po_item_id, i.qty]),
+            order.order_items.map((i) => [
+              lineKey(
+                i.po_item_id,
+                i.addons.map((a) => a.id),
+              ),
+              i.qty,
+            ]),
           ),
         }}
       />

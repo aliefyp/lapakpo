@@ -28,7 +28,9 @@ async function NewPo() {
   const [{ data: products }, openPo] = await Promise.all([
     supabase
       .from("products")
-      .select("id, name, base_price, is_active")
+      .select(
+        "id, name, base_price, is_active, product_addons(addons(name, is_active))",
+      )
       .eq("store_id", store.id)
       .order("sort")
       .order("name"),
@@ -38,7 +40,12 @@ async function NewPo() {
     <PoForm
       action={savePo.bind(null, null)}
       initial={poFormInitial(store)}
-      products={products ?? []}
+      products={(products ?? []).map(({ product_addons, ...p }) => ({
+        ...p,
+        addons: product_addons
+          .filter((pa) => pa.addons?.is_active)
+          .map((pa) => pa.addons!.name),
+      }))}
       timezoneLabel={TIMEZONE_LABEL[store.timezone as StoreTimezone] ?? "WIB"}
       storePickupAddress={store.pickup_address}
       submitLabel="Simpan PO"

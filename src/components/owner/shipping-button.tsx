@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { Pencil, TriangleAlert } from "lucide-react";
+import { ChevronDown, Pencil, TriangleAlert } from "lucide-react";
 import { setShippingFee } from "@/app/dashboard/actions";
 import { QuickSheet, useQuickPanel } from "@/components/owner/quick-panel";
 import { useToast } from "@/components/owner/toast";
@@ -71,11 +71,16 @@ export function ShippingButton({
           title="Ongkir belum diisi"
           ref={trigger}
           onClick={toggle}
-          className="hit-44 bg-pill-warning text-pill-warning-ink inline-flex h-8 shrink-0 items-center gap-1 rounded-full pr-2.5 pl-2 text-xs font-semibold whitespace-nowrap transition-[filter] hover:brightness-95"
+          className="hit-44 bg-pill-warning text-pill-warning-ink inline-flex h-8 shrink-0 items-center gap-1 rounded-full pr-2 pl-2.5 text-xs font-semibold whitespace-nowrap transition-[filter] hover:brightness-95"
         >
           <TriangleAlert aria-hidden className="size-3.5" />
           {/* Di kartu sempit cukup ikonnya; teksnya tetap dibaca pembaca layar. */}
           <span className="hidden @lg:inline">Ongkir</span>
+          {/* Chevron seperti label bayar: tanda bahwa chip ini membuka panel. */}
+          <ChevronDown
+            aria-hidden
+            className={`size-3.5 transition-transform ${open ? "rotate-180" : ""}`}
+          />
         </button>
       ) : (
         <button

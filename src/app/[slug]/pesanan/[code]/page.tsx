@@ -6,10 +6,11 @@ import { CheckCircle2, MapPin, MessageCircle } from "lucide-react";
 import { ClearCart } from "@/components/store/clear-cart";
 import { StoreShell } from "@/components/store/store-shell";
 import { StoreSkeleton } from "@/components/store/skeleton";
+import { unitPrice } from "@/lib/domain/addons";
 import { formatDate, formatRupiah } from "@/lib/domain/format";
 import { orderTotals } from "@/lib/domain/pricing";
 import { ORDER_STATUS_LABEL, PAYMENT_STATUS_LABEL } from "@/lib/domain/status";
-import { orderMessage, waLink } from "@/lib/domain/whatsapp";
+import { displayWa, orderMessage, waLink } from "@/lib/domain/whatsapp";
 import { getOrderForCustomer } from "@/lib/orders";
 
 type Props = PageProps<"/[slug]/pesanan/[code]">;
@@ -73,11 +74,17 @@ async function OrderContent({
       name: i.product_name,
       qty: i.qty,
       price: i.price,
+      addons: i.addons,
     })),
     subtotal: order.subtotal,
     orderUrl,
   });
   const justPlaced = baru === "1";
+  // Ongkir diantar ditentukan owner sesudah pesanan masuk, lalu dikabari lewat WhatsApp.
+  const shippingPending =
+    order.fulfillment === "delivery" &&
+    order.shipping_fee === 0 &&
+    order.status !== "batal";
 
   return (
     <StoreShell store={store}>
@@ -127,9 +134,14 @@ async function OrderContent({
               <span className="min-w-0 flex-1">
                 {i.product_name}{" "}
                 <span className="text-ink-soft">× {i.qty}</span>
+                {i.addons.length > 0 && (
+                  <span className="text-ink-soft block text-sm">
+                    + {i.addons.map((a) => a.name).join(", ")}
+                  </span>
+                )}
               </span>
               <span className="tabular-nums">
-                {formatRupiah(i.price * i.qty)}
+                {formatRupiah(unitPrice(i) * i.qty)}
               </span>
             </li>
           ))}
@@ -142,14 +154,18 @@ async function OrderContent({
               value={
                 order.shipping_fee > 0
                   ? formatRupiah(order.shipping_fee)
-                  : "Menunggu konfirmasi"
+                  : "Diinfokan via WA"
               }
             />
           )}
           {order.discount > 0 && (
             <Row label="Diskon" value={`− ${formatRupiah(order.discount)}`} />
           )}
-          <Row label="Total" value={formatRupiah(totals.total)} strong />
+          <Row
+            label={shippingPending ? "Total sementara" : "Total"}
+            value={formatRupiah(totals.total)}
+            strong
+          />
           <Row
             label="Pembayaran"
             value={PAYMENT_STATUS_LABEL[order.payment_status]}
@@ -158,6 +174,19 @@ async function OrderContent({
             <Row label="Sisa tagihan" value={formatRupiah(totals.due)} />
           )}
         </dl>
+        {shippingPending && (
+          <p className="t-panel mt-3 flex items-start gap-2 p-3 text-sm">
+            <MessageCircle aria-hidden className="mt-0.5 size-4 shrink-0" />
+            <span>
+              Ongkir belum termasuk. {store.name} akan menginfokan ongkir dan
+              total akhirnya lewat WhatsApp ke{" "}
+              <span className="whitespace-nowrap">
+                {displayWa(order.customer_wa)}
+              </span>
+              .
+            </span>
+          </p>
+        )}
 
         <h2 className="text-ink-soft mt-8 text-sm font-semibold">
           {order.fulfillment === "pickup" ? "Ambil sendiri" : "Diantar ke"}

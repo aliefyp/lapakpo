@@ -8,12 +8,21 @@ import {
   useState,
   useSyncExternalStore,
 } from "react";
-import { MapPin, MessageCircle } from "lucide-react";
+import { MapPin, MessageCircle, Minus, Plus } from "lucide-react";
 import {
   placeOrder,
   type CheckoutState,
 } from "@/app/[slug]/[poId]/pesan/actions";
-import { setQty, useCart } from "@/lib/cart/store";
+import {
+  capItem,
+  dropAddon,
+  itemQty,
+  orderItems,
+  resolveLines,
+} from "@/lib/cart/lines";
+import { setQty, updateCart, useCart, usePrunedCart } from "@/lib/cart/store";
+import { lineName, unitPrice } from "@/lib/domain/addons";
+import { maxSelectable } from "@/lib/domain/quota";
 import { formatRupiah } from "@/lib/domain/format";
 import { askOwnerMessage, waLink } from "@/lib/domain/whatsapp";
 import type { MenuItem } from "@/lib/storefront";
@@ -70,6 +79,10 @@ export function CheckoutForm(props: Props) {
     backHref,
   } = props;
   const cart = useCart(poId);
+  usePrunedCart(
+    poId,
+    items.map((i) => i.id),
+  );
   const savedRaw = useSyncExternalStore(
     noopSubscribe,
     readSavedCustomer,
@@ -77,10 +90,11 @@ export function CheckoutForm(props: Props) {
   );
   const saved: SavedCustomer = savedRaw ? safeParse(savedRaw) : {};
 
-  const lines = items
-    .filter((i) => (cart[i.id] ?? 0) > 0)
-    .map((item) => ({ item, qty: cart[item.id] }));
-  const subtotal = lines.reduce((sum, l) => sum + l.qty * l.item.price, 0);
+  const lines = resolveLines(cart, items).map((l) => ({
+    ...l,
+    unit: unitPrice({ price: l.item.price, addons: l.addons }),
+  }));
+  const subtotal = lines.reduce((sum, l) => sum + l.qty * l.unit, 0);
 
   const onlyOption =
     allowPickup && !allowDelivery
@@ -109,7 +123,10 @@ export function CheckoutForm(props: Props) {
         poTitle,
         reason,
         deliveryDate: date,
-        items: lines.map((l) => ({ name: l.item.name, qty: l.qty })),
+        items: lines.map((l) => ({
+          name: lineName(l.item.name, l.addons),
+          qty: l.qty,
+        })),
       }),
     );
 
@@ -154,7 +171,13 @@ export function CheckoutForm(props: Props) {
     const form = new FormData(event.currentTarget);
     idempotencyKey.current ??= crypto.randomUUID();
     form.set("idempotency_key", idempotencyKey.current);
-    form.set("items", JSON.stringify(cart));
+    // Hanya baris yang tampil di ringkasan; baris dengan menu yang sudah tidak ada tidak dikirim.
+    form.set(
+      "items",
+      JSON.stringify(
+        orderItems(Object.fromEntries(lines.map((l) => [l.key, l.qty]))),
+      ),
+    );
     try {
       const remember: SavedCustomer = {
         name: String(form.get("name") ?? ""),
@@ -193,17 +216,59 @@ export function CheckoutForm(props: Props) {
         <h2 id="ringkasan" className="sr-only">
           Ringkasan pesanan
         </h2>
-        <ul className="space-y-1.5">
-          {lines.map(({ item, qty }) => (
-            <li key={item.id} className="flex gap-3">
-              <span className="min-w-0 flex-1">
-                {item.name} <span className="text-ink-soft">× {qty}</span>
-              </span>
-              <span className="tabular-nums">
-                {formatRupiah(item.price * qty)}
-              </span>
-            </li>
-          ))}
+        <ul className="divide-line divide-y">
+          {lines.map((line) => {
+            const room =
+              maxSelectable(line.item.remaining) - itemQty(cart, line.item.id);
+            return (
+              <li key={line.key} className="flex items-center gap-3 py-2.5">
+                <span className="min-w-0 flex-1">
+                  <span className="block font-semibold">{line.item.name}</span>
+                  {line.addons.length > 0 && (
+                    <span className="text-ink-soft block text-sm">
+                      + {line.addons.map((a) => a.name).join(", ")}
+                    </span>
+                  )}
+                  {line.missing > 0 && (
+                    <span className="text-danger block text-sm font-medium">
+                      Ada tambahan yang tidak tersedia lagi
+                    </span>
+                  )}
+                  <span className="text-ink-soft block text-sm tabular-nums">
+                    {formatRupiah(line.unit)} per porsi
+                  </span>
+                </span>
+                <span className="t-btn-line t-stepper flex shrink-0 items-center">
+                  <button
+                    type="button"
+                    aria-label={`Kurangi ${lineName(line.item.name, line.addons)}`}
+                    onClick={() => setQty(poId, line.key, line.qty - 1)}
+                    className="grid size-11 place-items-center"
+                  >
+                    <Minus aria-hidden className="size-4" />
+                  </button>
+                  <output
+                    aria-live="polite"
+                    className="min-w-6 text-center font-bold tabular-nums"
+                  >
+                    {line.qty}
+                  </output>
+                  <button
+                    type="button"
+                    aria-label={`Tambah ${lineName(line.item.name, line.addons)}`}
+                    disabled={room <= 0}
+                    onClick={() => setQty(poId, line.key, line.qty + 1)}
+                    className="grid size-11 place-items-center disabled:opacity-35"
+                  >
+                    <Plus aria-hidden className="size-4" />
+                  </button>
+                </span>
+                <span className="w-20 shrink-0 text-right tabular-nums">
+                  {formatRupiah(line.unit * line.qty)}
+                </span>
+              </li>
+            );
+          })}
         </ul>
         <p className="border-line mt-3 flex items-baseline gap-3 border-t pt-3">
           <span className="flex-1 font-semibold">Subtotal</span>
@@ -223,10 +288,23 @@ export function CheckoutForm(props: Props) {
           backHref={backHref}
           askOwnerClosed={askOwner("po_closed")}
           askOwnerQuota={askOwner("quota_exceeded")}
-          onAdjust={() => {
-            for (const short of state.items ?? [])
-              setQty(poId, short.po_item_id, short.remaining);
-          }}
+          onAdjust={() =>
+            updateCart(poId, (current) =>
+              (state.items ?? []).reduce(
+                (next, short) =>
+                  capItem(next, short.po_item_id, short.remaining),
+                current,
+              ),
+            )
+          }
+          onDropAddons={() =>
+            updateCart(poId, (current) =>
+              (state.addons ?? []).reduce(
+                (next, a) => dropAddon(next, a.po_item_id, a.addon_id),
+                current,
+              ),
+            )
+          }
         />
       )}
 
@@ -401,12 +479,14 @@ function RejectedNotice({
   askOwnerClosed,
   askOwnerQuota,
   onAdjust,
+  onDropAddons,
 }: {
   state: Extract<CheckoutState, { status: "rejected" }>;
   backHref: string;
   askOwnerClosed: string;
   askOwnerQuota: string;
   onAdjust: () => void;
+  onDropAddons: () => void;
 }) {
   const ask = (href: string) => (
     <a href={href} className={primaryButton}>
@@ -453,6 +533,25 @@ function RejectedNotice({
           }
         />
       );
+    case "addon_unavailable": {
+      const names = [...new Set((state.addons ?? []).map((a) => a.addon_name))];
+      return (
+        <Notice
+          tone="danger"
+          title={`Tambahan ${names.join(", ")} baru saja tidak tersedia`}
+          body="Hapus tambahan itu dari pesanan, lalu tekan Pesan lagi. Menunya tetap ada di keranjang."
+          actions={
+            <button
+              type="button"
+              onClick={onDropAddons}
+              className={secondaryButton}
+            >
+              Hapus tambahan itu
+            </button>
+          }
+        />
+      );
+    }
     case "rate_limited":
       return (
         <Notice

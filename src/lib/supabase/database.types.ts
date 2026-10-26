@@ -34,8 +34,48 @@ export type Database = {
   };
   public: {
     Tables: {
+      addons: {
+        Row: {
+          created_at: string;
+          id: string;
+          is_active: boolean;
+          name: string;
+          price: number;
+          sort: number;
+          store_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          id?: string;
+          is_active?: boolean;
+          name: string;
+          price?: number;
+          sort?: number;
+          store_id: string;
+        };
+        Update: {
+          created_at?: string;
+          id?: string;
+          is_active?: boolean;
+          name?: string;
+          price?: number;
+          sort?: number;
+          store_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "addons_store_id_fkey";
+            columns: ["store_id"];
+            isOneToOne: false;
+            referencedRelation: "stores";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       order_items: {
         Row: {
+          addons: NonNullable<Json>;
           id: string;
           order_id: string;
           po_item_id: string;
@@ -45,6 +85,7 @@ export type Database = {
         };
         ComputedFields: never;
         Insert: {
+          addons?: NonNullable<Json>;
           id?: string;
           order_id: string;
           po_item_id: string;
@@ -53,6 +94,7 @@ export type Database = {
           qty: number;
         };
         Update: {
+          addons?: NonNullable<Json>;
           id?: string;
           order_id?: string;
           po_item_id?: string;
@@ -283,6 +325,37 @@ export type Database = {
           },
         ];
       };
+      product_addons: {
+        Row: {
+          addon_id: string;
+          product_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          addon_id: string;
+          product_id: string;
+        };
+        Update: {
+          addon_id?: string;
+          product_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "product_addons_addon_id_fkey";
+            columns: ["addon_id"];
+            isOneToOne: false;
+            referencedRelation: "addons";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "product_addons_product_id_fkey";
+            columns: ["product_id"];
+            isOneToOne: false;
+            referencedRelation: "products";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       products: {
         Row: {
           base_price: number;
@@ -385,6 +458,7 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
+      addons_price: { Args: { p_addons: Json }; Returns: number };
       create_manual_order: {
         Args: { p_items: Json; p_order: Json };
         Returns: Json;
@@ -403,6 +477,14 @@ export type Database = {
           p_time_note: string;
         };
         Returns: Json;
+      };
+      order_lines: {
+        Args: { p_items: Json };
+        Returns: {
+          addon_ids: string[];
+          po_item_id: string;
+          qty: number;
+        }[];
       };
       owns_store: { Args: { p_store_id: string }; Returns: boolean };
       owns_store_folder: { Args: { p_name: string }; Returns: boolean };

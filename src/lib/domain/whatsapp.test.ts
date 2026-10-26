@@ -62,6 +62,22 @@ describe("whatsapp links and messages", () => {
     expect(text).toContain(base.orderUrl);
   });
 
+  it("lists add-ons under their menu and prices them per portion", () => {
+    const text = orderMessage({
+      ...base,
+      fulfillment: "pickup",
+      items: [
+        {
+          name: "Dimsum",
+          qty: 2,
+          price: 25000,
+          addons: [{ name: "Mentai", price: 5000 }],
+        },
+      ],
+    });
+    expect(text).toContain("• Dimsum × 2 = Rp 60.000\n   + Mentai");
+  });
+
   it("builds the delivery order message with pending shipping", () => {
     const text = orderMessage({
       ...base,

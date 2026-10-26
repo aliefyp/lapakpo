@@ -10,6 +10,8 @@ export type PoFormProduct = {
   name: string;
   base_price: number;
   is_active: boolean;
+  /** Nama add-on aktif yang ikut otomatis bersama menu ini. */
+  addons: string[];
 };
 export type PoFormItem = {
   product_id: string;
@@ -298,7 +300,14 @@ export function PoForm({
                     onChange={() => toggle(product)}
                     className="size-5"
                   />
-                  {product.name}
+                  <span>
+                    {product.name}
+                    {product.addons.length > 0 && (
+                      <span className="text-ink-soft block text-[0.8125rem] font-normal">
+                        Add-on: {product.addons.join(", ")}
+                      </span>
+                    )}
+                  </span>
                 </label>
                 {selected && (
                   <div className="mt-2 grid grid-cols-2 gap-3 pl-8">

@@ -1,6 +1,7 @@
 import "server-only";
 import { timingSafeEqual } from "node:crypto";
 import { createAdminClient, storagePublicUrl } from "@/lib/supabase/public";
+import { parseAddons } from "@/lib/domain/addons";
 
 function sameToken(a: string, b: string) {
   const x = Buffer.from(a);
@@ -18,16 +19,16 @@ export async function getOrderForCustomer(
   const { data } = await createAdminClient()
     .from("orders")
     .select(
-      "*, order_items(id, product_name, price, qty), pre_orders(title, pickup_address, pickup_maps_url, pickup_time_note), stores!inner(id, slug, name, wa_number, theme_key, logo_path, timezone, description, pickup_address, pickup_maps_url, owner_id, created_at, updated_at)",
+      "*, order_items(id, product_name, price, qty, addons), pre_orders(title, pickup_address, pickup_maps_url, pickup_time_note), stores!inner(id, slug, name, wa_number, theme_key, logo_path, timezone, description, pickup_address, pickup_maps_url, owner_id, created_at, updated_at)",
     )
     .eq("stores.slug", slug)
     .eq("code", code)
     .maybeSingle();
   if (!data || !sameToken(data.access_token, token)) return null;
-  const { stores: store, pre_orders: po, order_items: items, ...order } = data;
+  const { stores: store, pre_orders: po, order_items: rows, ...order } = data;
   return {
     order,
-    items,
+    items: rows.map((row) => ({ ...row, addons: parseAddons(row.addons) })),
     po: po!,
     store: { ...store, logoUrl: storagePublicUrl(store.logo_path) },
   };

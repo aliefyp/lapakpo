@@ -2,6 +2,7 @@ import "server-only";
 import { createPublicClient, storagePublicUrl } from "@/lib/supabase/public";
 import type { Database } from "@/lib/supabase/database.types";
 import { remainingByItem } from "@/lib/domain/quota";
+import type { AddonSnap } from "@/lib/domain/addons";
 
 type Tables = Database["public"]["Tables"];
 export type Store = Tables["stores"]["Row"] & { logoUrl: string | null };
@@ -14,6 +15,8 @@ export type MenuItem = {
   name: string;
   description: string | null;
   photoUrl: string | null;
+  /** Add-on aktif yang bisa dipilih untuk menu ini. */
+  addons: AddonSnap[];
 };
 
 /**
@@ -84,7 +87,9 @@ export async function getMenu(poId: string): Promise<MenuItem[]> {
   const [itemsResult, usageResult] = await Promise.all([
     db
       .from("po_items")
-      .select("id, price, quota, sort, products(name, description, photo_path)")
+      .select(
+        "id, price, quota, sort, products(name, description, photo_path, product_addons(addons(id, name, price, is_active, sort)))",
+      )
       .eq("pre_order_id", poId)
       .order("sort"),
     db.rpc("po_item_usage", { p_pre_order_id: poId }),
@@ -102,5 +107,10 @@ export async function getMenu(poId: string): Promise<MenuItem[]> {
     name: row.products?.name ?? "",
     description: row.products?.description ?? null,
     photoUrl: storagePublicUrl(row.products?.photo_path ?? null),
+    // RLS hanya mengembalikan add-on aktif; saringan di sini menjaga bila itu berubah.
+    addons: (row.products?.product_addons ?? [])
+      .flatMap((pa) => (pa.addons?.is_active ? [pa.addons] : []))
+      .sort((a, b) => a.sort - b.sort || a.name.localeCompare(b.name))
+      .map(({ id, name, price }) => ({ id, name, price })),
   }));
 }

@@ -8,8 +8,8 @@ import {
   BellRing,
   Bike,
   Check,
-  ChefHat,
   ChevronRight,
+  ClipboardList,
   HandCoins,
   List,
   MapPin,
@@ -26,6 +26,8 @@ import { ChipRow } from "@/components/owner/chip-row";
 import { CopyButton } from "@/components/owner/copy-button";
 import { OrderCard } from "@/components/owner/order-card";
 import { OrderSearch } from "@/components/owner/order-search";
+import { RefreshButton } from "@/components/owner/refresh-button";
+import { ViewTabs } from "@/components/owner/view-tabs";
 import { PoDates } from "@/components/owner/po-dates";
 import { BulkAdvanceButton } from "@/components/owner/status-button";
 import {
@@ -36,6 +38,7 @@ import {
   secondaryButton,
   textAction,
 } from "@/components/owner/ui";
+import { lineName } from "@/lib/domain/addons";
 import { formatRupiah, formatShortDate } from "@/lib/domain/format";
 import {
   ORDER_FILTERS,
@@ -185,11 +188,12 @@ async function Dashboard({ params, searchParams }: Props) {
   return (
     <main className="flex flex-1 flex-col">
       <div className={`${pad} pt-5 lg:pt-8`}>
-        <div className="-mx-3 mb-1 flex items-center">
+        <div className="-mx-3 mb-1 flex items-center justify-between">
           <Link href="/dashboard" className={textAction}>
             <ArrowLeft aria-hidden className="size-4" />
             Pre Order
           </Link>
+          <RefreshButton />
         </div>
 
         <div className="flex flex-col gap-4 sm:flex-row sm:items-start">
@@ -291,43 +295,23 @@ async function Dashboard({ params, searchParams }: Props) {
         )}
       </div>
 
-      {/* Tab = pindah halaman: garis bawah dan ikon. Pil hanya dipakai filter, supaya keduanya
-          tidak tertukar (temuan uji pengguna). */}
-      <div
-        className={`bg-frame border-line sticky top-0 z-10 mt-5 border-b ${pad}`}
-      >
-        <nav
-          aria-label="Tampilan"
-          className="flex [scrollbar-width:none] gap-5 overflow-x-auto sm:gap-6"
-        >
-          {(
-            [
-              ["pesanan", "Daftar", List],
-              ["rekap", "Rekap produksi", ChefHat],
-              ["antar", "Antar & ambil", Bike],
-            ] as const
-          ).map(([key, label, Icon]) => (
-            <Link
-              key={key}
-              aria-current={tab === key ? "page" : undefined}
-              href={href({ tab: key })}
-              scroll={false}
-              className={`relative flex h-12 shrink-0 items-center gap-2 rounded-sm text-[0.9375rem] font-semibold whitespace-nowrap transition-colors after:absolute after:inset-x-0 after:-bottom-px after:h-[3px] after:rounded-full ${insetFocus} ${
-                tab === key
-                  ? "text-ink after:bg-ink"
-                  : "text-ink-soft hover:text-ink hover:after:bg-control after:bg-transparent"
-              }`}
-            >
-              <Icon
-                aria-hidden
-                className="hidden size-[1.125rem] sm:block"
-                strokeWidth={2}
-              />
-              {label}
-            </Link>
-          ))}
-        </nav>
-      </div>
+      <ViewTabs
+        label="Tampilan"
+        className={`mt-5 ${pad}`}
+        items={(
+          [
+            ["pesanan", "Daftar", List],
+            ["rekap", "Rekap produksi", ClipboardList],
+            ["antar", "Antar & ambil", Bike],
+          ] as const
+        ).map(([key, label, icon]) => ({
+          key,
+          label,
+          icon,
+          href: href({ tab: key }),
+          current: tab === key,
+        }))}
+      />
 
       <div className={`${pad} flex-1 pt-5 pb-10`}>
         {data.orders.length === 0 ? (
@@ -725,6 +709,21 @@ function QuotaList({
             ) : (
               <p className="text-ink-soft mt-1 text-[0.8125rem]">Tanpa kuota</p>
             )}
+            {r.addons.length > 0 && (
+              <ul className="mt-2 space-y-0.5" aria-label={`Add-on ${r.name}`}>
+                {r.addons.map((a) => (
+                  <li
+                    key={a.name}
+                    className="flex items-baseline gap-3 pl-3 text-sm"
+                  >
+                    <span className="text-ink-soft min-w-0 flex-1">
+                      + {a.name}
+                    </span>
+                    <span className="font-semibold tabular-nums">{a.qty}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
           </li>
         );
       })}
@@ -805,7 +804,9 @@ function Deliveries({
   const deliveries = live.filter((o) => o.fulfillment === "delivery");
   const pickups = live.filter((o) => o.fulfillment === "pickup");
   const items = (o: DashboardOrder) =>
-    o.items.map((it) => `${it.product_name} ×${it.qty}`).join(", ");
+    o.items
+      .map((it) => `${lineName(it.product_name, it.addons)} ×${it.qty}`)
+      .join(", ");
   return (
     <div>
       <div className="flex flex-wrap items-center gap-3">

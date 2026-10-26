@@ -38,6 +38,13 @@ insert into public.products (id, store_id, name, description, base_price, sort) 
   ('33333333-0000-0000-0000-000000000004', '22222222-2222-2222-2222-222222222222',
    'Bolu Pandan', 'Diameter 22 cm.', 70000, 4);
 
+-- Add-on demo: Taburan keju bisa dipilih di Bolu Pandan.
+insert into public.addons (id, store_id, name, price, sort) values
+  ('66666666-0000-0000-0000-000000000001', '22222222-2222-2222-2222-222222222222',
+   'Taburan keju', 5000, 1);
+insert into public.product_addons (product_id, addon_id) values
+  ('33333333-0000-0000-0000-000000000004', '66666666-0000-0000-0000-000000000001');
+
 -- PO 1: draf PO berikutnya (satu toko hanya boleh membuka satu PO), kirim 5 hari lagi.
 insert into public.pre_orders (id, store_id, title, description, status, closes_at, delivery_date)
 values (

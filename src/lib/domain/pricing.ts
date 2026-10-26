@@ -1,9 +1,16 @@
-export type PricedLine = { price: number; qty: number };
+import { unitPrice } from "./addons";
+
+/** Satu baris pesanan; harga add-on (bila ada) ditambahkan per porsi. */
+export type PricedLine = {
+  price: number;
+  qty: number;
+  addons?: readonly { price: number }[];
+};
 
 export type PaymentStatus = "belum_bayar" | "dp" | "lunas";
 
 export function subtotal(lines: PricedLine[]): number {
-  return lines.reduce((sum, line) => sum + line.price * line.qty, 0);
+  return lines.reduce((sum, line) => sum + unitPrice(line) * line.qty, 0);
 }
 
 /** Rincian tagihan, sama dengan kolom subtotal/total di tabel orders. */
