@@ -3,7 +3,15 @@ import Link from "next/link";
 import { headers } from "next/headers";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-import { CalendarRange, ChevronRight, Pencil, Plus } from "lucide-react";
+import {
+  CalendarRange,
+  ChevronRight,
+  ExternalLink,
+  Link2,
+  MessageCircle,
+  Pencil,
+  Plus,
+} from "lucide-react";
 import { CopyButton } from "@/components/owner/copy-button";
 import { OwnerPage, addButton } from "@/components/owner/owner-page";
 import { PoDates } from "@/components/owner/po-dates";
@@ -142,23 +150,141 @@ async function PoList({ searchParams }: Pick<Props, "searchParams">) {
           })}
         </ul>
       )}
-      <div className="bg-sidebar text-sidebar-ink mt-6 flex flex-wrap items-center gap-4 rounded-2xl p-5 sm:p-6">
-        <div className="min-w-0 flex-1">
-          <p className="text-lg font-bold">Link toko</p>
-          <p className="text-sidebar-soft mt-1 max-w-[52ch] text-sm">
-            Untuk bio Instagram dan WhatsApp. Link ini selalu membuka PO yang
-            sedang dibuka.
-          </p>
-          <p className="mt-2 font-medium [overflow-wrap:anywhere]">
-            {storeUrl}
-          </p>
-        </div>
-        <CopyButton
-          text={storeUrl}
-          label="Salin link toko"
-          className="bg-brand text-brand-ink hover:bg-brand/90 inline-flex h-11 shrink-0 items-center justify-center gap-1.5 rounded-full px-5 text-sm font-semibold transition-[background-color,transform] active:scale-[0.98]"
-        />
-      </div>
+      <StoreLinkCard
+        url={storeUrl}
+        storeName={store.name}
+        openPo={pos.find((po) => isPoOpen(po))?.title ?? null}
+      />
     </>
+  );
+}
+
+/**
+ * Link toko untuk bio dan chat. Kartu navy seperti panel dashboard: apa yang terbuka sekarang
+ * lewat link ini, link-nya sebagai kolom alamat (nama toko yang ditonjolkan), lalu salin, bagikan
+ * dan buka. Label PO dari tanda Larisin menjadi motif di pojok.
+ */
+function StoreLinkCard({
+  url,
+  storeName,
+  openPo,
+}: {
+  url: string;
+  storeName: string;
+  openPo: string | null;
+}) {
+  const { host, pathname } = new URL(url);
+  const share = `https://wa.me/?text=${encodeURIComponent(
+    `Pesan ${storeName} lewat link ini: ${url}`,
+  )}`;
+  return (
+    <section
+      aria-labelledby="link-toko"
+      className="bg-sidebar text-sidebar-ink relative mt-6 overflow-hidden rounded-3xl p-5 sm:p-7"
+    >
+      {/* Label PO dari tanda Larisin, menyembul di pojok seperti stiker di kemasan pesanan. */}
+      <svg
+        aria-hidden
+        viewBox="0 0 20 20"
+        className="pointer-events-none absolute -right-8 -bottom-10 hidden size-56 rotate-[-14deg] md:block"
+      >
+        <path
+          className="fill-brand"
+          d="M4 3h9.6a2 2 0 0 1 1.5.7l3.4 4.6a1.2 1.2 0 0 1 0 1.4l-3.4 4.6a2 2 0 0 1-1.5.7H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z"
+        />
+        <circle cx="13.6" cy="10" r="1.4" className="fill-sidebar" />
+        <rect
+          x="4.5"
+          y="6.6"
+          width="6"
+          height="1.3"
+          rx=".65"
+          className="fill-sidebar"
+          opacity=".85"
+        />
+        <rect
+          x="4.5"
+          y="9.3"
+          width="4.2"
+          height="1.3"
+          rx=".65"
+          className="fill-sidebar"
+          opacity=".5"
+        />
+        <rect
+          x="4.5"
+          y="12"
+          width="5.2"
+          height="1.3"
+          rx=".65"
+          className="fill-sidebar"
+          opacity=".5"
+        />
+      </svg>
+
+      <div className="relative md:max-w-[calc(100%-12rem)]">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+          <span className="bg-brand text-brand-ink grid size-10 shrink-0 place-items-center rounded-xl">
+            <Link2 aria-hidden className="size-5" strokeWidth={2} />
+          </span>
+          <h2 id="link-toko" className="text-lg font-bold">
+            Link toko
+          </h2>
+          <span
+            className={`bg-sidebar-hover ml-auto inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-[0.8125rem] font-medium ${openPo ? "" : "text-sidebar-soft"}`}
+          >
+            <span
+              aria-hidden
+              className={`size-2 shrink-0 rounded-full ${openPo ? "bg-brand" : "bg-sidebar-soft"}`}
+            />
+            {openPo ? (
+              <span>
+                Sekarang membuka{" "}
+                <strong className="font-semibold">{openPo}</strong>
+              </span>
+            ) : (
+              "Belum ada PO dibuka, pemesan melihat info toko"
+            )}
+          </span>
+        </div>
+        <p className="text-sidebar-soft mt-3 max-w-[56ch] text-sm">
+          Pasang di bio Instagram dan status WhatsApp. Link ini selalu membuka
+          PO yang sedang dibuka, jadi tidak perlu diganti setiap PO baru.
+        </p>
+
+        <p className="bg-sidebar-hover ring-sidebar-hover mt-5 flex min-h-12 items-center rounded-2xl px-4 py-2.5 text-base [overflow-wrap:anywhere] ring-1">
+          <span className="text-sidebar-soft">{host}</span>
+          <span className="text-brand font-semibold">{pathname}</span>
+        </p>
+
+        <div className="mt-4 flex flex-wrap gap-2">
+          <CopyButton
+            text={url}
+            label="Salin link"
+            className="bg-brand text-brand-ink hover:bg-brand/90 inline-flex h-11 shrink-0 items-center justify-center gap-1.5 rounded-full px-5 text-sm font-semibold transition-[background-color,transform] active:scale-[0.98]"
+          />
+          <a
+            href={share}
+            target="_blank"
+            rel="noopener"
+            className="border-sidebar-edge hover:bg-sidebar-hover inline-flex h-11 items-center gap-1.5 rounded-full border px-4 text-sm font-semibold transition-colors"
+          >
+            <MessageCircle aria-hidden className="size-4" />
+            Bagikan ke WhatsApp
+            <span className="sr-only"> (tab baru)</span>
+          </a>
+          <a
+            href={url}
+            target="_blank"
+            rel="noopener"
+            className="text-sidebar-soft hover:text-sidebar-ink hover:bg-sidebar-hover inline-flex h-11 items-center gap-1.5 rounded-full px-4 text-sm font-medium transition-colors"
+          >
+            <ExternalLink aria-hidden className="size-4" />
+            Buka toko
+            <span className="sr-only"> (tab baru)</span>
+          </a>
+        </div>
+      </div>
+    </section>
   );
 }

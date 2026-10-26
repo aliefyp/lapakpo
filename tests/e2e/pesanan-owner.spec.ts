@@ -165,3 +165,66 @@ test("owner fills in a missing shipping fee from the order card", async ({
   ).toBeVisible();
   await expect(card).toContainText("Rp 160.000");
 });
+
+test("owner prints the invoice as a thermal receipt and the size is remembered", async ({
+  page,
+}) => {
+  await signIn(page);
+  const rina = page.getByRole("article", { name: /Contoh Rina/ });
+  await rina.getByRole("button", { name: /^Contoh Rina/ }).click();
+  await rina.getByRole("link", { name: "Invoice Contoh Rina" }).click();
+  await page.getByRole("link", { name: "Struk 58 mm" }).click();
+
+  const receipt = page.getByRole("article", { name: /^Struk #/ });
+  await expect(receipt).toContainText("Risoles Mayo (isi 10)");
+  await expect(receipt).toContainText("2 x 45.000");
+  await expect(receipt).toContainText("TOTAL");
+  await expect(receipt).toContainText("bitbaki.com");
+  await expect(page.getByRole("button", { name: "Cetak struk" })).toBeVisible();
+
+  // Membuka invoice lagi langsung memakai ukuran terakhir.
+  await page.goto(page.url().replace(/\?.*$/, ""));
+  await expect(page).toHaveURL(/ukuran=58/);
+  await page.getByRole("link", { name: "A4" }).click();
+  await expect(page).toHaveURL(/ukuran=a4/);
+  await expect(page.getByRole("article", { name: /^Invoice #/ })).toBeVisible();
+});
+
+test("owner refreshes the board to see an order that just came in", async ({
+  page,
+}) => {
+  await signIn(page);
+  await expect(page.getByRole("article", { name: /Refresh Tes/ })).toHaveCount(
+    0,
+  );
+
+  // Pesanan baru masuk dari link toko sementara papan sedang terbuka.
+  const { data: item } = await admin
+    .from("po_items")
+    .select("id")
+    .eq("pre_order_id", RISOLES_PO)
+    .is("quota", null)
+    .limit(1)
+    .single();
+  const { data: result } = await admin.rpc("create_order", {
+    p_pre_order_id: RISOLES_PO,
+    p_customer_name: "Refresh Tes",
+    p_customer_wa: "6281299998888",
+    p_fulfillment: "pickup",
+    p_address: "",
+    p_address_note: "",
+    p_time_note: "",
+    p_notes: "",
+    p_items: [{ po_item_id: item!.id, qty: 1 }],
+    p_idempotency_key: crypto.randomUUID(),
+  });
+  expect(result).toMatchObject({ ok: true });
+
+  await page.getByRole("button", { name: "Muat ulang" }).click();
+  await expect(
+    page.getByRole("article", { name: /Refresh Tes/ }),
+  ).toBeVisible();
+  // Di HP jamnya hanya untuk pembaca layar; tetap diumumkan lewat aria-live.
+  await expect(page.getByText(/^Diperbarui \d{2}\.\d{2}$/)).toHaveCount(1);
+  await admin.from("orders").delete().eq("customer_name", "Refresh Tes");
+});

@@ -128,9 +128,8 @@ test("production recap and delivery list can be copied", async ({
     .filter({ hasText: "Risoles Mayo (isi 10)" });
   await expect(recap).toContainText("5");
   await page.getByRole("button", { name: "Salin rekap" }).click();
-  await expect(
-    page.getByText("Tersalin").filter({ visible: true }),
-  ).toBeVisible();
+  // Nama tombol berubah jadi "Tersalin" sesudah berhasil menyalin.
+  await expect(page.getByRole("button", { name: "Tersalin" })).toBeVisible();
   const recapText = await page.evaluate(() => navigator.clipboard.readText());
   expect(recapText).toContain("*Rekap produksi PO Risoles & Bolu*");
   expect(recapText).toContain("• Risoles Mayo (isi 10): 5");

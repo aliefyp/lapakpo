@@ -78,3 +78,7 @@ dan dites, dan dikerjakan di branch/PR sendiri.
 - Proyek Supabase produksi + deploy Vercel, domain.
 - Script/dokumen onboarding manual toko baru.
 - Pilot satu siklus PO penuh dengan 1 UMKM; catat masukan.
+
+## Sesudah MVP
+
+Celah dan rencana berikutnya dicatat di `docs/backlog.md`.
