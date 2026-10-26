@@ -4,7 +4,7 @@ import { Printer } from "lucide-react";
 import { primaryButton } from "@/components/owner/ui";
 
 /** Membuka dialog cetak browser; di sana owner juga bisa memilih "Simpan sebagai PDF". */
-export function PrintButton() {
+export function PrintButton({ label = "Cetak invoice" }: { label?: string }) {
   return (
     <button
       type="button"
@@ -12,7 +12,7 @@ export function PrintButton() {
       className={primaryButton}
     >
       <Printer aria-hidden className="size-4" />
-      Cetak invoice
+      {label}
     </button>
   );
 }
