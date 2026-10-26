@@ -24,7 +24,7 @@ test.afterAll(async () => {
     .update({
       name: "Dapur Demo",
       slug: "dapur-demo",
-      theme_key: "krem-klasik",
+      theme_key: "larisin",
     })
     .eq("id", STORE);
 });

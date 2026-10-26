@@ -75,7 +75,7 @@ export function OwnerShell({
 }
 
 /** Tanda Larisin: label PO berlubang, digambar dari benda yang ditempel di pesanan. */
-function Wordmark({
+export function Wordmark({
   className = "",
   compact = false,
 }: {

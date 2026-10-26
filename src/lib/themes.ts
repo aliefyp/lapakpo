@@ -4,6 +4,11 @@
  */
 export const THEMES = [
   {
+    key: "larisin",
+    label: "Larisin",
+    description: "Navy dan lime, kartu putih. Sama seperti dashboard.",
+  },
+  {
     key: "krem-klasik",
     label: "Klasik",
     description: "Huruf rapat tebal, krem dan bata.",
@@ -37,8 +42,11 @@ export const THEMES = [
 
 export type ThemeKey = (typeof THEMES)[number]["key"];
 
+/** Tema toko baru dan cadangan bila kunci tema tidak dikenal. Sama dengan default kolom di database. */
+export const DEFAULT_THEME: ThemeKey = "larisin";
+
 export function themeKey(value: string | null | undefined): ThemeKey {
   return THEMES.some((t) => t.key === value)
     ? (value as ThemeKey)
-    : "krem-klasik";
+    : DEFAULT_THEME;
 }
