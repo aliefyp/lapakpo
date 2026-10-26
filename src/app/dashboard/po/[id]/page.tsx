@@ -7,8 +7,11 @@ import {
   ArrowLeft,
   BellRing,
   Bike,
+  Check,
+  ChefHat,
   ChevronRight,
   HandCoins,
+  List,
   MapPin,
   MessageCircle,
   Pencil,
@@ -19,6 +22,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { Attribution } from "@/components/attribution";
+import { ChipRow } from "@/components/owner/chip-row";
 import { CopyButton } from "@/components/owner/copy-button";
 import { OrderCard } from "@/components/owner/order-card";
 import { OrderSearch } from "@/components/owner/order-search";
@@ -287,36 +291,45 @@ async function Dashboard({ params, searchParams }: Props) {
         )}
       </div>
 
-      <div className={`bg-frame sticky top-0 z-10 mt-5 py-2 ${pad}`}>
+      {/* Tab = pindah halaman: garis bawah dan ikon. Pil hanya dipakai filter, supaya keduanya
+          tidak tertukar (temuan uji pengguna). */}
+      <div
+        className={`bg-frame border-line sticky top-0 z-10 mt-5 border-b ${pad}`}
+      >
         <nav
           aria-label="Tampilan"
-          className="bg-ground flex w-fit max-w-full [scrollbar-width:none] gap-1 overflow-x-auto rounded-full p-1"
+          className="flex [scrollbar-width:none] gap-5 overflow-x-auto sm:gap-6"
         >
           {(
             [
-              ["pesanan", "Daftar"],
-              ["rekap", "Rekap produksi"],
-              ["antar", "Antar & ambil"],
+              ["pesanan", "Daftar", List],
+              ["rekap", "Rekap produksi", ChefHat],
+              ["antar", "Antar & ambil", Bike],
             ] as const
-          ).map(([key, label]) => (
+          ).map(([key, label, Icon]) => (
             <Link
               key={key}
               aria-current={tab === key ? "page" : undefined}
               href={href({ tab: key })}
               scroll={false}
-              className={`flex h-11 shrink-0 items-center rounded-full px-4 text-sm whitespace-nowrap transition-colors ${insetFocus} ${
+              className={`relative flex h-12 shrink-0 items-center gap-2 rounded-sm text-[0.9375rem] font-semibold whitespace-nowrap transition-colors after:absolute after:inset-x-0 after:-bottom-px after:h-[3px] after:rounded-full ${insetFocus} ${
                 tab === key
-                  ? "bg-sidebar text-sidebar-ink font-semibold"
-                  : "text-ink-soft hover:text-ink hover:bg-field"
+                  ? "text-ink after:bg-ink"
+                  : "text-ink-soft hover:text-ink hover:after:bg-control after:bg-transparent"
               }`}
             >
+              <Icon
+                aria-hidden
+                className="hidden size-[1.125rem] sm:block"
+                strokeWidth={2}
+              />
               {label}
             </Link>
           ))}
         </nav>
       </div>
 
-      <div className={`${pad} flex-1 pt-3 pb-10`}>
+      <div className={`${pad} flex-1 pt-5 pb-10`}>
         {data.orders.length === 0 ? (
           <EmptyPo storeUrl={storeUrl} open={open} />
         ) : tab === "pesanan" ? (
@@ -396,27 +409,42 @@ function Toolbar({
   counts: Record<OrderFilter, number>;
   href: (patch: Record<string, string | undefined>) => string;
 }) {
+  // Filter = menyaring daftar di bawahnya: pil kecil berlabel "Saring", yang terpilih bercentang.
   const chip = (selected: boolean) =>
-    `inline-flex h-11 shrink-0 items-center gap-1.5 rounded-full border px-4 text-sm whitespace-nowrap transition-colors ${insetFocus} ${
+    `hit-44 inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border px-3.5 text-[0.8125rem] whitespace-nowrap transition-colors ${insetFocus} ${
       selected
         ? "border-ink bg-brand text-brand-ink font-semibold"
-        : "border-transparent bg-ground text-ink hover:border-control"
+        : "border-line bg-ground text-ink hover:border-control"
     }`;
+  const count = (n: number, selected: boolean) => (
+    <span
+      className={`grid h-5 min-w-5 place-items-center rounded-full px-1.5 text-[0.6875rem] font-semibold tabular-nums ${selected ? "bg-ink text-ground" : "bg-field text-ink-soft"}`}
+    >
+      {n}
+    </span>
+  );
   return (
     // Kolom cari di samping chip hanya bila kolomnya lebar (tanpa panel kuota di kanan, atau
     // layar sangat lebar); selain itu di barisnya sendiri supaya tidak sesak.
     <div className="flex flex-col gap-3 lg:flex-row lg:items-center xl:flex-col xl:items-stretch 2xl:flex-row 2xl:items-center">
       <nav
         aria-label="Saring pesanan"
-        className="-mx-4 min-w-0 lg:mx-0 lg:flex-1"
+        className="-mx-4 flex min-w-0 items-center gap-2.5 lg:mx-0 lg:flex-1"
       >
-        <ul className="flex [scrollbar-width:none] gap-2 overflow-x-auto px-4 py-0.5 lg:flex-wrap lg:px-0">
+        <span
+          aria-hidden
+          className="text-ink-soft shrink-0 pl-4 text-sm lg:pl-0"
+        >
+          Saring
+        </span>
+        <ChipRow className="flex [scrollbar-width:none] gap-2 overflow-x-auto py-1.5 pr-4 lg:flex-wrap lg:pr-0">
           <li>
             <Link
               href={href({ q: query || undefined })}
               aria-current={!filter ? "page" : undefined}
               className={chip(!filter)}
             >
+              {!filter && <Check aria-hidden className="size-3.5" />}
               Semua
             </Link>
           </li>
@@ -428,13 +456,14 @@ function Toolbar({
                   aria-current={filter === f ? "page" : undefined}
                   className={chip(filter === f)}
                 >
+                  {filter === f && <Check aria-hidden className="size-3.5" />}
                   {FILTER_LABEL[f]}
-                  <span className="tabular-nums opacity-70">{counts[f]}</span>
+                  {count(counts[f], filter === f)}
                 </Link>
               </li>
             ),
           )}
-        </ul>
+        </ChipRow>
       </nav>
       <OrderSearch
         action={base}
