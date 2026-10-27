@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { ArrowRight, ExternalLink, LogOut } from "lucide-react";
 import { signOut } from "@/app/masuk/actions";
+import { LarisinMark } from "@/components/brand-mark";
 import { ConfirmButton } from "@/components/owner/confirm-button";
 import { OwnerNav, OwnerSideNav } from "@/components/owner/owner-nav";
 import { ToastProvider } from "@/components/owner/toast";
@@ -26,7 +27,7 @@ export function OwnerShell({
             aria-label="Panel Larisin"
             className="bg-sidebar text-sidebar-ink sticky top-3 m-3 hidden h-[calc(100dvh-1.5rem)] flex-col rounded-3xl py-5 lg:flex print:hidden"
           >
-            <Wordmark className="px-6" />
+            <Wordmark large className="px-5" />
             <Suspense fallback={<div className="mx-6 mt-6 h-10" />}>
               <StoreScope />
             </Suspense>
@@ -74,26 +75,31 @@ export function OwnerShell({
   );
 }
 
-/** Tanda Larisin: label PO berlubang, digambar dari benda yang ditempel di pesanan. */
+/** Tanda Larisin (LarisinMark) dengan nama di sebelahnya. */
 export function Wordmark({
   className = "",
   compact = false,
+  large = false,
 }: {
   className?: string;
   compact?: boolean;
+  /** Ukuran sidebar: tanda dan nama lebih besar sebagai kepala panel. */
+  large?: boolean;
 }) {
   return (
-    <span className={`flex items-center gap-2 ${className}`}>
-      <svg
-        aria-hidden
-        viewBox="0 0 20 20"
-        className="text-brand size-5 shrink-0"
-        fill="currentColor"
+    <span
+      className={`flex items-center ${large ? "gap-2.5" : "gap-2"} ${className}`}
+    >
+      <LarisinMark
+        className={`text-brand shrink-0 ${large ? "size-10" : "size-7"}`}
+      />
+      <span
+        className={
+          compact
+            ? "sr-only"
+            : `font-bold tracking-[-0.01em] ${large ? "text-xl" : "text-base"}`
+        }
       >
-        <path d="M4 3h9.6a2 2 0 0 1 1.5.7l3.4 4.6a1.2 1.2 0 0 1 0 1.4l-3.4 4.6a2 2 0 0 1-1.5.7H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Zm9 5.6a1.4 1.4 0 1 0 0 2.8 1.4 1.4 0 0 0 0-2.8Z" />
-        <rect x="5" y="16.5" width="9" height="1.5" rx=".75" opacity=".45" />
-      </svg>
-      <span className={compact ? "sr-only" : "text-base font-semibold"}>
         Larisin
       </span>
     </span>

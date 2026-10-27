@@ -12,6 +12,7 @@ import {
   Pencil,
   Plus,
 } from "lucide-react";
+import { LarisinMark } from "@/components/brand-mark";
 import { CopyButton } from "@/components/owner/copy-button";
 import { OwnerPage, addButton } from "@/components/owner/owner-page";
 import { PoDates } from "@/components/owner/po-dates";
@@ -182,45 +183,8 @@ function StoreLinkCard({
       aria-labelledby="link-toko"
       className="bg-sidebar text-sidebar-ink relative mt-6 overflow-hidden rounded-3xl p-5 sm:p-7"
     >
-      {/* Label PO dari tanda Larisin, menyembul di pojok seperti stiker di kemasan pesanan. */}
-      <svg
-        aria-hidden
-        viewBox="0 0 20 20"
-        className="pointer-events-none absolute -right-8 -bottom-10 hidden size-56 rotate-[-14deg] md:block"
-      >
-        <path
-          className="fill-brand"
-          d="M4 3h9.6a2 2 0 0 1 1.5.7l3.4 4.6a1.2 1.2 0 0 1 0 1.4l-3.4 4.6a2 2 0 0 1-1.5.7H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z"
-        />
-        <circle cx="13.6" cy="10" r="1.4" className="fill-sidebar" />
-        <rect
-          x="4.5"
-          y="6.6"
-          width="6"
-          height="1.3"
-          rx=".65"
-          className="fill-sidebar"
-          opacity=".85"
-        />
-        <rect
-          x="4.5"
-          y="9.3"
-          width="4.2"
-          height="1.3"
-          rx=".65"
-          className="fill-sidebar"
-          opacity=".5"
-        />
-        <rect
-          x="4.5"
-          y="12"
-          width="5.2"
-          height="1.3"
-          rx=".65"
-          className="fill-sidebar"
-          opacity=".5"
-        />
-      </svg>
+      {/* Tanda Larisin besar, menyembul di pojok seperti stiker di kemasan pesanan. */}
+      <LarisinMark className="text-brand pointer-events-none absolute -right-3 -bottom-16 hidden size-72 md:block" />
 
       <div className="relative md:max-w-[calc(100%-12rem)]">
         <div className="flex flex-wrap items-center gap-x-3 gap-y-2">

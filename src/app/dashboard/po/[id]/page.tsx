@@ -193,7 +193,10 @@ async function Dashboard({ params, searchParams }: Props) {
             <ArrowLeft aria-hidden className="size-4" />
             Pre Order
           </Link>
-          <RefreshButton />
+          {/* Di HP "Tambah pesanan" melayang di bawah, jadi Muat ulang tetap di baris atas. */}
+          <span className="sm:hidden">
+            <RefreshButton />
+          </span>
         </div>
 
         <div className="flex flex-col gap-4 sm:flex-row sm:items-start">
@@ -225,7 +228,8 @@ async function Dashboard({ params, searchParams }: Props) {
               </span>
             </p>
           </div>
-          <div className="hidden self-start sm:block">
+          <div className="hidden items-center gap-2 self-start sm:flex">
+            <RefreshButton />
             <Link
               href={`/dashboard/pesanan/baru?po=${po.id}`}
               className={primaryButton}
