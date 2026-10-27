@@ -34,8 +34,84 @@ export type Database = {
   };
   public: {
     Tables: {
+      addons: {
+        Row: {
+          created_at: string;
+          id: string;
+          is_active: boolean;
+          name: string;
+          price: number;
+          sort: number;
+          store_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          id?: string;
+          is_active?: boolean;
+          name: string;
+          price?: number;
+          sort?: number;
+          store_id: string;
+        };
+        Update: {
+          created_at?: string;
+          id?: string;
+          is_active?: boolean;
+          name?: string;
+          price?: number;
+          sort?: number;
+          store_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "addons_store_id_fkey";
+            columns: ["store_id"];
+            isOneToOne: false;
+            referencedRelation: "stores";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      categories: {
+        Row: {
+          created_at: string;
+          description: string | null;
+          id: string;
+          name: string;
+          sort: number;
+          store_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          description?: string | null;
+          id?: string;
+          name: string;
+          sort?: number;
+          store_id: string;
+        };
+        Update: {
+          created_at?: string;
+          description?: string | null;
+          id?: string;
+          name?: string;
+          sort?: number;
+          store_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "categories_store_id_fkey";
+            columns: ["store_id"];
+            isOneToOne: false;
+            referencedRelation: "stores";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       order_items: {
         Row: {
+          addons: NonNullable<Json>;
           id: string;
           order_id: string;
           po_item_id: string;
@@ -45,6 +121,7 @@ export type Database = {
         };
         ComputedFields: never;
         Insert: {
+          addons?: NonNullable<Json>;
           id?: string;
           order_id: string;
           po_item_id: string;
@@ -53,6 +130,7 @@ export type Database = {
           qty: number;
         };
         Update: {
+          addons?: NonNullable<Json>;
           id?: string;
           order_id?: string;
           po_item_id?: string;
@@ -186,7 +264,7 @@ export type Database = {
           pre_order_id: string;
           price: number;
           product_id: string;
-          quota_per_date: number | null;
+          quota: number | null;
           sort: number;
         };
         ComputedFields: never;
@@ -195,7 +273,7 @@ export type Database = {
           pre_order_id: string;
           price: number;
           product_id: string;
-          quota_per_date?: number | null;
+          quota?: number | null;
           sort?: number;
         };
         Update: {
@@ -203,7 +281,7 @@ export type Database = {
           pre_order_id?: string;
           price?: number;
           product_id?: string;
-          quota_per_date?: number | null;
+          quota?: number | null;
           sort?: number;
         };
         Relationships: [
@@ -227,19 +305,16 @@ export type Database = {
         Row: {
           allow_delivery: boolean;
           allow_pickup: boolean;
-          blocked_dates: string[];
           closes_at: string;
           created_at: string;
-          date_mode: Database["public"]["Enums"]["date_mode"];
+          delivery_date: string;
           description: string | null;
-          fixed_date: string | null;
           id: string;
-          min_lead_days: number;
           pickup_address: string | null;
           pickup_maps_url: string | null;
           pickup_time_note: string | null;
-          range_end: string | null;
-          range_start: string | null;
+          shipping_flat_fee: number;
+          shipping_mode: Database["public"]["Enums"]["shipping_mode"];
           status: Database["public"]["Enums"]["po_status"];
           store_id: string;
           title: string;
@@ -249,19 +324,16 @@ export type Database = {
         Insert: {
           allow_delivery?: boolean;
           allow_pickup?: boolean;
-          blocked_dates?: string[];
           closes_at: string;
           created_at?: string;
-          date_mode: Database["public"]["Enums"]["date_mode"];
+          delivery_date: string;
           description?: string | null;
-          fixed_date?: string | null;
           id?: string;
-          min_lead_days?: number;
           pickup_address?: string | null;
           pickup_maps_url?: string | null;
           pickup_time_note?: string | null;
-          range_end?: string | null;
-          range_start?: string | null;
+          shipping_flat_fee?: number;
+          shipping_mode?: Database["public"]["Enums"]["shipping_mode"];
           status?: Database["public"]["Enums"]["po_status"];
           store_id: string;
           title: string;
@@ -270,19 +342,16 @@ export type Database = {
         Update: {
           allow_delivery?: boolean;
           allow_pickup?: boolean;
-          blocked_dates?: string[];
           closes_at?: string;
           created_at?: string;
-          date_mode?: Database["public"]["Enums"]["date_mode"];
+          delivery_date?: string;
           description?: string | null;
-          fixed_date?: string | null;
           id?: string;
-          min_lead_days?: number;
           pickup_address?: string | null;
           pickup_maps_url?: string | null;
           pickup_time_note?: string | null;
-          range_end?: string | null;
-          range_start?: string | null;
+          shipping_flat_fee?: number;
+          shipping_mode?: Database["public"]["Enums"]["shipping_mode"];
           status?: Database["public"]["Enums"]["po_status"];
           store_id?: string;
           title?: string;
@@ -298,9 +367,41 @@ export type Database = {
           },
         ];
       };
+      product_addons: {
+        Row: {
+          addon_id: string;
+          product_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          addon_id: string;
+          product_id: string;
+        };
+        Update: {
+          addon_id?: string;
+          product_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "product_addons_addon_id_fkey";
+            columns: ["addon_id"];
+            isOneToOne: false;
+            referencedRelation: "addons";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "product_addons_product_id_fkey";
+            columns: ["product_id"];
+            isOneToOne: false;
+            referencedRelation: "products";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       products: {
         Row: {
           base_price: number;
+          category_id: string | null;
           created_at: string;
           description: string | null;
           id: string;
@@ -314,6 +415,7 @@ export type Database = {
         ComputedFields: never;
         Insert: {
           base_price: number;
+          category_id?: string | null;
           created_at?: string;
           description?: string | null;
           id?: string;
@@ -326,6 +428,7 @@ export type Database = {
         };
         Update: {
           base_price?: number;
+          category_id?: string | null;
           created_at?: string;
           description?: string | null;
           id?: string;
@@ -337,6 +440,13 @@ export type Database = {
           updated_at?: string;
         };
         Relationships: [
+          {
+            foreignKeyName: "products_category_id_fkey";
+            columns: ["category_id"];
+            isOneToOne: false;
+            referencedRelation: "categories";
+            referencedColumns: ["id"];
+          },
           {
             foreignKeyName: "products_store_id_fkey";
             columns: ["store_id"];
@@ -354,6 +464,8 @@ export type Database = {
           logo_path: string | null;
           name: string;
           owner_id: string;
+          payment_info: string | null;
+          payment_qris_path: string | null;
           pickup_address: string | null;
           pickup_maps_url: string | null;
           slug: string;
@@ -370,6 +482,8 @@ export type Database = {
           logo_path?: string | null;
           name: string;
           owner_id: string;
+          payment_info?: string | null;
+          payment_qris_path?: string | null;
           pickup_address?: string | null;
           pickup_maps_url?: string | null;
           slug: string;
@@ -385,6 +499,8 @@ export type Database = {
           logo_path?: string | null;
           name?: string;
           owner_id?: string;
+          payment_info?: string | null;
+          payment_qris_path?: string | null;
           pickup_address?: string | null;
           pickup_maps_url?: string | null;
           slug?: string;
@@ -400,6 +516,7 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
+      addons_price: { Args: { p_addons: Json }; Returns: number };
       create_manual_order: {
         Args: { p_items: Json; p_order: Json };
         Returns: Json;
@@ -410,7 +527,6 @@ export type Database = {
           p_address_note: string;
           p_customer_name: string;
           p_customer_wa: string;
-          p_delivery_date: string;
           p_fulfillment: Database["public"]["Enums"]["fulfillment"];
           p_idempotency_key: string;
           p_items: Json;
@@ -420,10 +536,18 @@ export type Database = {
         };
         Returns: Json;
       };
+      order_lines: {
+        Args: { p_items: Json };
+        Returns: {
+          addon_ids: string[];
+          po_item_id: string;
+          qty: number;
+        }[];
+      };
       owns_store: { Args: { p_store_id: string }; Returns: boolean };
       owns_store_folder: { Args: { p_name: string }; Returns: boolean };
       po_item_usage: {
-        Args: { p_delivery_date: string; p_pre_order_id: string };
+        Args: { p_pre_order_id: string };
         Returns: {
           po_item_id: string;
           used: number;
@@ -439,7 +563,6 @@ export type Database = {
       };
     };
     Enums: {
-      date_mode: "fixed" | "range";
       fulfillment: "pickup" | "delivery";
       order_source: "link" | "manual";
       order_status:
@@ -453,6 +576,7 @@ export type Database = {
       payment_method: "transfer" | "qris" | "cod" | "tunai";
       payment_status: "belum_bayar" | "dp" | "lunas";
       po_status: "draft" | "open" | "closed";
+      shipping_mode: "flat" | "dinamis";
     };
     CompositeTypes: {
       [_ in never]: never;
@@ -583,7 +707,6 @@ export const Constants = {
   },
   public: {
     Enums: {
-      date_mode: ["fixed", "range"],
       fulfillment: ["pickup", "delivery"],
       order_source: ["link", "manual"],
       order_status: [
@@ -598,6 +721,7 @@ export const Constants = {
       payment_method: ["transfer", "qris", "cod", "tunai"],
       payment_status: ["belum_bayar", "dp", "lunas"],
       po_status: ["draft", "open", "closed"],
+      shipping_mode: ["flat", "dinamis"],
     },
   },
 } as const;

@@ -1,6 +1,6 @@
 import "server-only";
 import { addDays, localToday, utcToLocalDateTime } from "@/lib/domain/schedule";
-import type { OwnerStore } from "@/lib/owner";
+import type { OwnerStore, OwnerClient } from "@/lib/owner";
 import type { PoFormInitial } from "@/components/owner/po-form";
 import type { Database } from "@/lib/supabase/database.types";
 
@@ -13,7 +13,7 @@ export function poFormInitial(
     po_items: {
       product_id: string;
       price: number;
-      quota_per_date: number | null;
+      quota: number | null;
       sort: number;
     }[];
   },
@@ -23,15 +23,12 @@ export function poFormInitial(
       title: po.title,
       description: po.description ?? "",
       status: po.status,
-      date_mode: po.date_mode,
-      fixed_date: po.fixed_date ?? "",
-      range_start: po.range_start ?? "",
-      range_end: po.range_end ?? "",
-      min_lead_days: po.min_lead_days,
-      blocked_dates: po.blocked_dates,
+      delivery_date: po.delivery_date,
       closes_at: utcToLocalDateTime(po.closes_at, store.timezone),
       allow_pickup: po.allow_pickup,
       allow_delivery: po.allow_delivery,
+      shipping_mode: po.shipping_mode,
+      shipping_flat_fee: po.shipping_flat_fee,
       pickup_address: po.pickup_address ?? "",
       pickup_maps_url: po.pickup_maps_url ?? "",
       pickup_time_note: po.pickup_time_note ?? "",
@@ -40,7 +37,7 @@ export function poFormInitial(
         .map((i) => ({
           product_id: i.product_id,
           price: i.price,
-          quota_per_date: i.quota_per_date,
+          quota: i.quota,
         })),
     };
   }
@@ -49,18 +46,33 @@ export function poFormInitial(
     title: "",
     description: "",
     status: "draft",
-    date_mode: "fixed",
-    fixed_date: addDays(today, 2),
-    range_start: addDays(today, 1),
-    range_end: addDays(today, 14),
-    min_lead_days: 1,
-    blocked_dates: [],
+    delivery_date: addDays(today, 2),
     closes_at: `${addDays(today, 1)}T20:00`,
     allow_pickup: true,
     allow_delivery: true,
+    // Default tetap dinamis supaya tidak ada PO yang tak sengaja gratis ongkir.
+    shipping_mode: "dinamis",
+    shipping_flat_fee: 0,
     pickup_address: "",
     pickup_maps_url: "",
     pickup_time_note: "",
     items: [],
   };
+}
+
+/** PO lain di toko ini yang masih menerima pesanan (paling banyak satu). */
+export async function getOtherOpenPo(
+  supabase: OwnerClient,
+  storeId: string,
+  excludeId?: string,
+): Promise<{ id: string; title: string } | null> {
+  let query = supabase
+    .from("pre_orders")
+    .select("id, title")
+    .eq("store_id", storeId)
+    .eq("status", "open")
+    .gt("closes_at", new Date().toISOString());
+  if (excludeId) query = query.neq("id", excludeId);
+  const { data } = await query.maybeSingle();
+  return data;
 }

@@ -1,0 +1,41 @@
+import { Suspense } from "react";
+import type { Metadata } from "next";
+import { AddonForm } from "@/components/owner/addon-form";
+import { OwnerPage } from "@/components/owner/owner-page";
+import { requireOwner } from "@/lib/owner";
+import { saveAddon } from "../../actions";
+
+export const metadata: Metadata = {
+  title: "Tambah add-on · Larisin",
+  robots: { index: false },
+};
+
+export default function NewAddonPage() {
+  return (
+    <OwnerPage title="Tambah add-on" back="/dashboard/menu?tab=addon">
+      <Suspense fallback={<p className="text-ink-soft">Memuat…</p>}>
+        <NewAddon />
+      </Suspense>
+    </OwnerPage>
+  );
+}
+
+async function NewAddon() {
+  const { supabase, store } = await requireOwner();
+  if (!store) return <p>Toko belum terhubung.</p>;
+  const { data: products } = await supabase
+    .from("products")
+    .select("id, name, is_active")
+    .eq("store_id", store.id)
+    .order("is_active", { ascending: false })
+    .order("sort")
+    .order("name");
+  return (
+    <AddonForm
+      action={saveAddon.bind(null, null)}
+      products={products ?? []}
+      initial={{ name: "", price: null, is_active: true, product_ids: [] }}
+      submitLabel="Simpan add-on"
+    />
+  );
+}

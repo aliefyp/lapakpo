@@ -1,14 +1,24 @@
 "use client";
 
 import { useState } from "react";
-import { Check, Copy } from "lucide-react";
+import { Check, CircleAlert, Copy } from "lucide-react";
+import { secondaryButton } from "@/components/owner/ui";
 
-export function CopyButton({ text, label }: { text: string; label: string }) {
-  const [copied, setCopied] = useState(false);
+export function CopyButton({
+  text,
+  label,
+  className = secondaryButton,
+}: {
+  text: string;
+  label: string;
+  className?: string;
+}) {
+  const [state, setState] = useState<"idle" | "copied" | "failed">("idle");
   return (
     <button
       type="button"
       onClick={async () => {
+        let ok = true;
         try {
           await navigator.clipboard.writeText(text);
         } catch {
@@ -16,20 +26,28 @@ export function CopyButton({ text, label }: { text: string; label: string }) {
           area.value = text;
           document.body.append(area);
           area.select();
-          document.execCommand("copy");
+          ok = document.execCommand("copy");
           area.remove();
         }
-        setCopied(true);
-        setTimeout(() => setCopied(false), 2000);
+        setState(ok ? "copied" : "failed");
+        setTimeout(() => setState("idle"), ok ? 2000 : 4000);
       }}
-      className="border-accent text-accent inline-flex h-11 items-center gap-2 rounded-md border-2 px-4 font-bold"
+      className={className}
     >
-      {copied ? (
+      {state === "copied" ? (
         <Check aria-hidden className="size-4" />
+      ) : state === "failed" ? (
+        <CircleAlert aria-hidden className="text-danger size-4" />
       ) : (
         <Copy aria-hidden className="size-4" />
       )}
-      <span aria-live="polite">{copied ? "Tersalin" : label}</span>
+      <span aria-live="polite">
+        {state === "copied"
+          ? "Tersalin"
+          : state === "failed"
+            ? "Gagal menyalin, tekan lama teksnya"
+            : label}
+      </span>
     </button>
   );
 }

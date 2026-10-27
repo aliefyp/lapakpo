@@ -17,14 +17,14 @@ dan dites, dan dikerjakan di branch/PR sendiri.
 - RLS: publik baca toko/PO dibuka/menu; owner hanya tokonya; `orders` tanpa insert publik.
 - Fungsi Postgres `create_order(...)`: kunci baris `po_items` (`FOR UPDATE`), cek batas waktu,
   tanggal & kuota, ambil harga dari DB, insert pesanan + item, hormati `idempotency_key`.
-- Seed: 1 toko demo, 1 owner, 4 produk, 2 PO (tanggal tetap & rentang).
+- Seed: 1 toko demo, 1 owner, 4 produk, 2 PO (masing-masing satu tanggal kirim).
 - Generate tipe TypeScript dari skema.
 - **Selesai bila:** tes integrasi RLS & `create_order` (termasuk 2 pesanan bersamaan berebut kuota terakhir) lulus.
 
 ## Tahap 2 — Logika domain (fungsi murni + unit test)
 
-- `jadwal`: PO dibuka?, daftar tanggal yang bisa dipilih (fixed/range, H-n, tanggal ditutup, zona waktu toko).
-- `kuota`: sisa per menu per tanggal.
+- `jadwal`: PO dibuka?, zona waktu toko. (Awalnya juga rentang tanggal; dihapus, lihat spec "Perubahan setelah MVP".)
+- `kuota`: sisa per menu per PO.
 - `harga`: subtotal, ongkir, diskon, total, DP & sisa tagihan.
 - `whatsapp`: normalisasi nomor, pesan pesanan, pesan "Tanya owner", link `wa.me`.
 - `kode`: kode pesanan pendek + token akses.
@@ -32,8 +32,8 @@ dan dites, dan dikerjakan di branch/PR sendiri.
 
 ## Tahap 3 — Halaman pemesan (lihat & pilih)
 
-- `/{slug}`: logo, tema, daftar PO dibuka (langsung ke menu bila satu), PO tutup + "Tanya owner".
-- Menu PO: pilih tanggal, kartu menu + sisa kuota, keranjang (localStorage), bar keranjang bawah.
+- `/{slug}`: logo, tema, langsung ke menu PO yang dibuka (satu PO per toko), PO tutup + "Tanya owner".
+- Menu PO: kartu menu + sisa kuota, keranjang (localStorage), bar keranjang bawah.
 - 6 tema preset sebagai variabel CSS.
 - **Selesai bila:** toko demo bisa dijelajahi di HP, ganti tema di DB mengubah tampilan.
 
@@ -78,3 +78,7 @@ dan dites, dan dikerjakan di branch/PR sendiri.
 - Proyek Supabase produksi + deploy Vercel, domain.
 - Script/dokumen onboarding manual toko baru.
 - Pilot satu siklus PO penuh dengan 1 UMKM; catat masukan.
+
+## Sesudah MVP
+
+Celah dan rencana berikutnya dicatat di `docs/backlog.md`.

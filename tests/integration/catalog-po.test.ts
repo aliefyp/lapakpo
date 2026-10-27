@@ -18,17 +18,15 @@ describe("save_po_items", () => {
 
     const { error } = await owner.rpc("save_po_items", {
       p_pre_order_id: po.id,
-      p_items: [
-        { product_id: store.nastar, price: 110000, quota_per_date: 0, sort: 1 },
-      ],
+      p_items: [{ product_id: store.nastar, price: 110000, quota: 0, sort: 1 }],
     });
     expect(error).toBeNull();
     const { data } = await owner
       .from("po_items")
-      .select("product_id, price, quota_per_date")
+      .select("product_id, price, quota")
       .eq("pre_order_id", po.id);
     expect(data).toEqual([
-      { product_id: store.nastar, price: 110000, quota_per_date: null },
+      { product_id: store.nastar, price: 110000, quota: null },
     ]);
     expect(brownies.id).toBeTruthy();
   });
@@ -49,9 +47,7 @@ describe("save_po_items", () => {
     const owner = await signIn(DEMO_OWNER.email, DEMO_OWNER.password);
     const { error } = await owner.rpc("save_po_items", {
       p_pre_order_id: po.id,
-      p_items: [
-        { product_id: store.nastar, price: 100000, quota_per_date: 0, sort: 1 },
-      ],
+      p_items: [{ product_id: store.nastar, price: 100000, quota: 0, sort: 1 }],
     });
     expect(error?.message).toContain("Brownies Panggang");
     const { count } = await db
@@ -59,6 +55,40 @@ describe("save_po_items", () => {
       .select("*", { count: "exact", head: true })
       .eq("pre_order_id", po.id);
     expect(count).toBe(2);
+  });
+});
+
+describe("one open PO per store", () => {
+  it("refuses a second open PO and closes expired ones when opening", async () => {
+    const owner = await signIn(DEMO_OWNER.email, DEMO_OWNER.password);
+    const { po: first } = await createPo(admin());
+    const { po: next } = await createPo(admin(), { status: "draft" });
+
+    const { error: refused } = await owner
+      .from("pre_orders")
+      .update({ status: "open" })
+      .eq("id", next.id);
+    expect(refused?.code).toBe("23505");
+
+    // PO pertama lewat batas tutup: membuka PO berikutnya menutupnya otomatis.
+    await admin()
+      .from("pre_orders")
+      .update({ closes_at: new Date(Date.now() - 60_000).toISOString() })
+      .eq("id", first.id);
+    const { error } = await owner
+      .from("pre_orders")
+      .update({ status: "open" })
+      .eq("id", next.id);
+    expect(error).toBeNull();
+
+    const { data } = await admin()
+      .from("pre_orders")
+      .select("id, status")
+      .in("id", [first.id, next.id]);
+    expect(Object.fromEntries(data!.map((p) => [p.id, p.status]))).toEqual({
+      [first.id]: "closed",
+      [next.id]: "open",
+    });
   });
 });
 

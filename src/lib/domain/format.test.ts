@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 import {
   formatDate,
   formatDateTime,
+  formatDay,
+  formatDeadline,
   formatRupiah,
   formatShortDate,
   formatShortDateTime,
@@ -34,5 +36,19 @@ describe("format", () => {
     expect(formatShortDateTime("2026-10-29T13:00:00Z", "Asia/Jayapura")).toBe(
       "Kam, 29 Okt 22.00",
     );
+  });
+
+  it("names nearby days instead of weekdays", () => {
+    expect(formatDay("2026-10-26", "2026-10-26")).toBe("Hari ini, 26 Okt");
+    expect(formatDay("2026-10-27", "2026-10-26")).toBe("Besok, 27 Okt");
+    expect(formatDay("2026-10-25", "2026-10-26")).toBe("Kemarin, 25 Okt");
+    expect(formatDay("2026-10-28", "2026-10-26")).toBe("Rabu, 28 Okt");
+    expect(
+      formatDeadline("2026-10-26T08:43:00Z", "Asia/Jakarta", "2026-10-26"),
+    ).toBe("Hari ini, 15.43");
+    // 20.00 WIT pada 29 Okt masih 29 Okt di zona toko, walau UTC-nya 11.00.
+    expect(
+      formatDeadline("2026-10-29T11:00:00Z", "Asia/Jayapura", "2026-10-26"),
+    ).toBe("Kamis, 29 Okt, 20.00");
   });
 });

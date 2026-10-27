@@ -4,17 +4,17 @@ import { OwnerPage } from "@/components/owner/owner-page";
 import { PoForm } from "@/components/owner/po-form";
 import { TIMEZONE_LABEL, type StoreTimezone } from "@/lib/domain/schedule";
 import { requireOwner } from "@/lib/owner";
-import { poFormInitial } from "@/lib/po-form-data";
+import { getOtherOpenPo, poFormInitial } from "@/lib/po-form-data";
 import { savePo } from "../actions";
 
 export const metadata: Metadata = {
-  title: "Buat PO · Larisin",
+  title: "Buat Pre Order · Larisin",
   robots: { index: false },
 };
 
 export default function NewPoPage() {
   return (
-    <OwnerPage title="Buat PO" back="/dashboard/po">
+    <OwnerPage title="Buat Pre Order" back="/dashboard">
       <Suspense fallback={<p className="text-ink-soft">Memuat…</p>}>
         <NewPo />
       </Suspense>
@@ -25,20 +25,31 @@ export default function NewPoPage() {
 async function NewPo() {
   const { supabase, store } = await requireOwner();
   if (!store) return <p>Toko belum terhubung.</p>;
-  const { data: products } = await supabase
-    .from("products")
-    .select("id, name, base_price, is_active")
-    .eq("store_id", store.id)
-    .order("sort")
-    .order("name");
+  const [{ data: products }, openPo] = await Promise.all([
+    supabase
+      .from("products")
+      .select(
+        "id, name, base_price, is_active, product_addons(addons(name, is_active))",
+      )
+      .eq("store_id", store.id)
+      .order("sort")
+      .order("name"),
+    getOtherOpenPo(supabase, store.id),
+  ]);
   return (
     <PoForm
       action={savePo.bind(null, null)}
       initial={poFormInitial(store)}
-      products={products ?? []}
+      products={(products ?? []).map(({ product_addons, ...p }) => ({
+        ...p,
+        addons: product_addons
+          .filter((pa) => pa.addons?.is_active)
+          .map((pa) => pa.addons!.name),
+      }))}
       timezoneLabel={TIMEZONE_LABEL[store.timezone as StoreTimezone] ?? "WIB"}
       storePickupAddress={store.pickup_address}
       submitLabel="Simpan PO"
+      openPo={openPo}
     />
   );
 }

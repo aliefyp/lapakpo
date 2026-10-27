@@ -1,4 +1,6 @@
+import { lineName, type AddonSnap } from "./addons";
 import { formatRupiah, formatShortDate } from "./format";
+import { shippingPending, type ShippingMode } from "./shipping";
 import { orderTotals } from "./pricing";
 import {
   PAYMENT_STATUS_LABEL,
@@ -21,8 +23,27 @@ export type KitchenOrder = {
   paid_amount: number;
   shipping_fee: number;
   discount: number;
-  items: { product_name: string; price: number; qty: number }[];
+  /** Cara ongkir PO pesanan ini; tanpa nilai dianggap dinamis. */
+  shipping_mode?: ShippingMode;
+  items: {
+    product_name: string;
+    price: number;
+    qty: number;
+    addons?: AddonSnap[];
+  }[];
 };
+
+export type RecapRow = {
+  name: string;
+  qty: number;
+  /** Porsi yang memakai tiap add-on, untuk disiapkan dapur. Terbanyak dulu. */
+  addons: { name: string; qty: number }[];
+};
+
+const byQty = (
+  a: { name: string; qty: number },
+  b: { name: string; qty: number },
+) => b.qty - a.qty || a.name.localeCompare(b.name, "id");
 
 const active = (o: KitchenOrder) => o.status !== "batal";
 
@@ -88,33 +109,61 @@ export function daySummary(orders: KitchenOrder[]) {
   };
 }
 
-/** Total qty per menu untuk dibuat, tanpa pesanan batal. Terbanyak dulu. */
-export function productionRecap(orders: KitchenOrder[]) {
-  const totals = new Map<string, number>();
+/**
+ * Total qty per menu untuk dibuat, tanpa pesanan batal, dengan rincian add-on per menu.
+ * Terbanyak dulu.
+ */
+export function productionRecap(orders: KitchenOrder[]): RecapRow[] {
+  const totals = new Map<
+    string,
+    { qty: number; addons: Map<string, number> }
+  >();
   for (const order of orders.filter(active)) {
-    for (const item of order.items)
-      totals.set(
-        item.product_name,
-        (totals.get(item.product_name) ?? 0) + item.qty,
-      );
+    for (const item of order.items) {
+      const row = totals.get(item.product_name) ?? {
+        qty: 0,
+        addons: new Map<string, number>(),
+      };
+      row.qty += item.qty;
+      for (const addon of item.addons ?? [])
+        row.addons.set(
+          addon.name,
+          (row.addons.get(addon.name) ?? 0) + item.qty,
+        );
+      totals.set(item.product_name, row);
+    }
   }
   return [...totals]
-    .map(([name, qty]) => ({ name, qty }))
-    .sort((a, b) => b.qty - a.qty || a.name.localeCompare(b.name, "id"));
+    .map(([name, row]) => ({
+      name,
+      qty: row.qty,
+      addons: [...row.addons]
+        .map(([addon, qty]) => ({ name: addon, qty }))
+        .sort(byQty),
+    }))
+    .sort(byQty);
 }
 
-export function recapText(date: string, orders: KitchenOrder[]): string {
+/** PO yang direkap: setiap PO punya satu tanggal kirim. */
+export type KitchenPo = { title: string; delivery_date: string };
+
+export function recapText(po: KitchenPo, orders: KitchenOrder[]): string {
   const recap = productionRecap(orders);
   return [
-    `*Rekap produksi ${formatShortDate(date)}*`,
-    `${orders.filter(active).length} pesanan`,
+    `*Rekap produksi ${po.title}*`,
+    `Kirim ${formatShortDate(po.delivery_date)} · ${orders.filter(active).length} pesanan`,
     "",
-    ...recap.map((r) => `• ${r.name}: ${r.qty}`),
+    ...recap.flatMap((r) => [
+      `• ${r.name}: ${r.qty}`,
+      ...r.addons.map((a) => `   + ${a.name}: ${a.qty}`),
+    ]),
   ].join("\n");
 }
 
 function itemsLine(order: KitchenOrder) {
-  return order.items.map((i) => `${i.product_name} ×${i.qty}`).join(", ");
+  return order.items
+    .map((i) => `${lineName(i.product_name, i.addons)} ×${i.qty}`)
+    .join(", ");
 }
 
 function dueLine(order: KitchenOrder) {
@@ -125,11 +174,14 @@ function dueLine(order: KitchenOrder) {
 }
 
 /** Daftar antar (untuk kurir) dan daftar ambil, siap ditempel ke WhatsApp. */
-export function deliveryText(date: string, orders: KitchenOrder[]): string {
+export function deliveryText(po: KitchenPo, orders: KitchenOrder[]): string {
   const live = orders.filter(active);
   const deliveries = live.filter((o) => o.fulfillment === "delivery");
   const pickups = live.filter((o) => o.fulfillment === "pickup");
-  const lines = [`*Daftar antar ${formatShortDate(date)}*`];
+  const lines = [
+    `*Daftar antar ${po.title}*`,
+    `Kirim ${formatShortDate(po.delivery_date)}`,
+  ];
   if (deliveries.length === 0) lines.push("Tidak ada pesanan antar.");
   deliveries.forEach((o, i) => {
     lines.push(
@@ -153,4 +205,70 @@ export function deliveryText(date: string, orders: KitchenOrder[]): string {
 
 export function mapsSearchUrl(address: string): string {
   return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}`;
+}
+
+/**
+ * Rekap produksi terhadap kuota PO: setiap menu PO muncul (yang belum dipesan bernilai 0), plus
+ * menu yang sudah dipesan tetapi tidak lagi ada di PO. Terbanyak dulu.
+ */
+export function quotaRecap(
+  orders: KitchenOrder[],
+  menu: { name: string; quota: number | null }[],
+) {
+  const ordered = new Map(productionRecap(orders).map((r) => [r.name, r]));
+  const rows = menu.map((m) => ({
+    name: m.name,
+    qty: ordered.get(m.name)?.qty ?? 0,
+    addons: ordered.get(m.name)?.addons ?? [],
+    quota: m.quota,
+  }));
+  for (const [name, row] of ordered)
+    if (!menu.some((m) => m.name === name))
+      rows.push({ name, qty: row.qty, addons: row.addons, quota: null });
+  return rows.sort(byQty);
+}
+
+/** Hal yang menunggu owner di satu PO: konfirmasi, tagihan dan ongkir yang belum diisi. */
+export function attention(orders: KitchenOrder[]) {
+  const live = orders.filter(active);
+  const unpaid = live.map((o) => totalOf(o).due).filter((due) => due > 0);
+  return {
+    waiting: live.filter((o) => o.status === "baru").length,
+    unpaidCount: unpaid.length,
+    unpaidTotal: unpaid.reduce((sum, due) => sum + due, 0),
+    missingShipping: live.filter((o) => shippingPending(o, o.shipping_mode))
+      .length,
+  };
+}
+
+export type OrderFilter = "baru" | "belum-bayar" | "ongkir";
+
+export const ORDER_FILTERS: OrderFilter[] = ["baru", "belum-bayar", "ongkir"];
+
+/** Saring pesanan aktif menurut hal yang menunggu owner. Tanpa filter: semua pesanan. */
+export function matchesFilter(order: KitchenOrder, filter: OrderFilter | null) {
+  if (!filter) return true;
+  if (!active(order)) return false;
+  switch (filter) {
+    case "baru":
+      return order.status === "baru";
+    case "belum-bayar":
+      return totalOf(order).due > 0;
+    case "ongkir":
+      return shippingPending(order, order.shipping_mode);
+  }
+}
+
+/** Cari pesanan lewat nama pemesan, kode (#ABCDE) atau nama menu. */
+export function matchesSearch(order: KitchenOrder, query: string) {
+  const q = query.trim().toLocaleLowerCase("id").replace(/^#/, "");
+  if (!q) return true;
+  return [
+    order.customer_name,
+    order.code,
+    ...order.items.flatMap((i) => [
+      i.product_name,
+      ...(i.addons ?? []).map((a) => a.name),
+    ]),
+  ].some((text) => text.toLocaleLowerCase("id").includes(q));
 }

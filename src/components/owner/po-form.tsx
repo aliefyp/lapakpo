@@ -2,9 +2,7 @@
 
 import Link from "next/link";
 import { startTransition, useActionState, useState } from "react";
-import { X } from "lucide-react";
 import type { PoState } from "@/app/dashboard/po/actions";
-import { formatShortDate } from "@/lib/domain/format";
 import { Field, MoneyInput, inputClass, sectionTitle } from "./fields";
 
 export type PoFormProduct = {
@@ -12,26 +10,26 @@ export type PoFormProduct = {
   name: string;
   base_price: number;
   is_active: boolean;
+  /** Nama add-on aktif yang ikut otomatis bersama menu ini. */
+  addons: string[];
 };
 export type PoFormItem = {
   product_id: string;
   price: number;
-  quota_per_date: number | null;
+  quota: number | null;
 };
 
 export type PoFormInitial = {
   title: string;
   description: string;
   status: "draft" | "open" | "closed";
-  date_mode: "fixed" | "range";
-  fixed_date: string;
-  range_start: string;
-  range_end: string;
-  min_lead_days: number;
-  blocked_dates: string[];
+  delivery_date: string;
   closes_at: string; // datetime-local di zona toko
   allow_pickup: boolean;
   allow_delivery: boolean;
+  /** Ongkir pesanan diantar: flat (nominal tetap, 0 = gratis) atau dinamis (diisi owner). */
+  shipping_mode: "flat" | "dinamis";
+  shipping_flat_fee: number;
   pickup_address: string;
   pickup_maps_url: string;
   pickup_time_note: string;
@@ -45,6 +43,8 @@ type Props = {
   timezoneLabel: string;
   storePickupAddress: string | null;
   submitLabel: string;
+  /** PO lain yang sedang menerima pesanan; selama ada, PO ini tidak bisa dibuka. */
+  openPo: { id: string; title: string } | null;
 };
 
 const STATUS_OPTIONS = [
@@ -53,7 +53,7 @@ const STATUS_OPTIONS = [
   [
     "closed",
     "Ditutup",
-    "Terlihat sebagai PO tutup; pemesan diarahkan ke WhatsApp.",
+    "Terlihat sebagai PO tutup; pemesan diarahkan ke PO yang sedang dibuka atau ke WhatsApp.",
   ],
 ] as const;
 
@@ -64,11 +64,9 @@ export function PoForm({
   timezoneLabel,
   storePickupAddress,
   submitLabel,
+  openPo,
 }: Props) {
   const [state, formAction, pending] = useActionState(action, {} as PoState);
-  const [mode, setMode] = useState(initial.date_mode);
-  const [blocked, setBlocked] = useState<string[]>(initial.blocked_dates);
-  const [blockInput, setBlockInput] = useState("");
   const [status, setStatus] = useState(initial.status);
   const [items, setItems] = useState<
     Record<string, { price: string; quota: string }>
@@ -78,7 +76,7 @@ export function PoForm({
         i.product_id,
         {
           price: String(i.price),
-          quota: i.quota_per_date ? String(i.quota_per_date) : "",
+          quota: i.quota ? String(i.quota) : "",
         },
       ]),
     ),
@@ -88,6 +86,11 @@ export function PoForm({
   );
   const [customPickup, setCustomPickup] = useState(
     Boolean(initial.pickup_address),
+  );
+  const [delivery, setDelivery] = useState(initial.allow_delivery);
+  const [shippingMode, setShippingMode] = useState(initial.shipping_mode);
+  const [flatFee, setFlatFee] = useState(
+    initial.shipping_flat_fee ? String(initial.shipping_flat_fee) : "",
   );
   const err = state.fields ?? {};
 
@@ -115,12 +118,10 @@ export function PoForm({
         order.map((id) => ({
           product_id: id,
           price: Number(items[id].price.replace(/\D/g, "") || 0),
-          quota_per_date:
-            Number(items[id].quota.replace(/\D/g, "") || 0) || null,
+          quota: Number(items[id].quota.replace(/\D/g, "") || 0) || null,
         })),
       ),
     );
-    form.set("blocked_dates", blocked.join(","));
     startTransition(() => formAction(form));
   };
 
@@ -132,7 +133,7 @@ export function PoForm({
       {state.error && (
         <p
           role="alert"
-          className="border-danger text-danger rounded-md border-2 p-3 font-semibold"
+          className="bg-pill-negative text-pill-negative-ink rounded-xl p-3 text-sm font-medium"
         >
           {state.error}
         </p>
@@ -168,135 +169,20 @@ export function PoForm({
         <h2 id="jadwal" className={sectionTitle}>
           Jadwal
         </h2>
-        <fieldset>
-          <legend className="mb-2 font-semibold">Tanggal kirim</legend>
-          <div className="grid grid-cols-2 gap-2">
-            {(
-              [
-                ["fixed", "Satu tanggal"],
-                ["range", "Pemesan memilih"],
-              ] as const
-            ).map(([value, label]) => (
-              <label
-                key={value}
-                className={`has-focus-visible:outline-accent flex h-12 cursor-pointer items-center justify-center rounded-md border-2 px-2 text-center font-semibold has-focus-visible:outline-2 ${
-                  mode === value
-                    ? "border-ink bg-ink text-ground"
-                    : "border-line"
-                }`}
-              >
-                <input
-                  type="radio"
-                  name="date_mode"
-                  value={value}
-                  checked={mode === value}
-                  onChange={() => setMode(value)}
-                  className="sr-only"
-                />
-                {label}
-              </label>
-            ))}
-          </div>
-        </fieldset>
-
-        {mode === "fixed" ? (
-          <Field label="Tanggal kirim" htmlFor="fixed_date" error={err.dates}>
-            <input
-              id="fixed_date"
-              name="fixed_date"
-              type="date"
-              defaultValue={initial.fixed_date}
-              className={inputClass}
-            />
-          </Field>
-        ) : (
-          <>
-            <div className="grid grid-cols-2 gap-3">
-              <Field label="Mulai" htmlFor="range_start" error={err.dates}>
-                <input
-                  id="range_start"
-                  name="range_start"
-                  type="date"
-                  defaultValue={initial.range_start}
-                  className={inputClass}
-                />
-              </Field>
-              <Field label="Sampai" htmlFor="range_end">
-                <input
-                  id="range_end"
-                  name="range_end"
-                  type="date"
-                  defaultValue={initial.range_end}
-                  className={inputClass}
-                />
-              </Field>
-            </div>
-            <Field
-              label="Pesan paling lambat (hari sebelum kirim)"
-              htmlFor="min_lead_days"
-              hint="1 berarti pesanan untuk besok masih bisa masuk hari ini."
-            >
-              <input
-                id="min_lead_days"
-                name="min_lead_days"
-                type="number"
-                inputMode="numeric"
-                min={0}
-                max={60}
-                defaultValue={initial.min_lead_days}
-                className={inputClass}
-              />
-            </Field>
-            <div>
-              <label
-                htmlFor="block_date"
-                className="mb-1.5 block font-semibold"
-              >
-                Tanggal libur (opsional)
-              </label>
-              <div className="flex gap-2">
-                <input
-                  id="block_date"
-                  type="date"
-                  value={blockInput}
-                  onChange={(e) => setBlockInput(e.target.value)}
-                  className={inputClass}
-                />
-                <button
-                  type="button"
-                  disabled={!blockInput}
-                  onClick={() => {
-                    if (!blocked.includes(blockInput))
-                      setBlocked([...blocked, blockInput].sort());
-                    setBlockInput("");
-                  }}
-                  className="border-accent text-accent disabled:border-line disabled:text-ink-soft inline-flex h-12 shrink-0 items-center rounded-md border-2 px-4 font-bold"
-                >
-                  Tambah
-                </button>
-              </div>
-              {blocked.length > 0 && (
-                <ul className="mt-2 flex flex-wrap gap-2">
-                  {blocked.map((d) => (
-                    <li key={d}>
-                      <button
-                        type="button"
-                        onClick={() =>
-                          setBlocked(blocked.filter((b) => b !== d))
-                        }
-                        aria-label={`Hapus ${formatShortDate(d)} dari tanggal libur`}
-                        className="bg-field inline-flex h-10 items-center gap-1 rounded-md px-3 text-sm font-semibold"
-                      >
-                        {formatShortDate(d)}
-                        <X aria-hidden className="size-4" />
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </div>
-          </>
-        )}
+        <Field
+          label="Tanggal kirim"
+          htmlFor="delivery_date"
+          error={err.dates}
+          hint="Semua pesanan PO ini dikirim di tanggal ini. Bila diubah, pesanan yang sudah masuk ikut pindah."
+        >
+          <input
+            id="delivery_date"
+            name="delivery_date"
+            type="date"
+            defaultValue={initial.delivery_date}
+            className={inputClass}
+          />
+        </Field>
 
         <Field
           label={`Batas tutup pesanan (${timezoneLabel})`}
@@ -331,15 +217,73 @@ export function PoForm({
           <input
             type="checkbox"
             name="allow_delivery"
-            defaultChecked={initial.allow_delivery}
+            checked={delivery}
+            onChange={(e) => setDelivery(e.target.checked)}
             className="size-5"
           />
-          Diantar (ongkir dikonfirmasi lewat WhatsApp)
+          Diantar
         </label>
+        {delivery && (
+          <fieldset className="bg-ground rounded-2xl p-4">
+            <legend className="sr-only">Ongkir</legend>
+            <p className="text-ink-soft mb-2 text-sm">Ongkir</p>
+            <div className="space-y-2">
+              {(
+                [
+                  [
+                    "flat",
+                    "Ongkir flat",
+                    "Satu nominal untuk semua pesanan antar, langsung masuk ke total pemesan.",
+                  ],
+                  [
+                    "dinamis",
+                    "Ditentukan per pesanan",
+                    "Anda mengisi ongkir tiap pesanan sesudahnya; pemesan dikabari lewat WhatsApp.",
+                  ],
+                ] as const
+              ).map(([value, label, hint]) => (
+                <label
+                  key={value}
+                  className={`has-focus-visible:outline-accent flex cursor-pointer items-start gap-3 rounded-xl border-2 p-3 has-focus-visible:outline-2 ${
+                    shippingMode === value ? "border-ink" : "border-line"
+                  }`}
+                >
+                  <input
+                    type="radio"
+                    name="shipping_mode"
+                    value={value}
+                    checked={shippingMode === value}
+                    onChange={() => setShippingMode(value)}
+                    className="mt-1 size-4 shrink-0"
+                  />
+                  <span>
+                    <span className="block font-semibold">{label}</span>
+                    <span className="text-ink-soft block text-sm">{hint}</span>
+                  </span>
+                </label>
+              ))}
+            </div>
+            {shippingMode === "flat" && (
+              <div className="mt-4">
+                <Field
+                  label="Nominal ongkir"
+                  htmlFor="shipping_flat_fee"
+                  hint="Kosongkan untuk gratis ongkir."
+                >
+                  <MoneyInput
+                    id="shipping_flat_fee"
+                    value={flatFee}
+                    onChange={setFlatFee}
+                  />
+                </Field>
+              </div>
+            )}
+          </fieldset>
+        )}
         {err.fulfillment && (
           <p className="text-danger text-sm font-semibold">{err.fulfillment}</p>
         )}
-        <div className="bg-field rounded-md p-4">
+        <div className="bg-ground rounded-2xl p-4">
           <p className="text-ink-soft text-sm">Alamat ambil</p>
           <p className="font-semibold">
             {storePickupAddress ?? "Belum diisi di pengaturan toko."}
@@ -396,7 +340,7 @@ export function PoForm({
           Menu PO
         </h2>
         <p className="text-ink-soft mt-1 text-sm">
-          Centang menu yang dijual. Kuota per tanggal kirim boleh dikosongkan.
+          Centang menu yang dijual. Kuota boleh dikosongkan bila tanpa batas.
         </p>
         {visibleProducts.length === 0 && (
           <p className="mt-3">
@@ -422,7 +366,14 @@ export function PoForm({
                     onChange={() => toggle(product)}
                     className="size-5"
                   />
-                  {product.name}
+                  <span>
+                    {product.name}
+                    {product.addons.length > 0 && (
+                      <span className="text-ink-soft block text-[0.8125rem] font-normal">
+                        Add-on: {product.addons.join(", ")}
+                      </span>
+                    )}
+                  </span>
                 </label>
                 {selected && (
                   <div className="mt-2 grid grid-cols-2 gap-3 pl-8">
@@ -439,10 +390,7 @@ export function PoForm({
                         }
                       />
                     </Field>
-                    <Field
-                      label="Kuota / tanggal"
-                      htmlFor={`quota-${product.id}`}
-                    >
+                    <Field label="Kuota" htmlFor={`quota-${product.id}`}>
                       <input
                         id={`quota-${product.id}`}
                         inputMode="numeric"
@@ -474,41 +422,61 @@ export function PoForm({
       <fieldset>
         <legend className={`${sectionTitle} mb-3`}>Status</legend>
         <div className="space-y-2">
-          {STATUS_OPTIONS.map(([value, label, hint]) => (
-            <label
-              key={value}
-              className={`has-focus-visible:outline-accent flex cursor-pointer items-start gap-3 rounded-md border-2 p-3 has-focus-visible:outline-2 ${
-                status === value ? "border-ink" : "border-line"
-              }`}
-            >
-              <input
-                type="radio"
-                name="status"
-                value={value}
-                checked={status === value}
-                onChange={() => setStatus(value)}
-                className="mt-1 size-5"
-              />
-              <span>
-                <span className="block font-bold">{label}</span>
-                <span className="text-ink-soft block text-sm">{hint}</span>
-              </span>
-            </label>
-          ))}
+          {STATUS_OPTIONS.map(([value, label, hint]) => {
+            const blocked = value === "open" && openPo !== null;
+            return (
+              <label
+                key={value}
+                className={`has-focus-visible:outline-accent bg-ground flex items-start gap-3 rounded-xl border-2 p-3 has-focus-visible:outline-2 ${
+                  status === value ? "border-ink" : "border-line"
+                } ${blocked ? "text-ink-soft" : "cursor-pointer"}`}
+              >
+                <input
+                  type="radio"
+                  name="status"
+                  value={value}
+                  checked={status === value}
+                  onChange={() => setStatus(value)}
+                  disabled={blocked}
+                  aria-describedby={blocked ? "status-blocked" : undefined}
+                  className="mt-1 size-5"
+                />
+                <span>
+                  <span className="block font-bold">{label}</span>
+                  <span className="text-ink-soft block text-sm">{hint}</span>
+                </span>
+              </label>
+            );
+          })}
         </div>
+        {openPo && (
+          <p id="status-blocked" className="mt-2 text-sm">
+            Hanya satu PO yang bisa dibuka.{" "}
+            <Link
+              href={`/dashboard/po/${openPo.id}/ubah`}
+              className="font-semibold underline"
+            >
+              {openPo.title}
+            </Link>{" "}
+            masih dibuka; tutup PO itu dulu untuk membuka PO ini.
+          </p>
+        )}
+        {err.status && (
+          <p className="text-danger mt-2 text-sm font-semibold">{err.status}</p>
+        )}
       </fieldset>
 
-      <div className="border-line bg-ground sticky bottom-0 -mx-4 flex gap-2 border-t px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+      <div className="border-line bg-frame sticky bottom-0 -mx-4 flex gap-2 border-t px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] lg:-mx-8 lg:px-8">
         <Link
-          href="/dashboard/po"
-          className="border-line inline-flex h-12 items-center justify-center rounded-md border-2 px-5 font-bold"
+          href="/dashboard"
+          className="border-control bg-ground hover:bg-field inline-flex h-12 items-center justify-center rounded-full border px-5 font-semibold transition-colors"
         >
           Batal
         </Link>
         <button
           type="submit"
           disabled={pending}
-          className="bg-accent text-accent-ink flex h-12 flex-1 items-center justify-center rounded-md text-lg font-bold disabled:opacity-70"
+          className="bg-accent text-accent-ink hover:bg-accent/90 flex h-12 flex-1 items-center justify-center rounded-full font-semibold transition-colors disabled:opacity-70"
         >
           {pending ? "Menyimpan…" : submitLabel}
         </button>

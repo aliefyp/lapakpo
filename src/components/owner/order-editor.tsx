@@ -5,7 +5,16 @@ import { useRouter } from "next/navigation";
 import { startTransition, useActionState, useState } from "react";
 import { Minus, Plus } from "lucide-react";
 import type { EditorState } from "@/app/dashboard/pesanan/actions";
-import { formatRupiah } from "@/lib/domain/format";
+import { AddonPicker } from "@/components/owner/addon-picker";
+import {
+  addLine,
+  cartLines,
+  itemQty,
+  orderItems,
+  type Cart,
+} from "@/lib/cart/lines";
+import type { AddonSnap } from "@/lib/domain/addons";
+import { formatDate, formatRupiah } from "@/lib/domain/format";
 import { orderTotals } from "@/lib/domain/pricing";
 import {
   ORDER_STATUS_LABEL,
@@ -33,7 +42,8 @@ export type EditorInitial = {
   payment_status: PaymentStatusKey;
   paid_amount: number;
   payment_method: string;
-  items: Record<string, number>;
+  /** Kunci baris (lineKey: menu + add-on) → qty. */
+  items: Cart;
 };
 
 type Props = {
@@ -42,6 +52,8 @@ type Props = {
   menu: EditorMenuItem[];
   /** Nama dan harga baris lama yang tidak lagi ada di menu PO. */
   legacy?: { id: string; name: string; price: number }[];
+  /** Salinan add-on di pesanan ini (harga lama), termasuk yang kini nonaktif. */
+  knownAddons?: AddonSnap[];
   submitLabel: string;
   cancelHref: string;
   /** Hanya untuk pesanan manual: pilihan PO, mengganti PO memuat ulang menu. */
@@ -53,6 +65,7 @@ export function OrderEditor({
   initial,
   menu,
   legacy = [],
+  knownAddons = [],
   submitLabel,
   cancelHref,
   poPicker,
@@ -62,7 +75,7 @@ export function OrderEditor({
     action,
     {} as EditorState,
   );
-  const [qty, setQty] = useState<Record<string, number>>(initial.items);
+  const [qty, setQty] = useState<Cart>(initial.items);
   const [fulfillment, setFulfillment] = useState(initial.fulfillment);
   const [shipping, setShipping] = useState(String(initial.shipping_fee || ""));
   const [discount, setDiscount] = useState(String(initial.discount || ""));
@@ -75,11 +88,29 @@ export function OrderEditor({
     ...menu,
     ...legacy
       .filter((l) => !menu.some((m) => m.id === l.id))
-      .map((l) => ({ ...l, remaining: null })),
+      .map((l) => ({ ...l, remaining: null, addons: [] as AddonSnap[] })),
   ];
-  const lines = rows
-    .filter((r) => (qty[r.id] ?? 0) > 0)
-    .map((r) => ({ price: r.price, qty: qty[r.id] }));
+  // Harga add-on: salinan di pesanan ini lebih dulu (harga lama), lalu harga dari daftar add-on.
+  const addonById = new Map<string, AddonSnap>(
+    [...rows.flatMap((r) => r.addons), ...knownAddons].map((a) => [a.id, a]),
+  );
+  const priceOf = new Map(rows.map((r) => [r.id, r.price]));
+  const lines = cartLines(qty)
+    .filter((l) => priceOf.has(l.poItemId))
+    .map((l) => ({
+      price: priceOf.get(l.poItemId)!,
+      qty: l.qty,
+      addons: l.addonIds.flatMap((id) => {
+        const addon = addonById.get(id);
+        return addon ? [addon] : [];
+      }),
+    }));
+  const setLine = (key: string, value: number) => {
+    const next = { ...qty };
+    if (value > 0) next[key] = value;
+    else delete next[key];
+    setQty(next);
+  };
   const digits = (v: string) => Number(v.replace(/\D/g, "") || 0);
   const totals = orderTotals({
     lines,
@@ -93,7 +124,7 @@ export function OrderEditor({
   const submit = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
-    form.set("items", JSON.stringify(qty));
+    form.set("items", JSON.stringify(orderItems(qty)));
     startTransition(() => formAction(form));
   };
 
@@ -102,14 +133,14 @@ export function OrderEditor({
       {state.error && (
         <p
           role="alert"
-          className="border-danger text-danger rounded-md border-2 p-3 font-semibold"
+          className="bg-pill-negative text-pill-negative-ink rounded-xl p-3 text-sm font-medium"
         >
           {state.error}
         </p>
       )}
 
       {poPicker && (
-        <Field label="PO" htmlFor="po" error={err.po}>
+        <Field label="Pre Order" htmlFor="po" error={err.po}>
           <select
             id="po"
             name="po"
@@ -137,47 +168,75 @@ export function OrderEditor({
         <ul className="divide-line border-line mt-2 divide-y border-b">
           {rows.map((row) => {
             const value = qty[row.id] ?? 0;
-            const over = row.remaining !== null && value > row.remaining;
+            const total = itemQty(qty, row.id);
+            const over = row.remaining !== null && total > row.remaining;
+            const addonLines = cartLines(qty).filter(
+              (l) => l.poItemId === row.id && l.addonIds.length > 0,
+            );
             return (
-              <li key={row.id} className="flex items-center gap-3 py-3">
-                <div className="min-w-0 flex-1">
-                  <p className="font-bold">{row.name}</p>
-                  <p className="text-ink-soft text-sm tabular-nums">
-                    {formatRupiah(row.price)}
-                    {row.remaining !== null && ` · sisa ${row.remaining}`}
-                  </p>
-                  {over && (
-                    <p className="text-danger text-sm font-semibold">
-                      Melebihi sisa kuota ({row.remaining}). Tetap bisa
-                      disimpan.
+              <li key={row.id} className="py-3">
+                <div className="flex items-center gap-3">
+                  <div className="min-w-0 flex-1">
+                    <p className="font-bold">{row.name}</p>
+                    <p className="text-ink-soft text-sm tabular-nums">
+                      {formatRupiah(row.price)}
+                      {row.remaining !== null && ` · sisa ${row.remaining}`}
                     </p>
-                  )}
+                    {over && (
+                      <p className="text-danger text-sm font-semibold">
+                        Melebihi sisa kuota ({row.remaining}). Tetap bisa
+                        disimpan.
+                      </p>
+                    )}
+                  </div>
+                  <Stepper
+                    label={row.name}
+                    value={value}
+                    onChange={(v) => setLine(row.id, v)}
+                  />
                 </div>
-                <div className="border-line flex items-center rounded-md border-2">
-                  <button
-                    type="button"
-                    aria-label={`Kurangi ${row.name}`}
-                    disabled={value === 0}
-                    onClick={() => setQty({ ...qty, [row.id]: value - 1 })}
-                    className="text-ink disabled:text-line grid size-11 place-items-center"
-                  >
-                    <Minus aria-hidden className="size-5" />
-                  </button>
-                  <output
-                    aria-live="polite"
-                    className="min-w-8 text-center text-lg font-bold tabular-nums"
-                  >
-                    {value}
-                  </output>
-                  <button
-                    type="button"
-                    aria-label={`Tambah ${row.name}`}
-                    onClick={() => setQty({ ...qty, [row.id]: value + 1 })}
-                    className="text-ink grid size-11 place-items-center"
-                  >
-                    <Plus aria-hidden className="size-5" />
-                  </button>
-                </div>
+                {addonLines.map((line) => {
+                  const names = line.addonIds
+                    .map((id) => addonById.get(id)?.name ?? "add-on")
+                    .join(", ");
+                  return (
+                    <div
+                      key={line.key}
+                      className="mt-2 flex items-center gap-3 pl-4"
+                    >
+                      <p className="text-ink-soft min-w-0 flex-1 text-sm">
+                        <span className="text-ink font-semibold">
+                          + {names}
+                        </span>
+                        <span className="block tabular-nums">
+                          {formatRupiah(
+                            row.price +
+                              line.addonIds.reduce(
+                                (sum, id) =>
+                                  sum + (addonById.get(id)?.price ?? 0),
+                                0,
+                              ),
+                          )}{" "}
+                          per porsi
+                        </span>
+                      </p>
+                      <Stepper
+                        label={`${row.name} + ${names}`}
+                        value={line.qty}
+                        onChange={(v) => setLine(line.key, v)}
+                      />
+                    </div>
+                  );
+                })}
+                {row.addons.length > 0 && (
+                  <div className="mt-1">
+                    <AddonPicker
+                      name={row.name}
+                      addons={row.addons}
+                      onPick={(ids) => setQty(addLine(qty, row.id, ids, 1))}
+                    />
+                  </div>
+                )}
               </li>
             );
           })}
@@ -210,15 +269,14 @@ export function OrderEditor({
             className={inputClass}
           />
         </Field>
-        <Field label="Tanggal kirim" htmlFor="date" error={err.date}>
-          <input
-            id="date"
-            name="date"
-            type="date"
-            defaultValue={initial.delivery_date}
-            className={inputClass}
-          />
-        </Field>
+        <p className="bg-ground rounded-xl px-3 py-2 text-sm">
+          Tanggal kirim{" "}
+          <span className="font-semibold">
+            {formatDate(initial.delivery_date)}
+          </span>
+          , mengikuti PO. Ubah tanggal di halaman PO bila semua pesanan pindah
+          hari.
+        </p>
         <fieldset>
           <legend className="mb-2 font-semibold">Cara terima</legend>
           <div className="grid grid-cols-2 gap-2">
@@ -230,7 +288,7 @@ export function OrderEditor({
             ).map(([value, label]) => (
               <label
                 key={value}
-                className={`has-focus-visible:outline-accent flex h-12 cursor-pointer items-center justify-center rounded-md border-2 font-semibold has-focus-visible:outline-2 ${
+                className={`has-focus-visible:outline-accent bg-ground flex h-12 cursor-pointer items-center justify-center rounded-xl border-2 font-semibold has-focus-visible:outline-2 ${
                   fulfillment === value
                     ? "border-ink bg-ink text-ground"
                     : "border-line"
@@ -316,14 +374,14 @@ export function OrderEditor({
             <MoneyInput id="discount" value={discount} onChange={setDiscount} />
           </Field>
         </div>
-        <dl className="bg-field space-y-1 rounded-md p-4 tabular-nums">
+        <dl className="bg-ground space-y-1 rounded-2xl p-4 tabular-nums">
           <div className="flex justify-between">
             <dt className="text-ink-soft">Subtotal</dt>
             <dd>{formatRupiah(totals.subtotal)}</dd>
           </div>
-          <div className="flex justify-between text-lg font-extrabold">
+          <div className="flex justify-between text-lg font-semibold">
             <dt>Total</dt>
-            <dd className="text-2xl leading-none [font-stretch:75%]">
+            <dd className="text-2xl leading-none">
               {formatRupiah(totals.total)}
             </dd>
           </div>
@@ -399,21 +457,59 @@ export function OrderEditor({
         </Field>
       </section>
 
-      <div className="border-line bg-ground sticky bottom-0 -mx-4 flex gap-2 border-t px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+      <div className="border-line bg-frame sticky bottom-0 -mx-4 flex gap-2 border-t px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] lg:-mx-8 lg:px-8">
         <Link
           href={cancelHref}
-          className="border-line inline-flex h-12 items-center justify-center rounded-md border-2 px-5 font-bold"
+          className="border-control bg-ground hover:bg-field inline-flex h-12 items-center justify-center rounded-full border px-5 font-semibold transition-colors"
         >
           Batal
         </Link>
         <button
           type="submit"
           disabled={pending}
-          className="bg-accent text-accent-ink flex h-12 flex-1 items-center justify-center rounded-md text-lg font-bold disabled:opacity-70"
+          className="bg-accent text-accent-ink hover:bg-accent/90 flex h-12 flex-1 items-center justify-center rounded-full font-semibold transition-colors disabled:opacity-70"
         >
           {pending ? "Menyimpan…" : submitLabel}
         </button>
       </div>
     </form>
+  );
+}
+
+function Stepper({
+  label,
+  value,
+  onChange,
+}: {
+  label: string;
+  value: number;
+  onChange: (value: number) => void;
+}) {
+  return (
+    <div className="border-control bg-ground flex shrink-0 items-center rounded-full border">
+      <button
+        type="button"
+        aria-label={`Kurangi ${label}`}
+        disabled={value === 0}
+        onClick={() => onChange(value - 1)}
+        className="text-ink disabled:text-line grid size-11 place-items-center"
+      >
+        <Minus aria-hidden className="size-5" />
+      </button>
+      <output
+        aria-live="polite"
+        className="min-w-8 text-center text-lg font-bold tabular-nums"
+      >
+        {value}
+      </output>
+      <button
+        type="button"
+        aria-label={`Tambah ${label}`}
+        onClick={() => onChange(value + 1)}
+        className="text-ink grid size-11 place-items-center"
+      >
+        <Plus aria-hidden className="size-5" />
+      </button>
+    </div>
   );
 }

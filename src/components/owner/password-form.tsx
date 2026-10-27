@@ -52,7 +52,7 @@ export function PasswordForm({
       <button
         type="submit"
         disabled={pending}
-        className="border-accent text-accent inline-flex h-12 items-center rounded-md border-2 px-5 font-bold disabled:opacity-70"
+        className="border-control bg-ground hover:bg-field inline-flex h-12 items-center rounded-full border px-5 font-semibold transition-colors disabled:opacity-70"
       >
         {pending ? "Menyimpan…" : "Ganti kata sandi"}
       </button>

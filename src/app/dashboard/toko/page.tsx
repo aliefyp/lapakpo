@@ -2,11 +2,13 @@ import { Suspense } from "react";
 import { headers } from "next/headers";
 import type { Metadata } from "next";
 import { LogOut } from "lucide-react";
+import { ConfirmButton } from "@/components/owner/confirm-button";
 import { OwnerPage } from "@/components/owner/owner-page";
+import { secondaryButton } from "@/components/owner/ui";
+import { signOut } from "../../masuk/actions";
 import { StoreForm } from "@/components/owner/store-form";
 import { displayWa } from "@/lib/domain/whatsapp";
 import { requireOwner } from "@/lib/owner";
-import { signOut } from "../../masuk/actions";
 import { changePassword, updateStore } from "./actions";
 import { PasswordForm } from "@/components/owner/password-form";
 
@@ -19,17 +21,7 @@ export default function StoreSettingsPage() {
   return (
     <OwnerPage
       title="Toko"
-      action={
-        <form action={signOut}>
-          <button
-            type="submit"
-            className="text-ink-soft hover:bg-field inline-flex h-10 items-center gap-1.5 rounded-full px-3 text-sm font-semibold"
-          >
-            <LogOut aria-hidden className="size-4" />
-            Keluar
-          </button>
-        </form>
-      }
+      description="Identitas toko di halaman pemesan, nomor WhatsApp, dan akun Anda."
     >
       <Suspense fallback={<p className="text-ink-soft">Memuat pengaturan…</p>}>
         <StoreSettings />
@@ -60,9 +52,29 @@ async function StoreSettings() {
           timezone: store.timezone,
           theme_key: store.theme_key,
           logo_path: store.logo_path,
+          payment_info: store.payment_info ?? "",
+          payment_qris_path: store.payment_qris_path,
         }}
       />
       <PasswordForm action={changePassword} />
+      {/* Di layar lebar tombol Keluar ada di sidebar. */}
+      <section aria-labelledby="akun" className="mt-10 lg:hidden">
+        <h2 id="akun" className="text-base font-semibold">
+          Akun
+        </h2>
+        <p className="text-ink-soft mt-1 mb-3 text-sm">
+          Keluar hanya bila HP ini dipakai orang lain. Anda perlu email dan kata
+          sandi untuk masuk lagi.
+        </p>
+        <ConfirmButton
+          action={signOut}
+          label="Keluar"
+          question="Keluar dari akun ini?"
+          confirmLabel="Ya, keluar"
+          icon={<LogOut aria-hidden className="size-4" />}
+          className={secondaryButton}
+        />
+      </section>
     </>
   );
 }

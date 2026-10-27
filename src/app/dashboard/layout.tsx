@@ -1,15 +1,8 @@
-import { Suspense } from "react";
-import { OwnerNav } from "@/components/owner/owner-nav";
+import { jakartaVariable } from "@/app/fonts-jakarta";
+import { OwnerShell } from "@/components/owner/owner-shell";
 
 export default function DashboardLayout({
   children,
 }: LayoutProps<"/dashboard">) {
-  return (
-    <div className="pb-[calc(4rem+env(safe-area-inset-bottom))]">
-      {children}
-      <Suspense fallback={null}>
-        <OwnerNav />
-      </Suspense>
-    </div>
-  );
+  return <OwnerShell fontClass={jakartaVariable}>{children}</OwnerShell>;
 }

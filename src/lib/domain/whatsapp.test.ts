@@ -62,6 +62,22 @@ describe("whatsapp links and messages", () => {
     expect(text).toContain(base.orderUrl);
   });
 
+  it("lists add-ons under their menu and prices them per portion", () => {
+    const text = orderMessage({
+      ...base,
+      fulfillment: "pickup",
+      items: [
+        {
+          name: "Dimsum",
+          qty: 2,
+          price: 25000,
+          addons: [{ name: "Mentai", price: 5000 }],
+        },
+      ],
+    });
+    expect(text).toContain("• Dimsum × 2 = Rp 60.000\n   + Mentai");
+  });
+
   it("builds the delivery order message with pending shipping", () => {
     const text = orderMessage({
       ...base,
@@ -72,6 +88,23 @@ describe("whatsapp links and messages", () => {
     });
     expect(text).toContain("Diantar ke: Jl. Mawar 2 (pagar hijau)");
     expect(text).toContain("Ongkir: menunggu konfirmasi");
+    const flat = orderMessage({
+      ...base,
+      fulfillment: "delivery",
+      address: "Jl. A",
+      shipping: 10000,
+    });
+    expect(flat).toContain("Ongkir: Rp 10.000");
+    expect(flat).toContain(
+      `*Total: Rp ${(base.subtotal + 10000).toLocaleString("id-ID")}*`,
+    );
+    const free = orderMessage({
+      ...base,
+      fulfillment: "delivery",
+      address: "Jl. A",
+      shipping: "free",
+    });
+    expect(free).toContain("Ongkir: gratis");
     expect(text).toContain("Catatan: tanpa kacang");
   });
 

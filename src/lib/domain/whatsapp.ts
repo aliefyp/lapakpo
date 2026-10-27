@@ -1,3 +1,4 @@
+import { unitPrice } from "./addons";
 import { formatDate, formatRupiah } from "./format";
 
 /**
@@ -35,8 +36,18 @@ export type OrderMessageInput = {
   pickupAddress?: string | null;
   timeNote?: string | null;
   notes?: string | null;
-  items: { name: string; qty: number; price: number }[];
+  items: {
+    name: string;
+    qty: number;
+    price: number;
+    addons?: { name: string; price: number }[];
+  }[];
   subtotal: number;
+  /**
+   * Ongkir pesanan diantar: nominal yang sudah tercatat (PO flat), "free" bila gratis, atau
+   * "pending" bila owner yang menentukan (PO dinamis). Tanpa nilai dianggap "pending".
+   */
+  shipping?: number | "free" | "pending";
   orderUrl: string;
 };
 
@@ -46,9 +57,12 @@ export function orderMessage(o: OrderMessageInput): string {
     `Halo ${o.storeName}, saya mau konfirmasi pesanan *#${o.code}*`,
     `PO: ${o.poTitle}`,
     "",
-    ...o.items.map(
-      (i) => `• ${i.name} × ${i.qty} = ${formatRupiah(i.price * i.qty)}`,
-    ),
+    ...o.items.flatMap((i) => [
+      `• ${i.name} × ${i.qty} = ${formatRupiah(unitPrice(i) * i.qty)}`,
+      ...(i.addons?.length
+        ? [`   + ${i.addons.map((a) => a.name).join(", ")}`]
+        : []),
+    ]),
     `*Subtotal: ${formatRupiah(o.subtotal)}*`,
     "",
     `Nama: ${o.customerName}`,
@@ -63,7 +77,15 @@ export function orderMessage(o: OrderMessageInput): string {
     lines.push(
       `Diantar ke: ${o.address}${o.addressNote ? ` (${o.addressNote})` : ""}`,
     );
-    lines.push("Ongkir: menunggu konfirmasi");
+    const shipping = o.shipping ?? "pending";
+    if (shipping === "pending") lines.push("Ongkir: menunggu konfirmasi");
+    else {
+      const fee = shipping === "free" ? 0 : shipping;
+      lines.push(
+        `Ongkir: ${fee > 0 ? formatRupiah(fee) : "gratis"}`,
+        `*Total: ${formatRupiah(o.subtotal + fee)}*`,
+      );
+    }
   }
   if (o.timeNote) lines.push(`Jam: ${o.timeNote}`);
   if (o.notes) lines.push(`Catatan: ${o.notes}`);

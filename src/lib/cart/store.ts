@@ -1,9 +1,11 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
+import { useEffect, useSyncExternalStore } from "react";
+import { pruneCart, type Cart } from "./lines";
 
-/** Keranjang per PO: po_item_id → qty. Disimpan di HP pemesan. */
-export type Cart = Record<string, number>;
+export type { Cart } from "./lines";
+
+/** Keranjang per PO (kunci baris → qty, lihat lines.ts). Disimpan di HP pemesan. */
 
 const EMPTY: Cart = {};
 const cache = new Map<string, Cart>();
@@ -44,10 +46,21 @@ function subscribe(listener: () => void) {
   };
 }
 
-export function setQty(poId: string, poItemId: string, qty: number) {
-  const next = { ...read(poId) };
-  if (qty > 0) next[poItemId] = qty;
-  else delete next[poItemId];
+/** Ubah qty satu baris keranjang (`key` dari lineKey). */
+export function setQty(poId: string, key: string, qty: number) {
+  updateCart(poId, (cart) => {
+    const next = { ...cart };
+    if (qty > 0) next[key] = qty;
+    else delete next[key];
+    return next;
+  });
+}
+
+/** Ganti isi keranjang lewat fungsi murni dari lines.ts (addLine, capItem, dropAddon). */
+export function updateCart(poId: string, change: (cart: Cart) => Cart) {
+  const current = read(poId);
+  const next = change(current);
+  if (JSON.stringify(next) === JSON.stringify(current)) return;
   cache.set(poId, next);
   try {
     window.localStorage.setItem(storageKey(poId), JSON.stringify(next));
@@ -63,6 +76,14 @@ export function clearCart(poId: string) {
     window.localStorage.removeItem(storageKey(poId));
   } catch {}
   emit();
+}
+
+/** Rapikan keranjang terhadap menu PO yang sedang tampil. */
+export function usePrunedCart(poId: string, poItemIds: readonly string[]) {
+  const key = poItemIds.join(",");
+  useEffect(() => {
+    updateCart(poId, (cart) => pruneCart(cart, key ? key.split(",") : []));
+  }, [poId, key]);
 }
 
 export function useCart(poId: string): Cart {

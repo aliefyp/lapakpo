@@ -60,3 +60,48 @@ export function formatShortDateTime(iso: string, timezone: string): string {
   const get = (type: string) => parts.find((p) => p.type === type)?.value ?? "";
   return `${get("weekday")}, ${get("day")} ${get("month")} ${get("hour")}.${get("minute")}`;
 }
+
+const RELATIVE: Record<string, string> = {
+  "-1": "Kemarin",
+  "0": "Hari ini",
+  "1": "Besok",
+};
+
+function relativeDay(date: string, today: string): string | undefined {
+  const days = Math.round(
+    (Date.parse(`${date}T00:00:00Z`) - Date.parse(`${today}T00:00:00Z`)) /
+      864e5,
+  );
+  return RELATIVE[String(days)];
+}
+
+/** Tanggal untuk dibaca sekilas: "Hari ini, 26 Okt", "Besok, 27 Okt", atau "Rabu, 28 Okt". */
+export function formatDay(date: string, today: string): string {
+  const relative = relativeDay(date, today);
+  return relative
+    ? `${relative}, ${formatDate(date, { year: false, weekday: false })}`
+    : formatDate(date, { year: false });
+}
+
+/** Batas waktu untuk dibaca sekilas: "Hari ini, 15.43", "Besok, 20.00", atau "Kamis, 29 Okt, 20.00". */
+export function formatDeadline(
+  iso: string,
+  timezone: string,
+  today: string,
+): string {
+  const parts = new Intl.DateTimeFormat("id-ID", {
+    timeZone: timezone,
+    hour: "2-digit",
+    minute: "2-digit",
+  }).formatToParts(new Date(iso));
+  const get = (type: string) => parts.find((p) => p.type === type)?.value ?? "";
+  // en-CA memformat tanggal sebagai YYYY-MM-DD.
+  const date = new Intl.DateTimeFormat("en-CA", { timeZone: timezone }).format(
+    new Date(iso),
+  );
+  const relative = relativeDay(date, today);
+  const time = `${get("hour")}.${get("minute")}`;
+  return relative
+    ? `${relative}, ${time}`
+    : `${formatDate(date, { year: false })}, ${time}`;
+}

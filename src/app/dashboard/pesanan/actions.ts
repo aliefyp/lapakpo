@@ -12,7 +12,7 @@ import {
 } from "@/lib/domain/status";
 
 export type EditorField =
-  "name" | "wa" | "fulfillment" | "address" | "date" | "items" | "po";
+  "name" | "wa" | "fulfillment" | "address" | "items" | "po";
 export type EditorState = {
   fields?: Partial<Record<EditorField, string>>;
   error?: string;
@@ -35,22 +35,26 @@ function parse(form: FormData) {
   const wa = normalizeWa(text(form, "wa", 30));
   const fulfillment = text(form, "fulfillment");
   const address = text(form, "address", 500);
-  const date = text(form, "date", 10);
   if (!name) fields.name = "Isi nama pemesan.";
   if (!wa) fields.wa = "Nomor WhatsApp belum benar. Contoh: 0812 3456 7890.";
   if (fulfillment !== "pickup" && fulfillment !== "delivery")
     fields.fulfillment = "Pilih ambil sendiri atau diantar.";
   if (fulfillment === "delivery" && !address)
     fields.address = "Isi alamat pengantaran.";
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) fields.date = "Pilih tanggal kirim.";
 
-  let items: { po_item_id: string; qty: number }[] = [];
+  // [{ po_item_id, qty, addon_ids }] dari lines.ts; database memeriksa add-on dan harganya.
+  let items: { po_item_id: string; qty: number; addon_ids: string[] }[] = [];
   try {
-    const raw = JSON.parse(text(form, "items", 5000)) as Record<string, number>;
-    items = Object.entries(raw)
-      .map(([po_item_id, qty]) => ({
-        po_item_id,
-        qty: Math.max(0, Math.floor(Number(qty))),
+    const raw = JSON.parse(text(form, "items", 20000)) as unknown;
+    if (!Array.isArray(raw)) throw new Error("bukan daftar");
+    items = raw
+      .slice(0, 200)
+      .map((line) => ({
+        po_item_id: String(line?.po_item_id ?? ""),
+        qty: Math.max(0, Math.floor(Number(line?.qty) || 0)),
+        addon_ids: Array.isArray(line?.addon_ids)
+          ? line.addon_ids.map(String).slice(0, 20)
+          : [],
       }))
       .filter((i) => i.qty > 0);
   } catch {}
@@ -70,7 +74,6 @@ function parse(form: FormData) {
       fulfillment === "delivery"
         ? text(form, "address_note", 200) || null
         : null,
-    delivery_date: date,
     time_note: text(form, "time_note", 100) || null,
     notes: text(form, "notes", 500) || null,
     internal_note: text(form, "internal_note", 1000) || null,
@@ -103,7 +106,7 @@ export async function updateOrder(
     .update(order)
     .eq("id", orderId)
     .eq("store_id", store.id)
-    .select("id")
+    .select("id, pre_order_id")
     .maybeSingle();
   if (error || !updated)
     return { error: "Perubahan belum tersimpan. Coba lagi." };
@@ -118,7 +121,7 @@ export async function updateOrder(
         "Data pemesan tersimpan, tapi isi pesanan belum. Coba simpan lagi.",
     };
 
-  redirect(`/dashboard?tanggal=${order.delivery_date}`);
+  redirect(`/dashboard/po/${updated.pre_order_id}`);
 }
 
 export async function createManualOrder(
@@ -140,14 +143,15 @@ export async function createManualOrder(
     )
     .eq("store_id", store.id)
     .maybeSingle();
-  if (!po) fields!.po = "Pilih PO.";
+  if (!po) fields!.po = "Pilih Pre Order.";
   if (Object.keys(fields!).length > 0) return { fields };
 
   const { error } = await supabase.rpc("create_manual_order", {
+    // Tanggal kirim diisi database dari PO.
     p_order: { ...order, store_id: store.id, pre_order_id: po!.id },
     p_items: items,
   });
   if (error) return { error: "Pesanan belum tersimpan. Coba lagi." };
 
-  redirect(`/dashboard?tanggal=${order.delivery_date}`);
+  redirect(`/dashboard/po/${po!.id}`);
 }

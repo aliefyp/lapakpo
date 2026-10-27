@@ -2,428 +2,253 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { headers } from "next/headers";
 import type { Metadata } from "next";
-import { LogOut, MapPin, MessageCircle, Plus } from "lucide-react";
-import { Attribution } from "@/components/attribution";
-import { CopyButton } from "@/components/owner/copy-button";
-import { OrderCard } from "@/components/owner/order-card";
-import { PoFilter } from "@/components/owner/po-filter";
-import { formatRupiah, formatShortDate } from "@/lib/domain/format";
+import { redirect } from "next/navigation";
 import {
-  daySummary,
-  deliveryText,
-  mapsSearchUrl,
-  productionRecap,
-  recapText,
-} from "@/lib/domain/kitchen";
-import { ORDER_STATUS_LABEL, type OrderStatus } from "@/lib/domain/status";
-import { displayWa, waLink } from "@/lib/domain/whatsapp";
-import { getDashboard, requireOwner, type DashboardOrder } from "@/lib/owner";
-import { signOut } from "../masuk/actions";
+  CalendarRange,
+  ChevronRight,
+  ExternalLink,
+  Link2,
+  MessageCircle,
+  Pencil,
+  Plus,
+} from "lucide-react";
+import { LarisinMark } from "@/components/brand-mark";
+import { CopyButton } from "@/components/owner/copy-button";
+import { OwnerPage, addButton } from "@/components/owner/owner-page";
+import { PoDates } from "@/components/owner/po-dates";
+import { Pill, Tile, card, textAction } from "@/components/owner/ui";
+import { isPoOpen } from "@/lib/domain/schedule";
+import { requireOwner } from "@/lib/owner";
 
 export const metadata: Metadata = {
-  title: "Pesanan · Larisin",
+  title: "Pre Order · Larisin",
   robots: { index: false },
 };
 
 type Props = PageProps<"/dashboard">;
-type Tab = "pesanan" | "rekap" | "antar";
 
-const STATUS_DOT: Record<OrderStatus, string> = {
-  baru: "bg-st-new",
-  dikonfirmasi: "bg-st-work",
-  diproses: "bg-st-work",
-  siap: "bg-st-ready",
-  dikirim: "bg-st-ready",
-  selesai: "bg-st-done",
-  batal: "bg-st-done",
-};
-
-const STATUS_ORDER: OrderStatus[] = [
-  "baru",
-  "dikonfirmasi",
-  "diproses",
-  "siap",
-  "dikirim",
-  "selesai",
-  "batal",
-];
-
-export default function DashboardPage({ searchParams }: Props) {
+/**
+ * Halaman utama owner. Pesanan selalu dibuka lewat Pre Order-nya: daftar ini → papan pesanan PO.
+ */
+export default function PreOrderListPage({ searchParams }: Props) {
   return (
-    <div className="bg-ground text-ink flex min-h-dvh flex-col">
-      <Suspense fallback={<DashboardSkeleton />}>
-        <Dashboard searchParams={searchParams} />
+    <OwnerPage
+      title="Pre Order"
+      description="Pilih Pre Order untuk mengurus pesanannya."
+      wide
+      action={
+        <Link href="/dashboard/po/baru" className={addButton}>
+          <Plus aria-hidden className="size-5" />
+          Buat Pre Order
+        </Link>
+      }
+    >
+      <Suspense
+        fallback={<p className="text-ink-soft text-sm">Memuat Pre Order…</p>}
+      >
+        <PoList searchParams={searchParams} />
       </Suspense>
-      <Attribution />
-    </div>
+    </OwnerPage>
   );
 }
 
-async function Dashboard({ searchParams }: Pick<Props, "searchParams">) {
-  const params = await searchParams;
-  const pick = (key: string) =>
-    typeof params[key] === "string" ? (params[key] as string) : undefined;
-  const owner = await requireOwner();
-  if (!owner.store) {
-    return (
-      <main className="mx-auto max-w-lg px-4 py-10">
-        <h1 className="text-3xl font-extrabold [font-stretch:75%]">
-          Toko belum terhubung
-        </h1>
-        <p className="text-ink-soft mt-2">
-          Akun ini belum punya toko. Hubungi tim bitbaki.com untuk menghubungkan
-          toko Anda.
-        </p>
-        <form action={signOut} className="mt-6">
-          <button className="text-accent font-semibold underline">
-            Keluar
-          </button>
-        </form>
-      </main>
-    );
-  }
-
-  const { store } = owner;
+async function PoList({ searchParams }: Pick<Props, "searchParams">) {
+  const [{ supabase, store }, search] = await Promise.all([
+    requireOwner(),
+    searchParams,
+  ]);
+  if (!store) return <p>Toko belum terhubung.</p>;
+  // Tautan lama: /dashboard?po=… dan ?tanggal=… dulu membuka papan pesanan di sini.
+  const legacyPo = typeof search.po === "string" ? search.po : undefined;
+  if (legacyPo && /^[0-9a-f-]{36}$/i.test(legacyPo))
+    redirect(`/dashboard/po/${legacyPo}`);
+  const { data } = await supabase
+    .from("pre_orders")
+    .select("id, title, status, closes_at, delivery_date, orders(count)")
+    .eq("store_id", store.id)
+    // Hitungan sama dengan dashboard: pesanan batal tidak dihitung.
+    .neq("orders.status", "batal")
+    .order("created_at", { ascending: false });
+  const legacyDate =
+    typeof search.tanggal === "string" ? search.tanggal : undefined;
+  const dated = legacyDate && data?.find((p) => p.delivery_date === legacyDate);
+  if (dated) redirect(`/dashboard/po/${dated.id}`);
   const h = await headers();
-  const storeUrl = `${h.get("x-forwarded-proto") ?? "http"}://${h.get("x-forwarded-host") ?? h.get("host")}/${store.slug}`;
-  const data = await getDashboard(
-    { supabase: owner.supabase, store },
-    { date: pick("tanggal"), poId: pick("po") },
+  const origin = `${h.get("x-forwarded-proto") ?? "http"}://${h.get("x-forwarded-host") ?? h.get("host")}`;
+  const storeUrl = `${origin}/${store.slug}`;
+  // PO yang sedang dibuka di atas, lalu tanggal kirim terbaru.
+  const pos = (data ?? []).sort(
+    (a, b) =>
+      Number(isPoOpen(b)) - Number(isPoOpen(a)) ||
+      b.delivery_date.localeCompare(a.delivery_date),
   );
-  const tab: Tab =
-    pick("tab") === "rekap"
-      ? "rekap"
-      : pick("tab") === "antar"
-        ? "antar"
-        : "pesanan";
-  const summary = daySummary(data.orders);
-  const href = (patch: Record<string, string | undefined>) => {
-    const next = new URLSearchParams();
-    const merged = { tanggal: data.date, po: data.poId, tab, ...patch };
-    for (const [k, v] of Object.entries(merged))
-      if (v && !(k === "tab" && v === "pesanan")) next.set(k, v);
-    return `/dashboard?${next}`;
-  };
 
   return (
     <>
-      <header className="mx-auto flex w-full max-w-6xl items-center gap-3 px-4 py-3">
-        <p className="min-w-0 flex-1 truncate text-lg font-bold">
-          {store.name}
+      {pos.length === 0 ? (
+        <p className="border-control text-ink-soft rounded-2xl border border-dashed px-4 py-3 text-sm">
+          Belum ada Pre Order. Buat yang pertama, pilih menunya, lalu buka untuk
+          pemesan. Pesanan masuk ke Pre Order-nya masing-masing.
         </p>
-        <Link
-          href={`/${store.slug}`}
-          className="text-ink-soft hover:bg-field inline-flex h-10 items-center rounded-full px-3 text-sm font-semibold underline"
-        >
-          Lihat toko
-        </Link>
-        <form action={signOut}>
-          <button
-            type="submit"
-            className="text-ink-soft hover:bg-field inline-flex h-10 items-center gap-1.5 rounded-full px-3 text-sm font-semibold"
-          >
-            <LogOut aria-hidden className="size-4" />
-            Keluar
-          </button>
-        </form>
-      </header>
-
-      <nav
-        aria-label="Tanggal kirim"
-        className="mx-auto w-full max-w-6xl md:flex md:items-start md:gap-4"
-      >
-        <ul className="flex min-w-0 snap-x scroll-px-4 [scrollbar-width:none] gap-2 overflow-x-auto px-4 pb-3 md:max-w-2xl md:flex-none">
-          {data.dates.map((d) => {
-            const [weekday, rest] = formatShortDate(d).split(", ");
-            const selected = d === data.date;
+      ) : (
+        <ul className="flex flex-col gap-3">
+          {pos.map((po, index) => {
+            const open = isPoOpen(po);
+            const label =
+              po.status === "draft"
+                ? "Draf"
+                : open
+                  ? "Dibuka"
+                  : po.status === "open"
+                    ? "Lewat batas"
+                    : "Ditutup";
+            const count = po.orders?.[0]?.count ?? 0;
             return (
-              <li key={d} className="snap-start">
+              <li
+                key={po.id}
+                className={`${card} has-[a:first-child:hover]:shadow-lift flex items-center gap-1 pr-2 transition-shadow`}
+              >
                 <Link
-                  href={href({ tanggal: d })}
-                  aria-current={selected ? "date" : undefined}
-                  className={`flex h-14 w-16 flex-col items-center justify-center rounded-md leading-tight ${
-                    selected ? "bg-ink text-ground" : "bg-field text-ink"
-                  }`}
+                  href={`/dashboard/po/${po.id}`}
+                  className="group flex min-w-0 flex-1 items-start gap-3.5 rounded-2xl p-4 focus-visible:[outline-offset:-2px] sm:items-center sm:gap-4"
                 >
-                  <span className="text-xs">
-                    {d === data.today ? "Hari ini" : weekday}
-                  </span>
-                  <span className="font-bold [font-stretch:87.5%]">{rest}</span>
+                  <Tile index={index} className="size-11">
+                    <CalendarRange className="size-5" strokeWidth={1.75} />
+                  </Tile>
+                  <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-4 gap-y-2 sm:flex-nowrap">
+                    <div className="min-w-0 flex-1 basis-full sm:basis-auto">
+                      <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                        <span className="font-semibold">{po.title}</span>
+                        <Pill tone={open ? "positive" : "neutral"}>
+                          {label}
+                        </Pill>
+                      </span>
+                      <div className="mt-2">
+                        <PoDates po={po} timezone={store.timezone} />
+                      </div>
+                    </div>
+                    <span
+                      className={`inline-flex items-center gap-1 text-sm whitespace-nowrap tabular-nums ${count > 0 ? "font-semibold" : "text-ink-soft"}`}
+                    >
+                      {count > 0 ? `${count} pesanan` : "Belum ada pesanan"}
+                      <ChevronRight
+                        aria-hidden
+                        className="text-ink-soft size-4 transition-transform group-hover:translate-x-0.5"
+                      />
+                    </span>
+                  </div>
+                </Link>
+                <Link
+                  href={`/dashboard/po/${po.id}/ubah`}
+                  aria-label={`Ubah ${po.title}`}
+                  className={`${textAction} min-w-11 justify-center`}
+                >
+                  <Pencil aria-hidden className="size-3.5" />
+                  <span className="hidden sm:inline">Ubah</span>
                 </Link>
               </li>
             );
           })}
-          <li aria-hidden className="w-2 shrink-0" />
         </ul>
-        {data.preOrders.length > 1 && (
-          <div className="px-4 pb-3 md:w-80 md:shrink-0 md:pt-2">
-            <PoFilter
-              options={data.preOrders.map((po) => ({
-                id: po.id,
-                title: po.title,
-              }))}
-              value={data.poId ?? ""}
-              baseHref={href({ po: undefined })}
-            />
-          </div>
-        )}
-      </nav>
-
-      <section className="bg-banner text-banner-ink py-5">
-        <div className="mx-auto flex max-w-6xl flex-col gap-4 px-4 sm:flex-row sm:items-end">
-          <div className="min-w-0 flex-1">
-            <h1 className="text-[2.75rem] leading-[0.95] font-extrabold tracking-tight uppercase [font-stretch:75%]">
-              {data.date === data.today
-                ? "Hari ini"
-                : formatShortDate(data.date)}
-            </h1>
-            <p className="mt-3 font-medium">
-              {summary.count} pesanan · {summary.delivery} antar ·{" "}
-              {summary.pickup} ambil ·{" "}
-              <span className="tabular-nums">
-                {formatRupiah(summary.total)}
-              </span>
-            </p>
-          </div>
-          <Link
-            href={`/dashboard/pesanan/baru?${new URLSearchParams({ tanggal: data.date, ...(data.poId ? { po: data.poId } : {}) })}`}
-            className="bg-banner-ink text-banner inline-flex h-11 items-center justify-center gap-1.5 self-start rounded-md px-4 font-bold sm:self-auto"
-          >
-            <Plus aria-hidden className="size-5" />
-            Tambah pesanan
-          </Link>
-        </div>
-      </section>
-
-      <div className="border-line bg-ground sticky top-0 z-10 border-b">
-        <nav
-          aria-label="Tampilan"
-          className="mx-auto grid max-w-6xl grid-cols-3 gap-1 px-4 py-2 md:grid-cols-[repeat(3,minmax(9rem,max-content))]"
-        >
-          {(
-            [
-              ["pesanan", "Pesanan"],
-              ["rekap", "Rekap produksi"],
-              ["antar", "Antar & ambil"],
-            ] as const
-          ).map(([key, label]) => (
-            <Link
-              key={key}
-              aria-current={tab === key ? "page" : undefined}
-              href={href({ tab: key })}
-              scroll={false}
-              className={`flex h-11 items-center justify-center rounded-md px-2 text-center text-sm leading-tight font-semibold ${
-                tab === key
-                  ? "bg-ink text-ground"
-                  : "text-ink-soft hover:bg-field"
-              }`}
-            >
-              {label}
-            </Link>
-          ))}
-        </nav>
-      </div>
-
-      <main className="mx-auto w-full max-w-6xl flex-1 px-4 pt-4 pb-10">
-        {data.orders.length === 0 ? (
-          <EmptyDay storeUrl={storeUrl} />
-        ) : tab === "pesanan" ? (
-          <StatusBoard orders={data.orders} />
-        ) : tab === "rekap" ? (
-          <Recap date={data.date} orders={data.orders} />
-        ) : (
-          <Deliveries date={data.date} orders={data.orders} />
-        )}
-      </main>
+      )}
+      <StoreLinkCard
+        url={storeUrl}
+        storeName={store.name}
+        openPo={pos.find((po) => isPoOpen(po))?.title ?? null}
+      />
     </>
   );
 }
 
-function StatusBoard({ orders }: { orders: DashboardOrder[] }) {
-  const groups = STATUS_ORDER.map((status) => ({
-    status,
-    orders: orders.filter((o) => o.status === status),
-  })).filter((g) => g.orders.length > 0);
-
+/**
+ * Link toko untuk bio dan chat. Kartu navy seperti panel dashboard: apa yang terbuka sekarang
+ * lewat link ini, link-nya sebagai kolom alamat (nama toko yang ditonjolkan), lalu salin, bagikan
+ * dan buka. Label PO dari tanda Larisin menjadi motif di pojok.
+ */
+function StoreLinkCard({
+  url,
+  storeName,
+  openPo,
+}: {
+  url: string;
+  storeName: string;
+  openPo: string | null;
+}) {
+  const { host, pathname } = new URL(url);
+  const share = `https://wa.me/?text=${encodeURIComponent(
+    `Pesan ${storeName} lewat link ini: ${url}`,
+  )}`;
   return (
-    <div className="flex flex-col gap-8 md:grid md:grid-cols-2 md:items-start md:gap-x-4 md:gap-y-8 lg:grid-cols-3">
-      {groups.map((group) => (
-        <section key={group.status} aria-labelledby={`status-${group.status}`}>
-          <h2
-            id={`status-${group.status}`}
-            className="mb-3 flex items-baseline gap-2 text-xl font-extrabold uppercase [font-stretch:75%]"
+    <section
+      aria-labelledby="link-toko"
+      className="bg-sidebar text-sidebar-ink relative mt-6 overflow-hidden rounded-3xl p-5 sm:p-7"
+    >
+      {/* Tanda Larisin besar, menyembul di pojok seperti stiker di kemasan pesanan. */}
+      <LarisinMark className="text-brand pointer-events-none absolute -right-3 -bottom-16 hidden size-72 md:block" />
+
+      <div className="relative md:max-w-[calc(100%-12rem)]">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+          <span className="bg-brand text-brand-ink grid size-10 shrink-0 place-items-center rounded-xl">
+            <Link2 aria-hidden className="size-5" strokeWidth={2} />
+          </span>
+          <h2 id="link-toko" className="text-lg font-bold">
+            Link toko
+          </h2>
+          <span
+            className={`bg-sidebar-hover ml-auto inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-[0.8125rem] font-medium ${openPo ? "" : "text-sidebar-soft"}`}
           >
             <span
               aria-hidden
-              className={`size-3 shrink-0 self-center rounded-full ${STATUS_DOT[group.status]}`}
+              className={`size-2 shrink-0 rounded-full ${openPo ? "bg-brand" : "bg-sidebar-soft"}`}
             />
-            {ORDER_STATUS_LABEL[group.status]}
-            <span className="text-ink-soft text-base font-semibold tabular-nums">
-              {group.orders.length}
-            </span>
-          </h2>
-          <ul className="flex flex-col gap-3">
-            {group.orders.map((order) => (
-              <li key={order.id}>
-                <OrderCard order={order} />
-              </li>
-            ))}
-          </ul>
-        </section>
-      ))}
-    </div>
-  );
-}
-
-function Recap({ date, orders }: { date: string; orders: DashboardOrder[] }) {
-  const recap = productionRecap(orders);
-  return (
-    <div className="max-w-lg">
-      <ul className="divide-line border-line divide-y border-b">
-        {recap.map((r) => (
-          <li key={r.name} className="flex items-baseline gap-3 py-3">
-            <span className="min-w-0 flex-1 text-lg font-bold [font-stretch:87.5%]">
-              {r.name}
-            </span>
-            <span className="text-3xl leading-none font-extrabold [font-stretch:75%] tabular-nums">
-              {r.qty}
-            </span>
-          </li>
-        ))}
-      </ul>
-      <p className="text-ink-soft mt-2 text-sm">
-        Pesanan batal tidak dihitung.
-      </p>
-      <div className="mt-4">
-        <CopyButton text={recapText(date, orders)} label="Salin rekap" />
-      </div>
-    </div>
-  );
-}
-
-function Deliveries({
-  date,
-  orders,
-}: {
-  date: string;
-  orders: DashboardOrder[];
-}) {
-  const live = orders.filter((o) => o.status !== "batal");
-  const deliveries = live.filter((o) => o.fulfillment === "delivery");
-  const pickups = live.filter((o) => o.fulfillment === "pickup");
-  return (
-    <div className="max-w-lg">
-      <CopyButton
-        text={deliveryText(date, orders)}
-        label="Salin daftar antar"
-      />
-      <h2 className="mt-6 text-xl font-extrabold uppercase [font-stretch:75%]">
-        Diantar ({deliveries.length})
-      </h2>
-      {deliveries.length === 0 && (
-        <p className="text-ink-soft mt-2">Tidak ada pesanan antar.</p>
-      )}
-      <ol className="divide-line border-line mt-2 divide-y border-b">
-        {deliveries.map((o, i) => (
-          <li key={o.id} className="py-3">
-            <p className="font-bold">
-              {i + 1}. {o.customer_name}{" "}
-              <span className="text-ink-soft font-normal">#{o.code}</span>
-            </p>
-            <p className="mt-0.5">
-              {o.address}
-              {o.address_note && (
-                <span className="text-ink-soft"> ({o.address_note})</span>
-              )}
-            </p>
-            <p className="text-ink-soft mt-0.5 text-sm">
-              {o.items.map((it) => `${it.product_name} ×${it.qty}`).join(", ")}
-              {o.time_note && ` · ${o.time_note}`}
-            </p>
-            <p className="mt-2 flex flex-wrap gap-2">
-              <a
-                href={mapsSearchUrl(o.address ?? "")}
-                target="_blank"
-                rel="noopener"
-                className={outlineButton}
-              >
-                <MapPin aria-hidden className="size-4" />
-                Buka Maps
-              </a>
-              <a href={waLink(o.customer_wa)} className={outlineButton}>
-                <MessageCircle aria-hidden className="size-4" />
-                Chat {displayWa(o.customer_wa)}
-              </a>
-            </p>
-          </li>
-        ))}
-      </ol>
-      <h2 className="mt-8 text-xl font-extrabold uppercase [font-stretch:75%]">
-        Ambil sendiri ({pickups.length})
-      </h2>
-      {pickups.length === 0 && (
-        <p className="text-ink-soft mt-2">Tidak ada pesanan ambil sendiri.</p>
-      )}
-      <ol className="divide-line border-line mt-2 divide-y border-b">
-        {pickups.map((o, i) => (
-          <li key={o.id} className="flex items-center gap-3 py-3">
-            <span className="min-w-0 flex-1">
-              <span className="font-bold">
-                {i + 1}. {o.customer_name}
-              </span>{" "}
-              <span className="text-ink-soft">#{o.code}</span>
-              <span className="text-ink-soft block text-sm">
-                {o.items
-                  .map((it) => `${it.product_name} ×${it.qty}`)
-                  .join(", ")}
+            {openPo ? (
+              <span>
+                Sekarang membuka{" "}
+                <strong className="font-semibold">{openPo}</strong>
               </span>
-            </span>
-            <a href={waLink(o.customer_wa)} className={outlineButton}>
-              <MessageCircle aria-hidden className="size-4" />
-              Chat
-            </a>
-          </li>
-        ))}
-      </ol>
-    </div>
-  );
-}
+            ) : (
+              "Belum ada PO dibuka, pemesan melihat info toko"
+            )}
+          </span>
+        </div>
+        <p className="text-sidebar-soft mt-3 max-w-[56ch] text-sm">
+          Pasang di bio Instagram dan status WhatsApp. Link ini selalu membuka
+          PO yang sedang dibuka, jadi tidak perlu diganti setiap PO baru.
+        </p>
 
-function EmptyDay({ storeUrl }: { storeUrl: string }) {
-  return (
-    <div className="max-w-lg py-6">
-      <p className="text-xl font-bold">Belum ada pesanan untuk tanggal ini.</p>
-      <p className="text-ink-soft mt-2">
-        Pesanan dari link toko akan muncul di sini. Bagikan link toko di bio
-        Instagram atau status WhatsApp:
-      </p>
-      <p className="mt-2 flex flex-wrap items-center gap-3">
-        <span className="font-semibold break-all">{storeUrl}</span>
-        <CopyButton text={storeUrl} label="Salin link" />
-      </p>
-    </div>
-  );
-}
+        <p className="bg-sidebar-hover ring-sidebar-hover mt-5 flex min-h-12 items-center rounded-2xl px-4 py-2.5 text-base [overflow-wrap:anywhere] ring-1">
+          <span className="text-sidebar-soft">{host}</span>
+          <span className="text-brand font-semibold">{pathname}</span>
+        </p>
 
-function DashboardSkeleton() {
-  return (
-    <div
-      className="mx-auto w-full max-w-6xl animate-pulse"
-      aria-busy="true"
-      aria-label="Memuat"
-    >
-      <div className="h-16 px-4 py-3">
-        <div className="bg-ink/10 h-6 w-40 rounded" />
+        <div className="mt-4 flex flex-wrap gap-2">
+          <CopyButton
+            text={url}
+            label="Salin link"
+            className="bg-brand text-brand-ink hover:bg-brand/90 inline-flex h-11 shrink-0 items-center justify-center gap-1.5 rounded-full px-5 text-sm font-semibold transition-[background-color,transform] active:scale-[0.98]"
+          />
+          <a
+            href={share}
+            target="_blank"
+            rel="noopener"
+            className="border-sidebar-edge hover:bg-sidebar-hover inline-flex h-11 items-center gap-1.5 rounded-full border px-4 text-sm font-semibold transition-colors"
+          >
+            <MessageCircle aria-hidden className="size-4" />
+            Bagikan ke WhatsApp
+            <span className="sr-only"> (tab baru)</span>
+          </a>
+          <a
+            href={url}
+            target="_blank"
+            rel="noopener"
+            className="text-sidebar-soft hover:text-sidebar-ink hover:bg-sidebar-hover inline-flex h-11 items-center gap-1.5 rounded-full px-4 text-sm font-medium transition-colors"
+          >
+            <ExternalLink aria-hidden className="size-4" />
+            Buka toko
+            <span className="sr-only"> (tab baru)</span>
+          </a>
+        </div>
       </div>
-      <div className="flex gap-2 px-4 pb-3">
-        {[0, 1, 2, 3].map((i) => (
-          <div key={i} className="bg-ink/10 h-14 w-16 rounded-md" />
-        ))}
-      </div>
-      <div className="bg-ink/10 h-32" />
-    </div>
+    </section>
   );
 }
-
-const outlineButton =
-  "inline-flex h-11 items-center gap-1.5 rounded-md border-2 border-accent px-3 text-sm font-bold text-accent";

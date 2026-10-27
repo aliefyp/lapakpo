@@ -7,7 +7,7 @@ related_targets: ["src/app/[slug]/[poId]/page.tsx"]
 
 # Halaman toko & menu PO (pemesan)
 
-Scope: `/[slug]` (daftar PO toko) dan `/[slug]/[poId]` (menu PO, pilih tanggal, keranjang). Mode: Operate.
+Scope: `/[slug]` (tanpa PO dibuka: PO sebelumnya; selain itu dialihkan ke menu PO) dan `/[slug]/[poId]` (menu PO, pilih tanggal, keranjang). Mode: Operate.
 Pemesan datang dari bio IG / chat WA di HP, tanpa akun, ingin memesan secepat mengetik chat.
 Sukses: tahu PO apa yang dibuka dan sampai kapan, memilih tanggal dan menu, lanjut ke checkout dalam satu layar gulir.
 Kendala: identitas toko owner di depan (logo, nama, tema preset); atribusi bitbaki kecil di footer; jaringan lemah.

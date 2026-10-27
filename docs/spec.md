@@ -9,7 +9,7 @@ Aplikasi pre-order untuk UMKM homemade F&B.
 
 Owner UMKM homemade F&B memasang satu link di bio Instagram / WhatsApp. Pemesan membuka link,
 memilih PO dan menu, checkout, lalu mengirim ringkasan pesanan ke WhatsApp owner. Owner memantau
-pesanan per PO dan per tanggal kirim (rekap produksi, daftar antar/ambil) dari HP.
+pesanan per PO (setiap PO punya satu tanggal kirim: rekap produksi, daftar antar/ambil) dari HP.
 
 **Pengguna awal:** 1–3 UMKM yang didaftarkan manual oleh admin (tanpa pendaftaran mandiri).
 
@@ -33,9 +33,10 @@ pesanan per PO dan per tanggal kirim (rekap produksi, daftar antar/ambil) dari H
 
 ### Pemesan (tanpa login)
 
-1. **Halaman toko** `/{slug}`: logo + tema toko, daftar PO yang sedang dibuka (langsung ke menu bila hanya satu).
-   PO tutup / menu habis ditampilkan dengan tombol **"Tanya owner via WhatsApp"**.
-2. **Menu PO**: pilih tanggal kirim (bila PO bertipe rentang), menu + sisa kuota, bar keranjang menempel di bawah.
+1. **Halaman toko** `/{slug}`: logo + tema toko, langsung ke menu PO yang sedang dibuka; bila tidak ada, pesan "belum ada PO" + PO sebelumnya.
+   PO tutup / menu habis ditampilkan dengan tombol **"Tanya owner via WhatsApp"**. Link PO lama yang sudah
+   tutup menampilkan pita PO yang sedang dibuka sebagai jalan ke menu terbaru.
+2. **Menu PO**: tanggal kirim PO, menu + sisa kuota, bar keranjang menempel di bawah.
 3. **Checkout**: nama, nomor WA, ambil sendiri / diantar.
    - Ambil: tampil alamat pengambilan, link Google Maps, jam ambil.
    - Antar: isi alamat + patokan; ongkir "menyusul, dikonfirmasi owner".
@@ -47,15 +48,17 @@ pesanan per PO dan per tanggal kirim (rekap produksi, daftar antar/ambil) dari H
 
 ### Owner (login), navigasi bawah: Pesanan · PO · Menu · Toko
 
-1. **Pesanan**: filter per PO & tanggal kirim (default: tanggal kirim terdekat). Tab:
+1. **Pesanan**: dipilih per PO lewat chip PO (default: PO dengan tanggal kirim terdekat mulai hari ini;
+   draf tanpa pesanan disembunyikan). Pita PO: nama, tanggal kirim, status PO, ringkasan. Tab:
    - _Daftar pesanan_: kartu per pesanan, ubah status sekali tap, chat pemesan sekali tap.
    - _Rekap produksi_: total qty per menu (tanpa pesanan Batal). Tombol **Salin rekap**.
    - _Daftar antar / ambil_: alamat, WA, link Maps. Tombol **Salin daftar antar**.
-   - **Ubah pesanan**: item & qty, tanggal, alamat, ongkir, diskon, DP, catatan internal; total dihitung ulang.
+   - **Ubah pesanan**: item & qty, alamat, ongkir, diskon, DP, catatan internal; total dihitung ulang.
    - **+ Pesanan manual**: form seperti checkout; boleh melewati kuota & batas waktu.
 2. **PO**: buat/ubah PO: judul, deskripsi, menu PO (dari katalog, harga & kuota per PO), jadwal,
-   opsi ambil/antar, alamat ambil (override), status draf → dibuka → ditutup.
-   Memperpanjang batas waktu membuka kembali PO.
+   opsi ambil/antar, alamat ambil (override), status draf → dibuka → ditutup. Satu toko hanya bisa membuka satu PO dalam satu waktu.
+   Memperpanjang batas waktu membuka kembali PO. Daftar PO: PO yang dibuka di atas, tautan "Lihat n pesanan"
+   ke dashboard PO itu; link toko (satu-satunya link yang dibagikan) selalu membuka PO yang sedang dibuka.
 3. **Menu (katalog)**: produk induk: foto, nama, deskripsi, harga dasar, aktif/nonaktif.
 4. **Toko**: nama, slug, nomor WA, alamat ambil default, zona waktu (default WIB), logo, tema preset.
 
@@ -80,13 +83,15 @@ Tanpa UI. Toko & akun owner dibuat via dashboard Supabase / script seed.
 | ------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `stores`      | slug, name, logo_url, theme_key, wa_number, pickup_address, pickup_maps_url, timezone, owner_id                                                                                                                                                                                                                                                |
 | `products`    | store_id, name, description, photo_url, base_price, is_active                                                                                                                                                                                                                                                                                  |
-| `pre_orders`  | store_id, title, description, status (draft/open/closed), closes_at, date_mode (fixed/range), fixed_date, range_start, range_end, min_lead_days, blocked_dates[], allow_pickup, allow_delivery, pickup_address, pickup_time_note                                                                                                               |
-| `po_items`    | pre_order_id, product_id, price, quota_per_date (nullable), sort                                                                                                                                                                                                                                                                               |
+| `pre_orders`  | store_id, title, description, status (draft/open/closed), closes_at, delivery_date, allow_pickup, allow_delivery, pickup_address, pickup_maps_url, pickup_time_note                                                                                                                                                                            |
+| `po_items`    | pre_order_id, product_id, price, quota (nullable, per PO), sort                                                                                                                                                                                                                                                                                |
 | `orders`      | store_id, pre_order_id, code (mis. `BB-7K3P`), access_token, customer_name, customer_wa, fulfillment (pickup/delivery), address, address_note, delivery_date, time_note, notes, subtotal, shipping_fee, discount, total, status, payment_status, paid_amount, payment_method, source (link/manual), internal_note, idempotency_key, timestamps |
 | `order_items` | order_id, po_item_id, product_name (snapshot), price (snapshot), qty                                                                                                                                                                                                                                                                           |
 
 **PO dianggap dibuka** bila `status = open` dan `now() < closes_at` (tanpa cron).
-**Kuota** = per `po_item` per `delivery_date`; terpakai = jumlah qty pesanan non-Batal.
+Paling banyak satu PO berstatus `open` per toko (indeks unik); membuka PO menutup otomatis PO
+`open` lain yang sudah lewat batas tutup.
+**Kuota** = per `po_item` (per PO); terpakai = jumlah qty pesanan non-Batal.
 
 ### Status
 
@@ -123,9 +128,19 @@ Coklat Bakery, Minimal Hitam-Putih, Ceria. Dashboard owner satu gaya.
 
 ## 8. Pengujian
 
-- **Unit:** logika jadwal (tanggal, H-n, tanggal ditutup, batas tutup per zona waktu), sisa kuota,
+- **Unit:** logika jadwal (PO dibuka, batas tutup per zona waktu), sisa kuota,
   total (subtotal + ongkir − diskon, DP/sisa), normalisasi nomor WA, penyusun pesan WA.
 - **Integrasi:** pembuatan pesanan ke Supabase lokal, termasuk dua pesanan bersamaan berebut kuota terakhir.
 - **E2E (Playwright, viewport HP):** alur pemesan (PO → menu → checkout → link WA);
   alur owner (buat PO, ubah status, pesanan manual, perpanjang PO).
 - **Pilot:** satu UMKM menjalankan satu siklus PO penuh sebelum UMKM berikutnya.
+
+## Perubahan setelah MVP
+
+- **PO satu tanggal kirim** (migrasi `20261024000000_po_single_delivery_date.sql`): setiap PO punya satu
+  `delivery_date`; semua pesanannya dikirim di tanggal itu dan ikut pindah bila tanggal PO diubah. Mode
+  "pemesan memilih tanggal" (rentang, H-n, tanggal libur) dihapus. Kuota kini per PO (`po_items.quota`).
+- **Satu PO dibuka per toko** (migrasi `20261025000000_one_open_po.sql`): link toko selalu langsung ke menu
+  PO yang dibuka; form PO menonaktifkan "Dibuka" selama PO lain masih menerima pesanan.
+- **Dashboard per PO**: chip tanggal + pilihan PO diganti chip PO; rekap produksi dan daftar antar yang
+  disalin menyebut nama PO dan tanggal kirimnya.

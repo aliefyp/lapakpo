@@ -6,10 +6,16 @@ import { CheckCircle2, MapPin, MessageCircle } from "lucide-react";
 import { ClearCart } from "@/components/store/clear-cart";
 import { StoreShell } from "@/components/store/store-shell";
 import { StoreSkeleton } from "@/components/store/skeleton";
+import { unitPrice } from "@/lib/domain/addons";
+import {
+  shippingFree,
+  shippingPending as shippingPending_,
+} from "@/lib/domain/shipping";
+import { CopyText } from "@/components/store/copy-text";
 import { formatDate, formatRupiah } from "@/lib/domain/format";
 import { orderTotals } from "@/lib/domain/pricing";
 import { ORDER_STATUS_LABEL, PAYMENT_STATUS_LABEL } from "@/lib/domain/status";
-import { orderMessage, waLink } from "@/lib/domain/whatsapp";
+import { displayWa, orderMessage, waLink } from "@/lib/domain/whatsapp";
 import { getOrderForCustomer } from "@/lib/orders";
 
 type Props = PageProps<"/[slug]/pesanan/[code]">;
@@ -56,6 +62,10 @@ async function OrderContent({
     paidAmount: order.paid_amount,
   });
 
+  // PO dinamis: ongkir diisi owner sesudah pesanan masuk lalu dikabari lewat WhatsApp.
+  // PO flat: ongkir sudah tercatat saat checkout (0 = gratis).
+  const shippingPending = shippingPending_(order, po.shipping_mode);
+  const freeShipping = shippingFree(order, po.shipping_mode);
   const message = orderMessage({
     storeName: store.name,
     poTitle: po.title,
@@ -73,16 +83,32 @@ async function OrderContent({
       name: i.product_name,
       qty: i.qty,
       price: i.price,
+      addons: i.addons,
     })),
     subtotal: order.subtotal,
+    shipping: shippingPending
+      ? "pending"
+      : freeShipping
+        ? "free"
+        : order.fulfillment === "delivery"
+          ? order.shipping_fee
+          : undefined,
     orderUrl,
   });
   const justPlaced = baru === "1";
+  const showPayment =
+    Boolean(store.payment_info || store.qrisUrl) &&
+    order.payment_status !== "lunas" &&
+    order.status !== "batal";
+  const paymentLines = (store.payment_info ?? "")
+    .split("\n")
+    .map((line) => line.trim())
+    .filter(Boolean);
 
   return (
     <StoreShell store={store}>
       {justPlaced && <ClearCart poId={order.pre_order_id} />}
-      <section className="bg-banner text-banner-ink py-5 md:mx-[calc(50%-50vw)]">
+      <section className="t-banner t-bleed py-5">
         <div className="px-4 md:mx-auto md:max-w-lg">
           <p className="flex items-center gap-2 font-semibold">
             <CheckCircle2 aria-hidden className="size-5" />
@@ -90,9 +116,7 @@ async function OrderContent({
               ? "Pesanan tercatat"
               : `Status: ${ORDER_STATUS_LABEL[order.status]}`}
           </p>
-          <h1 className="mt-2 text-[2.75rem] leading-[0.95] font-extrabold tracking-tight uppercase [font-stretch:75%]">
-            #{order.code}
-          </h1>
+          <h1 className="t-display mt-2 text-[2.75rem]">#{order.code}</h1>
           <p className="mt-3 font-medium">
             {po.title} · {formatDate(order.delivery_date)}
           </p>
@@ -101,20 +125,28 @@ async function OrderContent({
 
       <div className="px-4 pt-5">
         {justPlaced && (
-          <div className="bg-field rounded-md p-4">
+          <div className="t-panel p-4">
             <p className="text-lg font-bold">
               Satu langkah lagi: kirim pesanan ke WhatsApp {store.name}
             </p>
             <p className="text-ink-soft mt-1">
-              Owner akan mengonfirmasi pesanan
-              {order.fulfillment === "delivery" ? ", ongkir," : ""} dan cara
-              bayar lewat chat.
+              {/* Sebut hanya yang memang masih menunggu owner. */}
+              Owner akan mengonfirmasi{" "}
+              {[
+                "pesanan",
+                shippingPending && "ongkir",
+                !showPayment && "cara bayar",
+              ]
+                .filter(Boolean)
+                .join(", ")
+                .replace(/, ([^,]*)$/, " dan $1")}{" "}
+              lewat chat.
             </p>
           </div>
         )}
         <a
           href={waLink(store.wa_number, message)}
-          className="bg-accent text-accent-ink mt-4 flex h-14 items-center justify-center gap-2 rounded-md text-lg font-bold"
+          className="t-btn mt-4 flex h-14 items-center justify-center gap-2 text-lg"
         >
           <MessageCircle aria-hidden className="size-5" />
           Kirim ke WhatsApp owner
@@ -129,9 +161,14 @@ async function OrderContent({
               <span className="min-w-0 flex-1">
                 {i.product_name}{" "}
                 <span className="text-ink-soft">× {i.qty}</span>
+                {i.addons.length > 0 && (
+                  <span className="text-ink-soft block text-sm">
+                    + {i.addons.map((a) => a.name).join(", ")}
+                  </span>
+                )}
               </span>
               <span className="tabular-nums">
-                {formatRupiah(i.price * i.qty)}
+                {formatRupiah(unitPrice(i) * i.qty)}
               </span>
             </li>
           ))}
@@ -144,14 +181,20 @@ async function OrderContent({
               value={
                 order.shipping_fee > 0
                   ? formatRupiah(order.shipping_fee)
-                  : "Menunggu konfirmasi"
+                  : freeShipping
+                    ? "Gratis"
+                    : "Diinfokan via WA"
               }
             />
           )}
           {order.discount > 0 && (
             <Row label="Diskon" value={`− ${formatRupiah(order.discount)}`} />
           )}
-          <Row label="Total" value={formatRupiah(totals.total)} strong />
+          <Row
+            label={shippingPending ? "Total sementara" : "Total"}
+            value={formatRupiah(totals.total)}
+            strong
+          />
           <Row
             label="Pembayaran"
             value={PAYMENT_STATUS_LABEL[order.payment_status]}
@@ -160,6 +203,74 @@ async function OrderContent({
             <Row label="Sisa tagihan" value={formatRupiah(totals.due)} />
           )}
         </dl>
+        {shippingPending && (
+          <p className="t-panel mt-3 flex items-start gap-2 p-3 text-sm">
+            <MessageCircle aria-hidden className="mt-0.5 size-4 shrink-0" />
+            <span>
+              Ongkir belum termasuk. {store.name} akan menginfokan ongkir dan
+              total akhirnya lewat WhatsApp ke{" "}
+              <span className="whitespace-nowrap">
+                {displayWa(order.customer_wa)}
+              </span>
+              .
+            </span>
+          </p>
+        )}
+
+        {showPayment && (
+          <section aria-labelledby="cara-bayar" className="t-panel mt-6 p-4">
+            <h2 id="cara-bayar" className="t-heading text-lg">
+              Cara bayar
+            </h2>
+            <p className="text-ink-soft mt-1 text-sm">
+              {totals.due > 0
+                ? `Bayar ${formatRupiah(totals.due)}${shippingPending ? " (belum termasuk ongkir)" : ""}, lalu kirim bukti transfer ke WhatsApp ${store.name}.`
+                : `Kirim bukti transfer ke WhatsApp ${store.name}.`}
+            </p>
+            {paymentLines.length > 0 && (
+              <ul className="mt-3 space-y-2">
+                {paymentLines.map((line, index) => {
+                  // Nomor rekening/e-wallet di baris ini (6+ digit, boleh berspasi/strip).
+                  const number = line.match(/\d[\d\s-]{4,}\d/)?.[0];
+                  return (
+                    <li key={index} className="flex items-center gap-3">
+                      <span className="min-w-0 flex-1 font-medium [overflow-wrap:anywhere]">
+                        {line}
+                      </span>
+                      {number && (
+                        <CopyText
+                          text={number.replace(/[\s-]/g, "")}
+                          label={`Salin ${number}`}
+                        />
+                      )}
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+            {store.qrisUrl && (
+              <figure className="mt-4">
+                {/* eslint-disable-next-line @next/next/no-img-element -- QRIS dari Supabase Storage */}
+                <img
+                  src={store.qrisUrl}
+                  alt={`QRIS ${store.name}`}
+                  className="mx-auto w-full max-w-64 rounded-xl bg-white p-2"
+                />
+                <figcaption className="mt-2 text-center">
+                  <a
+                    href={store.qrisUrl}
+                    target="_blank"
+                    rel="noopener"
+                    download
+                    className="text-accent text-sm font-semibold underline"
+                  >
+                    Buka gambar QRIS
+                  </a>
+                </figcaption>
+              </figure>
+            )}
+          </section>
+        )}
 
         <h2 className="text-ink-soft mt-8 text-sm font-semibold">
           {order.fulfillment === "pickup" ? "Ambil sendiri" : "Diantar ke"}
@@ -217,7 +328,7 @@ function Row({
 }) {
   return (
     <div
-      className={`flex gap-3 ${strong ? "border-line border-t pt-2 text-lg font-extrabold" : ""}`}
+      className={`flex gap-3 ${strong ? "t-price border-line border-t pt-2 text-lg" : ""}`}
     >
       <dt className={`flex-1 ${strong ? "" : "text-ink-soft"}`}>{label}</dt>
       <dd className="text-right">{value}</dd>

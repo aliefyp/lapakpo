@@ -1,0 +1,166 @@
+import { Suspense } from "react";
+import Link from "next/link";
+import { ArrowRight, ExternalLink, LogOut } from "lucide-react";
+import { signOut } from "@/app/masuk/actions";
+import { LarisinMark } from "@/components/brand-mark";
+import { ConfirmButton } from "@/components/owner/confirm-button";
+import { OwnerNav, OwnerSideNav } from "@/components/owner/owner-nav";
+import { ToastProvider } from "@/components/owner/toast";
+import { requireOwner } from "@/lib/owner";
+
+/**
+ * Kerangka dashboard owner: panel navy membulat di kiri (bar navy di atas pada HP) dan kanvas abu
+ * tempat halaman menaruh kartu-kartu putihnya.
+ */
+export function OwnerShell({
+  children,
+  fontClass = "",
+}: {
+  children: React.ReactNode;
+  fontClass?: string;
+}) {
+  return (
+    <div data-app="owner" className={`contents ${fontClass}`}>
+      <ToastProvider>
+        <div className="bg-frame text-ink min-h-dvh pb-[calc(4rem+env(safe-area-inset-bottom))] lg:grid lg:grid-cols-[16rem_minmax(0,1fr)] lg:pb-0 print:block print:min-h-0 print:bg-transparent print:pb-0">
+          <aside
+            aria-label="Panel Larisin"
+            className="bg-sidebar text-sidebar-ink sticky top-3 m-3 hidden h-[calc(100dvh-1.5rem)] flex-col rounded-3xl py-5 lg:flex print:hidden"
+          >
+            <Wordmark large className="px-5" />
+            <Suspense fallback={<div className="mx-6 mt-6 h-10" />}>
+              <StoreScope />
+            </Suspense>
+            <div className="mt-5">
+              <Suspense fallback={null}>
+                <OwnerSideNav />
+              </Suspense>
+            </div>
+            <div className="mt-auto flex flex-col gap-3 px-3">
+              <Suspense fallback={null}>
+                <StoreCard />
+              </Suspense>
+              <ConfirmButton
+                action={signOut}
+                label="Keluar"
+                question="Keluar dari akun ini?"
+                confirmLabel="Ya, keluar"
+                stack
+                tone="dark"
+                icon={
+                  <LogOut aria-hidden className="size-4" strokeWidth={1.75} />
+                }
+                className="text-sidebar-soft hover:text-sidebar-ink hover:bg-sidebar-hover flex h-10 w-full items-center gap-3 rounded-full px-4 text-sm transition-colors"
+              />
+            </div>
+          </aside>
+
+          <header className="bg-sidebar text-sidebar-ink flex h-14 items-center gap-2 px-4 lg:hidden print:hidden">
+            <Wordmark compact />
+            <Suspense fallback={<span className="flex-1" />}>
+              <StoreName />
+            </Suspense>
+          </header>
+
+          <div className="flex min-h-[calc(100dvh-3.5rem)] min-w-0 flex-col lg:min-h-dvh print:min-h-0">
+            {children}
+          </div>
+
+          <Suspense fallback={null}>
+            <OwnerNav />
+          </Suspense>
+        </div>
+      </ToastProvider>
+    </div>
+  );
+}
+
+/** Tanda Larisin (LarisinMark) dengan nama di sebelahnya. */
+export function Wordmark({
+  className = "",
+  compact = false,
+  large = false,
+}: {
+  className?: string;
+  compact?: boolean;
+  /** Ukuran sidebar: tanda dan nama lebih besar sebagai kepala panel. */
+  large?: boolean;
+}) {
+  return (
+    <span
+      className={`flex items-center ${large ? "gap-2.5" : "gap-2"} ${className}`}
+    >
+      <LarisinMark
+        className={`text-brand shrink-0 ${large ? "size-10" : "size-7"}`}
+      />
+      <span
+        className={
+          compact
+            ? "sr-only"
+            : `font-bold tracking-[-0.01em] ${large ? "text-xl" : "text-base"}`
+        }
+      >
+        Larisin
+      </span>
+    </span>
+  );
+}
+
+async function StoreScope() {
+  const { store } = await requireOwner();
+  if (!store) return null;
+  return (
+    <div className="mx-6 mt-6">
+      <p className="text-sidebar-soft text-[0.8125rem]">Toko</p>
+      <p className="truncate text-sm font-semibold">{store.name}</p>
+    </div>
+  );
+}
+
+/** Kartu lime di kaki panel: jalan pintas ke halaman toko seperti yang dilihat pemesan. */
+async function StoreCard() {
+  const { store } = await requireOwner();
+  if (!store) return null;
+  return (
+    <Link
+      href={`/${store.slug}`}
+      prefetch={false}
+      target="_blank"
+      rel="noopener"
+      className="bg-brand text-brand-ink group relative block rounded-2xl p-4 transition-transform active:scale-[0.98]"
+    >
+      <span className="bg-sidebar text-sidebar-ink grid size-9 place-items-center rounded-full transition-transform group-hover:-rotate-45">
+        <ArrowRight aria-hidden className="size-4" />
+      </span>
+      <span className="mt-6 block text-sm leading-snug font-semibold">
+        Lihat toko seperti pemesan
+      </span>
+      <span className="mt-0.5 block truncate text-[0.8125rem] opacity-70">
+        /{store.slug}
+      </span>
+      <span className="sr-only"> (tab baru)</span>
+    </Link>
+  );
+}
+
+async function StoreName() {
+  const { store } = await requireOwner();
+  return (
+    <span className="flex min-w-0 flex-1 items-center gap-2">
+      <span className="truncate text-base font-semibold">{store?.name}</span>
+      {store && (
+        <Link
+          href={`/${store.slug}`}
+          prefetch={false}
+          target="_blank"
+          rel="noopener"
+          className="hit-44 bg-brand text-brand-ink ml-auto inline-flex h-9 shrink-0 items-center gap-1 rounded-full px-3.5 text-sm font-semibold"
+        >
+          Lihat toko
+          <span className="sr-only"> (tab baru)</span>
+          <ExternalLink aria-hidden className="size-3.5" />
+        </Link>
+      )}
+    </span>
+  );
+}

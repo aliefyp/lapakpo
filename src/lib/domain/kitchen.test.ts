@@ -1,11 +1,16 @@
 import { describe, expect, it } from "vitest";
 import {
+  attention,
+  matchesFilter,
+  matchesSearch,
   daySummary,
   deliveryText,
   nextStatus,
   previousStatus,
   productionRecap,
+  quotaRecap,
   recapText,
+  totalOf,
   type KitchenOrder,
 } from "./kitchen";
 
@@ -88,19 +93,22 @@ describe("day summary and recap", () => {
       total: 170000 + 135000,
     });
     expect(productionRecap(orders)).toEqual([
-      { name: "Risoles", qty: 5 },
-      { name: "Bolu", qty: 1 },
+      { name: "Risoles", qty: 5, addons: [] },
+      { name: "Bolu", qty: 1, addons: [] },
     ]);
   });
 
+  const po = { title: "PO Sabtu", delivery_date: "2026-10-24" };
+
   it("renders copyable recap text", () => {
-    expect(recapText("2026-10-24", orders)).toBe(
-      "*Rekap produksi Sab, 24 Okt*\n2 pesanan\n\n• Risoles: 5\n• Bolu: 1",
+    expect(recapText(po, orders)).toBe(
+      "*Rekap produksi PO Sabtu*\nKirim Sab, 24 Okt · 2 pesanan\n\n• Risoles: 5\n• Bolu: 1",
     );
   });
 
   it("renders the delivery list with amounts to collect", () => {
-    const text = deliveryText("2026-10-24", orders);
+    const text = deliveryText(po, orders);
+    expect(text).toMatch(/^\*Daftar antar PO Sabtu\*\nKirim Sab, 24 Okt\n/);
     expect(text).toContain("1. Rina (0812-3456-7890) #AAAAA");
     expect(text).toContain("   Jl. Mawar 2 (pagar hijau)");
     expect(text).toContain("   Risoles ×2, Bolu ×1");
@@ -109,5 +117,89 @@ describe("day summary and recap", () => {
       "*Ambil sendiri*\n1. Budi #BBBBB: Risoles ×3 · Lunas",
     );
     expect(text).not.toContain("CCCCC");
+  });
+});
+
+describe("quota recap and attention", () => {
+  it("lists every PO menu line against its quota", () => {
+    expect(
+      quotaRecap(orders, [
+        { name: "Bolu", quota: 10 },
+        { name: "Nastar", quota: null },
+      ]),
+    ).toEqual([
+      { name: "Risoles", qty: 5, addons: [], quota: null },
+      { name: "Bolu", qty: 1, addons: [], quota: 10 },
+      { name: "Nastar", qty: 0, addons: [], quota: null },
+    ]);
+  });
+
+  it("counts what still waits on the owner, without cancelled orders", () => {
+    expect(attention(orders)).toEqual({
+      waiting: 2,
+      unpaidCount: 1,
+      unpaidTotal: 170000,
+      missingShipping: 0,
+    });
+  });
+});
+
+describe("filter and search", () => {
+  it("filters live orders by what waits on the owner", () => {
+    const codes = (f: Parameters<typeof matchesFilter>[1]) =>
+      orders.filter((o) => matchesFilter(o, f)).map((o) => o.code);
+    expect(codes(null)).toEqual(["AAAAA", "BBBBB", "CCCCC"]);
+    expect(codes("baru")).toEqual(["AAAAA", "BBBBB"]);
+    expect(codes("belum-bayar")).toEqual(["AAAAA"]);
+    expect(codes("ongkir")).toEqual([]);
+  });
+
+  it("searches by name, code and menu item", () => {
+    const codes = (q: string) =>
+      orders.filter((o) => matchesSearch(o, q)).map((o) => o.code);
+    expect(codes("budi")).toEqual(["BBBBB"]);
+    expect(codes("#ccccc")).toEqual(["CCCCC"]);
+    expect(codes("bolu")).toEqual(["AAAAA", "CCCCC"]);
+    expect(codes("  ")).toEqual(["AAAAA", "BBBBB", "CCCCC"]);
+  });
+});
+
+describe("add-on", () => {
+  const mentai = { id: "m", name: "Mentai", price: 5000 };
+  const keju = { id: "k", name: "Keju", price: 3000 };
+  const withAddons: KitchenOrder = {
+    ...base,
+    code: "DDDDD",
+    customer_name: "Dina",
+    items: [
+      { product_name: "Dimsum", price: 25000, qty: 2, addons: [mentai, keju] },
+      { product_name: "Dimsum", price: 25000, qty: 1, addons: [mentai] },
+      { product_name: "Dimsum", price: 25000, qty: 1 },
+    ],
+  };
+
+  it("prices add-ons per portion", () => {
+    // 2 × 33.000 + 30.000 + 25.000
+    expect(totalOf(withAddons).subtotal).toBe(121000);
+  });
+
+  it("breaks the production recap down by add-on", () => {
+    expect(productionRecap([withAddons])).toEqual([
+      {
+        name: "Dimsum",
+        qty: 4,
+        addons: [
+          { name: "Mentai", qty: 3 },
+          { name: "Keju", qty: 2 },
+        ],
+      },
+    ]);
+    expect(
+      recapText({ title: "PO", delivery_date: "2026-10-24" }, [withAddons]),
+    ).toContain("• Dimsum: 4\n   + Mentai: 3\n   + Keju: 2");
+  });
+
+  it("finds orders by add-on name", () => {
+    expect(matchesSearch(withAddons, "mentai")).toBe(true);
   });
 });

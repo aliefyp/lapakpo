@@ -8,12 +8,21 @@ import {
   useState,
   useSyncExternalStore,
 } from "react";
-import { MapPin, MessageCircle } from "lucide-react";
+import { MapPin, MessageCircle, Minus, Plus } from "lucide-react";
 import {
   placeOrder,
   type CheckoutState,
 } from "@/app/[slug]/[poId]/pesan/actions";
-import { setQty, useCart } from "@/lib/cart/store";
+import {
+  capItem,
+  dropAddon,
+  itemQty,
+  orderItems,
+  resolveLines,
+} from "@/lib/cart/lines";
+import { setQty, updateCart, useCart, usePrunedCart } from "@/lib/cart/store";
+import { lineName, unitPrice } from "@/lib/domain/addons";
+import { maxSelectable } from "@/lib/domain/quota";
 import { formatRupiah } from "@/lib/domain/format";
 import { askOwnerMessage, waLink } from "@/lib/domain/whatsapp";
 import type { MenuItem } from "@/lib/storefront";
@@ -22,11 +31,14 @@ type Props = {
   slug: string;
   poId: string;
   poTitle: string;
-  date: string | null;
+  open: boolean;
+  date: string;
   items: MenuItem[];
   store: { name: string; wa_number: string };
   allowPickup: boolean;
   allowDelivery: boolean;
+  /** Ongkir PO untuk pesanan diantar: flat (0 = gratis) atau ditentukan owner kemudian. */
+  shipping: { mode: "flat" | "dinamis"; fee: number };
   pickup: {
     address: string | null;
     mapsUrl: string | null;
@@ -59,15 +71,21 @@ export function CheckoutForm(props: Props) {
     slug,
     poId,
     poTitle,
+    open,
     date,
     items,
     store,
     allowPickup,
     allowDelivery,
+    shipping,
     pickup,
     backHref,
   } = props;
   const cart = useCart(poId);
+  usePrunedCart(
+    poId,
+    items.map((i) => i.id),
+  );
   const savedRaw = useSyncExternalStore(
     noopSubscribe,
     readSavedCustomer,
@@ -75,10 +93,14 @@ export function CheckoutForm(props: Props) {
   );
   const saved: SavedCustomer = savedRaw ? safeParse(savedRaw) : {};
 
-  const lines = items
-    .filter((i) => (cart[i.id] ?? 0) > 0)
-    .map((item) => ({ item, qty: cart[item.id] }));
-  const subtotal = lines.reduce((sum, l) => sum + l.qty * l.item.price, 0);
+  const lines = resolveLines(cart, items).map((l) => ({
+    ...l,
+    unit: unitPrice({ price: l.item.price, addons: l.addons }),
+  }));
+  const subtotal = lines.reduce((sum, l) => sum + l.qty * l.unit, 0);
+  // Ongkir hanya diketahui di sini bila PO memakai ongkir flat; dinamis diisi owner kemudian.
+  const flat = shipping.mode === "flat";
+  const shippingText = shipping.fee > 0 ? formatRupiah(shipping.fee) : "Gratis";
 
   const onlyOption =
     allowPickup && !allowDelivery
@@ -107,15 +129,18 @@ export function CheckoutForm(props: Props) {
         poTitle,
         reason,
         deliveryDate: date,
-        items: lines.map((l) => ({ name: l.item.name, qty: l.qty })),
+        items: lines.map((l) => ({
+          name: lineName(l.item.name, l.addons),
+          qty: l.qty,
+        })),
       }),
     );
 
-  if (!date) {
+  if (!open) {
     return (
       <Notice
-        title="Tanggal kirim ini sudah tidak tersedia"
-        body="PO mungkin sudah tutup atau tanggalnya sudah penuh. Pilih tanggal lain, atau tanya owner apakah masih bisa."
+        title="PO ini sudah ditutup"
+        body="Pesanan baru tidak bisa dikirim lewat link ini lagi. Owner mungkin masih bisa menerima, coba tanyakan langsung."
         actions={
           <>
             <Link href={backHref} className={secondaryButton}>
@@ -152,8 +177,13 @@ export function CheckoutForm(props: Props) {
     const form = new FormData(event.currentTarget);
     idempotencyKey.current ??= crypto.randomUUID();
     form.set("idempotency_key", idempotencyKey.current);
-    form.set("items", JSON.stringify(cart));
-    form.set("date", date);
+    // Hanya baris yang tampil di ringkasan; baris dengan menu yang sudah tidak ada tidak dikirim.
+    form.set(
+      "items",
+      JSON.stringify(
+        orderItems(Object.fromEntries(lines.map((l) => [l.key, l.qty]))),
+      ),
+    );
     try {
       const remember: SavedCustomer = {
         name: String(form.get("name") ?? ""),
@@ -192,24 +222,87 @@ export function CheckoutForm(props: Props) {
         <h2 id="ringkasan" className="sr-only">
           Ringkasan pesanan
         </h2>
-        <ul className="space-y-1.5">
-          {lines.map(({ item, qty }) => (
-            <li key={item.id} className="flex gap-3">
-              <span className="min-w-0 flex-1">
-                {item.name} <span className="text-ink-soft">× {qty}</span>
-              </span>
-              <span className="tabular-nums">
-                {formatRupiah(item.price * qty)}
-              </span>
-            </li>
-          ))}
+        <ul className="divide-line divide-y">
+          {lines.map((line) => {
+            const room =
+              maxSelectable(line.item.remaining) - itemQty(cart, line.item.id);
+            return (
+              <li key={line.key} className="flex items-center gap-3 py-2.5">
+                <span className="min-w-0 flex-1">
+                  <span className="block font-semibold">{line.item.name}</span>
+                  {line.addons.length > 0 && (
+                    <span className="text-ink-soft block text-sm">
+                      + {line.addons.map((a) => a.name).join(", ")}
+                    </span>
+                  )}
+                  {line.missing > 0 && (
+                    <span className="text-danger block text-sm font-medium">
+                      Ada tambahan yang tidak tersedia lagi
+                    </span>
+                  )}
+                  <span className="text-ink-soft block text-sm tabular-nums">
+                    {formatRupiah(line.unit)} per porsi
+                  </span>
+                </span>
+                <span className="t-btn-line t-stepper flex shrink-0 items-center">
+                  <button
+                    type="button"
+                    aria-label={`Kurangi ${lineName(line.item.name, line.addons)}`}
+                    onClick={() => setQty(poId, line.key, line.qty - 1)}
+                    className="grid size-11 place-items-center"
+                  >
+                    <Minus aria-hidden className="size-4" />
+                  </button>
+                  <output
+                    aria-live="polite"
+                    className="min-w-6 text-center font-bold tabular-nums"
+                  >
+                    {line.qty}
+                  </output>
+                  <button
+                    type="button"
+                    aria-label={`Tambah ${lineName(line.item.name, line.addons)}`}
+                    disabled={room <= 0}
+                    onClick={() => setQty(poId, line.key, line.qty + 1)}
+                    className="grid size-11 place-items-center disabled:opacity-35"
+                  >
+                    <Plus aria-hidden className="size-4" />
+                  </button>
+                </span>
+                <span className="w-20 shrink-0 text-right tabular-nums">
+                  {formatRupiah(line.unit * line.qty)}
+                </span>
+              </li>
+            );
+          })}
         </ul>
-        <p className="border-line mt-3 flex items-baseline gap-3 border-t pt-3">
-          <span className="flex-1 font-semibold">Subtotal</span>
-          <span className="text-xl font-extrabold [font-stretch:87.5%] tabular-nums">
-            {formatRupiah(subtotal)}
-          </span>
-        </p>
+        {fulfillment === "delivery" ? (
+          <dl className="border-line mt-3 space-y-1 border-t pt-3">
+            <div className="flex items-baseline gap-3">
+              <dt className="text-ink-soft flex-1">Subtotal</dt>
+              <dd className="tabular-nums">{formatRupiah(subtotal)}</dd>
+            </div>
+            <div className="flex items-baseline gap-3">
+              <dt className="text-ink-soft flex-1">Ongkir</dt>
+              <dd className="tabular-nums">
+                {flat ? shippingText : "Diinfokan via WA"}
+              </dd>
+            </div>
+            <div className="flex items-baseline gap-3 pt-1">
+              <dt className="flex-1 font-semibold">
+                {flat ? "Total" : "Total sementara"}
+              </dt>
+              <dd className="t-price text-xl">
+                {formatRupiah(subtotal + (flat ? shipping.fee : 0))}
+              </dd>
+            </div>
+          </dl>
+        ) : (
+          <p className="border-line mt-3 flex items-baseline gap-3 border-t pt-3">
+            <span className="flex-1 font-semibold">Subtotal</span>
+            <span className="t-price text-xl">{formatRupiah(subtotal)}</span>
+          </p>
+        )}
         <Link
           href={backHref}
           className="text-accent mt-1 inline-block text-sm font-semibold underline"
@@ -224,10 +317,23 @@ export function CheckoutForm(props: Props) {
           backHref={backHref}
           askOwnerClosed={askOwner("po_closed")}
           askOwnerQuota={askOwner("quota_exceeded")}
-          onAdjust={() => {
-            for (const short of state.items ?? [])
-              setQty(poId, short.po_item_id, short.remaining);
-          }}
+          onAdjust={() =>
+            updateCart(poId, (current) =>
+              (state.items ?? []).reduce(
+                (next, short) =>
+                  capItem(next, short.po_item_id, short.remaining),
+                current,
+              ),
+            )
+          }
+          onDropAddons={() =>
+            updateCart(poId, (current) =>
+              (state.addons ?? []).reduce(
+                (next, a) => dropAddon(next, a.po_item_id, a.addon_id),
+                current,
+              ),
+            )
+          }
         />
       )}
 
@@ -295,7 +401,7 @@ export function CheckoutForm(props: Props) {
         </fieldset>
 
         {fulfillment === "pickup" && (
-          <div className="bg-field rounded-md p-4">
+          <div className="t-panel p-4">
             <p className="font-semibold">Alamat pengambilan</p>
             <p className="mt-1">
               {pickup.address ?? "Alamat akan dikirim owner lewat WhatsApp."}
@@ -348,7 +454,11 @@ export function CheckoutForm(props: Props) {
               />
             </Field>
             <p className="text-ink-soft text-sm">
-              Ongkir menyusul, dikonfirmasi owner lewat WhatsApp.
+              {flat
+                ? shipping.fee > 0
+                  ? `Ongkir ${shippingText}, sudah termasuk di total.`
+                  : "Gratis ongkir untuk PO ini."
+                : "Ongkir menyusul, dikonfirmasi owner lewat WhatsApp."}
             </p>
           </>
         )}
@@ -383,13 +493,15 @@ export function CheckoutForm(props: Props) {
         </div>
       </div>
 
-      <div className="border-line bg-ground sticky bottom-0 z-20 mt-6 border-t px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+      <div className="t-bar-plain sticky bottom-0 z-20 mt-6 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
         <button
           type="submit"
           disabled={pending}
-          className="bg-accent text-accent-ink flex h-12 w-full items-center justify-center rounded-md text-lg font-bold disabled:opacity-70"
+          className="t-btn flex h-12 w-full items-center justify-center text-lg"
         >
-          {pending ? "Mengirim pesanan…" : `Pesan · ${formatRupiah(subtotal)}`}
+          {pending
+            ? "Mengirim pesanan…"
+            : `Pesan · ${formatRupiah(subtotal + (fulfillment === "delivery" && flat ? shipping.fee : 0))}`}
         </button>
       </div>
     </form>
@@ -402,12 +514,14 @@ function RejectedNotice({
   askOwnerClosed,
   askOwnerQuota,
   onAdjust,
+  onDropAddons,
 }: {
   state: Extract<CheckoutState, { status: "rejected" }>;
   backHref: string;
   askOwnerClosed: string;
   askOwnerQuota: string;
   onAdjust: () => void;
+  onDropAddons: () => void;
 }) {
   const ask = (href: string) => (
     <a href={href} className={primaryButton}>
@@ -454,19 +568,25 @@ function RejectedNotice({
           }
         />
       );
-    case "invalid_date":
+    case "addon_unavailable": {
+      const names = [...new Set((state.addons ?? []).map((a) => a.addon_name))];
       return (
         <Notice
           tone="danger"
-          title="Tanggal kirim ini sudah tidak tersedia"
-          body="Pilih tanggal lain di halaman menu."
+          title={`Tambahan ${names.join(", ")} baru saja tidak tersedia`}
+          body="Hapus tambahan itu dari pesanan, lalu tekan Pesan lagi. Menunya tetap ada di keranjang."
           actions={
-            <Link href={backHref} className={secondaryButton}>
-              Pilih tanggal lain
-            </Link>
+            <button
+              type="button"
+              onClick={onDropAddons}
+              className={secondaryButton}
+            >
+              Hapus tambahan itu
+            </button>
           }
         />
       );
+    }
     case "rate_limited":
       return (
         <Notice
@@ -515,7 +635,7 @@ function Notice({
   return (
     <div
       role={tone === "danger" ? "alert" : undefined}
-      className={`mx-4 mt-4 rounded-md p-4 ${tone === "danger" ? "border-danger bg-ground border-2" : "bg-field"}`}
+      className={`mx-4 mt-4 p-4 ${tone === "danger" ? "t-panel-danger" : "t-panel"}`}
     >
       <p
         className={`text-lg font-bold ${tone === "danger" ? "text-danger" : ""}`}
@@ -577,13 +697,7 @@ function Choice({
   onChange: () => void;
 }) {
   return (
-    <label
-      className={`has-focus-visible:outline-accent flex h-12 cursor-pointer items-center justify-center rounded-md border-2 font-semibold has-focus-visible:outline-2 ${
-        checked
-          ? "border-accent bg-accent text-accent-ink"
-          : "border-line bg-ground"
-      }`}
-    >
+    <label className="t-choice flex h-12 cursor-pointer items-center justify-center">
       <input
         type="radio"
         name="fulfillment"
@@ -605,9 +719,8 @@ function safeParse(raw: string): SavedCustomer {
   }
 }
 
-const inputClass =
-  "block h-12 w-full rounded-md border-2 border-line bg-ground px-3 text-base text-ink placeholder:text-ink-soft/70 focus:border-accent focus:outline-none aria-invalid:border-danger";
+const inputClass = "t-input block h-12 w-full px-3 text-base";
 const primaryButton =
-  "inline-flex h-12 items-center justify-center gap-2 rounded-md bg-accent px-5 font-bold text-accent-ink";
+  "t-btn inline-flex h-12 items-center justify-center gap-2 px-5";
 const secondaryButton =
-  "inline-flex h-12 items-center justify-center rounded-md border-2 border-accent px-5 font-bold text-accent";
+  "t-btn-line inline-flex h-12 items-center justify-center px-5";

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Attribution } from "@/components/attribution";
+import { Wordmark } from "@/components/owner/owner-shell";
 import { LoginForm } from "./login-form";
 
 export const metadata: Metadata = {
@@ -7,27 +8,31 @@ export const metadata: Metadata = {
   robots: { index: false },
 };
 
+/** Pintu masuk owner, dengan tampilan yang sama seperti dashboard: panel navy dan kartu putih. */
 export default function LoginPage() {
   return (
-    <div className="bg-ground text-ink flex min-h-dvh flex-col">
-      <section className="bg-banner text-banner-ink py-8">
-        <div className="mx-auto max-w-sm px-4">
-          <p className="text-3xl leading-none font-extrabold uppercase [font-stretch:75%]">
-            Larisin
+    <>
+      <main className="flex flex-1 items-center justify-center px-4 py-10">
+        <div className="w-full max-w-sm">
+          <section className="bg-sidebar text-sidebar-ink rounded-3xl px-6 pt-6 pb-7">
+            <Wordmark />
+            <h1 className="mt-8 text-2xl leading-tight font-bold tracking-[-0.01em]">
+              Masuk untuk mengelola pesanan toko
+            </h1>
+            <p className="text-sidebar-soft mt-2 text-sm">
+              Pakai email dan kata sandi yang diberikan tim bitbaki.com.
+            </p>
+          </section>
+          <section className="bg-ground mt-3 rounded-3xl p-6">
+            <LoginForm />
+          </section>
+          <p className="text-ink-soft mt-5 px-2 text-sm">
+            Belum punya akun? Larisin masih dalam uji coba terbatas. Hubungi tim
+            bitbaki.com untuk didaftarkan.
           </p>
-          <h1 className="mt-3 text-lg font-semibold">
-            Masuk untuk mengelola pesanan toko
-          </h1>
         </div>
-      </section>
-      <main className="mx-auto w-full max-w-sm flex-1 px-4 pt-6">
-        <LoginForm />
-        <p className="text-ink-soft mt-6 text-sm">
-          Belum punya akun? Larisin masih dalam uji coba terbatas. Hubungi tim
-          bitbaki.com untuk didaftarkan.
-        </p>
       </main>
       <Attribution />
-    </div>
+    </>
   );
 }

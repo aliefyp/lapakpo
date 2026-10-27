@@ -84,13 +84,22 @@ type PoOverrides = Partial<
   Database["public"]["Tables"]["pre_orders"]["Insert"]
 >;
 
-/** Membuat PO baru di toko demo berisi brownies (kuota) dan nastar (tanpa kuota). */
+/** Membuat PO baru di toko tes berisi brownies (kuota) dan nastar (tanpa kuota). */
 export async function createPo(
   db: Db,
   overrides: PoOverrides = {},
   browniesQuota: number | null = 5,
 ) {
   const store = await getTestStore();
+  // Satu toko hanya boleh punya satu PO dibuka; tutup PO tes sebelumnya.
+  if ((overrides.status ?? "open") === "open") {
+    const { error: closeError } = await admin()
+      .from("pre_orders")
+      .update({ status: "closed" })
+      .eq("store_id", store.storeId)
+      .eq("status", "open");
+    if (closeError) throw closeError;
+  }
   const { data: po, error } = await db
     .from("pre_orders")
     .insert({
@@ -98,8 +107,7 @@ export async function createPo(
       title: "PO Tes",
       status: "open",
       closes_at: new Date(Date.now() + 86_400_000).toISOString(),
-      date_mode: "fixed",
-      fixed_date: isoDate(3),
+      delivery_date: isoDate(3),
       ...overrides,
     })
     .select()
@@ -112,13 +120,13 @@ export async function createPo(
         pre_order_id: po.id,
         product_id: store.brownies,
         price: 80000,
-        quota_per_date: browniesQuota,
+        quota: browniesQuota,
       },
       {
         pre_order_id: po.id,
         product_id: store.nastar,
         price: 100000,
-        quota_per_date: null,
+        quota: null,
       },
     ])
     .select();
@@ -134,7 +142,6 @@ export function orderArgs(
   overrides: Partial<OrderArgs> & Pick<OrderArgs, "p_pre_order_id" | "p_items">,
 ): OrderArgs {
   return {
-    p_delivery_date: isoDate(3),
     p_customer_name: "Pemesan Tes",
     p_customer_wa: "6281111111111",
     p_fulfillment: "pickup",

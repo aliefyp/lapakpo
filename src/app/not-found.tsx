@@ -1,9 +1,10 @@
 import Link from "next/link";
+import { archivoLazyScope } from "@/app/fonts-lazy";
 import { Attribution } from "@/components/attribution";
 
 export default function NotFound() {
   return (
-    <>
+    <div className={archivoLazyScope}>
       <main className="mx-auto flex w-full max-w-lg flex-1 flex-col justify-center px-4">
         <h1 className="text-3xl font-extrabold [font-stretch:75%]">
           Halaman tidak ditemukan
@@ -17,6 +18,6 @@ export default function NotFound() {
         </Link>
       </main>
       <Attribution />
-    </>
+    </div>
   );
 }

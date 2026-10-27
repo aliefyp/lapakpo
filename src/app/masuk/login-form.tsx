@@ -1,6 +1,8 @@
 "use client";
 
 import { useActionState } from "react";
+import { inputClass } from "@/components/owner/fields";
+import { primaryButton } from "@/components/owner/ui";
 import { signIn, type LoginState } from "./actions";
 
 export function LoginForm() {
@@ -8,7 +10,7 @@ export function LoginForm() {
   return (
     <form action={action} className="space-y-5">
       <div>
-        <label htmlFor="email" className="mb-1.5 block font-semibold">
+        <label htmlFor="email" className="mb-1.5 block font-medium">
           Email
         </label>
         <input
@@ -18,11 +20,11 @@ export function LoginForm() {
           autoComplete="email"
           required
           defaultValue={state.email}
-          className="border-line bg-ground focus:border-accent block h-12 w-full rounded-md border-2 px-3 focus:outline-none"
+          className={inputClass}
         />
       </div>
       <div>
-        <label htmlFor="password" className="mb-1.5 block font-semibold">
+        <label htmlFor="password" className="mb-1.5 block font-medium">
           Kata sandi
         </label>
         <input
@@ -31,18 +33,21 @@ export function LoginForm() {
           type="password"
           autoComplete="current-password"
           required
-          className="border-line bg-ground focus:border-accent block h-12 w-full rounded-md border-2 px-3 focus:outline-none"
+          className={inputClass}
         />
       </div>
       {state.error && (
-        <p role="alert" className="text-danger font-medium">
+        <p
+          role="alert"
+          className="bg-pill-negative text-pill-negative-ink rounded-xl p-3 text-sm font-medium"
+        >
           {state.error}
         </p>
       )}
       <button
         type="submit"
         disabled={pending}
-        className="bg-accent text-accent-ink flex h-12 w-full items-center justify-center rounded-md text-lg font-bold disabled:opacity-70"
+        className={`${primaryButton} h-12 w-full text-base`}
       >
         {pending ? "Masuk…" : "Masuk"}
       </button>
