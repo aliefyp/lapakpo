@@ -41,6 +41,10 @@ export async function savePo(
   );
   const allowPickup = form.get("allow_pickup") === "on";
   const allowDelivery = form.get("allow_delivery") === "on";
+  const shippingMode =
+    form.get("shipping_mode") === "flat"
+      ? ("flat" as const)
+      : ("dinamis" as const);
   const status =
     (["draft", "open", "closed"] as const).find(
       (s) => s === text(form, "status"),
@@ -75,6 +79,15 @@ export async function savePo(
     delivery_date: deliveryDate,
     allow_pickup: allowPickup,
     allow_delivery: allowDelivery,
+    shipping_mode: shippingMode,
+    // Kosong = gratis ongkir; hanya berarti untuk mode flat.
+    shipping_flat_fee:
+      shippingMode === "flat"
+        ? Math.min(
+            Number(text(form, "shipping_flat_fee", 20).replace(/\D/g, "") || 0),
+            10_000_000,
+          )
+        : 0,
     pickup_address: text(form, "pickup_address", 300) || null,
     pickup_maps_url: text(form, "pickup_maps_url", 500) || null,
     pickup_time_note: text(form, "pickup_time_note", 200) || null,

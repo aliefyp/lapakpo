@@ -54,6 +54,7 @@ async function CheckoutContent({ params }: Pick<Props, "params">) {
         store={{ name: store.name, wa_number: store.wa_number }}
         allowPickup={po.allow_pickup}
         allowDelivery={po.allow_delivery}
+        shipping={{ mode: po.shipping_mode, fee: po.shipping_flat_fee }}
         pickup={{
           address: pickupAddress,
           mapsUrl: pickupMapsUrl,

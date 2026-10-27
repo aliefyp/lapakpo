@@ -35,8 +35,9 @@ dengan brainstorming seperti `docs/addons.md` sebelum membangun.
    - **Biaya:** praktis Rp 0 untuk pilot; Realtime termasuk paket Supabase (cek batas koneksi di
      halaman harga sebelum rilis).
 
-3. **Info bayar dan DP untuk pemesan.** Rekening/QRIS toko, aturan DP (mis. wajib 50%), dan
-   unggah bukti transfer di halaman pesanan, supaya pemesan tidak menunggu balasan chat.
+3. **Info bayar dan DP untuk pemesan.** Sebagian selesai (27 Okt 2026): info pembayaran teks dan
+   QRIS toko tampil di halaman pesanan, dan ongkir flat per PO membuat total langsung pasti. Sisa:
+   aturan DP (mis. wajib 50%, dihitung otomatis) dan unggah bukti transfer oleh pemesan.
 
 ## Berikutnya
 

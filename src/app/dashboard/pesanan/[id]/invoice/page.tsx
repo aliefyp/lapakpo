@@ -14,6 +14,7 @@ import { ViewTabs } from "@/components/owner/view-tabs";
 import { textAction } from "@/components/owner/ui";
 import { unitPrice } from "@/lib/domain/addons";
 import { formatDate, formatRupiah } from "@/lib/domain/format";
+import { shippingFree, shippingPending } from "@/lib/domain/shipping";
 import { orderTotals } from "@/lib/domain/pricing";
 import { localToday } from "@/lib/domain/schedule";
 import {
@@ -71,7 +72,9 @@ async function Invoice({ params, searchParams }: Props) {
   });
   const delivery = order.fulfillment === "delivery";
   const cancelled = order.status === "batal";
-  const missingShipping = delivery && order.shipping_fee === 0 && !cancelled;
+  const shippingMode = order.pre_orders?.shipping_mode ?? "dinamis";
+  const missingShipping = shippingPending(order, shippingMode);
+  const freeShipping = shippingFree(order, shippingMode);
   const logo = storagePublicUrl(store.logo_path);
   const issued = localToday(store.timezone, new Date(order.created_at));
   const back = `/dashboard/po/${order.pre_order_id}`;
@@ -146,6 +149,9 @@ async function Invoice({ params, searchParams }: Props) {
             paper={Number(paper) as ReceiptPaper}
             store={store}
             order={order}
+            shipping={
+              missingShipping ? "pending" : freeShipping ? "free" : "fee"
+            }
             lines={lines}
             totals={{ subtotal, total, paid, due }}
             issued={issued}
@@ -327,6 +333,8 @@ async function Invoice({ params, searchParams }: Props) {
                   <dd className="text-right">
                     {missingShipping ? (
                       <span className="text-ink-soft">Belum diisi</span>
+                    ) : freeShipping ? (
+                      "Gratis"
                     ) : (
                       formatRupiah(order.shipping_fee)
                     )}

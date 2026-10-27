@@ -37,6 +37,14 @@ export async function saveProduct(
     // Hanya terima foto dari folder toko sendiri.
     photo_path: photo.startsWith(`toko/${store.id}/`) ? photo : null,
     is_active: form.get("is_active") === "on",
+    // Form tanpa pilihan kategori (toko belum punya kategori) tidak mengubah kategori menu.
+    ...(form.has("category_present")
+      ? {
+          category_id: /^[0-9a-f-]{36}$/i.test(text(form, "category_id", 36))
+            ? text(form, "category_id", 36)
+            : null,
+        }
+      : {}),
   };
 
   const { data: saved, error } = productId
@@ -210,4 +218,86 @@ export async function deleteAddon(addonId: string) {
     .eq("id", addonId)
     .eq("store_id", store.id);
   redirect("/dashboard/menu?tab=addon");
+}
+
+export type CategoryState = { fields?: { name?: string }; error?: string };
+
+/** Kategori menu: nama, deskripsi, dan menu yang masuk ke dalamnya (satu menu satu kategori). */
+export async function saveCategory(
+  categoryId: string | null,
+  _prev: CategoryState,
+  form: FormData,
+): Promise<CategoryState> {
+  const { supabase, store } = await requireOwner();
+  if (!store) return { error: "Toko tidak ditemukan." };
+  const name = text(form, "name", 60);
+  if (!name) return { fields: { name: "Isi nama kategori." } };
+  const category = {
+    name,
+    description: text(form, "description", 300) || null,
+  };
+
+  let id = categoryId;
+  if (id) {
+    const { error } = await supabase
+      .from("categories")
+      .update(category)
+      .eq("id", id)
+      .eq("store_id", store.id);
+    if (error) return { error: "Kategori belum tersimpan. Coba lagi." };
+  } else {
+    // Kategori baru tampil paling bawah.
+    const { data: last } = await supabase
+      .from("categories")
+      .select("sort")
+      .eq("store_id", store.id)
+      .order("sort", { ascending: false })
+      .limit(1)
+      .maybeSingle();
+    const { data, error } = await supabase
+      .from("categories")
+      .insert({ ...category, store_id: store.id, sort: (last?.sort ?? 0) + 1 })
+      .select("id")
+      .single();
+    if (error || !data)
+      return { error: "Kategori belum tersimpan. Coba lagi." };
+    id = data.id;
+  }
+
+  const chosen = ids(form, "product_ids");
+  const { error: clearError } = await supabase
+    .from("products")
+    .update({ category_id: null })
+    .eq("store_id", store.id)
+    .eq("category_id", id)
+    .not(
+      "id",
+      "in",
+      `(${chosen.length ? chosen.join(",") : "00000000-0000-0000-0000-000000000000"})`,
+    );
+  const { error: setError } = chosen.length
+    ? await supabase
+        .from("products")
+        .update({ category_id: id })
+        .eq("store_id", store.id)
+        .in("id", chosen)
+    : { error: null };
+  if (clearError || setError)
+    return {
+      error:
+        "Kategori tersimpan, tapi pilihan menunya belum. Buka lagi lalu simpan.",
+    };
+  redirect("/dashboard/menu?tab=kategori");
+}
+
+/** Menu di dalamnya tidak ikut terhapus; menu itu menjadi tanpa kategori. */
+export async function deleteCategory(categoryId: string) {
+  const { supabase, store } = await requireOwner();
+  if (!store) return;
+  await supabase
+    .from("categories")
+    .delete()
+    .eq("id", categoryId)
+    .eq("store_id", store.id);
+  redirect("/dashboard/menu?tab=kategori");
 }

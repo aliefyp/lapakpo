@@ -67,7 +67,7 @@ export function OwnerNav() {
   const pathname = usePathname();
   const isForm =
     /\/(baru|ubah)$/.test(pathname) ||
-    /\/(pesanan|menu|addon)\/[0-9a-f-]{36}$/.test(pathname) ||
+    /\/(pesanan|menu|addon|kategori)\/[0-9a-f-]{36}$/.test(pathname) ||
     /\/invoice$/.test(pathname);
   if (isForm) return null;
   return (

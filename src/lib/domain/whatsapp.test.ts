@@ -88,6 +88,23 @@ describe("whatsapp links and messages", () => {
     });
     expect(text).toContain("Diantar ke: Jl. Mawar 2 (pagar hijau)");
     expect(text).toContain("Ongkir: menunggu konfirmasi");
+    const flat = orderMessage({
+      ...base,
+      fulfillment: "delivery",
+      address: "Jl. A",
+      shipping: 10000,
+    });
+    expect(flat).toContain("Ongkir: Rp 10.000");
+    expect(flat).toContain(
+      `*Total: Rp ${(base.subtotal + 10000).toLocaleString("id-ID")}*`,
+    );
+    const free = orderMessage({
+      ...base,
+      fulfillment: "delivery",
+      address: "Jl. A",
+      shipping: "free",
+    });
+    expect(free).toContain("Ongkir: gratis");
     expect(text).toContain("Catatan: tanpa kacang");
   });
 

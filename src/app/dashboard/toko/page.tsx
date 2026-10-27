@@ -52,6 +52,8 @@ async function StoreSettings() {
           timezone: store.timezone,
           theme_key: store.theme_key,
           logo_path: store.logo_path,
+          payment_info: store.payment_info ?? "",
+          payment_qris_path: store.payment_qris_path,
         }}
       />
       <PasswordForm action={changePassword} />

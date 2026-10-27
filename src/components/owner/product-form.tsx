@@ -11,6 +11,8 @@ type Props = {
   action: (prev: ProductState, form: FormData) => Promise<ProductState>;
   storeId: string;
   publicBase: string;
+  /** Kategori toko untuk mengelompokkan menu di halaman pemesan. */
+  categories: { id: string; name: string }[];
   /** Add-on toko yang bisa dipasang ke menu ini. */
   addons: { id: string; name: string; price: number; is_active: boolean }[];
   initial: {
@@ -20,6 +22,7 @@ type Props = {
     photo_path: string | null;
     is_active: boolean;
     addon_ids: string[];
+    category_id: string | null;
   };
   submitLabel: string;
 };
@@ -28,6 +31,7 @@ export function ProductForm({
   action,
   storeId,
   publicBase,
+  categories,
   addons,
   initial,
   submitLabel,
@@ -79,6 +83,46 @@ export function ProductForm({
           defaultValue={initial.description}
           className={inputClass}
         />
+      </Field>
+      <Field
+        label="Kategori"
+        htmlFor="category_id"
+        hint={
+          categories.length
+            ? "Mengelompokkan menu di halaman pemesan, mis. semua ukuran Dimsum Ori."
+            : undefined
+        }
+      >
+        {categories.length > 0 ? (
+          <>
+            <input type="hidden" name="category_present" value="1" />
+            <select
+              id="category_id"
+              name="category_id"
+              defaultValue={initial.category_id ?? ""}
+              className={inputClass}
+            >
+              <option value="">Tanpa kategori</option>
+              {categories.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.name}
+                </option>
+              ))}
+            </select>
+          </>
+        ) : (
+          <p className="text-sm">
+            <Link
+              href="/dashboard/menu/kategori/baru"
+              className="font-semibold underline underline-offset-2"
+            >
+              Buat kategori
+            </Link>{" "}
+            <span className="text-ink-soft">
+              untuk mengelompokkan menu, mis. &ldquo;Dimsum Ori&rdquo;.
+            </span>
+          </p>
+        )}
       </Field>
       <Field
         label="Harga dasar"

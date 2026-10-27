@@ -17,6 +17,7 @@ import { AdvanceButton } from "@/components/owner/status-button";
 import { secondaryButton, textAction } from "@/components/owner/ui";
 import { lineName } from "@/lib/domain/addons";
 import { formatRupiah } from "@/lib/domain/format";
+import { shippingFree, shippingPending } from "@/lib/domain/shipping";
 import { nextStatus, totalOf } from "@/lib/domain/kitchen";
 import { PAYMENT_METHOD_LABEL } from "@/lib/domain/status";
 import { displayWa, waLink } from "@/lib/domain/whatsapp";
@@ -34,7 +35,8 @@ export function OrderCard({ order }: { order: DashboardOrder }) {
   const { total } = totalOf(order);
   const cancelled = order.status === "batal";
   const delivery = order.fulfillment === "delivery";
-  const missingShipping = delivery && order.shipping_fee === 0 && !cancelled;
+  const missingShipping = shippingPending(order, order.shipping_mode);
+  const freeShipping = shippingFree(order, order.shipping_mode);
   const items = order.items
     .map((i) => `${lineName(i.product_name, i.addons)} ×${i.qty}`)
     .join(", ");
@@ -193,7 +195,9 @@ export function OrderCard({ order }: { order: DashboardOrder }) {
                 ) : (
                   <span className="flex items-center gap-2">
                     <span className="tabular-nums">
-                      {formatRupiah(order.shipping_fee)}
+                      {freeShipping
+                        ? "Gratis"
+                        : formatRupiah(order.shipping_fee)}
                     </span>
                     <ShippingButton
                       orderId={order.id}

@@ -20,7 +20,7 @@ test.afterAll(async () => {
 async function addRisoles(page: Page, times: number) {
   await page.goto(`/dapur-demo/${RISOLES_PO}`);
   await page
-    .getByRole("button", { name: /^Tambah$/ })
+    .getByRole("button", { name: /^Tambah / })
     .first()
     .click();
   for (let i = 1; i < times; i++)

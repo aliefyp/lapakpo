@@ -4,9 +4,11 @@ import { useState } from "react";
 import Link from "next/link";
 import { MessageCircle, Minus, Plus } from "lucide-react";
 import { AddonSheet } from "@/components/store/addon-sheet";
+import { CategoryMenu, CategoryNav } from "@/components/store/category-nav";
 import { addLine, itemQty, resolveLines } from "@/lib/cart/lines";
 import { setQty, updateCart, useCart, usePrunedCart } from "@/lib/cart/store";
 import { lineName, unitPrice } from "@/lib/domain/addons";
+import { groupByCategory, type Category } from "@/lib/domain/categories";
 import { formatRupiah } from "@/lib/domain/format";
 import { maxSelectable } from "@/lib/domain/quota";
 import { askOwnerMessage, waLink } from "@/lib/domain/whatsapp";
@@ -32,6 +34,16 @@ export function Menu({
   deliveryDate,
 }: Props) {
   const cart = useCart(poId);
+  // Kategori diambil dari menu PO ini; tanpa kategori sama sekali, daftar tampil tanpa judul.
+  const categories = [
+    ...new Map(
+      items.flatMap((i) => (i.category ? [[i.category.id, i.category]] : [])),
+    ).values(),
+  ] as Category[];
+  const grouped = categories.length > 0;
+  const groups = grouped
+    ? groupByCategory(items, categories)
+    : [{ category: null, items }];
   usePrunedCart(
     poId,
     items.map((i) => i.id),
@@ -66,18 +78,65 @@ export function Menu({
 
   return (
     <>
-      <ul className="t-menu px-4">
-        {items.map((item) => (
-          <MenuRow
-            key={item.id}
-            poId={poId}
-            item={item}
-            qty={itemQty(cart, item.id)}
-            open={open}
-            onChoose={() => setChoosing(item)}
-          />
-        ))}
-      </ul>
+      {grouped && groups.length > 1 && (
+        <CategoryNav
+          items={groups.map((g) => ({
+            id: `kategori-${g.category?.id ?? "lainnya"}`,
+            label: g.category?.name ?? "Lainnya",
+          }))}
+        />
+      )}
+      {grouped && groups.length > 1 && (
+        <CategoryMenu
+          raised={count > 0 || !open}
+          items={groups.map((g) => ({
+            id: `kategori-${g.category?.id ?? "lainnya"}`,
+            label: g.category?.name ?? "Lainnya",
+            count: g.items.length,
+          }))}
+        />
+      )}
+      {groups.map((group) => (
+        <section
+          key={group.category?.id ?? "lainnya"}
+          id={
+            grouped ? `kategori-${group.category?.id ?? "lainnya"}` : undefined
+          }
+          aria-labelledby={
+            grouped ? `judul-${group.category?.id ?? "lainnya"}` : undefined
+          }
+          // Judul kategori tidak tertutup bilah kategori yang menempel.
+          className="scroll-mt-16"
+        >
+          {grouped && (
+            <div className="px-4 pt-5">
+              <h2
+                id={`judul-${group.category?.id ?? "lainnya"}`}
+                className="t-heading text-xl"
+              >
+                {group.category?.name ?? "Lainnya"}
+              </h2>
+              {group.category?.description && (
+                <p className="text-ink-soft mt-1 max-w-[52ch] text-sm">
+                  {group.category.description}
+                </p>
+              )}
+            </div>
+          )}
+          <ul className="t-menu px-4">
+            {group.items.map((item) => (
+              <MenuRow
+                key={item.id}
+                poId={poId}
+                item={item}
+                qty={itemQty(cart, item.id)}
+                open={open}
+                onChoose={() => setChoosing(item)}
+              />
+            ))}
+          </ul>
+        </section>
+      ))}
 
       {choosing && (
         <AddonSheet
@@ -165,28 +224,76 @@ function MenuRow({
   const over = item.remaining !== null && qty > item.remaining;
   const hasAddons = item.addons.length > 0;
 
+  const action = !open ? null : hasAddons ? (
+    <>
+      <button
+        type="button"
+        disabled={soldOut || qty >= max}
+        onClick={onChoose}
+        aria-haspopup="dialog"
+        aria-label={`Tambah ${item.name}`}
+        className="t-btn-line inline-flex h-9 items-center gap-1 px-3.5 text-sm"
+      >
+        <Plus aria-hidden className="size-4" />
+        Tambah
+      </button>
+      {qty > 0 && (
+        <p className="mt-1 text-center text-xs font-semibold tabular-nums">
+          {qty} di keranjang
+        </p>
+      )}
+    </>
+  ) : qty === 0 ? (
+    <button
+      type="button"
+      disabled={soldOut}
+      onClick={() => setQty(poId, item.id, 1)}
+      aria-label={`Tambah ${item.name}`}
+      className="t-btn-line inline-flex h-9 items-center gap-1 px-3.5 text-sm"
+    >
+      <Plus aria-hidden className="size-4" />
+      Tambah
+    </button>
+  ) : (
+    <div className="t-btn-line t-stepper flex h-9 items-center">
+      <button
+        type="button"
+        aria-label={`Kurangi ${item.name}`}
+        onClick={() => setQty(poId, item.id, qty - 1)}
+        className="grid h-9 w-9 place-items-center"
+      >
+        <Minus aria-hidden className="size-4" />
+      </button>
+      <output
+        aria-live="polite"
+        className="min-w-6 text-center font-bold tabular-nums"
+      >
+        {qty}
+      </output>
+      <button
+        type="button"
+        aria-label={`Tambah ${item.name}`}
+        disabled={qty >= max}
+        onClick={() => setQty(poId, item.id, qty + 1)}
+        className="grid h-9 w-9 place-items-center disabled:opacity-35"
+      >
+        <Plus aria-hidden className="size-4" />
+      </button>
+    </div>
+  );
+
+  // Pola GoFood: teks di kiri, foto di kanan dengan tombol Tambah menumpang di bawahnya.
   return (
     <li className="t-item">
-      {item.photoUrl ? (
-        // eslint-disable-next-line @next/next/no-img-element -- foto menu dari Supabase Storage
-        <img src={item.photoUrl} alt="" className="t-photo" />
-      ) : (
-        // Hanya tampil di tema yang menu-nya berupa galeri foto.
-        <span aria-hidden className="t-placeholder">
-          {item.name.slice(0, 1).toUpperCase()}
-        </span>
-      )}
       <div className="t-item-body min-w-0 flex-1">
-        <h3 className="t-title text-lg">{item.name}</h3>
-        {item.description && (
-          <p className="text-ink-soft mt-0.5 text-sm">{item.description}</p>
-        )}
-        {hasAddons && (
-          <p className="text-ink-soft mt-0.5 text-sm">
-            Bisa tambah{" "}
-            {item.addons.map((a) => a.name.toLowerCase()).join(", ")}
-          </p>
-        )}
+        <h3 className="t-title text-base leading-snug">{item.name}</h3>
+        {item.description &&
+          item.description !== item.category?.description && (
+            <p className="text-ink-soft mt-1 line-clamp-2 text-sm">
+              {item.description}
+            </p>
+          )}
+        <p className="t-price mt-2 text-lg">{formatRupiah(item.price)}</p>
         {open && item.remaining !== null && (
           <p
             className={`mt-0.5 text-sm ${soldOut || over ? "text-danger font-semibold" : "text-ink-soft"}`}
@@ -199,66 +306,23 @@ function MenuRow({
           </p>
         )}
       </div>
-      <div className="t-item-side">
-        <p className="t-price text-2xl">{formatRupiah(item.price)}</p>
-        {open && hasAddons && (
-          <div className="flex flex-col items-end gap-1">
-            <button
-              type="button"
-              disabled={soldOut || qty >= max}
-              onClick={onChoose}
-              aria-haspopup="dialog"
-              className="t-btn-line h-11 px-4"
-            >
-              Tambah
-            </button>
-            {qty > 0 && (
-              <p className="text-sm font-semibold tabular-nums">
-                {qty} di keranjang
-              </p>
-            )}
-          </div>
+      <div className="t-item-media">
+        {item.photoUrl ? (
+          // eslint-disable-next-line @next/next/no-img-element -- foto menu dari Supabase Storage
+          <img
+            src={item.photoUrl}
+            alt=""
+            loading="lazy"
+            decoding="async"
+            className="t-photo"
+          />
+        ) : (
+          // Hanya tampil di tema yang menu-nya berupa galeri foto.
+          <span aria-hidden className="t-placeholder">
+            {item.name.slice(0, 1).toUpperCase()}
+          </span>
         )}
-        {open && !hasAddons && (
-          <div>
-            {qty === 0 ? (
-              <button
-                type="button"
-                disabled={soldOut}
-                onClick={() => setQty(poId, item.id, 1)}
-                className="t-btn-line h-11 px-4"
-              >
-                Tambah
-              </button>
-            ) : (
-              <div className="t-btn-line t-stepper flex items-center">
-                <button
-                  type="button"
-                  aria-label={`Kurangi ${item.name}`}
-                  onClick={() => setQty(poId, item.id, qty - 1)}
-                  className="grid size-11 place-items-center"
-                >
-                  <Minus aria-hidden className="size-5" />
-                </button>
-                <output
-                  aria-live="polite"
-                  className="min-w-7 text-center text-lg font-bold tabular-nums"
-                >
-                  {qty}
-                </output>
-                <button
-                  type="button"
-                  aria-label={`Tambah ${item.name}`}
-                  disabled={qty >= max}
-                  onClick={() => setQty(poId, item.id, qty + 1)}
-                  className="grid size-11 place-items-center disabled:opacity-35"
-                >
-                  <Plus aria-hidden className="size-5" />
-                </button>
-              </div>
-            )}
-          </div>
-        )}
+        {action && <div className="t-add">{action}</div>}
       </div>
     </li>
   );

@@ -1,5 +1,6 @@
 import { lineName, type AddonSnap } from "./addons";
 import { formatRupiah, formatShortDate } from "./format";
+import { shippingPending, type ShippingMode } from "./shipping";
 import { orderTotals } from "./pricing";
 import {
   PAYMENT_STATUS_LABEL,
@@ -22,6 +23,8 @@ export type KitchenOrder = {
   paid_amount: number;
   shipping_fee: number;
   discount: number;
+  /** Cara ongkir PO pesanan ini; tanpa nilai dianggap dinamis. */
+  shipping_mode?: ShippingMode;
   items: {
     product_name: string;
     price: number;
@@ -233,9 +236,8 @@ export function attention(orders: KitchenOrder[]) {
     waiting: live.filter((o) => o.status === "baru").length,
     unpaidCount: unpaid.length,
     unpaidTotal: unpaid.reduce((sum, due) => sum + due, 0),
-    missingShipping: live.filter(
-      (o) => o.fulfillment === "delivery" && o.shipping_fee === 0,
-    ).length,
+    missingShipping: live.filter((o) => shippingPending(o, o.shipping_mode))
+      .length,
   };
 }
 
@@ -253,7 +255,7 @@ export function matchesFilter(order: KitchenOrder, filter: OrderFilter | null) {
     case "belum-bayar":
       return totalOf(order).due > 0;
     case "ongkir":
-      return order.fulfillment === "delivery" && order.shipping_fee === 0;
+      return shippingPending(order, order.shipping_mode);
   }
 }
 

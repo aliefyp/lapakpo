@@ -29,7 +29,7 @@ Disepakati lewat brainstorming 26 Okt 2026.
 ## Owner
 
 - Halaman Menu punya tab **Menu** dan **Add-on** (garis bawah). Navigasi tetap tiga.
-- Tab Add-on: kartu (nama, "+Rp 5.000", "Dipakai di 2 menu: …", Ubah, Nonaktifkan dengan
+- Tab Add-on: kartu (nama, "+Rp 5.000", "Dipakai di 2 menu", Ubah, Nonaktifkan dengan
   konfirmasi). Form `/dashboard/menu/addon/baru`: nama, harga tambahan (boleh 0), centang menu.
 - Form menu: bagian "Add-on" berisi centang add-on toko. Keduanya menulis `product_addons`.
 - Form PO tidak berubah; menu menampilkan "Add-on: Mentai, Ekstra keju".
@@ -37,7 +37,7 @@ Disepakati lewat brainstorming 26 Okt 2026.
 ## Pemesan
 
 - Menu tanpa add-on tidak berubah (stepper langsung).
-- Menu dengan add-on: keterangan "Bisa tambah …"; "Tambah" membuka lembar pilihan (centang add-on,
+- Menu dengan add-on: "Tambah" membuka lembar pilihan (centang add-on,
   stepper, "Tambah ke keranjang · Rp …"). Baris menu menampilkan "N di keranjang".
 - Kunci baris keranjang = menu + add-on terurut; keranjang lama dibaca sebagai tanpa add-on.
 - Checkout: add-on di bawah nama menu, harga per porsi, stepper per baris; kuota per menu. Add-on

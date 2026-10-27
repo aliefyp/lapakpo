@@ -54,6 +54,7 @@ export async function updateStore(
   const theme = text(form, "theme_key");
   const timezone = text(form, "timezone");
   const logo = text(form, "logo_path", 300);
+  const qris = text(form, "payment_qris_path", 300);
   const { error } = await supabase
     .from("stores")
     .update({
@@ -66,6 +67,9 @@ export async function updateStore(
       timezone: TIMEZONES.find((t) => t === timezone) ?? store.timezone,
       theme_key: THEMES.find((t) => t.key === theme)?.key ?? store.theme_key,
       logo_path: logo.startsWith(`toko/${store.id}/`) ? logo : null,
+      payment_info: text(form, "payment_info", 1000) || null,
+      // Hanya terima gambar dari folder toko sendiri.
+      payment_qris_path: qris.startsWith(`toko/${store.id}/`) ? qris : null,
     })
     .eq("id", store.id);
   if (error) {

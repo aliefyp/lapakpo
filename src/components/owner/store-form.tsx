@@ -22,6 +22,8 @@ type Props = {
     timezone: string;
     theme_key: string;
     logo_path: string | null;
+    payment_info: string;
+    payment_qris_path: string | null;
   };
 };
 
@@ -169,6 +171,43 @@ export function StoreForm({
             ))}
           </select>
         </Field>
+      </section>
+
+      <section aria-labelledby="bayar" className="space-y-5">
+        <div>
+          <h2 id="bayar" className={sectionTitle}>
+            Pembayaran
+          </h2>
+          <p className="text-ink-soft mt-1 text-sm">
+            Ditampilkan ke pemesan sesudah checkout, supaya bisa langsung
+            membayar tanpa menunggu balasan chat.
+          </p>
+        </div>
+        <Field
+          label="Info pembayaran"
+          htmlFor="payment_info"
+          hint="Mis. rekening, e-wallet, dan aturan DP. Satu baris per cara bayar."
+        >
+          <textarea
+            id="payment_info"
+            name="payment_info"
+            rows={4}
+            maxLength={1000}
+            defaultValue={initial.payment_info}
+            placeholder={
+              "BCA 1234567890 a.n. Mamayu\nGoPay 0812 3456 7890\nDP 50% untuk pesanan di atas Rp 200.000"
+            }
+            className={`${inputClass} h-auto py-3`}
+          />
+        </Field>
+        <PhotoInput
+          name="payment_qris_path"
+          storeId={storeId}
+          initialPath={initial.payment_qris_path}
+          publicBase={publicBase}
+          label="Gambar QRIS (opsional)"
+          prefix="qris"
+        />
       </section>
 
       <fieldset>

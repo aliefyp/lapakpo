@@ -24,7 +24,10 @@ export function Receipt({
   lines,
   totals,
   issued,
+  shipping,
 }: {
+  /** Keadaan ongkir pesanan diantar: belum diisi (PO dinamis), gratis (PO flat 0), atau nominal. */
+  shipping: "pending" | "free" | "fee";
   id: string;
   paper: ReceiptPaper;
   store: { name: string; pickup_address: string | null; wa_number: string };
@@ -139,9 +142,11 @@ export function Receipt({
           <div className={row}>
             <dt>Ongkir</dt>
             <dd>
-              {order.shipping_fee === 0 && !cancelled
+              {shipping === "pending"
                 ? "Belum diisi"
-                : num(order.shipping_fee)}
+                : shipping === "free"
+                  ? "Gratis"
+                  : num(order.shipping_fee)}
             </dd>
           </div>
         )}

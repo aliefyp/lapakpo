@@ -665,12 +665,20 @@ function QuotaList({
   orders,
   menu,
   large = false,
+  orderedOnly = false,
 }: {
   orders: DashboardOrder[];
   menu: QuotaLine[];
   large?: boolean;
+  /** Ringkasan hanya memuat menu yang sudah dipesan; rekap produksi memuat semuanya. */
+  orderedOnly?: boolean;
 }) {
-  const rows = quotaRecap(orders, menu);
+  const all = quotaRecap(orders, menu);
+  const rows = orderedOnly ? all.filter((r) => r.qty > 0) : all;
+  if (rows.length === 0)
+    return (
+      <p className="text-ink-soft py-3 text-sm">Belum ada yang dipesan.</p>
+    );
   return (
     <ul className="divide-rule divide-y">
       {rows.map((r) => {
@@ -758,7 +766,7 @@ function QuotaPanel({
           Rekap lengkap
         </Link>
       </div>
-      <QuotaList orders={orders} menu={menu} />
+      <QuotaList orders={orders} menu={menu} orderedOnly />
     </section>
   );
 }

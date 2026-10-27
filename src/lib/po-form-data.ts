@@ -27,6 +27,8 @@ export function poFormInitial(
       closes_at: utcToLocalDateTime(po.closes_at, store.timezone),
       allow_pickup: po.allow_pickup,
       allow_delivery: po.allow_delivery,
+      shipping_mode: po.shipping_mode,
+      shipping_flat_fee: po.shipping_flat_fee,
       pickup_address: po.pickup_address ?? "",
       pickup_maps_url: po.pickup_maps_url ?? "",
       pickup_time_note: po.pickup_time_note ?? "",
@@ -48,6 +50,9 @@ export function poFormInitial(
     closes_at: `${addDays(today, 1)}T20:00`,
     allow_pickup: true,
     allow_delivery: true,
+    // Default tetap dinamis supaya tidak ada PO yang tak sengaja gratis ongkir.
+    shipping_mode: "dinamis",
+    shipping_flat_fee: 0,
     pickup_address: "",
     pickup_maps_url: "",
     pickup_time_note: "",

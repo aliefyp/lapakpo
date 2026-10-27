@@ -33,7 +33,7 @@ test("owner creates an add-on, attaches it to a menu and deletes it", async ({
   await page.goto("/dashboard/menu?tab=addon");
   const seeded = page.getByRole("listitem").filter({ hasText: "Taburan keju" });
   await expect(seeded).toContainText("+Rp 5.000");
-  await expect(seeded).toContainText("Dipakai di 1 menu: Bolu Pandan");
+  await expect(seeded).toContainText("Dipakai di 1 menu");
 
   await page.getByRole("link", { name: "Tambah add-on" }).click();
   await page.getByLabel("Nama add-on").fill("Mentai Tes");
@@ -48,7 +48,7 @@ test("owner creates an add-on, attaches it to a menu and deletes it", async ({
     .filter({ hasText: "Mentai Tes" })
     .filter({ visible: true });
   await expect(created).toContainText("+Rp 4.000");
-  await expect(created).toContainText("Dipakai di 1 menu: Brownies Panggang");
+  await expect(created).toContainText("Dipakai di 1 menu");
 
   // Pemasangan juga terlihat dari sisi menu.
   await page.getByRole("link", { name: "Menu", exact: true }).first().click();
@@ -77,7 +77,6 @@ test("customer orders a menu with and without an add-on and the owner sees it", 
 }) => {
   await page.goto(`/dapur-demo/${RISOLES_PO}`);
   const bolu = page.getByRole("listitem").filter({ hasText: "Bolu Pandan" });
-  await expect(bolu).toContainText("Bisa tambah taburan keju");
 
   await bolu.getByRole("button", { name: "Tambah" }).click();
   const sheet = page.getByRole("dialog", {

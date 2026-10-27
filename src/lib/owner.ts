@@ -48,6 +48,7 @@ export type DashboardPo = {
   status: "draft" | "open" | "closed";
   closes_at: string;
   delivery_date: string;
+  shipping_mode: "flat" | "dinamis";
 };
 
 /**
@@ -61,7 +62,7 @@ export async function getDashboard(
   const today = localToday(store.timezone);
   const { data: po } = await supabase
     .from("pre_orders")
-    .select("id, title, status, closes_at, delivery_date")
+    .select("id, title, status, closes_at, delivery_date, shipping_mode")
     .eq("store_id", store.id)
     .eq("id", poId)
     .maybeSingle();
@@ -87,6 +88,7 @@ export async function getDashboard(
     orders = (rows ?? []).map(({ order_items, ...o }) => ({
       ...o,
       items: order_items.map((i) => ({ ...i, addons: parseAddons(i.addons) })),
+      shipping_mode: po.shipping_mode,
     }));
     menu = (items ?? []).map((item) => ({
       name: item.products?.name ?? "",
@@ -155,7 +157,7 @@ export async function getOrderForEdit(
   const { data } = await supabase
     .from("orders")
     .select(
-      "*, order_items(po_item_id, product_name, price, qty, addons), pre_orders(title)",
+      "*, order_items(po_item_id, product_name, price, qty, addons), pre_orders(title, shipping_mode)",
     )
     .eq("id", orderId)
     .eq("store_id", storeId)
@@ -180,6 +182,20 @@ export async function storeAddons(
     .select("id, name, price, is_active")
     .eq("store_id", storeId)
     .order("is_active", { ascending: false })
+    .order("sort")
+    .order("name");
+  return data ?? [];
+}
+
+/** Kategori toko untuk form menu dan katalog: urutan owner, lalu nama. */
+export async function storeCategories(
+  supabase: Owner["supabase"],
+  storeId: string,
+) {
+  const { data } = await supabase
+    .from("categories")
+    .select("id, name, description, sort")
+    .eq("store_id", storeId)
     .order("sort")
     .order("name");
   return data ?? [];

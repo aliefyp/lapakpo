@@ -43,6 +43,11 @@ export type OrderMessageInput = {
     addons?: { name: string; price: number }[];
   }[];
   subtotal: number;
+  /**
+   * Ongkir pesanan diantar: nominal yang sudah tercatat (PO flat), "free" bila gratis, atau
+   * "pending" bila owner yang menentukan (PO dinamis). Tanpa nilai dianggap "pending".
+   */
+  shipping?: number | "free" | "pending";
   orderUrl: string;
 };
 
@@ -72,7 +77,15 @@ export function orderMessage(o: OrderMessageInput): string {
     lines.push(
       `Diantar ke: ${o.address}${o.addressNote ? ` (${o.addressNote})` : ""}`,
     );
-    lines.push("Ongkir: menunggu konfirmasi");
+    const shipping = o.shipping ?? "pending";
+    if (shipping === "pending") lines.push("Ongkir: menunggu konfirmasi");
+    else {
+      const fee = shipping === "free" ? 0 : shipping;
+      lines.push(
+        `Ongkir: ${fee > 0 ? formatRupiah(fee) : "gratis"}`,
+        `*Total: ${formatRupiah(o.subtotal + fee)}*`,
+      );
+    }
   }
   if (o.timeNote) lines.push(`Jam: ${o.timeNote}`);
   if (o.notes) lines.push(`Catatan: ${o.notes}`);

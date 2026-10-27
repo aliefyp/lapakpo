@@ -1,13 +1,20 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import type { Metadata } from "next";
-import { CirclePlus, Package, Plus } from "lucide-react";
+import {
+  ChevronRight,
+  CirclePlus,
+  FolderOpen,
+  Package,
+  Plus,
+} from "lucide-react";
 import { OwnerPage, addButton } from "@/components/owner/owner-page";
 import { ConfirmButton } from "@/components/owner/confirm-button";
 import { Pill, Tile, card, textAction } from "@/components/owner/ui";
 import { ViewTabs } from "@/components/owner/view-tabs";
 import { formatRupiah } from "@/lib/domain/format";
-import { requireOwner } from "@/lib/owner";
+import { requireOwner, storeCategories } from "@/lib/owner";
+import { groupByCategory } from "@/lib/domain/categories";
 import { storagePublicUrl } from "@/lib/supabase/public";
 import { setAddonActive, setProductActive } from "./actions";
 
@@ -17,7 +24,7 @@ export const metadata: Metadata = {
 };
 
 type Props = PageProps<"/dashboard/menu">;
-type Tab = "menu" | "addon";
+type Tab = "menu" | "kategori" | "addon";
 
 /** Menu dan add-on toko. Add-on dibuat sekali di sini lalu dipasang ke menu mana saja. */
 export default function MenuPage({ searchParams }: Props) {
@@ -40,18 +47,21 @@ export default function MenuPage({ searchParams }: Props) {
 }
 
 async function currentTab(searchParams: Props["searchParams"]): Promise<Tab> {
-  return (await searchParams).tab === "addon" ? "addon" : "menu";
+  const tab = (await searchParams).tab;
+  return tab === "addon" || tab === "kategori" ? tab : "menu";
 }
 
 async function AddAction({ searchParams }: Pick<Props, "searchParams">) {
-  const addon = (await currentTab(searchParams)) === "addon";
+  const tab = await currentTab(searchParams);
+  const [href, label] = {
+    menu: ["/dashboard/menu/baru", "Tambah menu"],
+    kategori: ["/dashboard/menu/kategori/baru", "Tambah kategori"],
+    addon: ["/dashboard/menu/addon/baru", "Tambah add-on"],
+  }[tab];
   return (
-    <Link
-      href={addon ? "/dashboard/menu/addon/baru" : "/dashboard/menu/baru"}
-      className={addButton}
-    >
+    <Link href={href} className={addButton}>
       <Plus aria-hidden className="size-5" />
-      {addon ? "Tambah add-on" : "Tambah menu"}
+      {label}
     </Link>
   );
 }
@@ -72,6 +82,13 @@ async function MenuTabs({ searchParams }: Pick<Props, "searchParams">) {
             current: tab === "menu",
           },
           {
+            key: "kategori",
+            label: "Kategori",
+            icon: FolderOpen,
+            href: "/dashboard/menu?tab=kategori",
+            current: tab === "kategori",
+          },
+          {
             key: "addon",
             label: "Add-on",
             icon: CirclePlus,
@@ -81,9 +98,73 @@ async function MenuTabs({ searchParams }: Pick<Props, "searchParams">) {
         ]}
       />
       <Suspense fallback={<p className="text-ink-soft text-sm">Memuat…</p>}>
-        {tab === "addon" ? <AddonList /> : <ProductList />}
+        {tab === "addon" ? (
+          <AddonList />
+        ) : tab === "kategori" ? (
+          <CategoryList />
+        ) : (
+          <ProductList />
+        )}
       </Suspense>
     </>
+  );
+}
+
+async function CategoryList() {
+  const { supabase, store } = await requireOwner();
+  if (!store) return <p>Toko belum terhubung.</p>;
+  const { data, error } = await supabase
+    .from("categories")
+    .select("id, name, description, sort, products(id)")
+    .eq("store_id", store.id)
+    .order("sort")
+    .order("name");
+  if (error) return <LoadError what="kategori" error={error} />;
+  const categories = data ?? [];
+  if (categories.length === 0) {
+    return (
+      <p className="border-control text-ink-soft rounded-2xl border border-dashed px-4 py-3 text-sm">
+        Belum ada kategori. Buat kategori seperti &ldquo;Dimsum Ori&rdquo; atau
+        &ldquo;Minuman&rdquo; untuk mengelompokkan menu di halaman pemesan.
+      </p>
+    );
+  }
+  return (
+    <ul className="grid gap-3 lg:grid-cols-2">
+      {categories.map((c, index) => (
+        <li key={c.id} className={`${card} p-0`}>
+          <Link
+            href={`/dashboard/menu/kategori/${c.id}`}
+            className="group flex items-center gap-3 rounded-2xl p-3 sm:gap-4"
+          >
+            <Tile index={index + 2} className="size-14">
+              <FolderOpen className="size-6" strokeWidth={1.75} />
+            </Tile>
+            <span className="min-w-0 flex-1">
+              <span className="block font-semibold group-hover:underline">
+                {c.name}
+              </span>
+              <span
+                className={`mt-0.5 block text-[0.8125rem] ${c.products.length ? "text-ink-soft" : "text-pill-warning-ink"}`}
+              >
+                {c.products.length
+                  ? `${c.products.length} menu`
+                  : "Belum ada menu"}
+              </span>
+              {c.description && (
+                <span className="text-ink-soft mt-0.5 block truncate text-sm">
+                  {c.description}
+                </span>
+              )}
+            </span>
+            <ChevronRight
+              aria-hidden
+              className="text-ink-soft size-4 shrink-0"
+            />
+          </Link>
+        </li>
+      ))}
+    </ul>
   );
 }
 
@@ -141,7 +222,7 @@ async function AddonList() {
                 className={`mt-0.5 block text-[0.8125rem] ${menus.length ? "text-ink-soft" : "text-pill-warning-ink"}`}
               >
                 {menus.length
-                  ? `Dipakai di ${menus.length} menu: ${menus.join(", ")}`
+                  ? `Dipakai di ${menus.length} menu`
                   : "Belum dipasang ke menu"}
               </span>
             </Link>
@@ -174,7 +255,7 @@ async function ProductList() {
   const { data, error } = await supabase
     .from("products")
     .select(
-      "id, name, description, base_price, photo_path, is_active, product_addons(addons(name))",
+      "id, name, description, base_price, photo_path, is_active, category_id, product_addons(addons(name))",
     )
     .eq("store_id", store.id)
     .order("is_active", { ascending: false })
@@ -190,75 +271,107 @@ async function ProductList() {
       </p>
     );
   }
+  const categories = await storeCategories(supabase, store.id);
+  const groups = groupByCategory(
+    products.map((p) => ({ ...p, categoryId: p.category_id })),
+    categories,
+  );
+  // Warna petak bergilir menurut urutan di seluruh daftar, bukan per kategori.
+  const position = new Map(products.map((p, i) => [p.id, i]));
   return (
-    <ul className="grid gap-3 lg:grid-cols-2">
-      {products.map((p, index) => {
-        const photo = storagePublicUrl(p.photo_path);
-        return (
-          <li
-            key={p.id}
-            className={`${card} flex items-center gap-3 p-3 sm:gap-4`}
-          >
-            {photo ? (
-              // eslint-disable-next-line @next/next/no-img-element -- foto dari Supabase Storage
-              <img
-                src={photo}
-                alt=""
-                loading="lazy"
-                decoding="async"
-                className={`size-14 shrink-0 rounded-xl object-cover ${p.is_active ? "" : "opacity-50"}`}
-              />
-            ) : (
-              <Tile
-                index={index}
-                className={`size-14 text-lg font-bold ${p.is_active ? "" : "opacity-50"}`}
-              >
-                {p.name.trim().slice(0, 2)}
-              </Tile>
-            )}
-            <Link
-              href={`/dashboard/menu/${p.id}`}
-              className="group min-w-0 flex-1"
-            >
-              <span
-                className={`flex flex-wrap items-center gap-x-2 gap-y-1 font-semibold group-hover:underline ${p.is_active ? "" : "text-ink-soft"}`}
-              >
-                {p.name}
-                {!p.is_active && <Pill tone="neutral">Nonaktif</Pill>}
-              </span>
-              <span className="text-ink-soft mt-0.5 block text-sm tabular-nums">
-                {formatRupiah(p.base_price)}
-              </span>
-              {p.product_addons.length > 0 && (
-                <span className="text-ink-soft mt-0.5 block truncate text-[0.8125rem]">
-                  Add-on:{" "}
-                  {p.product_addons
-                    .map((pa) => pa.addons?.name)
-                    .filter(Boolean)
-                    .join(", ")}
-                </span>
+    <div className="flex flex-col gap-6">
+      {groups.map((group) => (
+        <section key={group.category?.id ?? "lainnya"}>
+          {/* Tanpa kategori sama sekali: daftar biasa tanpa judul. */}
+          {categories.length > 0 && (
+            <h2 className="mb-2 flex items-baseline gap-2 text-sm font-semibold">
+              {group.category ? (
+                <Link
+                  href={`/dashboard/menu/kategori/${group.category.id}`}
+                  className="hover:underline"
+                >
+                  {group.category.name}
+                </Link>
+              ) : (
+                "Tanpa kategori"
               )}
-            </Link>
-            {p.is_active ? (
-              <ConfirmButton
-                action={setProductActive.bind(null, p.id, false)}
-                label="Nonaktifkan"
-                question="Sembunyikan dari pemesan?"
-                confirmLabel="Ya"
-                stack
-                className={textAction}
-              />
-            ) : (
-              <form action={setProductActive.bind(null, p.id, true)}>
-                <button type="submit" className={textAction}>
-                  Aktifkan
-                </button>
-              </form>
-            )}
-          </li>
-        );
-      })}
-    </ul>
+              <span className="text-ink-soft font-normal tabular-nums">
+                {group.items.length}
+              </span>
+            </h2>
+          )}
+          <ul className="grid gap-3 lg:grid-cols-2">
+            {group.items.map((p) => {
+              const index = position.get(p.id) ?? 0;
+              const photo = storagePublicUrl(p.photo_path);
+              return (
+                <li
+                  key={p.id}
+                  className={`${card} flex items-center gap-3 p-3 sm:gap-4`}
+                >
+                  {photo ? (
+                    // eslint-disable-next-line @next/next/no-img-element -- foto dari Supabase Storage
+                    <img
+                      src={photo}
+                      alt=""
+                      loading="lazy"
+                      decoding="async"
+                      className={`size-14 shrink-0 rounded-xl object-cover ${p.is_active ? "" : "opacity-50"}`}
+                    />
+                  ) : (
+                    <Tile
+                      index={index}
+                      className={`size-14 text-lg font-bold ${p.is_active ? "" : "opacity-50"}`}
+                    >
+                      {p.name.trim().slice(0, 2)}
+                    </Tile>
+                  )}
+                  <Link
+                    href={`/dashboard/menu/${p.id}`}
+                    className="group min-w-0 flex-1"
+                  >
+                    <span
+                      className={`flex flex-wrap items-center gap-x-2 gap-y-1 font-semibold group-hover:underline ${p.is_active ? "" : "text-ink-soft"}`}
+                    >
+                      {p.name}
+                      {!p.is_active && <Pill tone="neutral">Nonaktif</Pill>}
+                    </span>
+                    <span className="text-ink-soft mt-0.5 block text-sm tabular-nums">
+                      {formatRupiah(p.base_price)}
+                    </span>
+                    {p.product_addons.length > 0 && (
+                      <span className="text-ink-soft mt-0.5 block truncate text-[0.8125rem]">
+                        Add-on:{" "}
+                        {p.product_addons
+                          .map((pa) => pa.addons?.name)
+                          .filter(Boolean)
+                          .join(", ")}
+                      </span>
+                    )}
+                  </Link>
+                  {p.is_active ? (
+                    <ConfirmButton
+                      action={setProductActive.bind(null, p.id, false)}
+                      label="Nonaktifkan"
+                      question="Sembunyikan dari pemesan?"
+                      confirmLabel="Ya"
+                      stack
+                      className={textAction}
+                    />
+                  ) : (
+                    <form action={setProductActive.bind(null, p.id, true)}>
+                      <button type="submit" className={textAction}>
+                        Aktifkan
+                      </button>
+                    </form>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      ))}
+    </div>
   );
 }
 

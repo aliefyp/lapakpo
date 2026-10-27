@@ -287,9 +287,12 @@
     font-family: var(--t-display);
     font-weight: 800;
   }
+  /* Baris menu pola GoFood: teks (nama, deskripsi, harga) di kiri, foto di kanan dengan tombol
+     Tambah menumpang di bawahnya. Menu tanpa foto hanya menampilkan tombol di kanan atas. */
   .t-photo {
-    width: 5rem;
-    height: 5rem;
+    display: block;
+    width: 6.5rem;
+    height: 6.5rem;
     flex-shrink: 0;
     border-radius: var(--t-radius);
     object-fit: cover;
@@ -299,16 +302,28 @@
   }
   .t-item {
     display: flex;
-    gap: 0.75rem;
+    align-items: flex-start;
+    gap: 0.875rem;
     padding-block: 1rem;
     border-bottom: 1px solid var(--line);
   }
-  .t-item-side {
+  .t-item-media {
     display: flex;
     flex-shrink: 0;
     flex-direction: column;
-    align-items: flex-end;
-    gap: 0.5rem;
+    align-items: center;
+  }
+  .t-item-media:has(.t-photo) {
+    width: 6.5rem;
+  }
+  .t-item-media:has(.t-photo) .t-add {
+    position: relative;
+    margin-top: -1.125rem;
+  }
+  /* Tombol di atas foto butuh latar padat; tema yang memberi latar sendiri tetap menang. */
+  :where(.t-item-media:has(.t-photo) .t-add) :is(.t-btn-line, .t-stepper) {
+    background: var(--ground);
+    box-shadow: 0 6px 14px -8px rgb(0 0 0 / 0.45);
   }
   .t-item:last-child {
     border-bottom: 0;
@@ -367,6 +382,23 @@
   }
   .t-input[aria-invalid="true"] {
     border-color: var(--danger);
+  }
+  /* Bilah kategori di halaman toko: menempel di atas, chip kategori bisa digeser. */
+  .t-catnav {
+    border-bottom: 1px solid var(--line);
+    background: var(--ground);
+  }
+  .t-chip {
+    border: var(--t-bw) solid var(--line);
+    border-radius: var(--t-radius);
+    background: var(--ground);
+    color: var(--ink);
+    font-weight: 600;
+  }
+  .t-chip[aria-current="true"] {
+    border-color: var(--accent);
+    background: var(--accent);
+    color: var(--accent-ink);
   }
   .t-choice {
     border: var(--t-bw) solid var(--line);
@@ -469,7 +501,7 @@
     border-radius: 0.75rem;
   }
   [data-theme="larisin"]
-    :is(.t-btn, .t-btn-line, .t-btn-off, .t-btn-ground, .t-choice) {
+    :is(.t-btn, .t-btn-line, .t-btn-off, .t-btn-ground, .t-choice, .t-chip) {
     border-radius: 9999px;
   }
   /* "Tambah" dan stepper lime dengan teks navy, seperti tombol "Tandai …" di dashboard. */
@@ -485,6 +517,20 @@
   }
   [data-theme="larisin"] :is(.t-btn, .t-btn-line):active:not(:disabled) {
     transform: scale(0.97);
+  }
+  [data-theme="larisin"] .t-chip {
+    border-color: var(--line);
+    background: #fff;
+  }
+  [data-theme="larisin"] .t-chip[aria-current="true"] {
+    border-color: var(--ink);
+    background: var(--lime);
+    color: var(--ink);
+  }
+  [data-theme="larisin"] .t-catnav {
+    border-bottom: 0;
+    background: color-mix(in oklab, var(--ground) 92%, transparent);
+    backdrop-filter: blur(8px);
   }
   [data-theme="larisin"] .t-choice {
     border-color: var(--line);
@@ -744,7 +790,7 @@
     padding: 0.875rem;
   }
   [data-theme="pastel"]
-    :is(.t-btn, .t-btn-line, .t-btn-off, .t-btn-ground, .t-choice) {
+    :is(.t-btn, .t-btn-line, .t-btn-off, .t-btn-ground, .t-choice, .t-chip) {
     border-radius: 9999px;
   }
   [data-theme="pastel"] .t-btn {
@@ -833,6 +879,10 @@
     letter-spacing: 0.12em;
     text-transform: uppercase;
   }
+  /* Tombol di bawah foto tidak boleh lebih lebar dari fotonya. */
+  [data-theme="coklat-bakery"] .t-item-media:has(.t-photo) .t-btn-line {
+    letter-spacing: 0.04em;
+  }
   [data-theme="coklat-bakery"] .t-choice {
     font-family: var(--t-display);
   }
@@ -892,6 +942,12 @@
     box-shadow: 0 1px 0 var(--line);
     padding: 0 0 0.75rem;
   }
+  /* Galeri: foto (atau petak huruf) di atas selebar kartu, tombol menumpang di pojok kanan bawahnya. */
+  [data-theme="hijau-daun"] .t-item-media {
+    position: relative;
+    order: -1;
+    width: 100%;
+  }
   [data-theme="hijau-daun"] .t-item .t-photo,
   [data-theme="hijau-daun"] .t-item .t-placeholder {
     display: grid;
@@ -909,17 +965,18 @@
     font-weight: 800;
     font-stretch: 112.5%;
   }
+  [data-theme="hijau-daun"] .t-item-media .t-add {
+    position: absolute;
+    right: 0.5rem;
+    bottom: 0.5rem;
+    margin: 0;
+  }
+  [data-theme="hijau-daun"] .t-item-media .t-add :is(.t-btn-line, .t-stepper) {
+    background: #fff;
+    box-shadow: 0 6px 14px -8px rgb(0 0 0 / 0.45);
+  }
   [data-theme="hijau-daun"] .t-item-body {
     padding: 0.75rem 0.75rem 0;
-  }
-  [data-theme="hijau-daun"] .t-item-side {
-    margin-top: auto;
-    align-items: stretch;
-    padding: 0.5rem 0.75rem 0;
-  }
-  [data-theme="hijau-daun"] .t-item-side :is(.t-btn-line, .t-stepper) {
-    width: 100%;
-    justify-content: space-between;
   }
   [data-theme="hijau-daun"] .t-btn-line {
     background: var(--field);

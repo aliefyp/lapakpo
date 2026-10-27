@@ -37,6 +37,8 @@ type Props = {
   store: { name: string; wa_number: string };
   allowPickup: boolean;
   allowDelivery: boolean;
+  /** Ongkir PO untuk pesanan diantar: flat (0 = gratis) atau ditentukan owner kemudian. */
+  shipping: { mode: "flat" | "dinamis"; fee: number };
   pickup: {
     address: string | null;
     mapsUrl: string | null;
@@ -75,6 +77,7 @@ export function CheckoutForm(props: Props) {
     store,
     allowPickup,
     allowDelivery,
+    shipping,
     pickup,
     backHref,
   } = props;
@@ -95,6 +98,9 @@ export function CheckoutForm(props: Props) {
     unit: unitPrice({ price: l.item.price, addons: l.addons }),
   }));
   const subtotal = lines.reduce((sum, l) => sum + l.qty * l.unit, 0);
+  // Ongkir hanya diketahui di sini bila PO memakai ongkir flat; dinamis diisi owner kemudian.
+  const flat = shipping.mode === "flat";
+  const shippingText = shipping.fee > 0 ? formatRupiah(shipping.fee) : "Gratis";
 
   const onlyOption =
     allowPickup && !allowDelivery
@@ -270,10 +276,33 @@ export function CheckoutForm(props: Props) {
             );
           })}
         </ul>
-        <p className="border-line mt-3 flex items-baseline gap-3 border-t pt-3">
-          <span className="flex-1 font-semibold">Subtotal</span>
-          <span className="t-price text-xl">{formatRupiah(subtotal)}</span>
-        </p>
+        {fulfillment === "delivery" ? (
+          <dl className="border-line mt-3 space-y-1 border-t pt-3">
+            <div className="flex items-baseline gap-3">
+              <dt className="text-ink-soft flex-1">Subtotal</dt>
+              <dd className="tabular-nums">{formatRupiah(subtotal)}</dd>
+            </div>
+            <div className="flex items-baseline gap-3">
+              <dt className="text-ink-soft flex-1">Ongkir</dt>
+              <dd className="tabular-nums">
+                {flat ? shippingText : "Diinfokan via WA"}
+              </dd>
+            </div>
+            <div className="flex items-baseline gap-3 pt-1">
+              <dt className="flex-1 font-semibold">
+                {flat ? "Total" : "Total sementara"}
+              </dt>
+              <dd className="t-price text-xl">
+                {formatRupiah(subtotal + (flat ? shipping.fee : 0))}
+              </dd>
+            </div>
+          </dl>
+        ) : (
+          <p className="border-line mt-3 flex items-baseline gap-3 border-t pt-3">
+            <span className="flex-1 font-semibold">Subtotal</span>
+            <span className="t-price text-xl">{formatRupiah(subtotal)}</span>
+          </p>
+        )}
         <Link
           href={backHref}
           className="text-accent mt-1 inline-block text-sm font-semibold underline"
@@ -425,7 +454,11 @@ export function CheckoutForm(props: Props) {
               />
             </Field>
             <p className="text-ink-soft text-sm">
-              Ongkir menyusul, dikonfirmasi owner lewat WhatsApp.
+              {flat
+                ? shipping.fee > 0
+                  ? `Ongkir ${shippingText}, sudah termasuk di total.`
+                  : "Gratis ongkir untuk PO ini."
+                : "Ongkir menyusul, dikonfirmasi owner lewat WhatsApp."}
             </p>
           </>
         )}
@@ -466,7 +499,9 @@ export function CheckoutForm(props: Props) {
           disabled={pending}
           className="t-btn flex h-12 w-full items-center justify-center text-lg"
         >
-          {pending ? "Mengirim pesanan…" : `Pesan · ${formatRupiah(subtotal)}`}
+          {pending
+            ? "Mengirim pesanan…"
+            : `Pesan · ${formatRupiah(subtotal + (fulfillment === "delivery" && flat ? shipping.fee : 0))}`}
         </button>
       </div>
     </form>

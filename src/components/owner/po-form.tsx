@@ -27,6 +27,9 @@ export type PoFormInitial = {
   closes_at: string; // datetime-local di zona toko
   allow_pickup: boolean;
   allow_delivery: boolean;
+  /** Ongkir pesanan diantar: flat (nominal tetap, 0 = gratis) atau dinamis (diisi owner). */
+  shipping_mode: "flat" | "dinamis";
+  shipping_flat_fee: number;
   pickup_address: string;
   pickup_maps_url: string;
   pickup_time_note: string;
@@ -83,6 +86,11 @@ export function PoForm({
   );
   const [customPickup, setCustomPickup] = useState(
     Boolean(initial.pickup_address),
+  );
+  const [delivery, setDelivery] = useState(initial.allow_delivery);
+  const [shippingMode, setShippingMode] = useState(initial.shipping_mode);
+  const [flatFee, setFlatFee] = useState(
+    initial.shipping_flat_fee ? String(initial.shipping_flat_fee) : "",
   );
   const err = state.fields ?? {};
 
@@ -209,11 +217,69 @@ export function PoForm({
           <input
             type="checkbox"
             name="allow_delivery"
-            defaultChecked={initial.allow_delivery}
+            checked={delivery}
+            onChange={(e) => setDelivery(e.target.checked)}
             className="size-5"
           />
-          Diantar (ongkir dikonfirmasi lewat WhatsApp)
+          Diantar
         </label>
+        {delivery && (
+          <fieldset className="bg-ground rounded-2xl p-4">
+            <legend className="sr-only">Ongkir</legend>
+            <p className="text-ink-soft mb-2 text-sm">Ongkir</p>
+            <div className="space-y-2">
+              {(
+                [
+                  [
+                    "flat",
+                    "Ongkir flat",
+                    "Satu nominal untuk semua pesanan antar, langsung masuk ke total pemesan.",
+                  ],
+                  [
+                    "dinamis",
+                    "Ditentukan per pesanan",
+                    "Anda mengisi ongkir tiap pesanan sesudahnya; pemesan dikabari lewat WhatsApp.",
+                  ],
+                ] as const
+              ).map(([value, label, hint]) => (
+                <label
+                  key={value}
+                  className={`has-focus-visible:outline-accent flex cursor-pointer items-start gap-3 rounded-xl border-2 p-3 has-focus-visible:outline-2 ${
+                    shippingMode === value ? "border-ink" : "border-line"
+                  }`}
+                >
+                  <input
+                    type="radio"
+                    name="shipping_mode"
+                    value={value}
+                    checked={shippingMode === value}
+                    onChange={() => setShippingMode(value)}
+                    className="mt-1 size-4 shrink-0"
+                  />
+                  <span>
+                    <span className="block font-semibold">{label}</span>
+                    <span className="text-ink-soft block text-sm">{hint}</span>
+                  </span>
+                </label>
+              ))}
+            </div>
+            {shippingMode === "flat" && (
+              <div className="mt-4">
+                <Field
+                  label="Nominal ongkir"
+                  htmlFor="shipping_flat_fee"
+                  hint="Kosongkan untuk gratis ongkir."
+                >
+                  <MoneyInput
+                    id="shipping_flat_fee"
+                    value={flatFee}
+                    onChange={setFlatFee}
+                  />
+                </Field>
+              </div>
+            )}
+          </fieldset>
+        )}
         {err.fulfillment && (
           <p className="text-danger text-sm font-semibold">{err.fulfillment}</p>
         )}
