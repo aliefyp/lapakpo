@@ -251,12 +251,28 @@ describe("customerChatText", () => {
     expect(text).toContain("Ongkir belum termasuk");
   });
 
-  it("has no bill or payment info for finished or cancelled orders", () => {
-    for (const status of ["selesai", "batal"] as const) {
-      const text = customerChatText({ ...base, status }, ctx);
-      expect(text).not.toContain("pembayaran");
-      expect(text).not.toContain("Transfer BCA");
-    }
+  it("still bills a finished order that is unpaid, with the payment info", () => {
+    const text = customerChatText({ ...base, status: "selesai" }, ctx);
+    expect(text).toContain("sudah selesai");
+    expect(text).toContain("Total pembayaran: Rp 170.000");
+    expect(text).toContain("Pembayaran ke:");
+    expect(text).toContain("Transfer BCA 123 a.n. Dapur Demo");
+    expect(text).not.toContain("Ongkir belum termasuk");
+  });
+
+  it("has no bill for a paid finished order", () => {
+    const text = customerChatText(
+      { ...base, status: "selesai", payment_status: "lunas" },
+      ctx,
+    );
+    expect(text).not.toContain("pembayaran");
+    expect(text).not.toContain("Transfer BCA");
+  });
+
+  it("never bills a cancelled order", () => {
+    const text = customerChatText({ ...base, status: "batal" }, ctx);
+    expect(text).not.toContain("pembayaran");
+    expect(text).not.toContain("Transfer BCA");
   });
 
   it("closes every message with a thank-you", () => {

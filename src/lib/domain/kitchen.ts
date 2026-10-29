@@ -324,10 +324,12 @@ export function customerChatText(
   };
 
   const lines = [...head[order.status]];
-  // Tagihan hanya selama pesanan masih berjalan.
-  const open = order.status !== "batal" && order.status !== "selesai";
-  if (open) {
-    const pendingShipping = shippingPending(order, order.shipping_mode);
+  // Tagihan ikut selama masih ada yang belum dibayar, termasuk pesanan yang sudah selesai.
+  // Hanya pesanan batal yang tidak menagih.
+  if (order.status !== "batal") {
+    // Kabar ongkir hanya relevan selama pesanan masih berjalan.
+    const pendingShipping =
+      order.status !== "selesai" && shippingPending(order, order.shipping_mode);
     if (due > 0 || pendingShipping) lines.push("");
     if (due > 0)
       lines.push(
