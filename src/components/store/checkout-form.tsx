@@ -20,7 +20,7 @@ import {
   orderItems,
   resolveLines,
 } from "@/lib/cart/lines";
-import { RequiredMark } from "@/components/owner/fields";
+import { RequiredMark } from "@/components/required-mark";
 import { setQty, updateCart, useCart, usePrunedCart } from "@/lib/cart/store";
 import { lineName, unitPrice } from "@/lib/domain/addons";
 import { maxSelectable } from "@/lib/domain/quota";

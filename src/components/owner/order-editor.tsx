@@ -205,7 +205,7 @@ export function OrderEditor({
           />
         </div>
         {needle && shown.length === 0 && (
-          <p className="text-ink-soft mt-3 text-sm">
+          <p role="status" className="text-ink-soft mt-3 text-sm">
             Tidak ada menu bernama “{query.trim()}”.
           </p>
         )}

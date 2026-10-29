@@ -1,20 +1,12 @@
 "use client";
 
+import { RequiredMark } from "@/components/required-mark";
+
+export { RequiredMark };
+
 export const inputClass =
   "block h-12 w-full rounded-xl border border-control bg-ground px-3 text-base text-ink transition-shadow focus:border-ink focus:ring-3 focus:ring-ink/10 focus:outline-none aria-invalid:border-danger";
 export const sectionTitle = "text-base font-semibold";
-
-/** Penanda field wajib: bintang merah, dibacakan "wajib" oleh pembaca layar. */
-export function RequiredMark() {
-  return (
-    <>
-      <span aria-hidden className="text-danger ml-0.5">
-        *
-      </span>
-      <span className="sr-only"> (wajib)</span>
-    </>
-  );
-}
 
 export function Field({
   label,

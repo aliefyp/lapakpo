@@ -732,7 +732,7 @@
     background: var(--field);
   }
   [data-theme="minimal"] .t-panel-danger {
-    border-left: 4px solid var(--danger);
+    border: 1px solid var(--danger);
     background: var(--field);
   }
   [data-theme="minimal"] .t-bar {
@@ -1008,6 +1008,13 @@ body {
 /* Di dashboard, latar di luar bingkai mengikuti bingkai (overscroll, area aman). */
 body:has([data-app="owner"]) {
   background: #f3f3ef;
+}
+
+/* Bilah aksi massal tabel menempel di bawah; toast naik supaya tidak menutup tombolnya. */
+@media (min-width: 64rem) {
+  [data-app="owner"]:has([data-bulk-bar]) [data-toast-host] {
+    bottom: 5.5rem;
+  }
 }
 
 /* Dropdown: panah bawaan peramban kecil dan menempel di tepi, jadi diganti chevron sendiri. */

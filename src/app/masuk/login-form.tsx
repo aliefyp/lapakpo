@@ -1,7 +1,8 @@
 "use client";
 
 import { useActionState } from "react";
-import { inputClass, RequiredMark } from "@/components/owner/fields";
+import { inputClass } from "@/components/owner/fields";
+import { RequiredMark } from "@/components/required-mark";
 import { primaryButton } from "@/components/owner/ui";
 import { signIn, type LoginState } from "./actions";
 
