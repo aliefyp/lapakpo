@@ -300,11 +300,11 @@ export function customerChatText(
   ]);
   const head: Record<OrderStatus, string[]> = {
     baru: [
-      `${hello}, terima kasih sudah memesan${store}. Ini rincian pesanan ${code}:`,
+      `${hello}, pesanan ${code} sudah kami terima. Ini rinciannya:`,
       ...itemLines,
     ],
     dikonfirmasi: [
-      `${hello}, pesanan ${code} sudah kami konfirmasi${ctx.deliveryDate ? ` untuk ${formatDate(ctx.deliveryDate)}` : ""}. Terima kasih ya.`,
+      `${hello}, pesanan ${code} sudah kami konfirmasi${ctx.deliveryDate ? ` untuk ${formatDate(ctx.deliveryDate)}` : ""}.`,
     ],
     diproses: [`${hello}, pesanan ${code} sedang kami siapkan.`],
     siap: [
@@ -316,10 +316,10 @@ export function customerChatText(
       `${hello}, pesanan ${code} sedang dalam perjalanan ke alamat Kakak.`,
     ],
     selesai: [
-      `${hello}, terima kasih sudah memesan${store}. Kalau ada kendala dengan pesanan ${code}, kabari kami ya.`,
+      `${hello}, pesanan ${code} sudah selesai. Kalau ada kendala, kabari kami ya.`,
     ],
     batal: [
-      `${hello}, pesanan ${code} kami batalkan. Kalau ada pertanyaan, kabari kami ya.`,
+      `${hello}, pesanan ${code} kami batalkan. Mohon maaf atas ketidaknyamanannya, kalau ada pertanyaan kabari kami ya.`,
     ],
   };
 
@@ -342,5 +342,12 @@ export function customerChatText(
   }
   if (order.status === "baru")
     lines.push("", "Mohon dicek ya Kak, kalau sudah benar kami proses.");
+  // Setiap pesan ditutup dengan ucapan terima kasih.
+  lines.push(
+    "",
+    order.status === "batal"
+      ? "Terima kasih atas pengertiannya."
+      : `Terima kasih sudah memesan${store}.`,
+  );
   return lines.join("\n");
 }
