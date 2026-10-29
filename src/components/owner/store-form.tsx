@@ -5,6 +5,7 @@ import { Check } from "lucide-react";
 import type { StoreState } from "@/app/dashboard/toko/actions";
 import { THEMES } from "@/lib/themes";
 import { Field, inputClass, sectionTitle } from "./fields";
+import { Saving } from "./ui";
 import { useResultToast } from "./use-result-toast";
 import { PhotoInput } from "./photo-input";
 
@@ -273,7 +274,7 @@ export function StoreForm({
           disabled={pending}
           className="bg-accent text-accent-ink hover:bg-accent/90 flex h-12 w-full items-center justify-center rounded-full font-semibold transition-colors disabled:opacity-70"
         >
-          {pending ? "Menyimpan…" : "Simpan pengaturan"}
+          {pending ? <Saving /> : "Simpan pengaturan"}
         </button>
       </div>
     </form>

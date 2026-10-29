@@ -17,6 +17,7 @@ import {
   restoreStatuses,
   setOrdersStatus,
 } from "@/app/dashboard/actions";
+import { useChatHref } from "@/components/owner/chat-context";
 import { PaymentButton } from "@/components/owner/payment-button";
 import { useToast } from "@/components/owner/toast";
 import { Pill, card } from "@/components/owner/ui";
@@ -24,7 +25,6 @@ import { lineName } from "@/lib/domain/addons";
 import { formatRupiah } from "@/lib/domain/format";
 import { nextStatus, totalOf } from "@/lib/domain/kitchen";
 import { ORDER_STATUS_LABEL, type OrderStatus } from "@/lib/domain/status";
-import { waLink } from "@/lib/domain/whatsapp";
 import type { DashboardOrder } from "@/lib/owner";
 
 const FAILED = "Perubahan belum tersimpan. Periksa sinyal, lalu coba lagi.";
@@ -50,6 +50,7 @@ export function OrdersTable({ orders }: { orders: DashboardOrder[] }) {
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [pending, start] = useTransition();
   const toast = useToast();
+  const chatHref = useChatHref();
   const all = useRef<HTMLInputElement>(null);
 
   // Pilihan hanya berlaku untuk baris yang sedang tampil (filter dan pencarian bisa mengubahnya).
@@ -296,7 +297,7 @@ export function OrdersTable({ orders }: { orders: DashboardOrder[] }) {
                   <td className="py-3 pr-4 align-middle">
                     <span className="flex justify-end gap-1">
                       <a
-                        href={waLink(order.customer_wa)}
+                        href={chatHref(order)}
                         target="_blank"
                         rel="noopener"
                         aria-label={`Chat ${order.customer_name} di WhatsApp (tab baru)`}

@@ -6,6 +6,7 @@ import { TIMEZONE_LABEL, type StoreTimezone } from "@/lib/domain/schedule";
 import { requireOwner } from "@/lib/owner";
 import { getOtherOpenPo, poFormInitial } from "@/lib/po-form-data";
 import { savePo } from "../actions";
+import { FormSkeleton } from "@/components/owner/skeleton";
 
 export const metadata: Metadata = {
   title: "Buat Pre Order · Larisin",
@@ -15,7 +16,7 @@ export const metadata: Metadata = {
 export default function NewPoPage() {
   return (
     <OwnerPage title="Buat Pre Order" back="/dashboard">
-      <Suspense fallback={<p className="text-ink-soft">Memuat…</p>}>
+      <Suspense fallback={<FormSkeleton />}>
         <NewPo />
       </Suspense>
     </OwnerPage>

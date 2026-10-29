@@ -4,6 +4,7 @@ import { headers } from "next/headers";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import {
+  CalendarPlus,
   CalendarRange,
   ChevronRight,
   ExternalLink,
@@ -16,9 +17,16 @@ import { LarisinMark } from "@/components/brand-mark";
 import { CopyButton } from "@/components/owner/copy-button";
 import { OwnerPage, addButton } from "@/components/owner/owner-page";
 import { PoDates } from "@/components/owner/po-dates";
-import { Pill, Tile, card, textAction } from "@/components/owner/ui";
+import {
+  EmptyState,
+  Pill,
+  Tile,
+  card,
+  textAction,
+} from "@/components/owner/ui";
 import { isPoOpen } from "@/lib/domain/schedule";
 import { requireOwner } from "@/lib/owner";
+import { ListSkeleton } from "@/components/owner/skeleton";
 
 export const metadata: Metadata = {
   title: "Pre Order · Larisin",
@@ -43,9 +51,7 @@ export default function PreOrderListPage({ searchParams }: Props) {
         </Link>
       }
     >
-      <Suspense
-        fallback={<p className="text-ink-soft text-sm">Memuat Pre Order…</p>}
-      >
+      <Suspense fallback={<ListSkeleton />}>
         <PoList searchParams={searchParams} />
       </Suspense>
     </OwnerPage>
@@ -86,10 +92,19 @@ async function PoList({ searchParams }: Pick<Props, "searchParams">) {
   return (
     <>
       {pos.length === 0 ? (
-        <p className="border-control text-ink-soft rounded-2xl border border-dashed px-4 py-3 text-sm">
-          Belum ada Pre Order. Buat yang pertama, pilih menunya, lalu buka untuk
-          pemesan. Pesanan masuk ke Pre Order-nya masing-masing.
-        </p>
+        <EmptyState
+          icon={CalendarPlus}
+          title="Belum ada Pre Order"
+          action={
+            <Link href="/dashboard/po/baru" className={addButton}>
+              <Plus aria-hidden className="size-4" />
+              Buat Pre Order pertama
+            </Link>
+          }
+        >
+          Pilih menu yang dijual, tentukan tanggal kirim dan batas tutup, lalu
+          buka untuk pemesan. Pesanan masuk ke Pre Order-nya masing-masing.
+        </EmptyState>
       ) : (
         <ul className="flex flex-col gap-3">
           {pos.map((po, index) => {

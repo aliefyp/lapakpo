@@ -5,6 +5,7 @@ import { OwnerPage } from "@/components/owner/owner-page";
 import { requireOwner } from "@/lib/owner";
 import { saveCategory } from "../../actions";
 import { categoryFormProducts } from "../data";
+import { FormSkeleton } from "@/components/owner/skeleton";
 
 export const metadata: Metadata = {
   title: "Tambah kategori · Larisin",
@@ -14,7 +15,7 @@ export const metadata: Metadata = {
 export default function NewCategoryPage() {
   return (
     <OwnerPage title="Tambah kategori" back="/dashboard/menu?tab=kategori">
-      <Suspense fallback={<p className="text-ink-soft">Memuat…</p>}>
+      <Suspense fallback={<FormSkeleton />}>
         <NewCategory />
       </Suspense>
     </OwnerPage>

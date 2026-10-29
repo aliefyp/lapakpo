@@ -11,6 +11,7 @@ import { displayWa } from "@/lib/domain/whatsapp";
 import { requireOwner } from "@/lib/owner";
 import { changePassword, updateStore } from "./actions";
 import { PasswordForm } from "@/components/owner/password-form";
+import { FormSkeleton } from "@/components/owner/skeleton";
 
 export const metadata: Metadata = {
   title: "Toko · Larisin",
@@ -23,7 +24,7 @@ export default function StoreSettingsPage() {
       title="Toko"
       description="Identitas toko di halaman pemesan, nomor WhatsApp, dan akun Anda."
     >
-      <Suspense fallback={<p className="text-ink-soft">Memuat pengaturan…</p>}>
+      <Suspense fallback={<FormSkeleton fields={5} />}>
         <StoreSettings />
       </Suspense>
     </OwnerPage>

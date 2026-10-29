@@ -25,6 +25,7 @@ import {
 } from "@/lib/domain/status";
 import type { EditorMenuItem } from "@/lib/owner";
 import { Field, MoneyInput, inputClass, sectionTitle } from "./fields";
+import { Saving } from "./ui";
 import { useResultToast } from "./use-result-toast";
 
 export type EditorInitial = {
@@ -521,7 +522,7 @@ export function OrderEditor({
             disabled={pending}
             className="bg-accent text-accent-ink hover:bg-accent/90 flex h-12 flex-1 items-center justify-center rounded-full font-semibold transition-colors disabled:opacity-70"
           >
-            {pending ? "Menyimpan…" : submitLabel}
+            {pending ? <Saving /> : submitLabel}
           </button>
         </div>
       </div>

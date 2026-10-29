@@ -4,6 +4,7 @@ import Link from "next/link";
 import { startTransition, useActionState, useState } from "react";
 import type { AddonState } from "@/app/dashboard/menu/actions";
 import { Field, MoneyInput, inputClass, sectionTitle } from "./fields";
+import { Saving } from "./ui";
 import { useResultToast } from "./use-result-toast";
 
 type Props = {
@@ -128,7 +129,7 @@ export function AddonForm({ action, products, initial, submitLabel }: Props) {
           disabled={pending}
           className="bg-accent text-accent-ink hover:bg-accent/90 flex h-12 flex-1 items-center justify-center rounded-full font-semibold transition-colors disabled:opacity-70"
         >
-          {pending ? "Menyimpan…" : submitLabel}
+          {pending ? <Saving /> : submitLabel}
         </button>
       </div>
     </form>

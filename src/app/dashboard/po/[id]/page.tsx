@@ -18,22 +18,26 @@ import {
   MessageCircle,
   Pencil,
   Plus,
+  SearchX,
   ShoppingBag,
   Store,
   Wallet,
   type LucideIcon,
 } from "lucide-react";
 import { Attribution } from "@/components/attribution";
+import { ChatProvider } from "@/components/owner/chat-context";
 import { ChipRow } from "@/components/owner/chip-row";
 import { CopyButton } from "@/components/owner/copy-button";
 import { OrderCard } from "@/components/owner/order-card";
 import { OrdersTable } from "@/components/owner/orders-table";
 import { OrderSearch } from "@/components/owner/order-search";
+import { BoardSkeleton } from "@/components/owner/skeleton";
 import { RefreshButton } from "@/components/owner/refresh-button";
 import { ViewTabs } from "@/components/owner/view-tabs";
 import { PoDates } from "@/components/owner/po-dates";
 import { BulkAdvanceButton } from "@/components/owner/status-button";
 import {
+  EmptyState,
   Pill,
   Tile,
   card,
@@ -45,6 +49,8 @@ import { lineName } from "@/lib/domain/addons";
 import { formatRupiah, formatShortDate } from "@/lib/domain/format";
 import {
   ORDER_FILTERS,
+  customerChatText,
+  type ChatContext,
   attention,
   daySummary,
   deliveryText,
@@ -119,7 +125,7 @@ const insetFocus = "focus-visible:[outline-offset:-2px]";
 export default function PoOrdersPage({ params, searchParams }: Props) {
   return (
     <div className="flex flex-1 flex-col pb-20 sm:pb-0">
-      <Suspense fallback={<DashboardSkeleton />}>
+      <Suspense fallback={<BoardSkeleton />}>
         <Dashboard params={params} searchParams={searchParams} />
       </Suspense>
       <Attribution />
@@ -181,6 +187,11 @@ async function Dashboard({ params, searchParams }: Props) {
     ongkir: todo.missingShipping,
   };
   const open = isPoOpen(po);
+  const chat = {
+    storeName: store.name,
+    deliveryDate: po.delivery_date,
+    paymentInfo: store.payment_info,
+  };
   const cancelled = data.orders.filter((o) => o.status === "batal").length;
   const live = data.orders.filter((o) => o.status !== "batal");
   const allDone = live.length > 0 && live.every((o) => o.status === "selesai");
@@ -323,73 +334,84 @@ async function Dashboard({ params, searchParams }: Props) {
 
       <div className={`${pad} flex-1 pt-5 pb-10`}>
         {data.orders.length === 0 ? (
-          <EmptyPo storeUrl={storeUrl} open={open} />
+          <EmptyPo storeUrl={storeUrl} open={open} poId={po.id} />
         ) : tab === "pesanan" ? (
-          <div
-            className={`flex flex-col gap-6 ${table ? "" : "xl:grid xl:grid-cols-[minmax(0,1fr)_20rem] xl:items-start"}`}
-          >
-            <div className="flex min-w-0 flex-col gap-5">
-              {allDone && !narrowed && (
-                <DonePanel
-                  count={live.length}
-                  total={summary.total}
-                  unpaid={todo.unpaidTotal}
-                />
-              )}
-              <Toolbar
-                base={base}
-                filter={filter}
-                query={query}
-                counts={counts}
-                href={href}
-                table={table}
-                tampil={table ? "tabel" : undefined}
-              />
-              {narrowed && (
-                <p className="text-ink-soft -mt-2 text-sm">
-                  {shown.length} dari {data.orders.length} pesanan
-                  {filter && ` · ${FILTER_LABEL[filter]}`}
-                  {query && ` · “${query}”`} ·{" "}
-                  <Link
-                    href={href({})}
-                    className="text-ink font-medium underline underline-offset-2"
-                  >
-                    Tampilkan semua
-                  </Link>
-                </p>
-              )}
-              {shown.length === 0 ? (
-                <p className="border-control text-ink-soft rounded-2xl border border-dashed px-4 py-3 text-sm">
-                  Tidak ada pesanan yang cocok.
-                </p>
-              ) : (
-                <>
-                  <div className={table ? "md:hidden" : ""}>
-                    <StatusBoard orders={shown} foldFinished={!narrowed} />
-                  </div>
-                  {table && (
-                    <div className="hidden md:block">
-                      <OrdersTable orders={shown} />
-                    </div>
-                  )}
-                </>
-              )}
-            </div>
-            <aside
-              aria-labelledby="produksi"
-              className={table ? "" : "xl:sticky xl:top-16"}
+          <ChatProvider value={chat}>
+            <div
+              className={`flex flex-col gap-6 ${table ? "" : "xl:grid xl:grid-cols-[minmax(0,1fr)_20rem] xl:items-start"}`}
             >
-              <QuotaPanel
-                orders={data.orders}
-                menu={data.menu}
-                more={href({ tab: "rekap" })}
-              />
-            </aside>
-          </div>
+              <div className="flex min-w-0 flex-col gap-5">
+                {allDone && !narrowed && (
+                  <DonePanel
+                    count={live.length}
+                    total={summary.total}
+                    unpaid={todo.unpaidTotal}
+                  />
+                )}
+                <Toolbar
+                  base={base}
+                  filter={filter}
+                  query={query}
+                  counts={counts}
+                  href={href}
+                  table={table}
+                  tampil={table ? "tabel" : undefined}
+                />
+                {narrowed && shown.length > 0 && (
+                  <p className="text-ink-soft -mt-2 text-sm">
+                    {shown.length} dari {data.orders.length} pesanan
+                    {filter && ` · ${FILTER_LABEL[filter]}`}
+                    {query && ` · “${query}”`} ·{" "}
+                    <Link
+                      href={href({})}
+                      className="text-ink font-medium underline underline-offset-2"
+                    >
+                      Tampilkan semua
+                    </Link>
+                  </p>
+                )}
+                {shown.length === 0 ? (
+                  <EmptyState
+                    compact
+                    icon={SearchX}
+                    title="Tidak ada pesanan yang cocok"
+                    action={
+                      <Link href={href({})} className={secondaryButton}>
+                        Tampilkan semua
+                      </Link>
+                    }
+                  >
+                    Coba nama, kode, atau menu lain, atau lepas saringannya.
+                  </EmptyState>
+                ) : (
+                  <>
+                    <div className={table ? "md:hidden" : ""}>
+                      <StatusBoard orders={shown} foldFinished={!narrowed} />
+                    </div>
+                    {table && (
+                      <div className="hidden md:block">
+                        <OrdersTable orders={shown} />
+                      </div>
+                    )}
+                  </>
+                )}
+              </div>
+              <aside
+                aria-labelledby="produksi"
+                className={table ? "" : "xl:sticky xl:top-16"}
+              >
+                <QuotaPanel
+                  orders={data.orders}
+                  menu={data.menu}
+                  more={href({ tab: "rekap" })}
+                />
+              </aside>
+            </div>
+          </ChatProvider>
         ) : tab === "rekap" ? (
           <Recap po={po} orders={data.orders} menu={data.menu} />
         ) : (
-          <Deliveries po={po} orders={data.orders} />
+          <Deliveries po={po} orders={data.orders} chat={chat} />
         )}
         {/* Di HP aksi utama melayang di jangkauan jempol, di atas navigasi bawah. */}
         <Link
@@ -865,9 +887,11 @@ function Recap({
 function Deliveries({
   po,
   orders,
+  chat,
 }: {
   po: DashboardPo;
   orders: DashboardOrder[];
+  chat: ChatContext;
 }) {
   const live = orders.filter((o) => o.status !== "batal");
   const deliveries = live.filter((o) => o.fulfillment === "delivery");
@@ -935,7 +959,7 @@ function Deliveries({
                       Buka Maps
                     </a>
                     <a
-                      href={waLink(o.customer_wa)}
+                      href={waLink(o.customer_wa, customerChatText(o, chat))}
                       target="_blank"
                       rel="noopener"
                       className={secondaryButton}
@@ -981,7 +1005,7 @@ function Deliveries({
                     </span>
                   </span>
                   <a
-                    href={waLink(o.customer_wa)}
+                    href={waLink(o.customer_wa, customerChatText(o, chat))}
                     target="_blank"
                     rel="noopener"
                     className={secondaryButton}
@@ -1031,46 +1055,43 @@ function EmptyBox({ children }: { children: React.ReactNode }) {
   );
 }
 
-function EmptyPo({ storeUrl, open }: { storeUrl: string; open: boolean }) {
+function EmptyPo({
+  storeUrl,
+  open,
+  poId,
+}: {
+  storeUrl: string;
+  open: boolean;
+  poId: string;
+}) {
   return (
-    <div className={`${card} max-w-xl p-6`}>
-      <p className="font-semibold">Belum ada pesanan di PO ini.</p>
+    <EmptyState
+      icon={ShoppingBag}
+      title="Belum ada pesanan di PO ini"
+      action={
+        <Link
+          href={`/dashboard/pesanan/baru?po=${poId}`}
+          className={secondaryButton}
+        >
+          <Plus aria-hidden className="size-4" />
+          Catat pesanan dari chat
+        </Link>
+      }
+    >
       {open ? (
         <>
-          <p className="text-ink-soft mt-1 text-sm">
-            Pesanan dari link toko akan muncul di sini. Bagikan link toko di bio
-            Instagram atau status WhatsApp:
-          </p>
-          <p className="bg-field mt-4 flex flex-wrap items-center gap-3 rounded-xl p-3">
-            <span className="min-w-0 flex-1 text-sm font-medium break-all">
+          Pesanan dari link toko akan muncul di sini. Bagikan link ini di bio
+          Instagram atau status WhatsApp:
+          <span className="bg-field mt-3 flex flex-wrap items-center gap-3 rounded-xl p-3">
+            <span className="text-ink min-w-0 flex-1 text-sm font-medium break-all">
               {storeUrl}
             </span>
             <CopyButton text={storeUrl} label="Salin link" />
-          </p>
+          </span>
         </>
       ) : (
-        <p className="text-ink-soft mt-1 text-sm">
-          PO ini tidak menerima pesanan dari link toko. Pesanan dari chat bisa
-          dicatat lewat Tambah pesanan.
-        </p>
+        "PO ini tidak menerima pesanan dari link toko. Pesanan dari chat bisa dicatat dengan tombol di bawah."
       )}
-    </div>
-  );
-}
-
-function DashboardSkeleton() {
-  return (
-    <div className={`${pad} pt-7`} aria-busy="true" aria-label="Memuat">
-      <div className="bg-ground h-7 w-56 rounded-lg" />
-      <div className="bg-ground mt-2.5 h-4 w-72 rounded-lg" />
-      <div className="mt-6 hidden gap-3 md:grid md:grid-cols-2 xl:grid-cols-4">
-        {[0, 1, 2, 3].map((i) => (
-          <div key={i} className={`${card} p-4`}>
-            <div className="bg-field h-4 w-20 rounded" />
-            <div className="bg-field mt-2 h-7 w-24 rounded" />
-          </div>
-        ))}
-      </div>
-    </div>
+    </EmptyState>
   );
 }

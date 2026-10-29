@@ -10,13 +10,20 @@ import {
 } from "lucide-react";
 import { OwnerPage, addButton } from "@/components/owner/owner-page";
 import { ActionButton, ConfirmButton } from "@/components/owner/confirm-button";
-import { Pill, Tile, card, textAction } from "@/components/owner/ui";
+import {
+  EmptyState,
+  Pill,
+  Tile,
+  card,
+  textAction,
+} from "@/components/owner/ui";
 import { ViewTabs } from "@/components/owner/view-tabs";
 import { formatRupiah } from "@/lib/domain/format";
 import { requireOwner, storeCategories } from "@/lib/owner";
 import { groupByCategory } from "@/lib/domain/categories";
 import { storagePublicUrl } from "@/lib/supabase/public";
 import { setAddonActive, setProductActive } from "./actions";
+import { ListSkeleton } from "@/components/owner/skeleton";
 
 export const metadata: Metadata = {
   title: "Menu · Larisin",
@@ -97,7 +104,7 @@ async function MenuTabs({ searchParams }: Pick<Props, "searchParams">) {
           },
         ]}
       />
-      <Suspense fallback={<p className="text-ink-soft text-sm">Memuat…</p>}>
+      <Suspense fallback={<ListSkeleton rows={6} grid />}>
         {tab === "addon" ? (
           <AddonList />
         ) : tab === "kategori" ? (
@@ -123,10 +130,20 @@ async function CategoryList() {
   const categories = data ?? [];
   if (categories.length === 0) {
     return (
-      <p className="border-control text-ink-soft rounded-2xl border border-dashed px-4 py-3 text-sm">
-        Belum ada kategori. Buat kategori seperti &ldquo;Dimsum Ori&rdquo; atau
-        &ldquo;Minuman&rdquo; untuk mengelompokkan menu di halaman pemesan.
-      </p>
+      <EmptyState
+        icon={FolderOpen}
+        title="Belum ada kategori"
+        action={
+          <Link href="/dashboard/menu/kategori/baru" className={addButton}>
+            <Plus aria-hidden className="size-4" />
+            Buat kategori
+          </Link>
+        }
+      >
+        Kategori mengelompokkan menu di halaman pemesan, misalnya &ldquo;Dimsum
+        Ori&rdquo; atau &ldquo;Minuman&rdquo;. Boleh dilewati kalau menu Anda
+        sedikit.
+      </EmptyState>
     );
   }
   return (
@@ -182,10 +199,19 @@ async function AddonList() {
   const addons = data ?? [];
   if (addons.length === 0) {
     return (
-      <p className="border-control text-ink-soft rounded-2xl border border-dashed px-4 py-3 text-sm">
-        Belum ada add-on. Buat tambahan seperti mentai atau ekstra keju, lalu
-        pilih menu yang bisa memakainya.
-      </p>
+      <EmptyState
+        icon={CirclePlus}
+        title="Belum ada add-on"
+        action={
+          <Link href="/dashboard/menu/addon/baru" className={addButton}>
+            <Plus aria-hidden className="size-4" />
+            Buat add-on
+          </Link>
+        }
+      >
+        Add-on adalah tambahan berbayar seperti mentai atau ekstra keju. Pilih
+        menu mana yang bisa memakainya.
+      </EmptyState>
     );
   }
   return (
@@ -266,10 +292,19 @@ async function ProductList() {
   const products = data ?? [];
   if (products.length === 0) {
     return (
-      <p className="border-control text-ink-soft rounded-2xl border border-dashed px-4 py-3 text-sm">
-        Belum ada menu. Tambahkan menu yang biasa Anda jual; nanti tinggal
-        dipilih saat membuat PO.
-      </p>
+      <EmptyState
+        icon={Package}
+        title="Belum ada menu"
+        action={
+          <Link href="/dashboard/menu/baru" className={addButton}>
+            <Plus aria-hidden className="size-4" />
+            Tambah menu pertama
+          </Link>
+        }
+      >
+        Tambahkan menu yang biasa Anda jual. Nanti tinggal dipilih, dengan harga
+        dan kuota, saat membuat Pre Order.
+      </EmptyState>
     );
   }
   const categories = await storeCategories(supabase, store.id);

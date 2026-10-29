@@ -9,6 +9,7 @@ import { OrderEditor } from "@/components/owner/order-editor";
 import { formatShortDate } from "@/lib/domain/format";
 import { getEditorMenu, requireOwner } from "@/lib/owner";
 import { createManualOrder } from "../actions";
+import { FormSkeleton } from "@/components/owner/skeleton";
 
 export const metadata: Metadata = {
   title: "Pesanan baru · Larisin",
@@ -20,7 +21,13 @@ type Props = PageProps<"/dashboard/pesanan/baru">;
 export default function NewOrderPage({ searchParams }: Props) {
   return (
     <div className="flex flex-1 flex-col">
-      <Suspense fallback={<p className="text-ink-soft p-4">Memuat…</p>}>
+      <Suspense
+        fallback={
+          <div className="w-full max-w-xl px-4 pt-4 lg:px-8 lg:pt-6">
+            <FormSkeleton fields={5} />
+          </div>
+        }
+      >
         <NewOrder searchParams={searchParams} />
       </Suspense>
       <Attribution />

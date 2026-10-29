@@ -9,6 +9,7 @@ import { textAction } from "@/components/owner/ui";
 import { requireOwner } from "@/lib/owner";
 import { deleteCategory, saveCategory } from "../../actions";
 import { categoryFormProducts } from "../data";
+import { FormSkeleton } from "@/components/owner/skeleton";
 
 export const metadata: Metadata = {
   title: "Ubah kategori · Larisin",
@@ -20,7 +21,7 @@ type Props = PageProps<"/dashboard/menu/kategori/[id]">;
 export default function EditCategoryPage({ params }: Props) {
   return (
     <OwnerPage title="Ubah kategori" back="/dashboard/menu?tab=kategori">
-      <Suspense fallback={<p className="text-ink-soft">Memuat…</p>}>
+      <Suspense fallback={<FormSkeleton />}>
         <EditCategory params={params} />
       </Suspense>
     </OwnerPage>
