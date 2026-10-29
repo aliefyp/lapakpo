@@ -294,6 +294,29 @@ describe("customerChatText", () => {
     );
   });
 
+  it("links to the customer order page when the store URL and token are known", () => {
+    const text = customerChatText(
+      { ...base, access_token: "tok123" },
+      { ...ctx, storeUrl: "https://larisin.id/dapur-demo" },
+    );
+    expect(text).toContain("Lihat detail dan status pesanan:");
+    expect(text).toContain(
+      "https://larisin.id/dapur-demo/pesanan/AAAAA?t=tok123",
+    );
+    expect(text.endsWith("Terima kasih sudah memesan di Dapur Demo.")).toBe(
+      true,
+    );
+  });
+
+  it("leaves the link out without a token or store URL", () => {
+    expect(
+      customerChatText({ ...base, access_token: "tok123" }, ctx),
+    ).not.toContain("/pesanan/");
+    expect(
+      customerChatText(base, { ...ctx, storeUrl: "https://larisin.id/x" }),
+    ).not.toContain("/pesanan/");
+  });
+
   it("works without any store context", () => {
     expect(customerChatText(base)).toContain("Terima kasih sudah memesan.");
   });

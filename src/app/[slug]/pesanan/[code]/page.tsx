@@ -12,6 +12,7 @@ import {
   shippingPending as shippingPending_,
 } from "@/lib/domain/shipping";
 import { CopyText } from "@/components/store/copy-text";
+import { SavePdfButton } from "@/components/store/save-pdf-button";
 import { formatDate, formatRupiah } from "@/lib/domain/format";
 import { orderTotals } from "@/lib/domain/pricing";
 import { ORDER_STATUS_LABEL, PAYMENT_STATUS_LABEL } from "@/lib/domain/status";
@@ -108,8 +109,10 @@ async function OrderContent({
   return (
     <StoreShell store={store}>
       {justPlaced && <ClearCart poId={order.pre_order_id} />}
-      <section className="t-banner t-bleed py-5">
-        <div className="px-4 md:mx-auto md:max-w-lg">
+      {/* Cetak/PDF: banner gelap tema menjadi judul tanpa latar (peramban membuang warna latar), dan
+          tanpa lebar penuh layar supaya isinya sejajar dengan bagian bawahnya. */}
+      <section className="t-banner t-bleed border-line py-5 print:mx-0! print:rounded-none! print:border-b print:bg-transparent! print:py-3 print:text-black!">
+        <div className="px-4 md:mx-auto md:max-w-lg print:mx-0 print:max-w-none">
           <p className="flex items-center gap-2 font-semibold">
             <CheckCircle2 aria-hidden className="size-5" />
             {justPlaced
@@ -144,13 +147,30 @@ async function OrderContent({
             </p>
           </div>
         )}
-        <a
-          href={waLink(store.wa_number, message)}
-          className="t-btn mt-4 flex h-14 items-center justify-center gap-2 text-lg"
-        >
-          <MessageCircle aria-hidden className="size-5" />
-          Kirim ke WhatsApp owner
-        </a>
+        {/* Mengirim rincian ke owner hanya berarti selama pesanan belum dikonfirmasi. Sesudah itu
+            (mis. link dari chat owner) cukup tombol tanya yang tenang. */}
+        {justPlaced || order.status === "baru" ? (
+          <a
+            href={waLink(store.wa_number, message)}
+            className="t-btn mt-4 flex h-14 items-center justify-center gap-2 text-lg print:hidden"
+          >
+            <MessageCircle aria-hidden className="size-5" />
+            Kirim ke WhatsApp owner
+          </a>
+        ) : (
+          <a
+            href={waLink(
+              store.wa_number,
+              `Halo ${store.name}, saya mau tanya soal pesanan *#${order.code}*.`,
+            )}
+            className="t-btn-line mt-4 flex h-12 items-center justify-center gap-2 print:hidden"
+          >
+            <MessageCircle aria-hidden className="size-5" />
+            Tanya owner via WhatsApp
+          </a>
+        )}
+
+        <SavePdfButton filename={`Pesanan ${order.code} - ${store.name}`} />
 
         <h2 className="text-ink-soft mt-8 text-sm font-semibold">
           Rincian pesanan
@@ -204,7 +224,7 @@ async function OrderContent({
           )}
         </dl>
         {shippingPending && (
-          <p className="t-panel mt-3 flex items-start gap-2 p-3 text-sm">
+          <p className="t-panel mt-3 flex items-start gap-2 p-3 text-sm print:bg-transparent! print:p-0!">
             <MessageCircle aria-hidden className="mt-0.5 size-4 shrink-0" />
             <span>
               Ongkir belum termasuk. {store.name} akan menginfokan ongkir dan
@@ -218,7 +238,10 @@ async function OrderContent({
         )}
 
         {showPayment && (
-          <section aria-labelledby="cara-bayar" className="t-panel mt-6 p-4">
+          <section
+            aria-labelledby="cara-bayar"
+            className="t-panel print:border-line mt-6 p-4 print:mt-4 print:break-inside-avoid print:border-t print:bg-transparent! print:p-0! print:pt-3!"
+          >
             <h2 id="cara-bayar" className="t-heading text-lg">
               Cara bayar
             </h2>
@@ -254,7 +277,7 @@ async function OrderContent({
                 <img
                   src={store.qrisUrl}
                   alt={`QRIS ${store.name}`}
-                  className="mx-auto w-full max-w-64 rounded-xl bg-white p-2"
+                  className="mx-auto w-full max-w-64 rounded-xl bg-white p-2 print:max-w-40"
                 />
                 <figcaption className="mt-2 text-center">
                   <a
@@ -262,7 +285,7 @@ async function OrderContent({
                     target="_blank"
                     rel="noopener"
                     download
-                    className="text-accent text-sm font-semibold underline"
+                    className="text-accent text-sm font-semibold underline print:hidden"
                   >
                     Buka gambar QRIS
                   </a>
@@ -272,44 +295,46 @@ async function OrderContent({
           </section>
         )}
 
-        <h2 className="text-ink-soft mt-8 text-sm font-semibold">
-          {order.fulfillment === "pickup" ? "Ambil sendiri" : "Diantar ke"}
-        </h2>
-        {order.fulfillment === "pickup" ? (
-          <div className="mt-1">
-            <p>
-              {pickupAddress ?? "Alamat akan dikirim owner lewat WhatsApp."}
+        <div className="print:break-inside-avoid">
+          <h2 className="text-ink-soft mt-8 text-sm font-semibold">
+            {order.fulfillment === "pickup" ? "Ambil sendiri" : "Diantar ke"}
+          </h2>
+          {order.fulfillment === "pickup" ? (
+            <div className="mt-1">
+              <p>
+                {pickupAddress ?? "Alamat akan dikirim owner lewat WhatsApp."}
+              </p>
+              {po.pickup_time_note && (
+                <p className="text-ink-soft">{po.pickup_time_note}</p>
+              )}
+              {pickupMapsUrl && (
+                <a
+                  href={pickupMapsUrl}
+                  target="_blank"
+                  rel="noopener"
+                  className="text-accent mt-2 inline-flex items-center gap-1.5 font-semibold underline"
+                >
+                  <MapPin aria-hidden className="size-4" />
+                  Buka di Google Maps
+                </a>
+              )}
+            </div>
+          ) : (
+            <p className="mt-1">
+              {order.address}
+              {order.address_note && (
+                <span className="text-ink-soft"> ({order.address_note})</span>
+              )}
             </p>
-            {po.pickup_time_note && (
-              <p className="text-ink-soft">{po.pickup_time_note}</p>
-            )}
-            {pickupMapsUrl && (
-              <a
-                href={pickupMapsUrl}
-                target="_blank"
-                rel="noopener"
-                className="text-accent mt-2 inline-flex items-center gap-1.5 font-semibold underline"
-              >
-                <MapPin aria-hidden className="size-4" />
-                Buka di Google Maps
-              </a>
-            )}
-          </div>
-        ) : (
-          <p className="mt-1">
-            {order.address}
-            {order.address_note && (
-              <span className="text-ink-soft"> ({order.address_note})</span>
-            )}
-          </p>
-        )}
+          )}
+        </div>
 
         <dl className="mt-6 space-y-1.5">
           <Row label="Nama" value={order.customer_name} />
           {order.time_note && <Row label="Jam" value={order.time_note} />}
           {order.notes && <Row label="Catatan" value={order.notes} />}
         </dl>
-        <p className="text-ink-soft mt-6 mb-8 text-sm">
+        <p className="text-ink-soft mt-6 mb-8 text-sm print:hidden">
           Simpan link halaman ini untuk melihat status pesanan kapan saja.
         </p>
       </div>

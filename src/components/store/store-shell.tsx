@@ -38,7 +38,7 @@ export function StoreShell({
           </p>
           <a
             href={waLink(store.wa_number)}
-            className="text-ink-soft hover:bg-field inline-flex h-10 items-center gap-1.5 rounded-full px-3 text-sm font-semibold"
+            className="text-ink-soft hover:bg-field inline-flex h-10 items-center gap-1.5 rounded-full px-3 text-sm font-semibold print:hidden"
           >
             <MessageCircle aria-hidden className="size-4" />
             Chat

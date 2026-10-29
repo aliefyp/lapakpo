@@ -38,6 +38,8 @@ export type OwnerClient = Owner["supabase"];
 export type DashboardOrder = KitchenOrder & {
   id: string;
   pre_order_id: string;
+  /** Token di link halaman pesanan pemesan (`/{slug}/pesanan/{kode}?t=…`). */
+  access_token: string;
   payment_method: "transfer" | "qris" | "cod" | "tunai" | null;
 };
 
@@ -74,7 +76,7 @@ export async function getDashboard(
     supabase
       .from("orders")
       .select(
-        "id, pre_order_id, code, customer_name, customer_wa, fulfillment, address, address_note, time_note, notes, status, payment_status, paid_amount, payment_method, shipping_fee, discount, created_at, order_items(product_name, price, qty, addons)",
+        "id, pre_order_id, access_token, code, customer_name, customer_wa, fulfillment, address, address_note, time_note, notes, status, payment_status, paid_amount, payment_method, shipping_fee, discount, created_at, order_items(product_name, price, qty, addons)",
       )
       .eq("store_id", store.id)
       .eq("pre_order_id", poId)
