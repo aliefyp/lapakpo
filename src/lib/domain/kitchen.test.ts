@@ -259,7 +259,26 @@ describe("customerChatText", () => {
     }
   });
 
+  it("closes every message with a thank-you", () => {
+    for (const status of [
+      "baru",
+      "dikonfirmasi",
+      "diproses",
+      "siap",
+      "dikirim",
+      "selesai",
+    ] as const) {
+      const text = customerChatText({ ...base, status }, ctx);
+      expect(text.endsWith("Terima kasih sudah memesan di Dapur Demo.")).toBe(
+        true,
+      );
+    }
+    expect(customerChatText({ ...base, status: "batal" }, ctx)).toMatch(
+      /Terima kasih atas pengertiannya\.$/,
+    );
+  });
+
   it("works without any store context", () => {
-    expect(customerChatText(base)).toContain("terima kasih sudah memesan.");
+    expect(customerChatText(base)).toContain("Terima kasih sudah memesan.");
   });
 });
