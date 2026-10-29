@@ -9,7 +9,7 @@ import {
   Plus,
 } from "lucide-react";
 import { OwnerPage, addButton } from "@/components/owner/owner-page";
-import { ConfirmButton } from "@/components/owner/confirm-button";
+import { ActionButton, ConfirmButton } from "@/components/owner/confirm-button";
 import { Pill, Tile, card, textAction } from "@/components/owner/ui";
 import { ViewTabs } from "@/components/owner/view-tabs";
 import { formatRupiah } from "@/lib/domain/format";
@@ -236,11 +236,12 @@ async function AddonList() {
                 className={textAction}
               />
             ) : (
-              <form action={setAddonActive.bind(null, a.id, true)}>
-                <button type="submit" className={textAction}>
-                  Aktifkan
-                </button>
-              </form>
+              <ActionButton
+                action={setAddonActive.bind(null, a.id, true)}
+                className={textAction}
+              >
+                Aktifkan
+              </ActionButton>
             )}
           </li>
         );
@@ -359,11 +360,12 @@ async function ProductList() {
                       className={textAction}
                     />
                   ) : (
-                    <form action={setProductActive.bind(null, p.id, true)}>
-                      <button type="submit" className={textAction}>
-                        Aktifkan
-                      </button>
-                    </form>
+                    <ActionButton
+                      action={setProductActive.bind(null, p.id, true)}
+                      className={textAction}
+                    >
+                      Aktifkan
+                    </ActionButton>
                   )}
                 </li>
               );

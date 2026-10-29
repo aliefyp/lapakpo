@@ -11,7 +11,9 @@ import {
   ChevronRight,
   ClipboardList,
   HandCoins,
+  LayoutGrid,
   List,
+  Table2,
   MapPin,
   MessageCircle,
   Pencil,
@@ -25,6 +27,7 @@ import { Attribution } from "@/components/attribution";
 import { ChipRow } from "@/components/owner/chip-row";
 import { CopyButton } from "@/components/owner/copy-button";
 import { OrderCard } from "@/components/owner/order-card";
+import { OrdersTable } from "@/components/owner/orders-table";
 import { OrderSearch } from "@/components/owner/order-search";
 import { RefreshButton } from "@/components/owner/refresh-button";
 import { ViewTabs } from "@/components/owner/view-tabs";
@@ -158,11 +161,12 @@ async function Dashboard({ params, searchParams }: Props) {
         : "pesanan";
   const filter = ORDER_FILTERS.find((f) => f === pick("filter")) ?? null;
   const query = (pick("q") ?? "").trim().slice(0, 60);
+  const table = pick("tampil") === "tabel";
   const base = `/dashboard/po/${po.id}`;
   // Tab selalu dibawa; filter dan pencarian hanya bila diminta.
   const href = (patch: Record<string, string | undefined>) => {
     const next = new URLSearchParams();
-    const merged = { tab, ...patch };
+    const merged = { tab, tampil: table ? "tabel" : undefined, ...patch };
     for (const [k, v] of Object.entries(merged))
       if (v && !(k === "tab" && v === "pesanan")) next.set(k, v);
     const query = next.toString();
@@ -321,7 +325,9 @@ async function Dashboard({ params, searchParams }: Props) {
         {data.orders.length === 0 ? (
           <EmptyPo storeUrl={storeUrl} open={open} />
         ) : tab === "pesanan" ? (
-          <div className="flex flex-col gap-6 xl:grid xl:grid-cols-[minmax(0,1fr)_20rem] xl:items-start">
+          <div
+            className={`flex flex-col gap-6 ${table ? "" : "xl:grid xl:grid-cols-[minmax(0,1fr)_20rem] xl:items-start"}`}
+          >
             <div className="flex min-w-0 flex-col gap-5">
               {allDone && !narrowed && (
                 <DonePanel
@@ -336,6 +342,8 @@ async function Dashboard({ params, searchParams }: Props) {
                 query={query}
                 counts={counts}
                 href={href}
+                table={table}
+                tampil={table ? "tabel" : undefined}
               />
               {narrowed && (
                 <p className="text-ink-soft -mt-2 text-sm">
@@ -355,10 +363,22 @@ async function Dashboard({ params, searchParams }: Props) {
                   Tidak ada pesanan yang cocok.
                 </p>
               ) : (
-                <StatusBoard orders={shown} foldFinished={!narrowed} />
+                <>
+                  <div className={table ? "md:hidden" : ""}>
+                    <StatusBoard orders={shown} foldFinished={!narrowed} />
+                  </div>
+                  {table && (
+                    <div className="hidden md:block">
+                      <OrdersTable orders={shown} />
+                    </div>
+                  )}
+                </>
               )}
             </div>
-            <aside aria-labelledby="produksi" className="xl:sticky xl:top-16">
+            <aside
+              aria-labelledby="produksi"
+              className={table ? "" : "xl:sticky xl:top-16"}
+            >
               <QuotaPanel
                 orders={data.orders}
                 menu={data.menu}
@@ -390,12 +410,16 @@ function Toolbar({
   query,
   counts,
   href,
+  table,
+  tampil,
 }: {
   base: string;
   filter: OrderFilter | null;
   query: string;
   counts: Record<OrderFilter, number>;
   href: (patch: Record<string, string | undefined>) => string;
+  table: boolean;
+  tampil: string | undefined;
 }) {
   // Filter = menyaring daftar di bawahnya: pil kecil berlabel "Saring", yang terpilih bercentang.
   const chip = (selected: boolean) =>
@@ -415,50 +439,83 @@ function Toolbar({
     // Kolom cari di samping chip hanya bila kolomnya lebar (tanpa panel kuota di kanan, atau
     // layar sangat lebar); selain itu di barisnya sendiri supaya tidak sesak.
     <div className="flex flex-col gap-3 lg:flex-row lg:items-center xl:flex-col xl:items-stretch 2xl:flex-row 2xl:items-center">
-      <nav
-        aria-label="Saring pesanan"
-        className="-mx-4 flex min-w-0 items-center gap-2.5 lg:mx-0 lg:flex-1"
-      >
-        <span
-          aria-hidden
-          className="text-ink-soft shrink-0 pl-4 text-sm lg:pl-0"
+      <div className="flex min-w-0 items-center gap-3 lg:flex-1">
+        <nav
+          aria-label="Saring pesanan"
+          className="-mx-4 flex min-w-0 flex-1 items-center gap-2.5 md:mx-0"
         >
-          Saring
-        </span>
-        <ChipRow className="flex [scrollbar-width:none] gap-2 overflow-x-auto py-1.5 pr-4 lg:flex-wrap lg:pr-0">
-          <li>
+          <span
+            aria-hidden
+            className="text-ink-soft shrink-0 pl-4 text-sm md:pl-0"
+          >
+            Saring
+          </span>
+          <ChipRow className="flex [scrollbar-width:none] gap-2 overflow-x-auto py-1.5 pr-4 md:pr-0 lg:flex-wrap">
+            <li>
+              <Link
+                href={href({ q: query || undefined })}
+                aria-current={!filter ? "page" : undefined}
+                className={chip(!filter)}
+              >
+                {!filter && <Check aria-hidden className="size-3.5" />}
+                Semua
+              </Link>
+            </li>
+            {ORDER_FILTERS.filter((f) => counts[f] > 0 || f === filter).map(
+              (f) => (
+                <li key={f}>
+                  <Link
+                    href={href({ filter: f, q: query || undefined })}
+                    aria-current={filter === f ? "page" : undefined}
+                    className={chip(filter === f)}
+                  >
+                    {filter === f && <Check aria-hidden className="size-3.5" />}
+                    {FILTER_LABEL[f]}
+                    {count(counts[f], filter === f)}
+                  </Link>
+                </li>
+              ),
+            )}
+          </ChipRow>
+        </nav>
+        {/* Tabel butuh lebar; di HP papan tetap satu-satunya tampilan. */}
+        <div
+          role="group"
+          aria-label="Bentuk daftar"
+          className="border-line bg-ground hidden shrink-0 items-center rounded-full border p-0.5 md:flex"
+        >
+          {(
+            [
+              [false, "Papan", LayoutGrid],
+              [true, "Tabel", Table2],
+            ] as const
+          ).map(([isTable, label, Icon]) => (
             <Link
-              href={href({ q: query || undefined })}
-              aria-current={!filter ? "page" : undefined}
-              className={chip(!filter)}
+              key={label}
+              href={href({ tampil: isTable ? "tabel" : undefined })}
+              scroll={false}
+              aria-current={table === isTable ? "true" : undefined}
+              className={`hit-44 inline-flex h-8 items-center gap-1.5 rounded-full px-3 text-[0.8125rem] font-semibold transition-colors ${
+                table === isTable
+                  ? "bg-ink text-ground"
+                  : "text-ink-soft hover:text-ink"
+              }`}
             >
-              {!filter && <Check aria-hidden className="size-3.5" />}
-              Semua
+              <Icon aria-hidden className="size-4" strokeWidth={1.75} />
+              {label}
             </Link>
-          </li>
-          {ORDER_FILTERS.filter((f) => counts[f] > 0 || f === filter).map(
-            (f) => (
-              <li key={f}>
-                <Link
-                  href={href({ filter: f, q: query || undefined })}
-                  aria-current={filter === f ? "page" : undefined}
-                  className={chip(filter === f)}
-                >
-                  {filter === f && <Check aria-hidden className="size-3.5" />}
-                  {FILTER_LABEL[f]}
-                  {count(counts[f], filter === f)}
-                </Link>
-              </li>
-            ),
-          )}
-        </ChipRow>
-      </nav>
+          ))}
+        </div>
+      </div>
       <OrderSearch
         action={base}
         base={href({ filter: filter ?? undefined })}
         query={query}
-        hidden={filter ? { filter } : {}}
-      />
+        hidden={{
+          ...(filter ? { filter } : {}),
+          ...(tampil ? { tampil } : {}),
+        }}
+      />{" "}
     </div>
   );
 }

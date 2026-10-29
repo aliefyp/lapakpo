@@ -1,5 +1,9 @@
 "use client";
 
+import { RequiredMark } from "@/components/required-mark";
+
+export { RequiredMark };
+
 export const inputClass =
   "block h-12 w-full rounded-xl border border-control bg-ground px-3 text-base text-ink transition-shadow focus:border-ink focus:ring-3 focus:ring-ink/10 focus:outline-none aria-invalid:border-danger";
 export const sectionTitle = "text-base font-semibold";
@@ -9,18 +13,21 @@ export function Field({
   htmlFor,
   error,
   hint,
+  required,
   children,
 }: {
   label: string;
   htmlFor: string;
   error?: string;
   hint?: string;
+  required?: boolean;
   children: React.ReactNode;
 }) {
   return (
     <div>
       <label htmlFor={htmlFor} className="mb-1.5 block font-medium">
         {label}
+        {required && <RequiredMark />}
       </label>
       {children}
       {error ? (

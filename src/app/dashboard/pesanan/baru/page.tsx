@@ -49,7 +49,7 @@ async function NewOrder({ searchParams }: Pick<Props, "searchParams">) {
   const back = po ? `/dashboard/po/${po.id}` : "/dashboard";
 
   return (
-    <main className="w-full max-w-xl flex-1 px-4 pt-4 lg:px-8 lg:pt-6">
+    <main className="w-full max-w-xl flex-1 px-4 pt-4 lg:max-w-6xl lg:px-8 lg:pt-6">
       <Link href={back} className={`${textAction} -ml-3`}>
         <ArrowLeft aria-hidden className="size-4" />
         Kembali

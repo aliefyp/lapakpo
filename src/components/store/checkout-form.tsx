@@ -20,6 +20,7 @@ import {
   orderItems,
   resolveLines,
 } from "@/lib/cart/lines";
+import { RequiredMark } from "@/components/required-mark";
 import { setQty, updateCart, useCart, usePrunedCart } from "@/lib/cart/store";
 import { lineName, unitPrice } from "@/lib/domain/addons";
 import { maxSelectable } from "@/lib/domain/quota";
@@ -338,7 +339,7 @@ export function CheckoutForm(props: Props) {
       )}
 
       <div className="space-y-5 px-4 pt-5">
-        <Field label="Nama" error={fieldError.name} htmlFor="name">
+        <Field label="Nama" required error={fieldError.name} htmlFor="name">
           <input
             id="name"
             name="name"
@@ -354,6 +355,7 @@ export function CheckoutForm(props: Props) {
 
         <Field
           label="Nomor WhatsApp"
+          required
           error={fieldError.wa}
           htmlFor="wa"
           hint="Owner akan menghubungi lewat nomor ini."
@@ -427,6 +429,7 @@ export function CheckoutForm(props: Props) {
           <>
             <Field
               label="Alamat pengantaran"
+              required
               error={fieldError.address}
               htmlFor="address"
             >
@@ -653,18 +656,21 @@ function Field({
   htmlFor,
   error,
   hint,
+  required,
   children,
 }: {
   label: string;
   htmlFor: string;
   error?: string;
   hint?: string;
+  required?: boolean;
   children: React.ReactNode;
 }) {
   return (
     <div>
       <label htmlFor={htmlFor} className="mb-1.5 block font-semibold">
         {label}
+        {required && <RequiredMark />}
       </label>
       {children}
       {error ? (

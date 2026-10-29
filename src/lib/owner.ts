@@ -15,10 +15,12 @@ export const requireOwner = cache(async function requireOwner() {
   // Sesi selalu dibaca saat request; Supabase memakai waktu saat ini untuk memeriksa token.
   await connection();
   const supabase = await createSessionClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (!user) redirect("/masuk");
+  // Klaim JWT diverifikasi di server ini lewat JWKS yang di-cache, tanpa perjalanan ke Supabase
+  // Auth seperti `getUser()`. RLS tetap memeriksa token di setiap query.
+  const { data: auth } = await supabase.auth.getClaims();
+  const userId = auth?.claims?.sub;
+  if (!userId) redirect("/masuk");
+  const user = { id: userId };
   const { data: store } = await supabase
     .from("stores")
     .select("*")
@@ -60,31 +62,33 @@ export async function getDashboard(
   poId: string,
 ) {
   const today = localToday(store.timezone);
-  const { data: po } = await supabase
-    .from("pre_orders")
-    .select("id, title, status, closes_at, delivery_date, shipping_mode")
-    .eq("store_id", store.id)
-    .eq("id", poId)
-    .maybeSingle();
+  // PO, pesanan, dan menu hanya butuh id PO dan toko, jadi diambil bersamaan (satu perjalanan ke
+  // database, bukan dua). Pesanan dan menu dibuang bila PO ternyata bukan milik toko ini.
+  const [{ data: po }, { data: rows }, { data: items }] = await Promise.all([
+    supabase
+      .from("pre_orders")
+      .select("id, title, status, closes_at, delivery_date, shipping_mode")
+      .eq("store_id", store.id)
+      .eq("id", poId)
+      .maybeSingle(),
+    supabase
+      .from("orders")
+      .select(
+        "id, pre_order_id, code, customer_name, customer_wa, fulfillment, address, address_note, time_note, notes, status, payment_status, paid_amount, payment_method, shipping_fee, discount, created_at, order_items(product_name, price, qty, addons)",
+      )
+      .eq("store_id", store.id)
+      .eq("pre_order_id", poId)
+      .order("created_at"),
+    supabase
+      .from("po_items")
+      .select("quota, sort, products(name)")
+      .eq("pre_order_id", poId)
+      .order("sort"),
+  ]);
 
   let orders: DashboardOrder[] = [];
   let menu: QuotaLine[] = [];
   if (po) {
-    const [{ data: rows }, { data: items }] = await Promise.all([
-      supabase
-        .from("orders")
-        .select(
-          "id, pre_order_id, code, customer_name, customer_wa, fulfillment, address, address_note, time_note, notes, status, payment_status, paid_amount, payment_method, shipping_fee, discount, created_at, order_items(product_name, price, qty, addons)",
-        )
-        .eq("store_id", store.id)
-        .eq("pre_order_id", po.id)
-        .order("created_at"),
-      supabase
-        .from("po_items")
-        .select("quota, sort, products(name)")
-        .eq("pre_order_id", po.id)
-        .order("sort"),
-    ]);
     orders = (rows ?? []).map(({ order_items, ...o }) => ({
       ...o,
       items: order_items.map((i) => ({ ...i, addons: parseAddons(i.addons) })),

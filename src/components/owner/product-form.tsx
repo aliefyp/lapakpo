@@ -4,6 +4,7 @@ import Link from "next/link";
 import { startTransition, useActionState, useState } from "react";
 import type { ProductState } from "@/app/dashboard/menu/actions";
 import { Field, MoneyInput, inputClass, sectionTitle } from "./fields";
+import { useResultToast } from "./use-result-toast";
 import { PhotoInput } from "./photo-input";
 import { formatRupiah } from "@/lib/domain/format";
 
@@ -40,6 +41,7 @@ export function ProductForm({
     action,
     {} as ProductState,
   );
+  useResultToast(state);
   const [price, setPrice] = useState(
     initial.base_price ? String(initial.base_price) : "",
   );
@@ -63,7 +65,7 @@ export function ProductForm({
           {state.error}
         </p>
       )}
-      <Field label="Nama menu" htmlFor="name" error={err.name}>
+      <Field label="Nama menu" required htmlFor="name" error={err.name}>
         <input
           id="name"
           name="name"
@@ -126,6 +128,7 @@ export function ProductForm({
       </Field>
       <Field
         label="Harga dasar"
+        required
         htmlFor="base_price"
         error={err.price}
         hint="Harga ini dipakai sebagai harga awal saat menu dimasukkan ke PO."

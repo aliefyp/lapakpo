@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { startTransition, useActionState, useState } from "react";
-import { Minus, Plus } from "lucide-react";
+import { Minus, Plus, Search } from "lucide-react";
 import type { EditorState } from "@/app/dashboard/pesanan/actions";
 import { AddonPicker } from "@/components/owner/addon-picker";
 import {
@@ -25,6 +25,7 @@ import {
 } from "@/lib/domain/status";
 import type { EditorMenuItem } from "@/lib/owner";
 import { Field, MoneyInput, inputClass, sectionTitle } from "./fields";
+import { useResultToast } from "./use-result-toast";
 
 export type EditorInitial = {
   customer_name: string;
@@ -75,7 +76,9 @@ export function OrderEditor({
     action,
     {} as EditorState,
   );
+  useResultToast(state);
   const [qty, setQty] = useState<Cart>(initial.items);
+  const [query, setQuery] = useState("");
   const [fulfillment, setFulfillment] = useState(initial.fulfillment);
   const [shipping, setShipping] = useState(String(initial.shipping_fee || ""));
   const [discount, setDiscount] = useState(String(initial.discount || ""));
@@ -120,6 +123,11 @@ export function OrderEditor({
     paidAmount: digits(paid),
   });
   const err = state.fields ?? {};
+  const needle = query.trim().toLowerCase();
+  const shown = needle
+    ? rows.filter((r) => r.name.toLowerCase().includes(needle))
+    : rows;
+  const hasHead = Boolean(state.error || poPicker);
 
   const submit = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -129,44 +137,80 @@ export function OrderEditor({
   };
 
   return (
-    <form onSubmit={submit} noValidate className="space-y-8">
-      {state.error && (
-        <p
-          role="alert"
-          className="bg-pill-negative text-pill-negative-ink rounded-xl p-3 text-sm font-medium"
-        >
-          {state.error}
-        </p>
+    <form
+      onSubmit={submit}
+      noValidate
+      className="grid gap-y-8 lg:grid-cols-[minmax(0,34rem)_minmax(0,1fr)] lg:gap-x-10"
+    >
+      {hasHead && (
+        <div className="space-y-8 lg:col-start-1 lg:row-start-1">
+          {state.error && (
+            <p
+              role="alert"
+              className="bg-pill-negative text-pill-negative-ink rounded-xl p-3 text-sm font-medium"
+            >
+              {state.error}
+            </p>
+          )}
+
+          {poPicker && (
+            <Field label="Pre Order" required htmlFor="po" error={err.po}>
+              <select
+                id="po"
+                name="po"
+                value={poPicker.value}
+                onChange={(e) => {
+                  const url = new URL(window.location.href);
+                  url.searchParams.set("po", e.target.value);
+                  router.replace(`${url.pathname}${url.search}`, {
+                    scroll: false,
+                  });
+                }}
+                className={inputClass}
+              >
+                {poPicker.options.map((po) => (
+                  <option key={po.id} value={po.id}>
+                    {po.title}
+                  </option>
+                ))}
+              </select>
+            </Field>
+          )}
+        </div>
       )}
 
-      {poPicker && (
-        <Field label="Pre Order" htmlFor="po" error={err.po}>
-          <select
-            id="po"
-            name="po"
-            value={poPicker.value}
-            onChange={(e) => {
-              const url = new URL(window.location.href);
-              url.searchParams.set("po", e.target.value);
-              router.replace(`${url.pathname}${url.search}`, { scroll: false });
-            }}
-            className={inputClass}
-          >
-            {poPicker.options.map((po) => (
-              <option key={po.id} value={po.id}>
-                {po.title}
-              </option>
-            ))}
-          </select>
-        </Field>
-      )}
-
-      <section aria-labelledby="isi-pesanan">
+      <section
+        aria-labelledby="isi-pesanan"
+        className="lg:border-line lg:bg-ground lg:sticky lg:top-6 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:flex lg:max-h-[calc(100dvh-3rem)] lg:flex-col lg:self-start lg:rounded-2xl lg:border lg:p-4"
+      >
         <h2 id="isi-pesanan" className={sectionTitle}>
           Isi pesanan
         </h2>
-        <ul className="divide-line border-line mt-2 divide-y border-b">
-          {rows.map((row) => {
+        <div className="relative mt-2">
+          <Search
+            aria-hidden
+            className="text-ink-soft pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2"
+          />
+          <input
+            type="search"
+            aria-label="Cari menu"
+            placeholder="Cari menu"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") e.preventDefault();
+            }}
+            autoComplete="off"
+            className={`${inputClass} pl-9`}
+          />
+        </div>
+        {needle && shown.length === 0 && (
+          <p role="status" className="text-ink-soft mt-3 text-sm">
+            Tidak ada menu bernama “{query.trim()}”.
+          </p>
+        )}
+        <ul className="divide-line border-line mt-2 divide-y border-b lg:min-h-0 lg:overflow-y-auto">
+          {shown.map((row) => {
             const value = qty[row.id] ?? 0;
             const total = itemQty(qty, row.id);
             const over = row.remaining !== null && total > row.remaining;
@@ -246,231 +290,240 @@ export function OrderEditor({
         )}
       </section>
 
-      <section aria-labelledby="pemesan" className="space-y-5">
-        <h2 id="pemesan" className={sectionTitle}>
-          Pemesan
-        </h2>
-        <Field label="Nama" htmlFor="name" error={err.name}>
-          <input
-            id="name"
-            name="name"
-            defaultValue={initial.customer_name}
-            className={inputClass}
-          />
-        </Field>
-        <Field label="Nomor WhatsApp" htmlFor="wa" error={err.wa}>
-          <input
-            id="wa"
-            name="wa"
-            type="tel"
-            inputMode="tel"
-            defaultValue={initial.customer_wa}
-            placeholder="0812 3456 7890"
-            className={inputClass}
-          />
-        </Field>
-        <p className="bg-ground rounded-xl px-3 py-2 text-sm">
-          Tanggal kirim{" "}
-          <span className="font-semibold">
-            {formatDate(initial.delivery_date)}
-          </span>
-          , mengikuti PO. Ubah tanggal di halaman PO bila semua pesanan pindah
-          hari.
-        </p>
-        <fieldset>
-          <legend className="mb-2 font-semibold">Cara terima</legend>
-          <div className="grid grid-cols-2 gap-2">
-            {(
-              [
-                ["pickup", "Ambil sendiri"],
-                ["delivery", "Diantar"],
-              ] as const
-            ).map(([value, label]) => (
-              <label
-                key={value}
-                className={`has-focus-visible:outline-accent bg-ground flex h-12 cursor-pointer items-center justify-center rounded-xl border-2 font-semibold has-focus-visible:outline-2 ${
-                  fulfillment === value
-                    ? "border-ink bg-ink text-ground"
-                    : "border-line"
-                }`}
-              >
-                <input
-                  type="radio"
-                  name="fulfillment"
-                  value={value}
-                  checked={fulfillment === value}
-                  onChange={() => setFulfillment(value)}
-                  className="sr-only"
-                />
-                {label}
-              </label>
-            ))}
-          </div>
-          {err.fulfillment && (
-            <p className="text-danger mt-1.5 text-sm font-semibold">
-              {err.fulfillment}
-            </p>
-          )}
-        </fieldset>
-        {fulfillment === "delivery" && (
-          <>
-            <Field
-              label="Alamat pengantaran"
-              htmlFor="address"
-              error={err.address}
-            >
-              <textarea
-                id="address"
-                name="address"
-                rows={3}
-                defaultValue={initial.address}
-                className={`${inputClass} h-auto py-3`}
-              />
-            </Field>
-            <Field label="Patokan" htmlFor="address_note">
-              <input
-                id="address_note"
-                name="address_note"
-                defaultValue={initial.address_note}
-                className={inputClass}
-              />
-            </Field>
-          </>
-        )}
-        <Field label="Jam ambil / antar" htmlFor="time_note">
-          <input
-            id="time_note"
-            name="time_note"
-            defaultValue={initial.time_note}
-            className={inputClass}
-          />
-        </Field>
-        <Field label="Catatan pemesan" htmlFor="notes">
-          <textarea
-            id="notes"
-            name="notes"
-            rows={2}
-            defaultValue={initial.notes}
-            className={`${inputClass} h-auto py-3`}
-          />
-        </Field>
-      </section>
-
-      <section aria-labelledby="tagihan" className="space-y-5">
-        <h2 id="tagihan" className={sectionTitle}>
-          Tagihan & status
-        </h2>
-        <div className="grid grid-cols-2 gap-3">
-          {fulfillment === "delivery" && (
-            <Field label="Ongkir" htmlFor="shipping_fee">
-              <MoneyInput
-                id="shipping_fee"
-                value={shipping}
-                onChange={setShipping}
-              />
-            </Field>
-          )}
-          <Field label="Diskon" htmlFor="discount">
-            <MoneyInput id="discount" value={discount} onChange={setDiscount} />
+      <div
+        className={`space-y-8 lg:col-start-1 ${hasHead ? "lg:row-start-2" : "lg:row-start-1"}`}
+      >
+        <section aria-labelledby="pemesan" className="space-y-5">
+          <h2 id="pemesan" className={sectionTitle}>
+            Pemesan
+          </h2>
+          <Field label="Nama" required htmlFor="name" error={err.name}>
+            <input
+              id="name"
+              name="name"
+              defaultValue={initial.customer_name}
+              className={inputClass}
+            />
           </Field>
-        </div>
-        <dl className="bg-ground space-y-1 rounded-2xl p-4 tabular-nums">
-          <div className="flex justify-between">
-            <dt className="text-ink-soft">Subtotal</dt>
-            <dd>{formatRupiah(totals.subtotal)}</dd>
+          <Field label="Nomor WhatsApp" required htmlFor="wa" error={err.wa}>
+            <input
+              id="wa"
+              name="wa"
+              type="tel"
+              inputMode="tel"
+              defaultValue={initial.customer_wa}
+              placeholder="0812 3456 7890"
+              className={inputClass}
+            />
+          </Field>
+          <p className="bg-ground rounded-xl px-3 py-2 text-sm">
+            Tanggal kirim{" "}
+            <span className="font-semibold">
+              {formatDate(initial.delivery_date)}
+            </span>
+            , mengikuti PO. Ubah tanggal di halaman PO bila semua pesanan pindah
+            hari.
+          </p>
+          <fieldset>
+            <legend className="mb-2 font-semibold">Cara terima</legend>
+            <div className="grid grid-cols-2 gap-2">
+              {(
+                [
+                  ["pickup", "Ambil sendiri"],
+                  ["delivery", "Diantar"],
+                ] as const
+              ).map(([value, label]) => (
+                <label
+                  key={value}
+                  className={`has-focus-visible:outline-accent bg-ground flex h-12 cursor-pointer items-center justify-center rounded-xl border-2 font-semibold has-focus-visible:outline-2 ${
+                    fulfillment === value
+                      ? "border-ink bg-ink text-ground"
+                      : "border-line"
+                  }`}
+                >
+                  <input
+                    type="radio"
+                    name="fulfillment"
+                    value={value}
+                    checked={fulfillment === value}
+                    onChange={() => setFulfillment(value)}
+                    className="sr-only"
+                  />
+                  {label}
+                </label>
+              ))}
+            </div>
+            {err.fulfillment && (
+              <p className="text-danger mt-1.5 text-sm font-semibold">
+                {err.fulfillment}
+              </p>
+            )}
+          </fieldset>
+          {fulfillment === "delivery" && (
+            <>
+              <Field
+                label="Alamat pengantaran"
+                required
+                htmlFor="address"
+                error={err.address}
+              >
+                <textarea
+                  id="address"
+                  name="address"
+                  rows={3}
+                  defaultValue={initial.address}
+                  className={`${inputClass} h-auto py-3`}
+                />
+              </Field>
+              <Field label="Patokan" htmlFor="address_note">
+                <input
+                  id="address_note"
+                  name="address_note"
+                  defaultValue={initial.address_note}
+                  className={inputClass}
+                />
+              </Field>
+            </>
+          )}
+          <Field label="Jam ambil / antar" htmlFor="time_note">
+            <input
+              id="time_note"
+              name="time_note"
+              defaultValue={initial.time_note}
+              className={inputClass}
+            />
+          </Field>
+          <Field label="Catatan pemesan" htmlFor="notes">
+            <textarea
+              id="notes"
+              name="notes"
+              rows={2}
+              defaultValue={initial.notes}
+              className={`${inputClass} h-auto py-3`}
+            />
+          </Field>
+        </section>
+
+        <section aria-labelledby="tagihan" className="space-y-5">
+          <h2 id="tagihan" className={sectionTitle}>
+            Tagihan & status
+          </h2>
+          <div className="grid grid-cols-2 gap-3">
+            {fulfillment === "delivery" && (
+              <Field label="Ongkir" htmlFor="shipping_fee">
+                <MoneyInput
+                  id="shipping_fee"
+                  value={shipping}
+                  onChange={setShipping}
+                />
+              </Field>
+            )}
+            <Field label="Diskon" htmlFor="discount">
+              <MoneyInput
+                id="discount"
+                value={discount}
+                onChange={setDiscount}
+              />
+            </Field>
           </div>
-          <div className="flex justify-between text-lg font-semibold">
-            <dt>Total</dt>
-            <dd className="text-2xl leading-none">
-              {formatRupiah(totals.total)}
-            </dd>
+          <dl className="bg-ground space-y-1 rounded-2xl p-4 tabular-nums">
+            <div className="flex justify-between">
+              <dt className="text-ink-soft">Subtotal</dt>
+              <dd>{formatRupiah(totals.subtotal)}</dd>
+            </div>
+            <div className="flex justify-between text-lg font-semibold">
+              <dt>Total</dt>
+              <dd className="text-2xl leading-none">
+                {formatRupiah(totals.total)}
+              </dd>
+            </div>
+            {payment === "dp" && (
+              <div className="flex justify-between">
+                <dt className="text-ink-soft">Sisa tagihan</dt>
+                <dd className="font-semibold">{formatRupiah(totals.due)}</dd>
+              </div>
+            )}
+          </dl>
+          <div className="grid grid-cols-2 gap-3">
+            <Field label="Pembayaran" htmlFor="payment_status">
+              <select
+                id="payment_status"
+                name="payment_status"
+                value={payment}
+                onChange={(e) => setPayment(e.target.value as PaymentStatusKey)}
+                className={inputClass}
+              >
+                {Object.entries(PAYMENT_STATUS_LABEL).map(([value, label]) => (
+                  <option key={value} value={value}>
+                    {label}
+                  </option>
+                ))}
+              </select>
+            </Field>
+            <Field label="Metode" htmlFor="payment_method">
+              <select
+                id="payment_method"
+                name="payment_method"
+                defaultValue={initial.payment_method}
+                className={inputClass}
+              >
+                <option value="">Belum diisi</option>
+                {Object.entries(PAYMENT_METHOD_LABEL).map(([value, label]) => (
+                  <option key={value} value={value}>
+                    {label}
+                  </option>
+                ))}
+              </select>
+            </Field>
           </div>
           {payment === "dp" && (
-            <div className="flex justify-between">
-              <dt className="text-ink-soft">Sisa tagihan</dt>
-              <dd className="font-semibold">{formatRupiah(totals.due)}</dd>
-            </div>
+            <Field label="Jumlah DP" htmlFor="paid_amount">
+              <MoneyInput id="paid_amount" value={paid} onChange={setPaid} />
+            </Field>
           )}
-        </dl>
-        <div className="grid grid-cols-2 gap-3">
-          <Field label="Pembayaran" htmlFor="payment_status">
+          <Field label="Status pesanan" htmlFor="status">
             <select
-              id="payment_status"
-              name="payment_status"
-              value={payment}
-              onChange={(e) => setPayment(e.target.value as PaymentStatusKey)}
+              id="status"
+              name="status"
+              defaultValue={initial.status}
               className={inputClass}
             >
-              {Object.entries(PAYMENT_STATUS_LABEL).map(([value, label]) => (
+              {Object.entries(ORDER_STATUS_LABEL).map(([value, label]) => (
                 <option key={value} value={value}>
                   {label}
                 </option>
               ))}
             </select>
           </Field>
-          <Field label="Metode" htmlFor="payment_method">
-            <select
-              id="payment_method"
-              name="payment_method"
-              defaultValue={initial.payment_method}
-              className={inputClass}
-            >
-              <option value="">Belum diisi</option>
-              {Object.entries(PAYMENT_METHOD_LABEL).map(([value, label]) => (
-                <option key={value} value={value}>
-                  {label}
-                </option>
-              ))}
-            </select>
-          </Field>
-        </div>
-        {payment === "dp" && (
-          <Field label="Jumlah DP" htmlFor="paid_amount">
-            <MoneyInput id="paid_amount" value={paid} onChange={setPaid} />
-          </Field>
-        )}
-        <Field label="Status pesanan" htmlFor="status">
-          <select
-            id="status"
-            name="status"
-            defaultValue={initial.status}
-            className={inputClass}
+          <Field
+            label="Catatan internal (hanya terlihat owner)"
+            htmlFor="internal_note"
           >
-            {Object.entries(ORDER_STATUS_LABEL).map(([value, label]) => (
-              <option key={value} value={value}>
-                {label}
-              </option>
-            ))}
-          </select>
-        </Field>
-        <Field
-          label="Catatan internal (hanya terlihat owner)"
-          htmlFor="internal_note"
-        >
-          <textarea
-            id="internal_note"
-            name="internal_note"
-            rows={2}
-            defaultValue={initial.internal_note}
-            className={`${inputClass} h-auto py-3`}
-          />
-        </Field>
-      </section>
+            <textarea
+              id="internal_note"
+              name="internal_note"
+              rows={2}
+              defaultValue={initial.internal_note}
+              className={`${inputClass} h-auto py-3`}
+            />
+          </Field>
+        </section>
 
-      <div className="border-line bg-frame sticky bottom-0 -mx-4 flex gap-2 border-t px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] lg:-mx-8 lg:px-8">
-        <Link
-          href={cancelHref}
-          className="border-control bg-ground hover:bg-field inline-flex h-12 items-center justify-center rounded-full border px-5 font-semibold transition-colors"
-        >
-          Batal
-        </Link>
-        <button
-          type="submit"
-          disabled={pending}
-          className="bg-accent text-accent-ink hover:bg-accent/90 flex h-12 flex-1 items-center justify-center rounded-full font-semibold transition-colors disabled:opacity-70"
-        >
-          {pending ? "Menyimpan…" : submitLabel}
-        </button>
+        <div className="border-line bg-frame sticky bottom-0 -mx-4 flex gap-2 border-t px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] lg:-mx-8 lg:px-8">
+          <Link
+            href={cancelHref}
+            className="border-control bg-ground hover:bg-field inline-flex h-12 items-center justify-center rounded-full border px-5 font-semibold transition-colors"
+          >
+            Batal
+          </Link>
+          <button
+            type="submit"
+            disabled={pending}
+            className="bg-accent text-accent-ink hover:bg-accent/90 flex h-12 flex-1 items-center justify-center rounded-full font-semibold transition-colors disabled:opacity-70"
+          >
+            {pending ? "Menyimpan…" : submitLabel}
+          </button>
+        </div>
       </div>
     </form>
   );

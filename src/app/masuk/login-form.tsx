@@ -2,6 +2,7 @@
 
 import { useActionState } from "react";
 import { inputClass } from "@/components/owner/fields";
+import { RequiredMark } from "@/components/required-mark";
 import { primaryButton } from "@/components/owner/ui";
 import { signIn, type LoginState } from "./actions";
 
@@ -12,6 +13,7 @@ export function LoginForm() {
       <div>
         <label htmlFor="email" className="mb-1.5 block font-medium">
           Email
+          <RequiredMark />
         </label>
         <input
           id="email"
@@ -26,6 +28,7 @@ export function LoginForm() {
       <div>
         <label htmlFor="password" className="mb-1.5 block font-medium">
           Kata sandi
+          <RequiredMark />
         </label>
         <input
           id="password"

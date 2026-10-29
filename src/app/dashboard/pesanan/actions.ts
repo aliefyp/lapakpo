@@ -1,6 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { flash } from "@/lib/flash";
 import { requireOwner } from "@/lib/owner";
 import { normalizeWa } from "@/lib/domain/whatsapp";
 import {
@@ -121,6 +122,7 @@ export async function updateOrder(
         "Data pemesan tersimpan, tapi isi pesanan belum. Coba simpan lagi.",
     };
 
+  await flash("Perubahan pesanan tersimpan.");
   redirect(`/dashboard/po/${updated.pre_order_id}`);
 }
 
@@ -153,5 +155,6 @@ export async function createManualOrder(
   });
   if (error) return { error: "Pesanan belum tersimpan. Coba lagi." };
 
+  await flash("Pesanan dibuat.");
   redirect(`/dashboard/po/${po!.id}`);
 }

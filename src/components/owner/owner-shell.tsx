@@ -5,6 +5,7 @@ import { signOut } from "@/app/masuk/actions";
 import { LarisinMark } from "@/components/brand-mark";
 import { ConfirmButton } from "@/components/owner/confirm-button";
 import { OwnerNav, OwnerSideNav } from "@/components/owner/owner-nav";
+import { FlashToast } from "@/components/owner/flash-toast";
 import { ToastProvider } from "@/components/owner/toast";
 import { requireOwner } from "@/lib/owner";
 
@@ -22,6 +23,9 @@ export function OwnerShell({
   return (
     <div data-app="owner" className={`contents ${fontClass}`}>
       <ToastProvider>
+        <Suspense fallback={null}>
+          <FlashToast />
+        </Suspense>
         <div className="bg-frame text-ink min-h-dvh pb-[calc(4rem+env(safe-area-inset-bottom))] lg:grid lg:grid-cols-[16rem_minmax(0,1fr)] lg:pb-0 print:block print:min-h-0 print:bg-transparent print:pb-0">
           <aside
             aria-label="Panel Larisin"

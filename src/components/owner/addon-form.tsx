@@ -4,6 +4,7 @@ import Link from "next/link";
 import { startTransition, useActionState, useState } from "react";
 import type { AddonState } from "@/app/dashboard/menu/actions";
 import { Field, MoneyInput, inputClass, sectionTitle } from "./fields";
+import { useResultToast } from "./use-result-toast";
 
 type Props = {
   action: (prev: AddonState, form: FormData) => Promise<AddonState>;
@@ -20,6 +21,7 @@ type Props = {
 /** Add-on toko: nama, harga tambahan per porsi, dan menu yang bisa memakainya. */
 export function AddonForm({ action, products, initial, submitLabel }: Props) {
   const [state, formAction, pending] = useActionState(action, {} as AddonState);
+  useResultToast(state);
   const [price, setPrice] = useState(
     initial.price === null ? "" : String(initial.price),
   );
@@ -45,6 +47,7 @@ export function AddonForm({ action, products, initial, submitLabel }: Props) {
       )}
       <Field
         label="Nama add-on"
+        required
         htmlFor="name"
         error={err.name}
         hint="Mis. Mentai, Ekstra keju, Saus sambal."
@@ -59,6 +62,7 @@ export function AddonForm({ action, products, initial, submitLabel }: Props) {
       </Field>
       <Field
         label="Harga tambahan"
+        required
         htmlFor="price"
         error={err.price}
         hint="Ditambahkan ke harga menu untuk setiap porsi. Tulis 0 kalau gratis."
