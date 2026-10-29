@@ -5,6 +5,7 @@ import { OwnerPage } from "@/components/owner/owner-page";
 import { ProductForm } from "@/components/owner/product-form";
 import { requireOwner, storeAddons, storeCategories } from "@/lib/owner";
 import { saveProduct } from "../actions";
+import { FormSkeleton } from "@/components/owner/skeleton";
 
 export const metadata: Metadata = {
   title: "Ubah menu · Larisin",
@@ -16,7 +17,7 @@ type Props = PageProps<"/dashboard/menu/[id]">;
 export default function EditProductPage({ params }: Props) {
   return (
     <OwnerPage title="Ubah menu" back="/dashboard/menu">
-      <Suspense fallback={<p className="text-ink-soft">Memuat…</p>}>
+      <Suspense fallback={<FormSkeleton />}>
         <EditProduct params={params} />
       </Suspense>
     </OwnerPage>

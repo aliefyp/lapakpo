@@ -8,6 +8,7 @@ import { OwnerPage } from "@/components/owner/owner-page";
 import { textAction } from "@/components/owner/ui";
 import { requireOwner } from "@/lib/owner";
 import { deleteAddon, saveAddon } from "../../actions";
+import { FormSkeleton } from "@/components/owner/skeleton";
 
 export const metadata: Metadata = {
   title: "Ubah add-on · Larisin",
@@ -19,7 +20,7 @@ type Props = PageProps<"/dashboard/menu/addon/[id]">;
 export default function EditAddonPage({ params }: Props) {
   return (
     <OwnerPage title="Ubah add-on" back="/dashboard/menu?tab=addon">
-      <Suspense fallback={<p className="text-ink-soft">Memuat…</p>}>
+      <Suspense fallback={<FormSkeleton />}>
         <EditAddon params={params} />
       </Suspense>
     </OwnerPage>

@@ -4,6 +4,7 @@ import { AddonForm } from "@/components/owner/addon-form";
 import { OwnerPage } from "@/components/owner/owner-page";
 import { requireOwner } from "@/lib/owner";
 import { saveAddon } from "../../actions";
+import { FormSkeleton } from "@/components/owner/skeleton";
 
 export const metadata: Metadata = {
   title: "Tambah add-on · Larisin",
@@ -13,7 +14,7 @@ export const metadata: Metadata = {
 export default function NewAddonPage() {
   return (
     <OwnerPage title="Tambah add-on" back="/dashboard/menu?tab=addon">
-      <Suspense fallback={<p className="text-ink-soft">Memuat…</p>}>
+      <Suspense fallback={<FormSkeleton />}>
         <NewAddon />
       </Suspense>
     </OwnerPage>

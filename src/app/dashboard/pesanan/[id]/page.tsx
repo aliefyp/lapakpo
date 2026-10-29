@@ -10,6 +10,7 @@ import { getEditorMenu, getOrderForEdit, requireOwner } from "@/lib/owner";
 import { lineKey } from "@/lib/cart/lines";
 import { displayWa } from "@/lib/domain/whatsapp";
 import { updateOrder } from "../actions";
+import { FormSkeleton } from "@/components/owner/skeleton";
 
 export const metadata: Metadata = {
   title: "Ubah pesanan · Larisin",
@@ -21,7 +22,13 @@ export default function EditOrderPage({
 }: PageProps<"/dashboard/pesanan/[id]">) {
   return (
     <div className="flex flex-1 flex-col">
-      <Suspense fallback={<p className="text-ink-soft p-4">Memuat pesanan…</p>}>
+      <Suspense
+        fallback={
+          <div className="w-full max-w-xl px-4 pt-4 lg:px-8 lg:pt-6">
+            <FormSkeleton fields={5} />
+          </div>
+        }
+      >
         <EditOrder params={params} />
       </Suspense>
       <Attribution />

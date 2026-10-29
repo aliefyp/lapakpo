@@ -1,4 +1,5 @@
 /** Kelas dan komponen kecil yang dipakai bersama di dashboard owner. */
+import { LoaderCircle, type LucideIcon } from "lucide-react";
 
 /** Satu aksi utama per layar: pil navy. */
 export const primaryButton =
@@ -57,5 +58,63 @@ export function Pill({
     >
       {children}
     </span>
+  );
+}
+
+/** Putaran kecil untuk tombol yang sedang menyimpan; diam bila pengguna mematikan gerak. */
+export function Spinner({ className = "size-4" }: { className?: string }) {
+  return (
+    <LoaderCircle
+      aria-hidden
+      className={`${className} shrink-0 motion-safe:animate-spin`}
+    />
+  );
+}
+
+/** Isi tombol saat menyimpan: putaran dan kata kerjanya. */
+export function Saving({ children = "Menyimpan…" }: { children?: string }) {
+  return (
+    <span className="inline-flex items-center gap-2">
+      <Spinner />
+      {children}
+    </span>
+  );
+}
+
+/**
+ * Daftar atau bagian yang kosong: satu kalimat apa yang akan tampil di sini, mengapa belum ada,
+ * dan satu langkah pertama. `compact` untuk bagian kecil di dalam halaman (hasil saringan).
+ */
+export function EmptyState({
+  icon: Icon,
+  title,
+  children,
+  action,
+  compact = false,
+}: {
+  icon: LucideIcon;
+  title: string;
+  children?: React.ReactNode;
+  action?: React.ReactNode;
+  compact?: boolean;
+}) {
+  return (
+    <section
+      aria-label={title}
+      className={`border-control flex gap-4 rounded-2xl border border-dashed ${compact ? "items-center px-4 py-4" : "flex-col items-start p-6 sm:flex-row sm:p-7"}`}
+    >
+      <Tile className={compact ? "size-10" : "size-12"}>
+        <Icon className="size-5" strokeWidth={1.75} />
+      </Tile>
+      <div className="min-w-0 flex-1">
+        <h2 className="text-base font-semibold">{title}</h2>
+        {children && (
+          <div className="text-ink-soft mt-1 max-w-[60ch] text-sm">
+            {children}
+          </div>
+        )}
+        {action && <div className="mt-4 flex flex-wrap gap-2">{action}</div>}
+      </div>
+    </section>
   );
 }

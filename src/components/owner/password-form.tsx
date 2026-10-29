@@ -3,6 +3,7 @@
 import { useActionState } from "react";
 import type { PasswordState } from "@/app/dashboard/toko/actions";
 import { Field, inputClass, sectionTitle } from "./fields";
+import { Saving } from "./ui";
 import { useResultToast } from "./use-result-toast";
 
 export function PasswordForm({
@@ -52,7 +53,7 @@ export function PasswordForm({
         disabled={pending}
         className="border-control bg-ground hover:bg-field inline-flex h-12 items-center rounded-full border px-5 font-semibold transition-colors disabled:opacity-70"
       >
-        {pending ? "Menyimpan…" : "Ganti kata sandi"}
+        {pending ? <Saving /> : "Ganti kata sandi"}
       </button>
     </form>
   );

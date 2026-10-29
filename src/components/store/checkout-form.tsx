@@ -8,7 +8,7 @@ import {
   useState,
   useSyncExternalStore,
 } from "react";
-import { MapPin, MessageCircle, Minus, Plus } from "lucide-react";
+import { LoaderCircle, MapPin, MessageCircle, Minus, Plus } from "lucide-react";
 import {
   placeOrder,
   type CheckoutState,
@@ -502,9 +502,17 @@ export function CheckoutForm(props: Props) {
           disabled={pending}
           className="t-btn flex h-12 w-full items-center justify-center text-lg"
         >
-          {pending
-            ? "Mengirim pesanan…"
-            : `Pesan · ${formatRupiah(subtotal + (fulfillment === "delivery" && flat ? shipping.fee : 0))}`}
+          {pending ? (
+            <span className="inline-flex items-center gap-2">
+              <LoaderCircle
+                aria-hidden
+                className="size-5 motion-safe:animate-spin"
+              />
+              Mengirim pesanan…
+            </span>
+          ) : (
+            `Pesan · ${formatRupiah(subtotal + (fulfillment === "delivery" && flat ? shipping.fee : 0))}`
+          )}
         </button>
       </div>
     </form>

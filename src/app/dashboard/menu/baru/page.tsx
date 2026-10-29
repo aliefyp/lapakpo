@@ -4,6 +4,7 @@ import { OwnerPage } from "@/components/owner/owner-page";
 import { ProductForm } from "@/components/owner/product-form";
 import { requireOwner, storeAddons, storeCategories } from "@/lib/owner";
 import { saveProduct } from "../actions";
+import { FormSkeleton } from "@/components/owner/skeleton";
 
 export const metadata: Metadata = {
   title: "Tambah menu · Larisin",
@@ -13,7 +14,7 @@ export const metadata: Metadata = {
 export default function NewProductPage() {
   return (
     <OwnerPage title="Tambah menu" back="/dashboard/menu">
-      <Suspense fallback={<p className="text-ink-soft">Memuat…</p>}>
+      <Suspense fallback={<FormSkeleton />}>
         <NewProduct />
       </Suspense>
     </OwnerPage>

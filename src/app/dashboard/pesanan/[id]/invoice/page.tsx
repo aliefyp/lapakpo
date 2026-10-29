@@ -24,6 +24,7 @@ import {
 import { displayWa } from "@/lib/domain/whatsapp";
 import { getOrderForEdit, requireOwner } from "@/lib/owner";
 import { storagePublicUrl } from "@/lib/supabase/public";
+import { FormSkeleton } from "@/components/owner/skeleton";
 
 export const metadata: Metadata = {
   title: "Invoice · Larisin",
@@ -44,7 +45,13 @@ const STAMP = {
  */
 export default function InvoicePage({ params, searchParams }: Props) {
   return (
-    <Suspense fallback={<p className="text-ink-soft p-4">Memuat invoice…</p>}>
+    <Suspense
+      fallback={
+        <div className="w-full max-w-xl px-4 pt-4">
+          <FormSkeleton fields={3} />
+        </div>
+      }
+    >
       <Invoice params={params} searchParams={searchParams} />
     </Suspense>
   );
