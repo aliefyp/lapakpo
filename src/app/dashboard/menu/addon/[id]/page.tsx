@@ -9,6 +9,7 @@ import { textAction } from "@/components/owner/ui";
 import { requireOwner } from "@/lib/owner";
 import { deleteAddon, saveAddon } from "../../actions";
 import { FormSkeleton } from "@/components/owner/skeleton";
+import { versionKey } from "@/lib/version-key";
 
 export const metadata: Metadata = {
   title: "Ubah add-on · Larisin",
@@ -50,6 +51,7 @@ async function EditAddon({ params }: Pick<Props, "params">) {
   return (
     <>
       <AddonForm
+        key={versionKey([addon, products])}
         action={saveAddon.bind(null, addon.id)}
         products={products ?? []}
         initial={{

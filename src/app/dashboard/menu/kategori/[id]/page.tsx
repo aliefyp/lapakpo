@@ -10,6 +10,7 @@ import { requireOwner } from "@/lib/owner";
 import { deleteCategory, saveCategory } from "../../actions";
 import { categoryFormProducts } from "../data";
 import { FormSkeleton } from "@/components/owner/skeleton";
+import { versionKey } from "@/lib/version-key";
 
 export const metadata: Metadata = {
   title: "Ubah kategori · Larisin",
@@ -45,6 +46,7 @@ async function EditCategory({ params }: Pick<Props, "params">) {
   return (
     <>
       <CategoryForm
+        key={versionKey([category, products])}
         action={saveCategory.bind(null, category.id)}
         products={products}
         initial={{

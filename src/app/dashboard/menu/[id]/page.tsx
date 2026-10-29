@@ -6,6 +6,7 @@ import { ProductForm } from "@/components/owner/product-form";
 import { requireOwner, storeAddons, storeCategories } from "@/lib/owner";
 import { saveProduct } from "../actions";
 import { FormSkeleton } from "@/components/owner/skeleton";
+import { versionKey } from "@/lib/version-key";
 
 export const metadata: Metadata = {
   title: "Ubah menu · Larisin",
@@ -41,6 +42,7 @@ async function EditProduct({ params }: Pick<Props, "params">) {
   if (!product) notFound();
   return (
     <ProductForm
+      key={versionKey([product, addons, categories])}
       action={saveProduct.bind(null, product.id)}
       storeId={store.id}
       addons={addons}
