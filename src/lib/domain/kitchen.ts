@@ -1,5 +1,5 @@
 import { lineName, type AddonSnap } from "./addons";
-import { formatRupiah, formatShortDate } from "./format";
+import { formatDate, formatRupiah, formatShortDate } from "./format";
 import { shippingPending, type ShippingMode } from "./shipping";
 import { orderTotals } from "./pricing";
 import {
@@ -271,4 +271,76 @@ export function matchesSearch(order: KitchenOrder, query: string) {
       ...(i.addons ?? []).map((a) => a.name),
     ]),
   ].some((text) => text.toLocaleLowerCase("id").includes(q));
+}
+
+export type ChatContext = {
+  storeName?: string | null;
+  /** Tanggal kirim PO pesanan ini (yyyy-mm-dd). */
+  deliveryDate?: string | null;
+  /** Info pembayaran toko (rekening, QRIS), dikirim selama masih ada tagihan. */
+  paymentInfo?: string | null;
+};
+
+/**
+ * Pesan awal di tombol Chat owner → pemesan, disesuaikan dengan status pesanan dan tagihannya.
+ * Owner tinggal membaca dan mengirim; isinya bisa diubah di WhatsApp sebelum dikirim.
+ */
+export function customerChatText(
+  order: KitchenOrder,
+  ctx: ChatContext = {},
+): string {
+  const code = `*#${order.code}*`;
+  const store = ctx.storeName ? ` di ${ctx.storeName}` : "";
+  const hello = `Halo Kak ${order.customer_name}`;
+  const { total, due } = totalOf(order);
+  const delivery = order.fulfillment === "delivery";
+
+  const itemLines = order.items.flatMap((i) => [
+    `• ${lineName(i.product_name, i.addons)} × ${i.qty}`,
+  ]);
+  const head: Record<OrderStatus, string[]> = {
+    baru: [
+      `${hello}, terima kasih sudah memesan${store}. Ini rincian pesanan ${code}:`,
+      ...itemLines,
+    ],
+    dikonfirmasi: [
+      `${hello}, pesanan ${code} sudah kami konfirmasi${ctx.deliveryDate ? ` untuk ${formatDate(ctx.deliveryDate)}` : ""}. Terima kasih ya.`,
+    ],
+    diproses: [`${hello}, pesanan ${code} sedang kami siapkan.`],
+    siap: [
+      delivery
+        ? `${hello}, pesanan ${code} sudah siap dan segera kami antar.`
+        : `${hello}, pesanan ${code} sudah siap diambil.`,
+    ],
+    dikirim: [
+      `${hello}, pesanan ${code} sedang dalam perjalanan ke alamat Kakak.`,
+    ],
+    selesai: [
+      `${hello}, terima kasih sudah memesan${store}. Kalau ada kendala dengan pesanan ${code}, kabari kami ya.`,
+    ],
+    batal: [
+      `${hello}, pesanan ${code} kami batalkan. Kalau ada pertanyaan, kabari kami ya.`,
+    ],
+  };
+
+  const lines = [...head[order.status]];
+  // Tagihan hanya selama pesanan masih berjalan.
+  const open = order.status !== "batal" && order.status !== "selesai";
+  if (open) {
+    const pendingShipping = shippingPending(order, order.shipping_mode);
+    if (due > 0 || pendingShipping) lines.push("");
+    if (due > 0)
+      lines.push(
+        order.payment_status === "dp"
+          ? `Sisa pembayaran: ${formatRupiah(due)}`
+          : `Total pembayaran: ${formatRupiah(total)}`,
+      );
+    if (pendingShipping)
+      lines.push("Ongkir belum termasuk, nanti kami kabari.");
+    if (due > 0 && ctx.paymentInfo)
+      lines.push("", "Pembayaran ke:", ctx.paymentInfo);
+  }
+  if (order.status === "baru")
+    lines.push("", "Mohon dicek ya Kak, kalau sudah benar kami proses.");
+  return lines.join("\n");
 }

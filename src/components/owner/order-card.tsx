@@ -11,6 +11,7 @@ import {
   Store,
   StickyNote,
 } from "lucide-react";
+import { useChatHref } from "@/components/owner/chat-context";
 import { PaymentButton } from "@/components/owner/payment-button";
 import { ShippingButton } from "@/components/owner/shipping-button";
 import { AdvanceButton } from "@/components/owner/status-button";
@@ -20,7 +21,7 @@ import { formatRupiah } from "@/lib/domain/format";
 import { shippingFree, shippingPending } from "@/lib/domain/shipping";
 import { nextStatus, totalOf } from "@/lib/domain/kitchen";
 import { PAYMENT_METHOD_LABEL } from "@/lib/domain/status";
-import { displayWa, waLink } from "@/lib/domain/whatsapp";
+import { displayWa } from "@/lib/domain/whatsapp";
 import type { DashboardOrder } from "@/lib/owner";
 
 /**
@@ -30,6 +31,7 @@ import type { DashboardOrder } from "@/lib/owner";
  */
 export function OrderCard({ order }: { order: DashboardOrder }) {
   const [open, setOpen] = useState(false);
+  const chatHref = useChatHref();
   const detailId = useId();
   const next = nextStatus(order.status, order.fulfillment);
   const { total } = totalOf(order);
@@ -213,7 +215,7 @@ export function OrderCard({ order }: { order: DashboardOrder }) {
         </dl>
         <div className="mt-4 flex flex-wrap items-center gap-2">
           <a
-            href={waLink(order.customer_wa)}
+            href={chatHref(order)}
             target="_blank"
             rel="noopener"
             className={secondaryButton}

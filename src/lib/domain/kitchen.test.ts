@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   attention,
+  customerChatText,
   matchesFilter,
   matchesSearch,
   daySummary,
@@ -201,5 +202,64 @@ describe("add-on", () => {
 
   it("finds orders by add-on name", () => {
     expect(matchesSearch(withAddons, "mentai")).toBe(true);
+  });
+});
+
+describe("customerChatText", () => {
+  const ctx = {
+    storeName: "Dapur Demo",
+    deliveryDate: "2026-10-25",
+    paymentInfo: "Transfer BCA 123 a.n. Dapur Demo",
+  };
+
+  it("lists the items and the bill for a new order, with payment info", () => {
+    const text = customerChatText(base, ctx);
+    expect(text).toContain("Halo Kak Rina");
+    expect(text).toContain("di Dapur Demo");
+    expect(text).toContain("*#AAAAA*");
+    expect(text).toContain("• Risoles × 2");
+    expect(text).toContain("Total pembayaran: Rp 170.000");
+    expect(text).toContain("Transfer BCA 123 a.n. Dapur Demo");
+    expect(text).toContain("Mohon dicek");
+  });
+
+  it("asks only for the remainder after a down payment", () => {
+    const text = customerChatText(
+      { ...base, status: "diproses", payment_status: "dp", paid_amount: 50000 },
+      ctx,
+    );
+    expect(text).toContain("sedang kami siapkan");
+    expect(text).toContain("Sisa pembayaran: Rp 120.000");
+    expect(text).not.toContain("Total pembayaran");
+  });
+
+  it("drops the bill once paid and words ready by fulfillment", () => {
+    const paid = {
+      ...base,
+      payment_status: "lunas" as const,
+      status: "siap" as const,
+    };
+    expect(customerChatText(paid, ctx)).toContain("segera kami antar");
+    expect(customerChatText(paid, ctx)).not.toContain("pembayaran");
+    expect(customerChatText({ ...paid, fulfillment: "pickup" }, ctx)).toContain(
+      "sudah siap diambil",
+    );
+  });
+
+  it("says shipping is still to be confirmed on dynamic POs", () => {
+    const text = customerChatText({ ...base, shipping_fee: 0 }, ctx);
+    expect(text).toContain("Ongkir belum termasuk");
+  });
+
+  it("has no bill or payment info for finished or cancelled orders", () => {
+    for (const status of ["selesai", "batal"] as const) {
+      const text = customerChatText({ ...base, status }, ctx);
+      expect(text).not.toContain("pembayaran");
+      expect(text).not.toContain("Transfer BCA");
+    }
+  });
+
+  it("works without any store context", () => {
+    expect(customerChatText(base)).toContain("terima kasih sudah memesan.");
   });
 });

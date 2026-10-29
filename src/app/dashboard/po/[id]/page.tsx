@@ -25,6 +25,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { Attribution } from "@/components/attribution";
+import { ChatProvider } from "@/components/owner/chat-context";
 import { ChipRow } from "@/components/owner/chip-row";
 import { CopyButton } from "@/components/owner/copy-button";
 import { OrderCard } from "@/components/owner/order-card";
@@ -48,6 +49,8 @@ import { lineName } from "@/lib/domain/addons";
 import { formatRupiah, formatShortDate } from "@/lib/domain/format";
 import {
   ORDER_FILTERS,
+  customerChatText,
+  type ChatContext,
   attention,
   daySummary,
   deliveryText,
@@ -184,6 +187,11 @@ async function Dashboard({ params, searchParams }: Props) {
     ongkir: todo.missingShipping,
   };
   const open = isPoOpen(po);
+  const chat = {
+    storeName: store.name,
+    deliveryDate: po.delivery_date,
+    paymentInfo: store.payment_info,
+  };
   const cancelled = data.orders.filter((o) => o.status === "batal").length;
   const live = data.orders.filter((o) => o.status !== "batal");
   const allDone = live.length > 0 && live.every((o) => o.status === "selesai");
@@ -328,80 +336,82 @@ async function Dashboard({ params, searchParams }: Props) {
         {data.orders.length === 0 ? (
           <EmptyPo storeUrl={storeUrl} open={open} poId={po.id} />
         ) : tab === "pesanan" ? (
-          <div
-            className={`flex flex-col gap-6 ${table ? "" : "xl:grid xl:grid-cols-[minmax(0,1fr)_20rem] xl:items-start"}`}
-          >
-            <div className="flex min-w-0 flex-col gap-5">
-              {allDone && !narrowed && (
-                <DonePanel
-                  count={live.length}
-                  total={summary.total}
-                  unpaid={todo.unpaidTotal}
+          <ChatProvider value={chat}>
+            <div
+              className={`flex flex-col gap-6 ${table ? "" : "xl:grid xl:grid-cols-[minmax(0,1fr)_20rem] xl:items-start"}`}
+            >
+              <div className="flex min-w-0 flex-col gap-5">
+                {allDone && !narrowed && (
+                  <DonePanel
+                    count={live.length}
+                    total={summary.total}
+                    unpaid={todo.unpaidTotal}
+                  />
+                )}
+                <Toolbar
+                  base={base}
+                  filter={filter}
+                  query={query}
+                  counts={counts}
+                  href={href}
+                  table={table}
+                  tampil={table ? "tabel" : undefined}
                 />
-              )}
-              <Toolbar
-                base={base}
-                filter={filter}
-                query={query}
-                counts={counts}
-                href={href}
-                table={table}
-                tampil={table ? "tabel" : undefined}
-              />
-              {narrowed && shown.length > 0 && (
-                <p className="text-ink-soft -mt-2 text-sm">
-                  {shown.length} dari {data.orders.length} pesanan
-                  {filter && ` · ${FILTER_LABEL[filter]}`}
-                  {query && ` · “${query}”`} ·{" "}
-                  <Link
-                    href={href({})}
-                    className="text-ink font-medium underline underline-offset-2"
-                  >
-                    Tampilkan semua
-                  </Link>
-                </p>
-              )}
-              {shown.length === 0 ? (
-                <EmptyState
-                  compact
-                  icon={SearchX}
-                  title="Tidak ada pesanan yang cocok"
-                  action={
-                    <Link href={href({})} className={secondaryButton}>
+                {narrowed && shown.length > 0 && (
+                  <p className="text-ink-soft -mt-2 text-sm">
+                    {shown.length} dari {data.orders.length} pesanan
+                    {filter && ` · ${FILTER_LABEL[filter]}`}
+                    {query && ` · “${query}”`} ·{" "}
+                    <Link
+                      href={href({})}
+                      className="text-ink font-medium underline underline-offset-2"
+                    >
                       Tampilkan semua
                     </Link>
-                  }
-                >
-                  Coba nama, kode, atau menu lain, atau lepas saringannya.
-                </EmptyState>
-              ) : (
-                <>
-                  <div className={table ? "md:hidden" : ""}>
-                    <StatusBoard orders={shown} foldFinished={!narrowed} />
-                  </div>
-                  {table && (
-                    <div className="hidden md:block">
-                      <OrdersTable orders={shown} />
+                  </p>
+                )}
+                {shown.length === 0 ? (
+                  <EmptyState
+                    compact
+                    icon={SearchX}
+                    title="Tidak ada pesanan yang cocok"
+                    action={
+                      <Link href={href({})} className={secondaryButton}>
+                        Tampilkan semua
+                      </Link>
+                    }
+                  >
+                    Coba nama, kode, atau menu lain, atau lepas saringannya.
+                  </EmptyState>
+                ) : (
+                  <>
+                    <div className={table ? "md:hidden" : ""}>
+                      <StatusBoard orders={shown} foldFinished={!narrowed} />
                     </div>
-                  )}
-                </>
-              )}
+                    {table && (
+                      <div className="hidden md:block">
+                        <OrdersTable orders={shown} />
+                      </div>
+                    )}
+                  </>
+                )}
+              </div>
+              <aside
+                aria-labelledby="produksi"
+                className={table ? "" : "xl:sticky xl:top-16"}
+              >
+                <QuotaPanel
+                  orders={data.orders}
+                  menu={data.menu}
+                  more={href({ tab: "rekap" })}
+                />
+              </aside>
             </div>
-            <aside
-              aria-labelledby="produksi"
-              className={table ? "" : "xl:sticky xl:top-16"}
-            >
-              <QuotaPanel
-                orders={data.orders}
-                menu={data.menu}
-                more={href({ tab: "rekap" })}
-              />
-            </aside>
-          </div>
+          </ChatProvider>
         ) : tab === "rekap" ? (
           <Recap po={po} orders={data.orders} menu={data.menu} />
         ) : (
-          <Deliveries po={po} orders={data.orders} />
+          <Deliveries po={po} orders={data.orders} chat={chat} />
         )}
         {/* Di HP aksi utama melayang di jangkauan jempol, di atas navigasi bawah. */}
         <Link
@@ -877,9 +887,11 @@ function Recap({
 function Deliveries({
   po,
   orders,
+  chat,
 }: {
   po: DashboardPo;
   orders: DashboardOrder[];
+  chat: ChatContext;
 }) {
   const live = orders.filter((o) => o.status !== "batal");
   const deliveries = live.filter((o) => o.fulfillment === "delivery");
@@ -947,7 +959,7 @@ function Deliveries({
                       Buka Maps
                     </a>
                     <a
-                      href={waLink(o.customer_wa)}
+                      href={waLink(o.customer_wa, customerChatText(o, chat))}
                       target="_blank"
                       rel="noopener"
                       className={secondaryButton}
@@ -993,7 +1005,7 @@ function Deliveries({
                     </span>
                   </span>
                   <a
-                    href={waLink(o.customer_wa)}
+                    href={waLink(o.customer_wa, customerChatText(o, chat))}
                     target="_blank"
                     rel="noopener"
                     className={secondaryButton}
