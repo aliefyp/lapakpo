@@ -19,7 +19,7 @@ export function CopyText({ text, label }: { text: string; label: string }) {
         }
       }}
       aria-label={copied ? `${label} tersalin` : label}
-      className="t-btn-line inline-flex h-9 shrink-0 items-center gap-1.5 px-3 text-sm"
+      className="t-btn-line inline-flex h-9 shrink-0 items-center gap-1.5 px-3 text-sm print:hidden"
     >
       {copied ? (
         <Check aria-hidden className="size-4" />

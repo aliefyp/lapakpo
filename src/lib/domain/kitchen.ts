@@ -11,6 +11,8 @@ import { displayWa } from "./whatsapp";
 
 export type KitchenOrder = {
   code: string;
+  /** Token halaman pesanan pemesan; tanpa token pesan Chat tidak memuat link. */
+  access_token?: string;
   customer_name: string;
   customer_wa: string;
   fulfillment: "pickup" | "delivery";
@@ -275,6 +277,8 @@ export function matchesSearch(order: KitchenOrder, query: string) {
 
 export type ChatContext = {
   storeName?: string | null;
+  /** Alamat halaman toko (`https://host/slug`), dasar link halaman pesanan pemesan. */
+  storeUrl?: string | null;
   /** Tanggal kirim PO pesanan ini (yyyy-mm-dd). */
   deliveryDate?: string | null;
   /** Info pembayaran toko (rekening, QRIS), dikirim selama masih ada tagihan. */
@@ -344,6 +348,12 @@ export function customerChatText(
   }
   if (order.status === "baru")
     lines.push("", "Mohon dicek ya Kak, kalau sudah benar kami proses.");
+  if (ctx.storeUrl && order.access_token)
+    lines.push(
+      "",
+      "Lihat detail dan status pesanan:",
+      `${ctx.storeUrl}/pesanan/${order.code}?t=${order.access_token}`,
+    );
   // Setiap pesan ditutup dengan ucapan terima kasih.
   lines.push(
     "",

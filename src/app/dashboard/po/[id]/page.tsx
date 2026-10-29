@@ -189,6 +189,7 @@ async function Dashboard({ params, searchParams }: Props) {
   const open = isPoOpen(po);
   const chat = {
     storeName: store.name,
+    storeUrl,
     deliveryDate: po.delivery_date,
     paymentInfo: store.payment_info,
   };
