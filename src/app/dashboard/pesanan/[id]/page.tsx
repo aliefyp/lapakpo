@@ -11,6 +11,7 @@ import { lineKey } from "@/lib/cart/lines";
 import { displayWa } from "@/lib/domain/whatsapp";
 import { updateOrder } from "../actions";
 import { FormSkeleton } from "@/components/owner/skeleton";
+import { versionKey } from "@/lib/version-key";
 
 export const metadata: Metadata = {
   title: "Ubah pesanan · Larisin",
@@ -72,6 +73,7 @@ async function EditOrder({
         {order.source === "manual" ? "pesanan manual" : "dari link toko"}
       </p>
       <OrderEditor
+        key={versionKey([order, menu])}
         action={updateOrder.bind(null, order.id)}
         menu={menu}
         legacy={order.order_items.map((i) => ({

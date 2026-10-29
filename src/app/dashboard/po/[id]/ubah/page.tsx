@@ -8,6 +8,7 @@ import { requireOwner } from "@/lib/owner";
 import { getOtherOpenPo, poFormInitial } from "@/lib/po-form-data";
 import { savePo } from "../../actions";
 import { FormSkeleton } from "@/components/owner/skeleton";
+import { versionKey } from "@/lib/version-key";
 
 export const metadata: Metadata = {
   title: "Ubah Pre Order · Larisin",
@@ -50,6 +51,7 @@ async function EditPo({ params }: Pick<Props, "params">) {
   if (!po) notFound();
   return (
     <PoForm
+      key={versionKey([po, products, openPo])}
       action={savePo.bind(null, po.id)}
       initial={poFormInitial(store, po)}
       products={(products ?? []).map(({ product_addons, ...p }) => ({
