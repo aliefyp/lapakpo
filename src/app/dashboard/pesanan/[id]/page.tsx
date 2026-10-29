@@ -43,7 +43,7 @@ async function EditOrder({
   const back = `/dashboard/po/${order.pre_order_id}`;
 
   return (
-    <main className="w-full max-w-xl flex-1 px-4 pt-4 lg:px-8 lg:pt-6">
+    <main className="w-full max-w-xl flex-1 px-4 pt-4 lg:max-w-6xl lg:px-8 lg:pt-6">
       <div className="-mx-3 flex items-center justify-between">
         <Link href={back} className={textAction}>
           <ArrowLeft aria-hidden className="size-4" />

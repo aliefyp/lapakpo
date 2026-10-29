@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { MessageCircle, Minus, Plus } from "lucide-react";
+import { MessageCircle, Minus, Plus, Search } from "lucide-react";
 import { AddonSheet } from "@/components/store/addon-sheet";
 import { CategoryMenu, CategoryNav } from "@/components/store/category-nav";
 import { addLine, itemQty, resolveLines } from "@/lib/cart/lines";
@@ -41,9 +41,16 @@ export function Menu({
     ).values(),
   ] as Category[];
   const grouped = categories.length > 0;
+  const [query, setQuery] = useState("");
+  const needle = query.trim().toLowerCase();
+  const visible = needle
+    ? items.filter((i) =>
+        `${i.name} ${i.description ?? ""}`.toLowerCase().includes(needle),
+      )
+    : items;
   const groups = grouped
-    ? groupByCategory(items, categories)
-    : [{ category: null, items }];
+    ? groupByCategory(visible, categories)
+    : [{ category: null, items: visible }];
   usePrunedCart(
     poId,
     items.map((i) => i.id),
@@ -78,6 +85,26 @@ export function Menu({
 
   return (
     <>
+      <div className="relative mx-4 mt-3">
+        <Search
+          aria-hidden
+          className="text-ink-soft pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2"
+        />
+        <input
+          type="search"
+          aria-label="Cari menu"
+          placeholder="Cari menu"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          autoComplete="off"
+          className="t-input block h-11 w-full pr-3 pl-9 text-base"
+        />
+      </div>
+      {needle && visible.length === 0 && (
+        <p className="text-ink-soft px-4 pt-5 text-center" role="status">
+          Tidak ada menu bernama “{query.trim()}”.
+        </p>
+      )}
       {grouped && groups.length > 1 && (
         <CategoryNav
           items={groups.map((g) => ({

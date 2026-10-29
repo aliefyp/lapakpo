@@ -2,6 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { refresh } from "next/cache";
+import { flash } from "@/lib/flash";
 import { requireOwner } from "@/lib/owner";
 
 export type ProductState = {
@@ -75,18 +76,35 @@ export async function saveProduct(
           "Menu tersimpan, tapi pilihan add-on belum. Buka lagi lalu simpan.",
       };
   }
+  await flash("Menu tersimpan.");
   redirect("/dashboard/menu");
 }
 
-export async function setProductActive(productId: string, active: boolean) {
+export type ToggleResult = { ok: boolean; message: string };
+
+export async function setProductActive(
+  productId: string,
+  active: boolean,
+): Promise<ToggleResult> {
   const { supabase, store } = await requireOwner();
-  if (!store) return;
-  await supabase
+  if (!store) return { ok: false, message: "Toko tidak ditemukan." };
+  const { error } = await supabase
     .from("products")
     .update({ is_active: active })
     .eq("id", productId)
     .eq("store_id", store.id);
+  if (error)
+    return {
+      ok: false,
+      message: "Menu belum berubah. Periksa sinyal, lalu coba lagi.",
+    };
   refresh();
+  return {
+    ok: true,
+    message: active
+      ? "Menu tampil lagi di toko."
+      : "Menu disembunyikan dari pemesan.",
+  };
 }
 
 /** Daftar uuid dari kotak centang `key` (mis. menu yang memakai add-on). */
@@ -194,29 +212,46 @@ export async function saveAddon(
       error:
         "Add-on tersimpan, tapi pilihan menunya belum. Buka lagi lalu simpan.",
     };
+  await flash("Add-on tersimpan.");
   redirect("/dashboard/menu?tab=addon");
 }
 
-export async function setAddonActive(addonId: string, active: boolean) {
+export async function setAddonActive(
+  addonId: string,
+  active: boolean,
+): Promise<ToggleResult> {
   const { supabase, store } = await requireOwner();
-  if (!store) return;
-  await supabase
+  if (!store) return { ok: false, message: "Toko tidak ditemukan." };
+  const { error } = await supabase
     .from("addons")
     .update({ is_active: active })
     .eq("id", addonId)
     .eq("store_id", store.id);
+  if (error)
+    return {
+      ok: false,
+      message: "Add-on belum berubah. Periksa sinyal, lalu coba lagi.",
+    };
   refresh();
+  return {
+    ok: true,
+    message: active
+      ? "Add-on tampil lagi di toko."
+      : "Add-on disembunyikan dari pemesan.",
+  };
 }
 
 /** Pesanan lama menyimpan salinan add-on, jadi menghapus tidak mengubah pesanan. */
 export async function deleteAddon(addonId: string) {
   const { supabase, store } = await requireOwner();
   if (!store) return;
-  await supabase
+  const { error } = await supabase
     .from("addons")
     .delete()
     .eq("id", addonId)
     .eq("store_id", store.id);
+  if (error) await flash("Add-on belum terhapus. Coba lagi.", "error");
+  else await flash("Add-on dihapus.");
   redirect("/dashboard/menu?tab=addon");
 }
 
@@ -287,6 +322,7 @@ export async function saveCategory(
       error:
         "Kategori tersimpan, tapi pilihan menunya belum. Buka lagi lalu simpan.",
     };
+  await flash("Kategori tersimpan.");
   redirect("/dashboard/menu?tab=kategori");
 }
 
@@ -294,10 +330,12 @@ export async function saveCategory(
 export async function deleteCategory(categoryId: string) {
   const { supabase, store } = await requireOwner();
   if (!store) return;
-  await supabase
+  const { error } = await supabase
     .from("categories")
     .delete()
     .eq("id", categoryId)
     .eq("store_id", store.id);
+  if (error) await flash("Kategori belum terhapus. Coba lagi.", "error");
+  else await flash("Kategori dihapus.");
   redirect("/dashboard/menu?tab=kategori");
 }

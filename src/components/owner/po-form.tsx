@@ -4,6 +4,7 @@ import Link from "next/link";
 import { startTransition, useActionState, useState } from "react";
 import type { PoState } from "@/app/dashboard/po/actions";
 import { Field, MoneyInput, inputClass, sectionTitle } from "./fields";
+import { useResultToast } from "./use-result-toast";
 
 export type PoFormProduct = {
   id: string;
@@ -67,6 +68,7 @@ export function PoForm({
   openPo,
 }: Props) {
   const [state, formAction, pending] = useActionState(action, {} as PoState);
+  useResultToast(state);
   const [status, setStatus] = useState(initial.status);
   const [items, setItems] = useState<
     Record<string, { price: string; quota: string }>
@@ -142,6 +144,7 @@ export function PoForm({
       <section className="space-y-5">
         <Field
           label="Nama PO"
+          required
           htmlFor="title"
           error={err.title}
           hint="Mis. PO Lebaran, PO Minggu ke-3."
@@ -171,6 +174,7 @@ export function PoForm({
         </h2>
         <Field
           label="Tanggal kirim"
+          required
           htmlFor="delivery_date"
           error={err.dates}
           hint="Semua pesanan PO ini dikirim di tanggal ini. Bila diubah, pesanan yang sudah masuk ikut pindah."
@@ -186,6 +190,7 @@ export function PoForm({
 
         <Field
           label={`Batas tutup pesanan (${timezoneLabel})`}
+          required
           htmlFor="closes_at"
           error={err.closes_at}
           hint="Setelah waktu ini pemesan tidak bisa memesan lagi. Ubah untuk memperpanjang PO."

@@ -5,6 +5,7 @@ import { Check } from "lucide-react";
 import type { StoreState } from "@/app/dashboard/toko/actions";
 import { THEMES } from "@/lib/themes";
 import { Field, inputClass, sectionTitle } from "./fields";
+import { useResultToast } from "./use-result-toast";
 import { PhotoInput } from "./photo-input";
 
 type Props = {
@@ -44,6 +45,7 @@ export function StoreForm({
   initial,
 }: Props) {
   const [state, formAction, pending] = useActionState(action, {} as StoreState);
+  useResultToast(state, "Pengaturan tersimpan.");
   const [theme, setTheme] = useState(initial.theme_key);
   const [slug, setSlug] = useState(initial.slug);
   const err = state.fields ?? {};
@@ -68,7 +70,7 @@ export function StoreForm({
       )}
 
       <section className="space-y-5">
-        <Field label="Nama toko" htmlFor="name" error={err.name}>
+        <Field label="Nama toko" required htmlFor="name" error={err.name}>
           <input
             id="name"
             name="name"
@@ -87,6 +89,7 @@ export function StoreForm({
         </Field>
         <Field
           label="Link toko"
+          required
           htmlFor="slug"
           error={err.slug}
           hint={`${origin}/${slug || "…"} · Mengganti link membuat link lama tidak berlaku.`}
@@ -105,6 +108,7 @@ export function StoreForm({
         </Field>
         <Field
           label="Nomor WhatsApp toko"
+          required
           htmlFor="wa"
           error={err.wa}
           hint="Pesanan dari pemesan dikirim ke nomor ini."
@@ -264,11 +268,6 @@ export function StoreForm({
       </fieldset>
 
       <div className="border-line bg-frame sticky bottom-[calc(4rem+env(safe-area-inset-bottom))] -mx-4 border-t px-4 py-3 lg:bottom-0 lg:-mx-8 lg:px-8">
-        {state.saved && !pending && (
-          <p role="status" className="text-ink mb-2 text-sm font-semibold">
-            Pengaturan tersimpan.
-          </p>
-        )}
         <button
           type="submit"
           disabled={pending}

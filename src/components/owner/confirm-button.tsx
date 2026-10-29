@@ -1,6 +1,39 @@
 "use client";
 
 import { useState } from "react";
+import { useToast } from "@/components/owner/toast";
+
+type Outcome = void | { ok: boolean; message: string };
+
+/** Aksi yang mengembalikan `{ ok, message }` ditampilkan sebagai toast. */
+function useReport(action: () => Outcome | Promise<Outcome>) {
+  const toast = useToast();
+  return async () => {
+    const result = await action();
+    if (result)
+      toast({ message: result.message, tone: result.ok ? "done" : "error" });
+  };
+}
+
+/** Tombol sekali ketuk (Aktifkan) yang melaporkan hasilnya lewat toast. */
+export function ActionButton({
+  action,
+  className,
+  children,
+}: {
+  action: () => Outcome | Promise<Outcome>;
+  className: string;
+  children: React.ReactNode;
+}) {
+  const run = useReport(action);
+  return (
+    <form action={run}>
+      <button type="submit" className={className}>
+        {children}
+      </button>
+    </form>
+  );
+}
 
 /**
  * Aksi yang mudah tersentuh tanpa sengaja (keluar, sembunyikan menu) meminta satu konfirmasi di
@@ -16,7 +49,7 @@ export function ConfirmButton({
   stack = false,
   tone = "light",
 }: {
-  action: () => void | Promise<void>;
+  action: () => Outcome | Promise<Outcome>;
   label: string;
   question: string;
   confirmLabel: string;
@@ -28,6 +61,7 @@ export function ConfirmButton({
 }) {
   const dark = tone === "dark";
   const [asking, setAsking] = useState(false);
+  const run = useReport(action);
   if (!asking)
     return (
       <button
@@ -41,7 +75,7 @@ export function ConfirmButton({
     );
   return (
     <form
-      action={action}
+      action={run}
       className={`flex gap-2 ${stack ? "flex-col items-stretch" : "flex-wrap items-center"}`}
     >
       <span

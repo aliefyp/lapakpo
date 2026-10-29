@@ -3,6 +3,7 @@
 import { useActionState } from "react";
 import type { PasswordState } from "@/app/dashboard/toko/actions";
 import { Field, inputClass, sectionTitle } from "./fields";
+import { useResultToast } from "./use-result-toast";
 
 export function PasswordForm({
   action,
@@ -13,6 +14,7 @@ export function PasswordForm({
     action,
     {} as PasswordState,
   );
+  useResultToast(state, "Kata sandi diganti.");
   return (
     <form
       action={formAction}
@@ -21,6 +23,7 @@ export function PasswordForm({
       <h2 className={sectionTitle}>Ganti kata sandi</h2>
       <Field
         label="Kata sandi baru"
+        required
         htmlFor="new_password"
         hint="Minimal 8 karakter."
       >
@@ -32,7 +35,7 @@ export function PasswordForm({
           className={inputClass}
         />
       </Field>
-      <Field label="Ulangi kata sandi baru" htmlFor="confirm_password">
+      <Field label="Ulangi kata sandi baru" required htmlFor="confirm_password">
         <input
           id="confirm_password"
           name="confirm"
@@ -43,11 +46,6 @@ export function PasswordForm({
       </Field>
       {state.error && (
         <p className="text-danger font-semibold">{state.error}</p>
-      )}
-      {state.saved && (
-        <p role="status" className="font-semibold">
-          Kata sandi diganti.
-        </p>
       )}
       <button
         type="submit"

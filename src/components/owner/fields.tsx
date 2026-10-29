@@ -4,23 +4,38 @@ export const inputClass =
   "block h-12 w-full rounded-xl border border-control bg-ground px-3 text-base text-ink transition-shadow focus:border-ink focus:ring-3 focus:ring-ink/10 focus:outline-none aria-invalid:border-danger";
 export const sectionTitle = "text-base font-semibold";
 
+/** Penanda field wajib: bintang merah, dibacakan "wajib" oleh pembaca layar. */
+export function RequiredMark() {
+  return (
+    <>
+      <span aria-hidden className="text-danger ml-0.5">
+        *
+      </span>
+      <span className="sr-only"> (wajib)</span>
+    </>
+  );
+}
+
 export function Field({
   label,
   htmlFor,
   error,
   hint,
+  required,
   children,
 }: {
   label: string;
   htmlFor: string;
   error?: string;
   hint?: string;
+  required?: boolean;
   children: React.ReactNode;
 }) {
   return (
     <div>
       <label htmlFor={htmlFor} className="mb-1.5 block font-medium">
         {label}
+        {required && <RequiredMark />}
       </label>
       {children}
       {error ? (

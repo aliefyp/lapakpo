@@ -4,6 +4,7 @@ import Link from "next/link";
 import { startTransition, useActionState } from "react";
 import type { CategoryState } from "@/app/dashboard/menu/actions";
 import { Field, inputClass, sectionTitle } from "./fields";
+import { useResultToast } from "./use-result-toast";
 
 type Props = {
   action: (prev: CategoryState, form: FormData) => Promise<CategoryState>;
@@ -29,6 +30,7 @@ export function CategoryForm({
     action,
     {} as CategoryState,
   );
+  useResultToast(state);
   const err = state.fields ?? {};
 
   return (
@@ -51,6 +53,7 @@ export function CategoryForm({
       )}
       <Field
         label="Nama kategori"
+        required
         htmlFor="name"
         error={err.name}
         hint="Mis. Dimsum Ori, Minuman, Paket."

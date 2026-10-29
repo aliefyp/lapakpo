@@ -1,6 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { flash } from "@/lib/flash";
 import { requireOwner } from "@/lib/owner";
 import { localDateTimeToUtc } from "@/lib/domain/schedule";
 
@@ -145,5 +146,6 @@ export async function savePo(
         : "Data PO tersimpan, tapi daftar menu belum. Coba simpan lagi.",
     };
   }
+  await flash("PO tersimpan.");
   redirect("/dashboard");
 }
