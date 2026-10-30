@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  countBadge,
   formatDate,
   formatDateTime,
   formatDay,
@@ -50,5 +51,11 @@ describe("format", () => {
     expect(
       formatDeadline("2026-10-29T11:00:00Z", "Asia/Jayapura", "2026-10-26"),
     ).toBe("Kamis, 29 Okt, 20.00");
+  });
+
+  it("caps the menu badge at 99+", () => {
+    expect(countBadge(7)).toBe("7");
+    expect(countBadge(99)).toBe("99");
+    expect(countBadge(100)).toBe("99+");
   });
 });
