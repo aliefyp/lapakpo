@@ -3,7 +3,8 @@ import { cache } from "react";
 import { redirect } from "next/navigation";
 import { connection } from "next/server";
 import { createSessionClient } from "@/lib/supabase/server";
-import { localToday } from "@/lib/domain/schedule";
+import { isPoOpen, localToday } from "@/lib/domain/schedule";
+import type { OverviewOrder, OverviewPo } from "@/lib/domain/overview";
 import type { KitchenOrder } from "@/lib/domain/kitchen";
 import { parseAddons, type AddonSnap } from "@/lib/domain/addons";
 
@@ -205,4 +206,48 @@ export async function storeCategories(
     .order("sort")
     .order("name");
   return data ?? [];
+}
+
+/**
+ * Bahan Dashboard: PO terbaru toko, pesanan ringan semua PO itu, dan papan lengkap PO yang sedang
+ * dibuka (untuk kuota). Dua perjalanan ke database: daftar PO dulu, lalu sisanya bersamaan.
+ */
+export async function getOverview({
+  supabase,
+  store,
+}: {
+  supabase: Owner["supabase"];
+  store: OwnerStore;
+}) {
+  const { data: poRows } = await supabase
+    .from("pre_orders")
+    .select("id, title, status, closes_at, delivery_date, shipping_mode")
+    .eq("store_id", store.id)
+    .order("delivery_date", { ascending: false })
+    .limit(8);
+  const pos = (poRows ?? []) as OverviewPo[];
+  const open = pos.find((po) => isPoOpen(po)) ?? null;
+  const [{ data: orderRows }, board] = await Promise.all([
+    pos.length > 0
+      ? supabase
+          .from("orders")
+          .select(
+            "id, pre_order_id, status, payment_status, paid_amount, fulfillment, shipping_fee, subtotal, discount, delivery_date",
+          )
+          .eq("store_id", store.id)
+          .in(
+            "pre_order_id",
+            pos.map((po) => po.id),
+          )
+          .limit(2000)
+      : Promise.resolve({ data: [] }),
+    open ? getDashboard({ supabase, store }, open.id) : Promise.resolve(null),
+  ]);
+  return {
+    today: localToday(store.timezone),
+    pos,
+    open,
+    orders: (orderRows ?? []) as OverviewOrder[],
+    board,
+  };
 }

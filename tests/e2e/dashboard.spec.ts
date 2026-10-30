@@ -10,12 +10,14 @@ const admin = createClient(
 );
 const RINA = "55555555-0000-0000-0000-000000000001";
 
-async function signIn(page: Page) {
+/** Setelah login owner mendarat di Dashboard; tes lama bekerja dari daftar Pre Order. */
+async function signIn(page: Page, landing = "/dashboard/po") {
   await page.goto("/masuk");
   await page.getByLabel("Email").fill("owner@demo.larisin.id");
   await page.getByLabel("Kata sandi").fill("demo12345");
   await page.getByRole("button", { name: "Masuk" }).click();
   await expect(page).toHaveURL(/\/dashboard/);
+  if (landing !== "/dashboard") await page.goto(landing);
 }
 
 /** Pesanan selalu dibuka dari Pre Order-nya. */
@@ -37,13 +39,41 @@ test("guests are sent to the login page and wrong passwords are explained", asyn
   ).toBeVisible();
 });
 
+test("the dashboard summarises what needs attention across POs", async ({
+  page,
+}) => {
+  await admin.from("orders").update({ status: "baru" }).eq("id", RINA);
+  await signIn(page, "/dashboard");
+
+  await expect(
+    page.getByRole("heading", { level: 1, name: "Dashboard" }),
+  ).toBeVisible();
+  await expect(
+    page
+      .getByRole("navigation", { name: "Menu owner" })
+      .first()
+      .getByRole("link", { name: "Dashboard" }),
+  ).toHaveAttribute("aria-current", "page");
+  await expect(
+    page.getByRole("region", { name: "Perlu ditangani" }),
+  ).toBeVisible();
+  await expect(page.getByRole("region", { name: /^Uang/ })).toBeVisible();
+
+  // Baris "pesanan baru" membuka papan PO yang sudah difilter.
+  await page
+    .getByRole("link", { name: /pesanan baru menunggu konfirmasi/ })
+    .first()
+    .click();
+  await expect(page).toHaveURL(/\/dashboard\/po\/[0-9a-f-]{36}\?filter=baru$/);
+});
+
 test("owner opens a PO from the Pre Order list and advances an order", async ({
   page,
 }) => {
   await admin.from("orders").update({ status: "baru" }).eq("id", RINA);
   await signIn(page);
 
-  // Halaman utama adalah daftar Pre Order; pesanan dibuka dari PO-nya.
+  // Daftar Pre Order ada di /dashboard/po; pesanan dibuka dari PO-nya.
   await expect(
     page.getByRole("heading", { level: 1, name: "Pre Order" }),
   ).toBeVisible();

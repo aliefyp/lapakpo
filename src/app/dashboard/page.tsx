@@ -2,47 +2,50 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { headers } from "next/headers";
 import type { Metadata } from "next";
-import { redirect } from "next/navigation";
 import {
+  BellRing,
+  Bike,
   CalendarPlus,
-  CalendarRange,
   ChevronRight,
-  ExternalLink,
-  Link2,
-  MessageCircle,
-  Pencil,
+  CircleCheck,
+  Clock,
+  HandCoins,
   Plus,
+  type LucideIcon,
 } from "lucide-react";
-import { LarisinMark } from "@/components/brand-mark";
 import { CopyButton } from "@/components/owner/copy-button";
 import { OwnerPage, addButton } from "@/components/owner/owner-page";
 import { PoDates } from "@/components/owner/po-dates";
+import { OverviewSkeleton } from "@/components/owner/skeleton";
 import {
   EmptyState,
   Pill,
   Tile,
   card,
-  textAction,
+  primaryButton,
+  secondaryButton,
 } from "@/components/owner/ui";
-import { isPoOpen } from "@/lib/domain/schedule";
-import { requireOwner } from "@/lib/owner";
-import { ListSkeleton } from "@/components/owner/skeleton";
+import {
+  agenda,
+  attentionRows,
+  monthMoney,
+  poTrend,
+  type AttentionRow,
+} from "@/lib/domain/overview";
+import { daySummary, quotaRecap } from "@/lib/domain/kitchen";
+import { formatDay, formatRupiah, formatShortDate } from "@/lib/domain/format";
+import { getOverview, requireOwner } from "@/lib/owner";
 
 export const metadata: Metadata = {
-  title: "Pre Order · Larisin",
+  title: "Dashboard · Larisin",
   robots: { index: false },
 };
 
-type Props = PageProps<"/dashboard">;
-
-/**
- * Halaman utama owner. Pesanan selalu dibuka lewat Pre Order-nya: daftar ini → papan pesanan PO.
- */
-export default function PreOrderListPage({ searchParams }: Props) {
+export default function DashboardPage() {
   return (
     <OwnerPage
-      title="Pre Order"
-      description="Pilih Pre Order untuk mengurus pesanannya."
+      title="Dashboard"
+      description="Yang perlu Anda tangani, dan ringkasan semua Pre Order."
       wide
       action={
         <Link href="/dashboard/po/baru" className={addButton}>
@@ -51,219 +54,353 @@ export default function PreOrderListPage({ searchParams }: Props) {
         </Link>
       }
     >
-      <Suspense fallback={<ListSkeleton />}>
-        <PoList searchParams={searchParams} />
+      <Suspense fallback={<OverviewSkeleton />}>
+        <Home />
       </Suspense>
     </OwnerPage>
   );
 }
 
-async function PoList({ searchParams }: Pick<Props, "searchParams">) {
-  const [{ supabase, store }, search] = await Promise.all([
-    requireOwner(),
-    searchParams,
+async function Home() {
+  const owner = await requireOwner();
+  if (!owner.store) return <p>Toko belum terhubung.</p>;
+  const { store } = owner;
+  const [overview, h] = await Promise.all([
+    getOverview({ supabase: owner.supabase, store }),
+    headers(),
   ]);
-  if (!store) return <p>Toko belum terhubung.</p>;
-  // Tautan lama: /dashboard?po=… dan ?tanggal=… dulu membuka papan pesanan di sini.
-  const legacyPo = typeof search.po === "string" ? search.po : undefined;
-  if (legacyPo && /^[0-9a-f-]{36}$/i.test(legacyPo))
-    redirect(`/dashboard/po/${legacyPo}`);
-  const { data } = await supabase
-    .from("pre_orders")
-    .select("id, title, status, closes_at, delivery_date, orders(count)")
-    .eq("store_id", store.id)
-    // Hitungan sama dengan dashboard: pesanan batal tidak dihitung.
-    .neq("orders.status", "batal")
-    .order("created_at", { ascending: false });
-  const legacyDate =
-    typeof search.tanggal === "string" ? search.tanggal : undefined;
-  const dated = legacyDate && data?.find((p) => p.delivery_date === legacyDate);
-  if (dated) redirect(`/dashboard/po/${dated.id}`);
-  const h = await headers();
-  const origin = `${h.get("x-forwarded-proto") ?? "http"}://${h.get("x-forwarded-host") ?? h.get("host")}`;
-  const storeUrl = `${origin}/${store.slug}`;
-  // PO yang sedang dibuka di atas, lalu tanggal kirim terbaru.
-  const pos = (data ?? []).sort(
-    (a, b) =>
-      Number(isPoOpen(b)) - Number(isPoOpen(a)) ||
-      b.delivery_date.localeCompare(a.delivery_date),
-  );
+  const { pos, open, orders, board, today } = overview;
+  const storeUrl = `${h.get("x-forwarded-proto") ?? "http"}://${h.get("x-forwarded-host") ?? h.get("host")}/${store.slug}`;
+
+  const attention = attentionRows(pos, orders);
+  const days = agenda(pos, orders, today);
+  const month = today.slice(0, 7);
+  const money = monthMoney(orders, month);
+  const trend = poTrend(pos, orders);
 
   return (
-    <>
-      {pos.length === 0 ? (
-        <EmptyState
-          icon={CalendarPlus}
-          title="Belum ada Pre Order"
-          action={
-            <Link href="/dashboard/po/baru" className={addButton}>
-              <Plus aria-hidden className="size-4" />
-              Buat Pre Order pertama
-            </Link>
-          }
-        >
-          Pilih menu yang dijual, tentukan tanggal kirim dan batas tutup, lalu
-          buka untuk pemesan. Pesanan masuk ke Pre Order-nya masing-masing.
-        </EmptyState>
-      ) : (
-        <ul className="flex flex-col gap-3">
-          {pos.map((po, index) => {
-            const open = isPoOpen(po);
-            const label =
-              po.status === "draft"
-                ? "Draf"
-                : open
-                  ? "Dibuka"
-                  : po.status === "open"
-                    ? "Lewat batas"
-                    : "Ditutup";
-            const count = po.orders?.[0]?.count ?? 0;
-            return (
-              <li
-                key={po.id}
-                className={`${card} has-[a:first-child:hover]:shadow-lift flex items-center gap-1 pr-2 transition-shadow`}
-              >
-                <Link
-                  href={`/dashboard/po/${po.id}`}
-                  className="group flex min-w-0 flex-1 items-start gap-3.5 rounded-2xl p-4 focus-visible:[outline-offset:-2px] sm:items-center sm:gap-4"
-                >
-                  <Tile index={index} className="size-11">
-                    <CalendarRange className="size-5" strokeWidth={1.75} />
-                  </Tile>
-                  <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-4 gap-y-2 sm:flex-nowrap">
-                    <div className="min-w-0 flex-1 basis-full sm:basis-auto">
-                      <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                        <span className="font-semibold">{po.title}</span>
-                        <Pill tone={open ? "positive" : "neutral"}>
-                          {label}
-                        </Pill>
+    <div className="grid gap-8 xl:grid-cols-[minmax(0,1fr)_22rem] xl:items-start">
+      <div className="flex min-w-0 flex-col gap-8">
+        <Section title="Perlu ditangani">
+          {attention.length === 0 ? (
+            <EmptyState compact icon={CircleCheck} title="Semua beres">
+              Tidak ada pesanan yang menunggu konfirmasi, ongkir, atau
+              pembayaran.
+            </EmptyState>
+          ) : (
+            <ul className={`${card} divide-rule divide-y overflow-hidden`}>
+              {attention.map((row) => (
+                <li key={`${row.kind}-${row.poId}`}>
+                  <AttentionItem row={row} />
+                </li>
+              ))}
+            </ul>
+          )}
+        </Section>
+
+        <Section title="Pre Order yang dibuka">
+          {open && board ? (
+            <OpenPo
+              po={open}
+              timezone={store.timezone}
+              storeUrl={storeUrl}
+              board={board}
+            />
+          ) : (
+            <EmptyState
+              icon={CalendarPlus}
+              title="Belum ada Pre Order yang dibuka"
+              action={
+                <Link href="/dashboard/po" className={primaryButton}>
+                  Lihat semua Pre Order
+                </Link>
+              }
+            >
+              Pemesan hanya melihat info toko sampai ada yang dibuka. Buka salah
+              satu Pre Order yang ada, atau buat yang baru dengan tombol di
+              atas.
+            </EmptyState>
+          )}
+        </Section>
+      </div>
+
+      <div className="flex min-w-0 flex-col gap-8">
+        <Section title="Agenda kirim">
+          {days.length === 0 ? (
+            <p className="text-ink-soft text-sm">
+              Tidak ada pesanan yang harus keluar hari ini atau besok.
+            </p>
+          ) : (
+            <ul className={`${card} divide-rule divide-y overflow-hidden`}>
+              {days.map((row) => (
+                <li key={`${row.poId}-${row.date}`}>
+                  <Link
+                    href={`/dashboard/po/${row.poId}?tab=antar`}
+                    className={rowLink}
+                  >
+                    <span className="min-w-0 flex-1">
+                      <span className="block text-sm font-semibold">
+                        {formatDay(row.date, today)}
                       </span>
-                      <div className="mt-2">
-                        <PoDates po={po} timezone={store.timezone} />
-                      </div>
-                    </div>
-                    <span
-                      className={`inline-flex items-center gap-1 text-sm whitespace-nowrap tabular-nums ${count > 0 ? "font-semibold" : "text-ink-soft"}`}
-                    >
-                      {count > 0 ? `${count} pesanan` : "Belum ada pesanan"}
-                      <ChevronRight
-                        aria-hidden
-                        className="text-ink-soft size-4 transition-transform group-hover:translate-x-0.5"
-                      />
+                      <span className="text-ink-soft block truncate text-[0.8125rem]">
+                        {row.poTitle} · {row.delivery} antar · {row.pickup}{" "}
+                        ambil
+                      </span>
                     </span>
-                  </div>
-                </Link>
-                <Link
-                  href={`/dashboard/po/${po.id}/ubah`}
-                  aria-label={`Ubah ${po.title}`}
-                  className={`${textAction} min-w-11 justify-center`}
-                >
-                  <Pencil aria-hidden className="size-3.5" />
-                  <span className="hidden sm:inline">Ubah</span>
-                </Link>
-              </li>
-            );
-          })}
-        </ul>
-      )}
-      <StoreLinkCard
-        url={storeUrl}
-        storeName={store.name}
-        openPo={pos.find((po) => isPoOpen(po))?.title ?? null}
-      />
-    </>
+                    {row.notReady > 0 ? (
+                      <Pill tone="warning">{row.notReady} belum siap</Pill>
+                    ) : (
+                      <Pill tone="positive">Siap semua</Pill>
+                    )}
+                    <ChevronRight
+                      aria-hidden
+                      className="text-ink-soft size-4 shrink-0"
+                    />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
+        </Section>
+
+        <Section title={`Uang · ${monthLabel(month)}`}>
+          <div className={`${card} p-4`}>
+            <dl className="space-y-2.5 text-sm tabular-nums">
+              <MoneyRow label="Sudah diterima" value={money.collected} />
+              <MoneyRow
+                label="Belum dibayar"
+                value={money.outstanding}
+                warn={money.outstanding > 0}
+              />
+            </dl>
+            <p className="text-ink-soft mt-3 text-[0.8125rem]">
+              Dari {money.orders} pesanan yang tanggal kirimnya bulan ini.
+              Pesanan batal tidak dihitung.
+            </p>
+            {trend.some((row) => row.value > 0) && (
+              <div className="border-rule mt-4 border-t pt-4">
+                <h3 className="text-ink-soft text-xs font-semibold">
+                  Nilai pesanan per Pre Order
+                </h3>
+                <TrendBars rows={trend} />
+              </div>
+            )}
+          </div>
+        </Section>
+      </div>
+    </div>
   );
 }
 
-/**
- * Link toko untuk bio dan chat. Kartu navy seperti panel dashboard: apa yang terbuka sekarang
- * lewat link ini, link-nya sebagai kolom alamat (nama toko yang ditonjolkan), lalu salin, bagikan
- * dan buka. Label PO dari tanda Larisin menjadi motif di pojok.
- */
-function StoreLinkCard({
-  url,
-  storeName,
-  openPo,
+function Section({
+  title,
+  children,
 }: {
-  url: string;
-  storeName: string;
-  openPo: string | null;
+  title: string;
+  children: React.ReactNode;
 }) {
-  const { host, pathname } = new URL(url);
-  const share = `https://wa.me/?text=${encodeURIComponent(
-    `Pesan ${storeName} lewat link ini: ${url}`,
-  )}`;
+  const id = `bagian-${title.split(" ·")[0].toLowerCase().replace(/\s+/g, "-")}`;
   return (
-    <section
-      aria-labelledby="link-toko"
-      className="bg-sidebar text-sidebar-ink relative mt-6 overflow-hidden rounded-3xl p-5 sm:p-7"
-    >
-      {/* Tanda Larisin besar, menyembul di pojok seperti stiker di kemasan pesanan. */}
-      <LarisinMark className="text-brand pointer-events-none absolute -right-3 -bottom-16 hidden size-72 md:block" />
-
-      <div className="relative md:max-w-[calc(100%-12rem)]">
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-          <span className="bg-brand text-brand-ink grid size-10 shrink-0 place-items-center rounded-xl">
-            <Link2 aria-hidden className="size-5" strokeWidth={2} />
-          </span>
-          <h2 id="link-toko" className="text-lg font-bold">
-            Link toko
-          </h2>
-          <span
-            className={`bg-sidebar-hover ml-auto inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-[0.8125rem] font-medium ${openPo ? "" : "text-sidebar-soft"}`}
-          >
-            <span
-              aria-hidden
-              className={`size-2 shrink-0 rounded-full ${openPo ? "bg-brand" : "bg-sidebar-soft"}`}
-            />
-            {openPo ? (
-              <span>
-                Sekarang membuka{" "}
-                <strong className="font-semibold">{openPo}</strong>
-              </span>
-            ) : (
-              "Belum ada PO dibuka, pemesan melihat info toko"
-            )}
-          </span>
-        </div>
-        <p className="text-sidebar-soft mt-3 max-w-[56ch] text-sm">
-          Pasang di bio Instagram dan status WhatsApp. Link ini selalu membuka
-          PO yang sedang dibuka, jadi tidak perlu diganti setiap PO baru.
-        </p>
-
-        <p className="bg-sidebar-hover ring-sidebar-hover mt-5 flex min-h-12 items-center rounded-2xl px-4 py-2.5 text-base [overflow-wrap:anywhere] ring-1">
-          <span className="text-sidebar-soft">{host}</span>
-          <span className="text-brand font-semibold">{pathname}</span>
-        </p>
-
-        <div className="mt-4 flex flex-wrap gap-2">
-          <CopyButton
-            text={url}
-            label="Salin link"
-            className="bg-brand text-brand-ink hover:bg-brand/90 inline-flex h-11 shrink-0 items-center justify-center gap-1.5 rounded-full px-5 text-sm font-semibold transition-[background-color,transform] active:scale-[0.98]"
-          />
-          <a
-            href={share}
-            target="_blank"
-            rel="noopener"
-            className="border-sidebar-edge hover:bg-sidebar-hover inline-flex h-11 items-center gap-1.5 rounded-full border px-4 text-sm font-semibold transition-colors"
-          >
-            <MessageCircle aria-hidden className="size-4" />
-            Bagikan ke WhatsApp
-            <span className="sr-only"> (tab baru)</span>
-          </a>
-          <a
-            href={url}
-            target="_blank"
-            rel="noopener"
-            className="text-sidebar-soft hover:text-sidebar-ink hover:bg-sidebar-hover inline-flex h-11 items-center gap-1.5 rounded-full px-4 text-sm font-medium transition-colors"
-          >
-            <ExternalLink aria-hidden className="size-4" />
-            Buka toko
-            <span className="sr-only"> (tab baru)</span>
-          </a>
-        </div>
-      </div>
+    <section aria-labelledby={id}>
+      <h2 id={id} className="mb-3 text-base font-semibold">
+        {title}
+      </h2>
+      {children}
     </section>
   );
+}
+
+/** Sudut hover mengikuti kartu (overflow-hidden); cincin fokus masuk ke dalam supaya tidak terpotong. */
+const rowLink =
+  "hover:bg-field/60 flex items-center gap-3 p-4 transition-colors focus-visible:[outline-offset:-2px]";
+
+const KIND: Record<AttentionRow["kind"], { icon: LucideIcon; index: number }> =
+  {
+    baru: { icon: BellRing, index: 3 },
+    tutup: { icon: Clock, index: 0 },
+    ongkir: { icon: Bike, index: 2 },
+    "belum-bayar": { icon: HandCoins, index: 1 },
+  };
+
+function attentionText(row: AttentionRow) {
+  switch (row.kind) {
+    case "baru":
+      return `${row.count} pesanan baru menunggu konfirmasi`;
+    case "tutup":
+      return row.amount <= 1
+        ? "Pre Order tutup kurang dari 1 jam lagi"
+        : `Pre Order tutup ${row.amount} jam lagi`;
+    case "ongkir":
+      return `${row.count} pesanan antar belum ada ongkir`;
+    case "belum-bayar":
+      return `${row.count} pesanan belum lunas · ${formatRupiah(row.amount)}`;
+  }
+}
+
+function AttentionItem({ row }: { row: AttentionRow }) {
+  const { icon: Icon, index } = KIND[row.kind];
+  return (
+    <Link href={row.href} className={rowLink}>
+      <Tile index={index}>
+        <Icon className="size-[1.125rem]" strokeWidth={1.75} />
+      </Tile>
+      <span className="min-w-0 flex-1">
+        <span className="block text-sm font-semibold">
+          {attentionText(row)}
+        </span>
+        <span className="text-ink-soft block truncate text-[0.8125rem]">
+          {row.poTitle}
+          {row.kind === "tutup" && ` · ${row.count} pesanan sejauh ini`}
+        </span>
+      </span>
+      <ChevronRight aria-hidden className="text-ink-soft size-4 shrink-0" />
+    </Link>
+  );
+}
+
+function OpenPo({
+  po,
+  timezone,
+  storeUrl,
+  board,
+}: {
+  po: NonNullable<Awaited<ReturnType<typeof getOverview>>["open"]>;
+  timezone: string;
+  storeUrl: string;
+  board: NonNullable<Awaited<ReturnType<typeof getOverview>>["board"]>;
+}) {
+  const summary = daySummary(board.orders);
+  const quotas = quotaRecap(board.orders, board.menu)
+    .filter((row) => row.quota !== null)
+    .map((row) => ({ ...row, left: Math.max(row.quota! - row.qty, 0) }))
+    .sort((a, b) => a.left - b.left)
+    .slice(0, 5);
+  return (
+    <div className={`${card} p-4 sm:p-5`}>
+      <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
+        <h3 className="text-lg font-bold">{po.title}</h3>
+        <Pill tone="positive">Dibuka</Pill>
+      </div>
+      <div className="mt-3">
+        <PoDates po={po} timezone={timezone} />
+      </div>
+      <p className="mt-3 text-sm">
+        <span className="font-semibold">{summary.count} pesanan</span>
+        <span className="text-ink-soft tabular-nums">
+          {" "}
+          · {formatRupiah(summary.total)}
+        </span>
+      </p>
+
+      {quotas.length > 0 && (
+        <div className="border-rule mt-4 border-t pt-4">
+          <h4 className="text-ink-soft text-xs font-semibold">Sisa kuota</h4>
+          <ul className="mt-2 space-y-3">
+            {quotas.map((row) => (
+              <li key={row.name}>
+                <div className="flex items-baseline gap-3 text-sm">
+                  <span className="min-w-0 flex-1 truncate font-medium">
+                    {row.name}
+                  </span>
+                  <span
+                    className={`tabular-nums ${row.left === 0 ? "text-danger font-semibold" : "text-ink-soft"}`}
+                  >
+                    {row.left === 0 ? "Habis" : `Sisa ${row.left}`} dari{" "}
+                    {row.quota}
+                  </span>
+                </div>
+                <div
+                  aria-hidden
+                  className="bg-field mt-1.5 h-2 overflow-hidden rounded-full"
+                >
+                  <div
+                    className={`h-full rounded-full ${row.left === 0 ? "bg-danger" : "bg-ink"}`}
+                    style={{
+                      width: `${Math.min((row.qty / row.quota!) * 100, 100)}%`,
+                    }}
+                  />
+                </div>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+
+      <div className="mt-5 flex flex-wrap gap-2">
+        <Link href={`/dashboard/po/${po.id}`} className={primaryButton}>
+          Lihat pesanan
+        </Link>
+        <Link
+          href={`/dashboard/pesanan/baru?po=${po.id}`}
+          className={secondaryButton}
+        >
+          <Plus aria-hidden className="size-4" />
+          Tambah pesanan
+        </Link>
+        <CopyButton text={storeUrl} label="Salin link toko" />
+      </div>
+    </div>
+  );
+}
+
+function MoneyRow({
+  label,
+  value,
+  warn = false,
+}: {
+  label: string;
+  value: number;
+  warn?: boolean;
+}) {
+  return (
+    <div className="flex items-baseline gap-3">
+      <dt className="text-ink-soft flex-1">{label}</dt>
+      <dd
+        className={`text-base font-semibold ${warn ? "text-pill-warning-ink" : ""}`}
+      >
+        {formatRupiah(value)}
+      </dd>
+    </div>
+  );
+}
+
+function TrendBars({ rows }: { rows: ReturnType<typeof poTrend> }) {
+  const max = Math.max(...rows.map((row) => row.value), 1);
+  return (
+    <ul className="mt-3 space-y-3">
+      {rows.map((row) => (
+        <li key={row.id}>
+          <div className="flex items-baseline gap-3 text-sm">
+            <span className="min-w-0 flex-1 truncate">
+              {row.title}
+              <span className="text-ink-soft">
+                {" "}
+                · {formatShortDate(row.delivery_date)}
+              </span>
+            </span>
+            <span className="font-medium tabular-nums">
+              {formatRupiah(row.value)}
+            </span>
+          </div>
+          <div
+            aria-hidden
+            className="bg-field mt-1.5 h-2 overflow-hidden rounded-full"
+          >
+            <div
+              className="bg-ink h-full rounded-full"
+              style={{ width: `${(row.value / max) * 100}%` }}
+            />
+          </div>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function monthLabel(month: string): string {
+  return new Intl.DateTimeFormat("id-ID", {
+    month: "long",
+    year: "numeric",
+    timeZone: "UTC",
+  }).format(new Date(`${month}-01T00:00:00Z`));
 }

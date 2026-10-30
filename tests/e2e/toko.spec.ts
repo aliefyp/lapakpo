@@ -47,7 +47,9 @@ test("owner updates store settings and the storefront follows", async ({
   await page.getByLabel("Link toko").fill("dapur-demo-ceria");
   await page.getByText("Neo Brutalism", { exact: true }).click();
   await page.getByRole("button", { name: "Simpan pengaturan" }).click();
-  await expect(page.getByRole("status")).toHaveText("Pengaturan tersimpan.");
+  await expect(page.locator("[data-toast-host]")).toContainText(
+    "Pengaturan tersimpan.",
+  );
 
   await page.goto("/dapur-demo-ceria");
   await expect(page.getByText("Dapur Demo Ceria").first()).toBeVisible();
@@ -92,19 +94,17 @@ test("owner replaces the temporary password", async ({ page }) => {
   try {
     await page.goto("/masuk");
     await page
-      .getByLabel("Email", { exact: true })
+      .getByLabel(/^Email/)
       .filter({ visible: true })
       .fill(email);
     await page
-      .getByLabel("Kata sandi", { exact: true })
+      .getByLabel(/^Kata sandi/)
       .filter({ visible: true })
       .fill("sementara1");
     await page.getByRole("button", { name: "Masuk" }).click();
     await expect(page).toHaveURL(/\/dashboard/);
     await page.goto("/dashboard/toko");
-    await page
-      .getByLabel("Kata sandi baru", { exact: true })
-      .fill("rahasia-baru-123");
+    await page.getByLabel(/^Kata sandi baru/).fill("rahasia-baru-123");
     await page.getByLabel("Ulangi kata sandi baru").fill("rahasia-baru-123");
     await page.getByRole("button", { name: "Ganti kata sandi" }).click();
     await expect(page.getByText("Kata sandi diganti.")).toBeVisible();
@@ -113,11 +113,11 @@ test("owner replaces the temporary password", async ({ page }) => {
     await page.getByRole("button", { name: "Ya, keluar" }).click();
     await expect(page).toHaveURL(/\/masuk$/);
     await page
-      .getByLabel("Email", { exact: true })
+      .getByLabel(/^Email/)
       .filter({ visible: true })
       .fill(email);
     await page
-      .getByLabel("Kata sandi", { exact: true })
+      .getByLabel(/^Kata sandi/)
       .filter({ visible: true })
       .fill("rahasia-baru-123");
     await page.getByRole("button", { name: "Masuk" }).click();

@@ -15,7 +15,7 @@ export const metadata: Metadata = {
 
 export default function NewPoPage() {
   return (
-    <OwnerPage title="Buat Pre Order" back="/dashboard">
+    <OwnerPage title="Buat Pre Order" back="/dashboard/po">
       <Suspense fallback={<FormSkeleton />}>
         <NewPo />
       </Suspense>

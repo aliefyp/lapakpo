@@ -147,5 +147,5 @@ export async function savePo(
     };
   }
   await flash("PO tersimpan.");
-  redirect("/dashboard");
+  redirect("/dashboard/po");
 }

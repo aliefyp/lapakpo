@@ -205,7 +205,7 @@ async function Dashboard({ params, searchParams }: Props) {
     <main className="flex flex-1 flex-col">
       <div className={`${pad} pt-5 lg:pt-8`}>
         <div className="-mx-3 mb-1 flex items-center justify-between">
-          <Link href="/dashboard" className={textAction}>
+          <Link href="/dashboard/po" className={textAction}>
             <ArrowLeft aria-hidden className="size-4" />
             Pre Order
           </Link>

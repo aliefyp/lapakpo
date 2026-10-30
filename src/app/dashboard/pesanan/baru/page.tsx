@@ -53,7 +53,7 @@ async function NewOrder({ searchParams }: Pick<Props, "searchParams">) {
     pos.find((p) => p.id === pick("po")) ??
     pos.find((p) => p.status === "open") ??
     pos[0];
-  const back = po ? `/dashboard/po/${po.id}` : "/dashboard";
+  const back = po ? `/dashboard/po/${po.id}` : "/dashboard/po";
 
   return (
     <main className="w-full max-w-xl flex-1 px-4 pt-4 lg:max-w-6xl lg:px-8 lg:pt-6">

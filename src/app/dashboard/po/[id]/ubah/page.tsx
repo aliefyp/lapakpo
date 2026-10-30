@@ -19,7 +19,7 @@ type Props = PageProps<"/dashboard/po/[id]/ubah">;
 
 export default function EditPoPage({ params }: Props) {
   return (
-    <OwnerPage title="Ubah Pre Order" back="/dashboard">
+    <OwnerPage title="Ubah Pre Order" back="/dashboard/po">
       <Suspense fallback={<FormSkeleton />}>
         <EditPo params={params} />
       </Suspense>
