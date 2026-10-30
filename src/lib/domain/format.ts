@@ -105,3 +105,8 @@ export function formatDeadline(
     ? `${relative}, ${time}`
     : `${formatDate(date, { year: false })}, ${time}`;
 }
+
+/** Angka pada penanda menu: 7 → "7", 120 → "99+". */
+export function countBadge(count: number): string {
+  return count > 99 ? "99+" : String(count);
+}

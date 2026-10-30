@@ -251,3 +251,15 @@ export async function getOverview({
     board,
   };
 }
+
+/** Pesanan berstatus Baru di semua PO toko, untuk penanda di menu Pre Order. */
+export const getNewOrderCount = cache(async function getNewOrderCount() {
+  const { supabase, store } = await requireOwner();
+  if (!store) return 0;
+  const { count } = await supabase
+    .from("orders")
+    .select("id", { count: "exact", head: true })
+    .eq("store_id", store.id)
+    .eq("status", "baru");
+  return count ?? 0;
+});

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { CalendarRange, LayoutDashboard, Package, Store } from "lucide-react";
+import { countBadge } from "@/lib/domain/format";
 
 // Pesanan tidak punya menu sendiri: selalu dibuka dari Pre Order-nya.
 const ITEMS = [
@@ -33,8 +34,35 @@ const ITEMS = [
   },
 ];
 
+const PO_HREF = "/dashboard/po";
+
+/** Penanda jumlah pesanan baru; teks bacanya ikut dibaca pembaca layar. */
+export function NewBadge({
+  count,
+  variant,
+}: {
+  count: number;
+  variant: "side" | "bottom";
+}) {
+  return (
+    <>
+      <span
+        aria-hidden
+        className={
+          variant === "side"
+            ? "bg-brand text-brand-ink ml-auto inline-flex h-5 min-w-5 items-center justify-center rounded-full px-1.5 text-xs font-semibold tabular-nums"
+            : "bg-danger absolute -top-1 -right-0.5 inline-flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-[0.6875rem] leading-none font-semibold text-white tabular-nums"
+        }
+      >
+        {countBadge(count)}
+      </span>
+      <span className="sr-only"> ({count} pesanan baru)</span>
+    </>
+  );
+}
+
 /** Navigasi samping owner di layar lebar. */
-export function OwnerSideNav() {
+export function OwnerSideNav({ badge }: { badge?: React.ReactNode }) {
   const pathname = usePathname();
   return (
     <nav aria-label="Menu owner" className="px-3">
@@ -54,6 +82,7 @@ export function OwnerSideNav() {
               >
                 <Icon aria-hidden className="size-4" strokeWidth={1.75} />
                 {label}
+                {href === PO_HREF && badge}
               </Link>
             </li>
           );
@@ -67,7 +96,7 @@ export function OwnerSideNav() {
  * Navigasi bawah owner di HP. Disembunyikan di halaman form yang punya tombol simpan menempel,
  * dan di invoice supaya tidak menutupi kertasnya.
  */
-export function OwnerNav() {
+export function OwnerNav({ badge }: { badge?: React.ReactNode }) {
   const pathname = usePathname();
   const isForm =
     /\/(baru|ubah)$/.test(pathname) ||
@@ -92,11 +121,12 @@ export function OwnerNav() {
                 }`}
               >
                 <span
-                  className={`flex h-7 w-12 items-center justify-center rounded-full transition-colors ${
+                  className={`relative flex h-7 w-12 items-center justify-center rounded-full transition-colors ${
                     active ? "bg-brand text-brand-ink" : ""
                   }`}
                 >
                   <Icon aria-hidden className="size-5" strokeWidth={1.75} />
+                  {href === PO_HREF && badge}
                 </span>
                 {label}
               </Link>

@@ -4,10 +4,11 @@ import { ArrowRight, ExternalLink, LogOut } from "lucide-react";
 import { signOut } from "@/app/masuk/actions";
 import { LarisinMark } from "@/components/brand-mark";
 import { ConfirmButton } from "@/components/owner/confirm-button";
-import { OwnerNav, OwnerSideNav } from "@/components/owner/owner-nav";
+import { OrderLive } from "@/components/owner/order-live";
+import { NewBadge, OwnerNav, OwnerSideNav } from "@/components/owner/owner-nav";
 import { FlashToast } from "@/components/owner/flash-toast";
 import { ToastProvider } from "@/components/owner/toast";
-import { requireOwner } from "@/lib/owner";
+import { getNewOrderCount, requireOwner } from "@/lib/owner";
 
 /**
  * Kerangka dashboard owner: panel navy membulat di kiri (bar navy di atas pada HP) dan kanvas abu
@@ -26,6 +27,9 @@ export function OwnerShell({
         <Suspense fallback={null}>
           <FlashToast />
         </Suspense>
+        <Suspense fallback={null}>
+          <LiveOrders />
+        </Suspense>
         <div className="bg-frame text-ink min-h-dvh pb-[calc(4rem+env(safe-area-inset-bottom))] lg:grid lg:grid-cols-[16rem_minmax(0,1fr)] lg:pb-0 print:block print:min-h-0 print:bg-transparent print:pb-0">
           <aside
             aria-label="Panel Larisin"
@@ -37,7 +41,7 @@ export function OwnerShell({
             </Suspense>
             <div className="mt-5">
               <Suspense fallback={null}>
-                <OwnerSideNav />
+                <OwnerSideNav badge={<PoBadge variant="side" />} />
               </Suspense>
             </div>
             <div className="mt-auto flex flex-col gap-3 px-3">
@@ -71,12 +75,35 @@ export function OwnerShell({
           </div>
 
           <Suspense fallback={null}>
-            <OwnerNav />
+            <OwnerNav badge={<PoBadge variant="bottom" />} />
           </Suspense>
         </div>
       </ToastProvider>
     </div>
   );
+}
+
+/**
+ * Angka pesanan baru di menu Pre Order. Dikirim ke navigasi sebagai slot dengan Suspense sendiri
+ * supaya navigasinya tetap dirender seperti biasa (ia menyembunyikan diri di halaman form).
+ */
+function PoBadge({ variant }: { variant: "side" | "bottom" }) {
+  return (
+    <Suspense fallback={null}>
+      <PoBadgeCount variant={variant} />
+    </Suspense>
+  );
+}
+
+async function PoBadgeCount({ variant }: { variant: "side" | "bottom" }) {
+  const count = await getNewOrderCount();
+  return count > 0 ? <NewBadge count={count} variant={variant} /> : null;
+}
+
+/** Mendengarkan pesanan baru toko ini selama dashboard terbuka. */
+async function LiveOrders() {
+  const { store } = await requireOwner();
+  return store ? <OrderLive storeId={store.id} /> : null;
 }
 
 /** Tanda Larisin (LarisinMark) dengan nama di sebelahnya. */
