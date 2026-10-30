@@ -407,10 +407,13 @@ export type Database = {
           id: string;
           is_active: boolean;
           name: string;
+          parent_id: string | null;
           photo_path: string | null;
           sort: number;
           store_id: string;
           updated_at: string;
+          variant_label: string | null;
+          variant_name: string | null;
         };
         ComputedFields: never;
         Insert: {
@@ -421,10 +424,13 @@ export type Database = {
           id?: string;
           is_active?: boolean;
           name: string;
+          parent_id?: string | null;
           photo_path?: string | null;
           sort?: number;
           store_id: string;
           updated_at?: string;
+          variant_label?: string | null;
+          variant_name?: string | null;
         };
         Update: {
           base_price?: number;
@@ -434,10 +440,13 @@ export type Database = {
           id?: string;
           is_active?: boolean;
           name?: string;
+          parent_id?: string | null;
           photo_path?: string | null;
           sort?: number;
           store_id?: string;
           updated_at?: string;
+          variant_label?: string | null;
+          variant_name?: string | null;
         };
         Relationships: [
           {
@@ -445,6 +454,13 @@ export type Database = {
             columns: ["category_id"];
             isOneToOne: false;
             referencedRelation: "categories";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "products_parent_id_fkey";
+            columns: ["parent_id"];
+            isOneToOne: false;
+            referencedRelation: "products";
             referencedColumns: ["id"];
           },
           {
@@ -602,6 +618,10 @@ export type Database = {
       save_po_items: {
         Args: { p_items: Json; p_pre_order_id: string };
         Returns: undefined;
+      };
+      save_product_group: {
+        Args: { p_group: Json; p_product_id: string; p_variants: Json };
+        Returns: string;
       };
     };
     Enums: {
