@@ -25,11 +25,25 @@ Bucket Storage `toko` dan kebijakannya dibuat otomatis oleh migrasi.
 
 1. Import repo `aliefyp/larisin` di [vercel.com](https://vercel.com), framework Next.js.
 2. Environment variables (Production dan Preview):
+
    | Nama                                   | Nilai                |
    | -------------------------------------- | -------------------- |
    | `NEXT_PUBLIC_SUPABASE_URL`             | Project URL Supabase |
    | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Publishable key      |
    | `SUPABASE_SECRET_KEY`                  | Secret key           |
+
+   Notifikasi pesanan baru (opsional; tanpa tiga variabel ini push nonaktif diam-diam). Buat
+   kuncinya sekali dengan `npx web-push generate-vapid-keys`. Jangan diganti sesudahnya: semua
+   langganan owner jadi tidak berlaku dan harus diaktifkan ulang.
+
+   | Nama                           | Nilai                                       |
+   | ------------------------------ | ------------------------------------------- |
+   | `NEXT_PUBLIC_VAPID_PUBLIC_KEY` | Kunci publik                                |
+   | `VAPID_PRIVATE_KEY`            | Kunci privat (rahasia, hanya di server)     |
+   | `VAPID_SUBJECT`                | `mailto:` email Anda, mis. `mailto:a@b.com` |
+
+   Rancangan lengkap: [notifikasi.md](./notifikasi.md).
+
 3. Deploy, lalu sambungkan domain di **Settings → Domains**.
 
 ## 3. Mendaftarkan toko baru
