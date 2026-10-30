@@ -2,6 +2,8 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   /* config options here */
+  // Server tes E2E punya folder build sendiri: bisa jalan bersama `npm run dev` tanpa saling mengunci.
+  distDir: process.env.E2E ? ".next-e2e" : ".next",
   // Badge dev Next menimpa tab kanan bawah di navigasi HP, jadi dimatikan untuk server tes E2E.
   devIndicators: process.env.E2E ? false : undefined,
   cacheComponents: true,

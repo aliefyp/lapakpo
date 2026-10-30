@@ -77,3 +77,49 @@ export function groupSummary(variants: PriceLike[]) {
     soldOut: variants.length > 0 && variants.every((v) => v.remaining === 0),
   };
 }
+
+/** Info varian pada satu item menu PO; null untuk menu biasa. */
+export type VariantInfo = {
+  groupId: string;
+  groupName: string;
+  groupDescription: string | null;
+  groupPhotoUrl: string | null;
+  /** Nama pilihan induknya, mis. "Ukuran". */
+  label: string;
+  /** Nama varian itu sendiri, mis. "M". */
+  name: string;
+};
+
+export type MenuEntry<T> =
+  | { kind: "item"; item: T }
+  | { kind: "group"; id: string; info: VariantInfo; variants: T[] };
+
+/**
+ * Menu PO menjadi baris-baris halaman toko: menu biasa tetap satu baris, dan varian satu induk
+ * digabung menjadi satu baris di tempat varian pertamanya muncul. Urutan input dipertahankan.
+ */
+export function groupMenuItems<T extends { variant: VariantInfo | null }>(
+  items: T[],
+): MenuEntry<T>[] {
+  const entries: MenuEntry<T>[] = [];
+  const groups = new Map<string, Extract<MenuEntry<T>, { kind: "group" }>>();
+  for (const item of items) {
+    if (!item.variant) {
+      entries.push({ kind: "item", item });
+      continue;
+    }
+    const existing = groups.get(item.variant.groupId);
+    if (existing) existing.variants.push(item);
+    else {
+      const group = {
+        kind: "group" as const,
+        id: item.variant.groupId,
+        info: item.variant,
+        variants: [item],
+      };
+      groups.set(group.id, group);
+      entries.push(group);
+    }
+  }
+  return entries;
+}

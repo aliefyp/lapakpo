@@ -4,6 +4,7 @@ import type { Database } from "@/lib/supabase/database.types";
 import { remainingByItem } from "@/lib/domain/quota";
 import type { AddonSnap } from "@/lib/domain/addons";
 import type { Category } from "@/lib/domain/categories";
+import type { VariantInfo } from "@/lib/domain/variants";
 
 type Tables = Database["public"]["Tables"];
 export type Store = Tables["stores"]["Row"] & { logoUrl: string | null };
@@ -21,6 +22,8 @@ export type MenuItem = {
   /** Kategori pengelompok di halaman toko (null = tanpa kategori). */
   categoryId: string | null;
   category: Category | null;
+  /** Ada bila menu ini satu varian dari sebuah menu induk (mis. "Kaos Polos" ukuran M). */
+  variant: VariantInfo | null;
 };
 
 /**
@@ -85,6 +88,23 @@ export async function getPreOrder(
   );
 }
 
+type ParentRow = {
+  id: string;
+  name: string;
+  description: string | null;
+  photo_path: string | null;
+  variant_label: string | null;
+};
+
+/**
+ * Induk sebuah varian. PostgREST mengembalikan satu objek untuk relasi many-to-one, tetapi tipe
+ * yang dibuat Supabase menganggap relasi ke tabel sendiri sebagai array; terima keduanya.
+ */
+function parentOf(parent: unknown): ParentRow | null {
+  const value = Array.isArray(parent) ? parent[0] : parent;
+  return (value as ParentRow | null | undefined) ?? null;
+}
+
 /** Menu PO beserta sisa kuotanya. */
 export async function getMenu(poId: string): Promise<MenuItem[]> {
   const db = createPublicClient();
@@ -92,7 +112,7 @@ export async function getMenu(poId: string): Promise<MenuItem[]> {
     db
       .from("po_items")
       .select(
-        "id, price, quota, sort, products(name, description, photo_path, categories(id, name, description, sort), product_addons(addons(id, name, price, is_active, sort)))",
+        "id, price, quota, sort, products(name, description, photo_path, variant_name, categories(id, name, description, sort), product_addons(addons(id, name, price, is_active, sort)), parent:parent_id(id, name, description, photo_path, variant_label))",
       )
       .eq("pre_order_id", poId)
       .order("sort"),
@@ -103,20 +123,37 @@ export async function getMenu(poId: string): Promise<MenuItem[]> {
     rows,
     unwrap(usageResult, "sisa kuota") ?? [],
   );
-  return rows.map((row) => ({
-    id: row.id,
-    price: row.price,
-    quota: row.quota,
-    remaining: remaining.get(row.id) ?? null,
-    name: row.products?.name ?? "",
-    description: row.products?.description ?? null,
-    photoUrl: storagePublicUrl(row.products?.photo_path ?? null),
-    // RLS hanya mengembalikan add-on aktif; saringan di sini menjaga bila itu berubah.
-    addons: (row.products?.product_addons ?? [])
-      .flatMap((pa) => (pa.addons?.is_active ? [pa.addons] : []))
-      .sort((a, b) => a.sort - b.sort || a.name.localeCompare(b.name))
-      .map(({ id, name, price }) => ({ id, name, price })),
-    categoryId: row.products?.categories?.id ?? null,
-    category: row.products?.categories ?? null,
-  }));
+  return rows.map((row) => {
+    const parent = parentOf(row.products?.parent);
+    return {
+      id: row.id,
+      price: row.price,
+      quota: row.quota,
+      remaining: remaining.get(row.id) ?? null,
+      name: row.products?.name ?? "",
+      description: row.products?.description ?? null,
+      // Foto varian bila ada; kalau tidak, foto induknya.
+      photoUrl: storagePublicUrl(
+        row.products?.photo_path ?? parent?.photo_path ?? null,
+      ),
+      // RLS hanya mengembalikan add-on aktif; saringan di sini menjaga bila itu berubah.
+      addons: (row.products?.product_addons ?? [])
+        .flatMap((pa) => (pa.addons?.is_active ? [pa.addons] : []))
+        .sort((a, b) => a.sort - b.sort || a.name.localeCompare(b.name))
+        .map(({ id, name, price }) => ({ id, name, price })),
+      categoryId: row.products?.categories?.id ?? null,
+      category: row.products?.categories ?? null,
+      variant:
+        parent && row.products?.variant_name
+          ? {
+              groupId: parent.id,
+              groupName: parent.name,
+              groupDescription: parent.description,
+              groupPhotoUrl: storagePublicUrl(parent.photo_path),
+              label: parent.variant_label ?? "Pilihan",
+              name: row.products.variant_name,
+            }
+          : null,
+    };
+  });
 }

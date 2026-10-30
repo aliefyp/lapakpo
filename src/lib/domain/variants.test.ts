@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { groupSummary, validateGroup } from "./variants";
+import {
+  groupMenuItems,
+  groupSummary,
+  validateGroup,
+  type VariantInfo,
+} from "./variants";
 
 const ok = {
   name: "Kaos Polos",
@@ -106,5 +111,52 @@ describe("groupSummary", () => {
         { price: 1, remaining: null },
       ]).soldOut,
     ).toBe(false);
+  });
+});
+
+describe("groupMenuItems", () => {
+  const info = (groupId: string, name: string): VariantInfo => ({
+    groupId,
+    groupName: groupId.toUpperCase(),
+    groupDescription: null,
+    groupPhotoUrl: null,
+    label: "Ukuran",
+    name,
+  });
+  const item = (id: string, variant: VariantInfo | null = null) => ({
+    id,
+    variant,
+  });
+
+  it("keeps plain menus as single rows", () => {
+    const entries = groupMenuItems([item("a"), item("b")]);
+    expect(entries.map((e) => e.kind)).toEqual(["item", "item"]);
+  });
+
+  it("merges variants of one group where the first variant appears", () => {
+    const entries = groupMenuItems([
+      item("roti"),
+      item("kaos-s", info("kaos", "S")),
+      item("kue"),
+      item("kaos-m", info("kaos", "M")),
+      item("jaket-m", info("jaket", "M")),
+    ]);
+    expect(
+      entries.map((e) =>
+        e.kind === "item" ? e.item.id : `${e.id}:${e.variants.length}`,
+      ),
+    ).toEqual(["roti", "kaos:2", "kue", "jaket:1"]);
+  });
+
+  it("keeps the variant order of the input", () => {
+    const entries = groupMenuItems([
+      item("kaos-s", info("kaos", "S")),
+      item("kaos-m", info("kaos", "M")),
+    ]);
+    const group = entries[0];
+    expect(group.kind === "group" && group.variants.map((v) => v.id)).toEqual([
+      "kaos-s",
+      "kaos-m",
+    ]);
   });
 });
