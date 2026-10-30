@@ -152,30 +152,14 @@ export function ProductForm({
             className="mt-1 size-5 accent-[var(--accent)]"
           />
           <span>
-            Menu ini punya pilihan (ukuran, rasa, warna)
+            Menu ini punya varian (ukuran, rasa, atau warna)
             <span className="text-ink-soft block text-sm font-normal">
-              Pemesan wajib memilih satu, dan tiap pilihan punya harga serta
-              kuota sendiri di PO.
+              Contoh: Kaos Polos dengan varian S, M, L. Pemesan wajib memilih
+              satu, dan harga serta kuota tiap varian diisi di setiap PO. Add-on
+              belum bisa dipakai untuk menu bervarian.
             </span>
           </span>
         </label>
-      )}
-      {grouped && (
-        <Field
-          label="Nama pilihan"
-          required
-          htmlFor="variant_label"
-          error={groupErrors?.label}
-          hint="Mis. Ukuran, Rasa, atau Warna."
-        >
-          <input
-            id="variant_label"
-            value={label}
-            maxLength={VARIANT_LABEL_MAX}
-            onChange={(e) => setLabel(e.target.value)}
-            className={inputClass}
-          />
-        </Field>
       )}
       <Field
         label="Keterangan (opsional)"
@@ -232,10 +216,27 @@ export function ProductForm({
       {grouped ? (
         <fieldset>
           <legend className={sectionTitle}>Varian</legend>
-          <p className="text-ink-soft mt-1 mb-3 text-sm">
+          <p className="text-ink-soft mt-1 mb-4 text-sm">
             Harga dasar tiap varian dipakai sebagai harga awal saat dimasukkan
             ke PO.
           </p>
+          <div className="mb-4">
+            <Field
+              label="Dibedakan menurut"
+              required
+              htmlFor="variant_label"
+              error={groupErrors?.label}
+              hint="Mis. Ukuran, Rasa, atau Warna. Tombol di halaman pemesan memakai kata ini, mis. “Pilih ukuran”."
+            >
+              <input
+                id="variant_label"
+                value={label}
+                maxLength={VARIANT_LABEL_MAX}
+                onChange={(e) => setLabel(e.target.value)}
+                className={inputClass}
+              />
+            </Field>
+          </div>
           <VariantEditor
             rows={rows}
             onChange={setRows}

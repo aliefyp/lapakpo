@@ -17,7 +17,7 @@ Disepakati lewat brainstorming 30 Okt 2026.
 
 ## Data
 
-- `products.variant_label` (induk: nama pilihan, mis. "Ukuran"), `products.parent_id` (anak → induk),
+- `products.variant_label` (induk: dibedakan menurut apa, mis. "Ukuran"), `products.parent_id` (anak → induk),
   `products.variant_name` (anak: "M"). Induk `parent_id` kosong dan `variant_label` terisi; anak
   sebaliknya; menu biasa keduanya kosong. Hanya satu tingkat, satu toko.
 - **Induk tidak bisa dipesan:** pemicu menolaknya masuk `po_items`. Add-on belum didukung untuk menu
@@ -35,16 +35,18 @@ Disepakati lewat brainstorming 30 Okt 2026.
 
 - Induk tampil sebagai satu baris ("mulai Rp …" bila harga varian berbeda; "Habis" bila semua habis)
   dengan tombol "Pilih <label>". Lembar pilihan (seperti lembar add-on) berisi satu baris per varian:
-  harga, sisa, dan stepper sendiri; varian habis tidak bisa ditambah.
+  harga, sisa, dan stepper sendiri; varian habis tidak bisa ditambah. Di bawah tiap baris ada
+  keterangan bila tombol berhenti ("Batas sisa tercapai") atau bila sebagian sudah di keranjang
+  ("1 sudah di keranjang"). Baris induk meringkas keranjang per varian ("S 1, M 2 di keranjang").
 - Keranjang dan checkout tidak berubah: tiap varian satu baris menu biasa ("Kaos Polos · M ×2").
 - Pencarian mencocokkan nama induk dan varian; kategori mengikuti induk.
 
 ## Owner
 
-- Form menu: saklar "Menu ini punya pilihan" (hanya saat membuat menu baru), nama pilihan, dan
+- Form menu: saklar "Menu ini punya varian" (hanya saat membuat menu baru), "Dibedakan menurut" (di dalam blok Varian), dan
   daftar varian (nama, harga dasar, foto opsional, sembunyikan). Menu biasa tidak bisa diubah jadi
   induk. Varian diubah lewat induknya.
-- Katalog: satu kartu per induk ("3 varian: S, M, L").
+- Katalog: satu kartu per induk: "3 varian · Rp 85.000 – Rp 90.000" dan "Ukuran: S, M, L" (varian tersembunyi dihitung terpisah).
 - Form PO: induk sebagai kelompok; mencentangnya menambahkan semua varian aktif, masing-masing
   dengan harga dan kuota sendiri; varian boleh dilepas per PO.
 - Form pesanan manual, rekap produksi, dan daftar antar menampilkan varian sebagai baris menu biasa
@@ -56,6 +58,11 @@ DB: pemicu (induk tidak masuk PO, satu tingkat, satu toko, penamaan dan penamaan
 varian saat dua pesanan berebut, atomnya `save_product_group`, RLS. Unit: pengelompokan baris induk,
 validasi varian. E2E: owner membuat menu bervarian dan PO; pemesan memilih 2 × M dan 1 × L; rekap
 rinci per ukuran; varian habis tidak bisa dipilih; menu biasa tetap stepper.
+
+## Istilah
+
+Satu kata: **varian** untuk tiap nilai (S, M, L); atributnya dilabeli "Dibedakan menurut" (Ukuran).
+Hasil review Impeccable 30 Okt 2026 menemukan "pilihan" dan "varian" bercampur.
 
 ## Di luar cakupan
 

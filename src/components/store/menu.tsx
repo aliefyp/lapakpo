@@ -13,6 +13,7 @@ import { groupByCategory, type Category } from "@/lib/domain/categories";
 import { formatRupiah } from "@/lib/domain/format";
 import { maxSelectable } from "@/lib/domain/quota";
 import {
+  cartBreakdown,
   groupMenuItems,
   groupSummary,
   type MenuEntry,
@@ -176,9 +177,11 @@ export function Menu({
                 <GroupRow
                   key={`group-${entry.id}`}
                   entry={entry}
-                  qty={entry.variants.reduce(
-                    (sum, v) => sum + itemQty(cart, v.id),
-                    0,
+                  inCart={cartBreakdown(
+                    entry.variants.map((v) => ({
+                      name: v.variant?.name ?? "",
+                      qty: itemQty(cart, v.id),
+                    })),
                   )}
                   open={open}
                   categoryDescription={group.category?.description ?? null}
@@ -280,13 +283,14 @@ export function Menu({
 /** Menu bervarian: satu baris untuk semua varian, dengan tombol yang membuka lembar pilihan. */
 function GroupRow({
   entry,
-  qty,
+  inCart,
   open,
   categoryDescription,
   onChoose,
 }: {
   entry: Extract<MenuEntry<MenuItem>, { kind: "group" }>;
-  qty: number;
+  /** Isi keranjang untuk menu ini per varian, mis. "S 1, M 2"; kosong bila tidak ada. */
+  inCart: string;
   open: boolean;
   categoryDescription: string | null;
   onChoose: () => void;
@@ -350,9 +354,9 @@ function GroupRow({
               <Plus aria-hidden className="size-4" />
               Pilih {info.label.toLowerCase()}
             </button>
-            {qty > 0 && (
+            {inCart && (
               <p className="mt-1 text-center text-xs font-semibold tabular-nums">
-                {qty} di keranjang
+                {inCart} di keranjang
               </p>
             )}
           </div>

@@ -51,8 +51,8 @@ test("owner creates a menu with variants, adds it to the PO, and customers order
   // 1. Menu bervarian.
   await page.goto("/dashboard/menu/baru");
   await page.getByLabel("Nama menu").fill("Kaos Tes");
-  await page.getByLabel("Menu ini punya pilihan").check();
-  await page.getByLabel("Nama pilihan").fill("Ukuran");
+  await page.getByLabel("Menu ini punya varian").check();
+  await page.getByLabel("Dibedakan menurut").fill("Ukuran");
   await page.getByLabel("Nama varian").nth(0).fill("S");
   await page.getByLabel("Harga dasar").nth(0).fill("85000");
   await page.getByLabel("Nama varian").nth(1).fill("M");
@@ -63,6 +63,8 @@ test("owner creates a menu with variants, adds it to the PO, and customers order
     .getByRole("listitem")
     .filter({ hasText: "Kaos Tes" })
     .filter({ visible: true });
+  await expect(card).toContainText("2 varian");
+  await expect(card).toContainText("Rp 85.000 – Rp 90.000");
   await expect(card).toContainText("Ukuran: S, M");
 
   // 2. Masuk ke PO yang dibuka, harga dan kuota per varian.
@@ -95,10 +97,21 @@ test("owner creates a menu with variants, adds it to the PO, and customers order
   await sheet.getByRole("button", { name: "Tambah M" }).click();
   // Kuota M hanya 2: tombol tidak bisa menambah lagi.
   await expect(sheet.getByRole("button", { name: "Tambah M" })).toBeDisabled();
+  // Tombol mati disertai alasannya.
+  await expect(sheet.getByText("Batas sisa tercapai")).toBeVisible();
   await sheet
     .getByRole("button", { name: /^Tambah ke keranjang · Rp 265\.000/ })
     .click();
-  await expect(store.getByText("3 di keranjang")).toBeVisible();
+  await expect(store.getByText("S 1, M 2 di keranjang")).toBeVisible();
+
+  // Dibuka lagi: lembar menunjukkan apa yang sudah ada di keranjang per varian.
+  await store.getByRole("button", { name: "Pilih ukuran Kaos Tes" }).click();
+  const reopened = store.getByRole("dialog", { name: "Pilih ukuran Kaos Tes" });
+  await expect(
+    reopened.getByText("Semua sisa (2) sudah ada di keranjang Anda"),
+  ).toBeVisible();
+  await expect(reopened.getByText("1 sudah di keranjang")).toBeVisible();
+  await store.keyboard.press("Escape");
 
   // 4. Checkout: tiap varian satu baris menu biasa.
   await store.getByRole("link", { name: "Lanjut" }).click();

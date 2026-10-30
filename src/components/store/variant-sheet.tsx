@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { Minus, Plus, X } from "lucide-react";
 import { formatRupiah } from "@/lib/domain/format";
 import { maxSelectable } from "@/lib/domain/quota";
-import type { VariantInfo } from "@/lib/domain/variants";
+import { variantHint, type VariantInfo } from "@/lib/domain/variants";
 
 type SheetVariant = {
   id: string;
@@ -83,6 +83,11 @@ export function VariantSheet({
             const soldOut = v.remaining === 0;
             const qty = qtys[v.id] ?? 0;
             const vname = v.variant?.name ?? "";
+            const hint = variantHint({
+              remaining: v.remaining,
+              inCart: inCart(v.id),
+              qty,
+            });
             const set = (next: number) =>
               setQtys({ ...qtys, [v.id]: Math.min(Math.max(next, 0), max) });
             return (
@@ -111,6 +116,14 @@ export function VariantSheet({
                       </span>
                     )}
                   </p>
+                  {hint && (
+                    <p
+                      aria-live="polite"
+                      className={`mt-0.5 text-sm ${hint.limit ? "font-semibold" : "text-ink-soft"}`}
+                    >
+                      {hint.text}
+                    </p>
+                  )}
                 </div>
                 <div className="t-btn-line t-stepper flex items-center">
                   <button

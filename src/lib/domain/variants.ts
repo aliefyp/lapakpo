@@ -30,7 +30,7 @@ export function validateGroup(input: {
   if (!name) errors.name = "Isi nama menu.";
   else if (name.length > GROUP_NAME_MAX)
     errors.name = `Nama menu bervarian maksimal ${GROUP_NAME_MAX} huruf.`;
-  if (!label) errors.label = "Isi nama pilihan, mis. Ukuran.";
+  if (!label) errors.label = "Isi varian dibedakan menurut apa, mis. Ukuran.";
   else if (label.length > VARIANT_LABEL_MAX)
     errors.label = `Maksimal ${VARIANT_LABEL_MAX} huruf.`;
 
@@ -72,6 +72,7 @@ export function groupSummary(variants: PriceLike[]) {
   const min = Math.min(...prices);
   return {
     from: min,
+    to: Math.max(...prices),
     // Semua varian berharga sama: tampilkan harga biasa, bukan "mulai".
     uniform: prices.every((p) => p === min),
     soldOut: variants.length > 0 && variants.every((v) => v.remaining === 0),
@@ -122,4 +123,45 @@ export function groupMenuItems<T extends { variant: VariantInfo | null }>(
     }
   }
   return entries;
+}
+
+/**
+ * Keterangan di bawah baris varian pada lembar pilihan: mengapa tombol tambah berhenti, atau apa yang
+ * sudah ada di keranjang. `limit` menandai batas sisa (ditampilkan lebih tegas). Varian habis sudah
+ * ditandai "Habis" di barisnya, jadi tidak perlu keterangan lagi.
+ */
+export function variantHint({
+  remaining,
+  inCart,
+  qty,
+}: {
+  remaining: number | null;
+  inCart: number;
+  /** Jumlah yang sedang dipilih di lembar, belum masuk keranjang. */
+  qty: number;
+}): { text: string; limit: boolean } | null {
+  if (remaining === 0) return null;
+  if (remaining !== null) {
+    const room = Math.max(remaining - inCart, 0);
+    if (room === 0)
+      return {
+        text: `Semua sisa (${remaining}) sudah ada di keranjang Anda`,
+        limit: true,
+      };
+    if (qty >= room)
+      return {
+        text: `Batas sisa tercapai${inCart > 0 ? `, ${inCart} sudah di keranjang` : ""}`,
+        limit: true,
+      };
+  }
+  if (inCart > 0) return { text: `${inCart} sudah di keranjang`, limit: false };
+  return null;
+}
+
+/** Ringkasan isi keranjang untuk satu menu bervarian: "S 1, M 2". Kosong bila tidak ada. */
+export function cartBreakdown(lines: { name: string; qty: number }[]): string {
+  return lines
+    .filter((l) => l.qty > 0)
+    .map((l) => `${l.name} ${l.qty}`)
+    .join(", ");
 }

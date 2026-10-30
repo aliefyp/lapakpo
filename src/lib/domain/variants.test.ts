@@ -1,8 +1,10 @@
 import { describe, expect, it } from "vitest";
 import {
+  cartBreakdown,
   groupMenuItems,
   groupSummary,
   validateGroup,
+  variantHint,
   type VariantInfo,
 } from "./variants";
 
@@ -23,7 +25,7 @@ describe("validateGroup", () => {
   it("needs a name and a label", () => {
     const errors = validateGroup({ ...ok, name: " ", label: "" });
     expect(errors?.name).toBe("Isi nama menu.");
-    expect(errors?.label).toMatch(/nama pilihan/);
+    expect(errors?.label).toMatch(/dibedakan menurut/);
   });
 
   it("keeps names short enough to compose", () => {
@@ -79,7 +81,7 @@ describe("groupSummary", () => {
         { price: 90000, remaining: 3 },
         { price: 85000, remaining: null },
       ]),
-    ).toEqual({ from: 85000, uniform: false, soldOut: false });
+    ).toEqual({ from: 85000, to: 90000, uniform: false, soldOut: false });
   });
 
   it("shows a plain price when all variants cost the same", () => {
@@ -158,5 +160,54 @@ describe("groupMenuItems", () => {
       "kaos-s",
       "kaos-m",
     ]);
+  });
+});
+
+describe("variantHint", () => {
+  it("says nothing for a sold-out variant, which already shows Habis", () => {
+    expect(variantHint({ remaining: 0, inCart: 0, qty: 0 })).toBeNull();
+  });
+
+  it("explains why the plus stops at the remaining quota", () => {
+    expect(variantHint({ remaining: 2, inCart: 0, qty: 2 })).toEqual({
+      text: "Batas sisa tercapai",
+      limit: true,
+    });
+    expect(variantHint({ remaining: 2, inCart: 1, qty: 1 })).toEqual({
+      text: "Batas sisa tercapai, 1 sudah di keranjang",
+      limit: true,
+    });
+  });
+
+  it("explains when the whole remainder is already in the cart", () => {
+    expect(variantHint({ remaining: 2, inCart: 2, qty: 0 })).toEqual({
+      text: "Semua sisa (2) sudah ada di keranjang Anda",
+      limit: true,
+    });
+  });
+
+  it("only reports the cart when there is still room", () => {
+    expect(variantHint({ remaining: 5, inCart: 2, qty: 0 })).toEqual({
+      text: "2 sudah di keranjang",
+      limit: false,
+    });
+    expect(variantHint({ remaining: null, inCart: 0, qty: 3 })).toBeNull();
+    expect(variantHint({ remaining: null, inCart: 1, qty: 0 })).toEqual({
+      text: "1 sudah di keranjang",
+      limit: false,
+    });
+  });
+});
+
+describe("cartBreakdown", () => {
+  it("lists only variants that are in the cart", () => {
+    expect(
+      cartBreakdown([
+        { name: "S", qty: 1 },
+        { name: "M", qty: 0 },
+        { name: "L", qty: 2 },
+      ]),
+    ).toBe("S 1, L 2");
+    expect(cartBreakdown([{ name: "S", qty: 0 }])).toBe("");
   });
 });

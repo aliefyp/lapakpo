@@ -19,6 +19,7 @@ import {
 } from "@/components/owner/ui";
 import { ViewTabs } from "@/components/owner/view-tabs";
 import { formatRupiah } from "@/lib/domain/format";
+import { groupSummary } from "@/lib/domain/variants";
 import { requireOwner, storeCategories } from "@/lib/owner";
 import { groupByCategory } from "@/lib/domain/categories";
 import { storagePublicUrl } from "@/lib/supabase/public";
@@ -354,6 +355,15 @@ async function ProductList() {
                 (a, b) => a.sort - b.sort,
               );
               const shown = kids.filter((k) => k.is_active);
+              const prices =
+                shown.length > 0
+                  ? groupSummary(
+                      shown.map((k) => ({
+                        price: k.base_price,
+                        remaining: null,
+                      })),
+                    )
+                  : null;
               return (
                 <li
                   key={p.id}
@@ -387,12 +397,27 @@ async function ProductList() {
                       {!p.is_active && <Pill tone="neutral">Nonaktif</Pill>}
                     </span>
                     {p.variant_label ? (
-                      <span className="text-ink-soft mt-0.5 block text-sm">
-                        {p.variant_label}:{" "}
-                        {shown.map((k) => k.variant_name).join(", ")}
-                        {kids.length > shown.length &&
-                          ` · ${kids.length - shown.length} disembunyikan`}
-                      </span>
+                      <>
+                        <span
+                          className={`mt-0.5 block text-sm whitespace-nowrap tabular-nums ${prices ? "text-ink-soft" : "text-pill-warning-ink"}`}
+                        >
+                          {!prices
+                            ? kids.length === 0
+                              ? "Belum ada varian"
+                              : "Semua varian disembunyikan"
+                            : prices.uniform
+                              ? formatRupiah(prices.from)
+                              : `${formatRupiah(prices.from)} – ${formatRupiah(prices.to)}`}
+                        </span>
+                        {shown.length > 0 && (
+                          <span className="text-ink-soft mt-0.5 block truncate text-[0.8125rem]">
+                            {shown.length} varian · {p.variant_label}:{" "}
+                            {shown.map((k) => k.variant_name).join(", ")}
+                            {kids.length > shown.length &&
+                              ` · ${kids.length - shown.length} disembunyikan`}
+                          </span>
+                        )}
+                      </>
                     ) : (
                       <span className="text-ink-soft mt-0.5 block text-sm tabular-nums">
                         {formatRupiah(p.base_price)}
