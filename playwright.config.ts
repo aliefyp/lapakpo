@@ -17,6 +17,13 @@ export default defineConfig({
     command: `npm run dev -- --port ${PORT}`,
     url: `http://localhost:${PORT}`,
     reuseExistingServer: !process.env.CI,
-    env: { E2E: "1" },
+    env: {
+      E2E: "1",
+      // Kunci VAPID khusus tes: tidak pernah mengirim ke layanan push sungguhan.
+      NEXT_PUBLIC_VAPID_PUBLIC_KEY:
+        "BDijK7_7T9_epqgPqqaANV5JJnELRiVWyNkuqDB8RZt8cE8oD_ZSMmkTJ_mLtLfMsG7-OqOv33QkAjEVzKJaQQc",
+      VAPID_PRIVATE_KEY: "mQpu9EQxmBlgWyE7rIMxMq6qSpB96C9KkpvVp_sJWBs",
+      VAPID_SUBJECT: "mailto:tes@larisin.id",
+    },
   },
 });

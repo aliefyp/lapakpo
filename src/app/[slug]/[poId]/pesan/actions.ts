@@ -2,8 +2,10 @@
 
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
+import { after } from "next/server";
 import { createAdminClient } from "@/lib/supabase/public";
 import { normalizeWa } from "@/lib/domain/whatsapp";
+import { notifyNewOrder } from "@/lib/push";
 import { createRateLimiter } from "@/lib/rate-limit";
 import { getPreOrder, getStore } from "@/lib/storefront";
 
@@ -153,6 +155,8 @@ export async function placeOrder(
     return { status: "rejected", error: code, items: result.items };
   }
 
+  // Push ke HP owner sesudah pemesan dialihkan; pesanan sudah tersimpan, jadi kegagalannya tidak penting.
+  after(() => notifyNewOrder(store.id, result.code));
   redirect(
     `/${context.slug}/pesanan/${result.code}?t=${result.access_token}&baru=1`,
   );

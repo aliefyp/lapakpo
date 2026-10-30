@@ -16,6 +16,7 @@ import {
 import { CopyButton } from "@/components/owner/copy-button";
 import { OwnerPage, addButton } from "@/components/owner/owner-page";
 import { PoDates } from "@/components/owner/po-dates";
+import { PushCard } from "@/components/owner/push-card";
 import { OverviewSkeleton } from "@/components/owner/skeleton";
 import {
   EmptyState,
@@ -35,6 +36,7 @@ import {
 import { daySummary, quotaRecap } from "@/lib/domain/kitchen";
 import { formatDay, formatRupiah, formatShortDate } from "@/lib/domain/format";
 import { getOverview, requireOwner } from "@/lib/owner";
+import { pushConfigured } from "@/lib/push";
 
 export const metadata: Metadata = {
   title: "Dashboard · Larisin",
@@ -65,9 +67,13 @@ async function Home() {
   const owner = await requireOwner();
   if (!owner.store) return <p>Toko belum terhubung.</p>;
   const { store } = owner;
-  const [overview, h] = await Promise.all([
+  const pushOn = pushConfigured();
+  const [overview, h, subscriptions] = await Promise.all([
     getOverview({ supabase: owner.supabase, store }),
     headers(),
+    pushOn
+      ? owner.supabase.from("push_subscriptions").select("endpoint")
+      : null,
   ]);
   const { pos, open, orders, board, today } = overview;
   const storeUrl = `${h.get("x-forwarded-proto") ?? "http"}://${h.get("x-forwarded-host") ?? h.get("host")}/${store.slug}`;
@@ -81,6 +87,12 @@ async function Home() {
   return (
     <div className="grid gap-8 xl:grid-cols-[minmax(0,1fr)_22rem] xl:items-start">
       <div className="flex min-w-0 flex-col gap-8">
+        {pushOn && (
+          <PushCard
+            publicKey={process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY!}
+            endpoints={(subscriptions?.data ?? []).map((s) => s.endpoint)}
+          />
+        )}
         <Section title="Perlu ditangani">
           {attention.length === 0 ? (
             <EmptyState compact icon={CircleCheck} title="Semua beres">

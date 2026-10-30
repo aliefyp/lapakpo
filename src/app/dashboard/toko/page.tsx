@@ -9,8 +9,10 @@ import { signOut } from "../../masuk/actions";
 import { StoreForm } from "@/components/owner/store-form";
 import { displayWa } from "@/lib/domain/whatsapp";
 import { requireOwner } from "@/lib/owner";
+import { pushConfigured } from "@/lib/push";
 import { changePassword, updateStore } from "./actions";
 import { PasswordForm } from "@/components/owner/password-form";
+import { PushSettings } from "@/components/owner/push-settings";
 import { FormSkeleton } from "@/components/owner/skeleton";
 
 export const metadata: Metadata = {
@@ -32,9 +34,18 @@ export default function StoreSettingsPage() {
 }
 
 async function StoreSettings() {
-  const { store } = await requireOwner();
+  const { store, supabase } = await requireOwner();
   if (!store) return <p>Toko belum terhubung.</p>;
-  const h = await headers();
+  const pushOn = pushConfigured();
+  const [h, devices] = await Promise.all([
+    headers(),
+    pushOn
+      ? supabase
+          .from("push_subscriptions")
+          .select("id, endpoint, device_label")
+          .order("created_at")
+      : null,
+  ]);
   const origin = `${h.get("x-forwarded-proto") ?? "http"}://${h.get("x-forwarded-host") ?? h.get("host")}`;
   return (
     <>
@@ -57,6 +68,12 @@ async function StoreSettings() {
           payment_qris_path: store.payment_qris_path,
         }}
       />
+      {pushOn && (
+        <PushSettings
+          publicKey={process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY!}
+          devices={devices?.data ?? []}
+        />
+      )}
       <PasswordForm action={changePassword} />
       {/* Di layar lebar tombol Keluar ada di sidebar. */}
       <section aria-labelledby="akun" className="mt-10 lg:hidden">
