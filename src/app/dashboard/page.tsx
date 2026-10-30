@@ -88,7 +88,7 @@ async function Home() {
               pembayaran.
             </EmptyState>
           ) : (
-            <ul className={`${card} divide-rule divide-y`}>
+            <ul className={`${card} divide-rule divide-y overflow-hidden`}>
               {attention.map((row) => (
                 <li key={`${row.kind}-${row.poId}`}>
                   <AttentionItem row={row} />
@@ -131,7 +131,7 @@ async function Home() {
               Tidak ada pesanan yang harus keluar hari ini atau besok.
             </p>
           ) : (
-            <ul className={`${card} divide-rule divide-y`}>
+            <ul className={`${card} divide-rule divide-y overflow-hidden`}>
               {days.map((row) => (
                 <li key={`${row.poId}-${row.date}`}>
                   <Link
@@ -210,9 +210,9 @@ function Section({
   );
 }
 
-/** Cincin fokus masuk ke dalam supaya tidak terpotong sudut kartu. */
+/** Sudut hover mengikuti kartu (overflow-hidden); cincin fokus masuk ke dalam supaya tidak terpotong. */
 const rowLink =
-  "hover:bg-field/60 flex items-center gap-3 p-4 transition-colors first:rounded-t-2xl last:rounded-b-2xl focus-visible:[outline-offset:-2px]";
+  "hover:bg-field/60 flex items-center gap-3 p-4 transition-colors focus-visible:[outline-offset:-2px]";
 
 const KIND: Record<AttentionRow["kind"], { icon: LucideIcon; index: number }> =
   {
