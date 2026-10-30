@@ -2,18 +2,22 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { CalendarRange, Package, Store } from "lucide-react";
+import { CalendarRange, LayoutDashboard, Package, Store } from "lucide-react";
 
 // Pesanan tidak punya menu sendiri: selalu dibuka dari Pre Order-nya.
 const ITEMS = [
   {
     href: "/dashboard",
+    label: "Dashboard",
+    icon: LayoutDashboard,
+    match: (p: string) => p === "/dashboard",
+  },
+  {
+    href: "/dashboard/po",
     label: "Pre Order",
     icon: CalendarRange,
     match: (p: string) =>
-      p === "/dashboard" ||
-      p.startsWith("/dashboard/po") ||
-      p.startsWith("/dashboard/pesanan"),
+      p.startsWith("/dashboard/po") || p.startsWith("/dashboard/pesanan"),
   },
   {
     href: "/dashboard/menu",
@@ -75,7 +79,7 @@ export function OwnerNav() {
       aria-label="Menu owner"
       className="border-line bg-ground fixed inset-x-0 bottom-0 z-30 border-t pb-[env(safe-area-inset-bottom)] lg:hidden"
     >
-      <ul className="mx-auto grid max-w-lg grid-cols-3">
+      <ul className="mx-auto grid max-w-lg grid-cols-4">
         {ITEMS.map(({ href, label, icon: Icon, match }) => {
           const active = match(pathname);
           return (

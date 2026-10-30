@@ -80,7 +80,7 @@ test("only one PO can be open at a time", async ({ page }) => {
     page.getByText(/Hanya satu PO yang bisa dibuka\. PO Risoles & Bolu masih/),
   ).toBeVisible();
   await page.getByRole("button", { name: "Simpan PO" }).click();
-  await expect(page).toHaveURL(/\/dashboard$/);
+  await expect(page).toHaveURL(/\/dashboard\/po$/);
   await expect(
     page.getByRole("listitem").filter({ hasText: "PO Tes Kue Kering" }),
   ).toContainText("Draf");
@@ -124,7 +124,7 @@ test("only one PO can be open at a time", async ({ page }) => {
 
 test("closing and extending a PO", async ({ page }) => {
   await signIn(page);
-  await page.goto("/dashboard");
+  await page.goto("/dashboard/po");
   await page.getByRole("link", { name: "Ubah PO Tes Kue Kering" }).click();
   await expect(
     page.getByRole("heading", { name: "Ubah Pre Order" }),

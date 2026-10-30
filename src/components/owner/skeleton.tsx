@@ -111,3 +111,52 @@ export function BoardSkeleton() {
     </Busy>
   );
 }
+
+/** Dashboard: dua kolom seperti halamannya (tindakan dan PO di kiri, agenda dan uang di kanan). */
+export function OverviewSkeleton() {
+  return (
+    <Busy>
+      <div className="grid gap-8 xl:grid-cols-[minmax(0,1fr)_22rem] xl:items-start">
+        <div className="flex flex-col gap-8">
+          <div>
+            <Bone className="mb-3 h-5 w-40" />
+            <ul className="bg-ground divide-rule divide-y rounded-2xl">
+              {[0, 1, 2].map((i) => (
+                <li key={i} className="flex items-center gap-3 p-4">
+                  <Bone className="size-10 shrink-0 rounded-xl" />
+                  <div className="min-w-0 flex-1 space-y-2">
+                    <Bone className="h-4 w-3/5" />
+                    <Bone className="h-3.5 w-2/5" />
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div>
+            <Bone className="mb-3 h-5 w-48" />
+            <div className="bg-ground space-y-3 rounded-2xl p-5">
+              <Bone className="h-6 w-1/2" />
+              <Bone className="h-4 w-2/3" />
+              <Bone className="h-2 w-full rounded-full" />
+              <Bone className="h-11 w-40 rounded-full" />
+            </div>
+          </div>
+        </div>
+        <div className="flex flex-col gap-8">
+          <div>
+            <Bone className="mb-3 h-5 w-32" />
+            <Bone className="h-16 w-full rounded-2xl" />
+          </div>
+          <div>
+            <Bone className="mb-3 h-5 w-44" />
+            <div className="bg-ground space-y-3 rounded-2xl p-4">
+              <Bone className="h-4 w-full" />
+              <Bone className="h-4 w-full" />
+              <Bone className="h-2 w-full rounded-full" />
+            </div>
+          </div>
+        </div>
+      </div>
+    </Busy>
+  );
+}
