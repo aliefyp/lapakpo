@@ -43,6 +43,9 @@ async function EditAddon({ params }: Pick<Props, "params">) {
       .from("products")
       .select("id, name, is_active")
       .eq("store_id", store.id)
+      // Menu bervarian belum mendukung add-on.
+      .is("parent_id", null)
+      .is("variant_label", null)
       .order("is_active", { ascending: false })
       .order("sort")
       .order("name"),

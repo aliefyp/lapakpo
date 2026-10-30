@@ -1,0 +1,137 @@
+"use client";
+
+import { Plus, Trash2 } from "lucide-react";
+import type { GroupErrors } from "@/lib/domain/variants";
+import { VARIANT_NAME_MAX } from "@/lib/domain/variants";
+import { Field, MoneyInput, inputClass } from "./fields";
+import { PhotoInput } from "./photo-input";
+import { secondaryButton, textAction } from "./ui";
+
+export type VariantRow = {
+  /** Kunci tampilan yang stabil; bukan id database. */
+  key: string;
+  /** Ada bila varian sudah tersimpan; baris baru tidak punya. */
+  id?: string;
+  name: string;
+  price: string;
+  photo_path: string;
+  is_active: boolean;
+};
+
+/** Daftar varian satu menu: nama, harga dasar, foto opsional, dan tampil/sembunyi. */
+export function VariantEditor({
+  rows,
+  onChange,
+  onAdd,
+  storeId,
+  publicBase,
+  errors,
+}: {
+  rows: VariantRow[];
+  onChange: (rows: VariantRow[]) => void;
+  onAdd: () => void;
+  storeId: string;
+  publicBase: string;
+  errors: GroupErrors | null;
+}) {
+  const update = (key: string, patch: Partial<VariantRow>) =>
+    onChange(rows.map((r) => (r.key === key ? { ...r, ...patch } : r)));
+
+  return (
+    <div>
+      <ul className="space-y-4">
+        {rows.map((row, index) => {
+          const err = errors?.rows[index] ?? {};
+          return (
+            <li key={row.key} className="bg-field/60 space-y-3 rounded-2xl p-4">
+              <div className="grid grid-cols-2 gap-3">
+                <Field
+                  label="Nama varian"
+                  required
+                  htmlFor={`varian-nama-${row.key}`}
+                  error={err.name}
+                >
+                  <input
+                    id={`varian-nama-${row.key}`}
+                    value={row.name}
+                    maxLength={VARIANT_NAME_MAX}
+                    placeholder="Mis. M"
+                    onChange={(e) => update(row.key, { name: e.target.value })}
+                    aria-invalid={Boolean(err.name)}
+                    className={inputClass}
+                  />
+                </Field>
+                <Field
+                  label="Harga dasar"
+                  required
+                  htmlFor={`varian-harga-${row.key}`}
+                  error={err.price}
+                >
+                  <MoneyInput
+                    id={`varian-harga-${row.key}`}
+                    name=""
+                    value={row.price}
+                    onChange={(price) => update(row.key, { price })}
+                  />
+                </Field>
+              </div>
+              <PhotoInput
+                name={`variant_photo_${row.key}`}
+                storeId={storeId}
+                initialPath={row.photo_path || null}
+                publicBase={publicBase}
+                label="Foto varian (opsional)"
+                prefix="varian"
+              />
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <label className="flex min-h-11 items-center gap-3 text-sm font-semibold">
+                  <input
+                    type="checkbox"
+                    checked={row.is_active}
+                    onChange={(e) =>
+                      update(row.key, { is_active: e.target.checked })
+                    }
+                    className="size-5 accent-[var(--accent)]"
+                  />
+                  Tampil di toko
+                </label>
+                <button
+                  type="button"
+                  onClick={() =>
+                    onChange(rows.filter((r) => r.key !== row.key))
+                  }
+                  disabled={rows.length <= 2}
+                  className={`${textAction} disabled:opacity-40`}
+                >
+                  <Trash2 aria-hidden className="size-4" />
+                  Hapus
+                  <span className="sr-only">
+                    {" "}
+                    varian {row.name || index + 1}
+                  </span>
+                </button>
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+      {errors?.variants && (
+        <p role="alert" className="text-danger mt-2 text-sm font-semibold">
+          {errors.variants}
+        </p>
+      )}
+      <p className="text-ink-soft mt-3 text-sm">
+        Varian yang sudah pernah dipakai di PO tidak dihapus, hanya
+        disembunyikan.
+      </p>
+      <button
+        type="button"
+        onClick={onAdd}
+        className={`${secondaryButton} mt-3`}
+      >
+        <Plus aria-hidden className="size-4" />
+        Tambah varian
+      </button>
+    </div>
+  );
+}

@@ -1,13 +1,20 @@
 "use client";
 
 import Link from "next/link";
-import { startTransition, useActionState, useState } from "react";
+import { startTransition, useActionState, useRef, useState } from "react";
 import type { ProductState } from "@/app/dashboard/menu/actions";
 import { Field, MoneyInput, inputClass, sectionTitle } from "./fields";
 import { Saving } from "./ui";
 import { useResultToast } from "./use-result-toast";
 import { PhotoInput } from "./photo-input";
 import { formatRupiah } from "@/lib/domain/format";
+import {
+  GROUP_NAME_MAX,
+  VARIANT_LABEL_MAX,
+  validateGroup,
+  type GroupErrors,
+} from "@/lib/domain/variants";
+import { VariantEditor, type VariantRow } from "./variant-editor";
 
 type Props = {
   action: (prev: ProductState, form: FormData) => Promise<ProductState>;
@@ -25,9 +32,24 @@ type Props = {
     is_active: boolean;
     addon_ids: string[];
     category_id: string | null;
+    /** Ada bila menu ini induk dari beberapa varian. */
+    group?: {
+      label: string;
+      variants: Omit<VariantRow, "key">[];
+    };
   };
+  /** Menu baru boleh dijadikan menu bervarian; menu biasa yang sudah ada tidak. */
+  canMakeGroup?: boolean;
   submitLabel: string;
 };
+
+const blankRow = (key: string): VariantRow => ({
+  key,
+  name: "",
+  price: "",
+  photo_path: "",
+  is_active: true,
+});
 
 export function ProductForm({
   action,
@@ -36,6 +58,7 @@ export function ProductForm({
   categories,
   addons,
   initial,
+  canMakeGroup = false,
   submitLabel,
 }: Props) {
   const [state, formAction, pending] = useActionState(
@@ -48,11 +71,51 @@ export function ProductForm({
   );
   const err = state.fields ?? {};
 
+  // Menu bervarian: nama pilihan dan daftar varian menggantikan harga dasar.
+  const [grouped, setGrouped] = useState(Boolean(initial.group));
+  const [label, setLabel] = useState(initial.group?.label ?? "Ukuran");
+  const [rows, setRows] = useState<VariantRow[]>(() =>
+    initial.group
+      ? initial.group.variants.map((v, i) => ({ ...v, key: `e${i}` }))
+      : [0, 1].map((i) => blankRow(`n${i}`)),
+  );
+  const nextKey = useRef(2);
+  const [groupErrors, setGroupErrors] = useState<GroupErrors | null>(null);
+
   return (
     <form
       onSubmit={(event) => {
         event.preventDefault();
         const form = new FormData(event.currentTarget);
+        if (grouped) {
+          const errors = validateGroup({
+            name: String(form.get("name") ?? ""),
+            label,
+            variants: rows.map((r) => ({
+              name: r.name,
+              price: r.price,
+              is_active: r.is_active,
+            })),
+          });
+          setGroupErrors(errors);
+          if (errors) return;
+          form.set("has_variants", "1");
+          form.set("variant_label", label.trim());
+          form.set(
+            "variants",
+            JSON.stringify(
+              rows.map((r) => ({
+                id: r.id,
+                variant_name: r.name.trim(),
+                base_price: Number(r.price.replace(/\D/g, "")),
+                photo_path: String(
+                  form.get(`variant_photo_${r.key}`) ?? r.photo_path,
+                ),
+                is_active: r.is_active,
+              })),
+            ),
+          );
+        }
         startTransition(() => formAction(form));
       }}
       noValidate
@@ -66,15 +129,54 @@ export function ProductForm({
           {state.error}
         </p>
       )}
-      <Field label="Nama menu" required htmlFor="name" error={err.name}>
+      <Field
+        label="Nama menu"
+        required
+        htmlFor="name"
+        error={err.name ?? groupErrors?.name}
+      >
         <input
           id="name"
           name="name"
           defaultValue={initial.name}
-          maxLength={80}
+          maxLength={grouped ? GROUP_NAME_MAX : 80}
           className={inputClass}
         />
       </Field>
+      {canMakeGroup && (
+        <label className="flex min-h-11 items-start gap-3 font-semibold">
+          <input
+            type="checkbox"
+            checked={grouped}
+            onChange={(e) => setGrouped(e.target.checked)}
+            className="mt-1 size-5 accent-[var(--accent)]"
+          />
+          <span>
+            Menu ini punya pilihan (ukuran, rasa, warna)
+            <span className="text-ink-soft block text-sm font-normal">
+              Pemesan wajib memilih satu, dan tiap pilihan punya harga serta
+              kuota sendiri di PO.
+            </span>
+          </span>
+        </label>
+      )}
+      {grouped && (
+        <Field
+          label="Nama pilihan"
+          required
+          htmlFor="variant_label"
+          error={groupErrors?.label}
+          hint="Mis. Ukuran, Rasa, atau Warna."
+        >
+          <input
+            id="variant_label"
+            value={label}
+            maxLength={VARIANT_LABEL_MAX}
+            onChange={(e) => setLabel(e.target.value)}
+            className={inputClass}
+          />
+        </Field>
+      )}
       <Field
         label="Keterangan (opsional)"
         htmlFor="description"
@@ -127,15 +229,33 @@ export function ProductForm({
           </p>
         )}
       </Field>
-      <Field
-        label="Harga dasar"
-        required
-        htmlFor="base_price"
-        error={err.price}
-        hint="Harga ini dipakai sebagai harga awal saat menu dimasukkan ke PO."
-      >
-        <MoneyInput id="base_price" value={price} onChange={setPrice} />
-      </Field>
+      {grouped ? (
+        <fieldset>
+          <legend className={sectionTitle}>Varian</legend>
+          <p className="text-ink-soft mt-1 mb-3 text-sm">
+            Harga dasar tiap varian dipakai sebagai harga awal saat dimasukkan
+            ke PO.
+          </p>
+          <VariantEditor
+            rows={rows}
+            onChange={setRows}
+            onAdd={() => setRows([...rows, blankRow(`n${nextKey.current++}`)])}
+            storeId={storeId}
+            publicBase={publicBase}
+            errors={groupErrors}
+          />
+        </fieldset>
+      ) : (
+        <Field
+          label="Harga dasar"
+          required
+          htmlFor="base_price"
+          error={err.price}
+          hint="Harga ini dipakai sebagai harga awal saat menu dimasukkan ke PO."
+        >
+          <MoneyInput id="base_price" value={price} onChange={setPrice} />
+        </Field>
+      )}
       <PhotoInput
         name="photo_path"
         storeId={storeId}
@@ -144,59 +264,61 @@ export function ProductForm({
         label="Foto (opsional)"
         prefix="menu"
       />
-      <fieldset>
-        <legend className={sectionTitle}>Add-on</legend>
-        <p className="text-ink-soft mt-1 text-sm">
-          Tambahan yang bisa dipilih pemesan untuk menu ini, mis. mentai atau
-          ekstra keju.
-        </p>
-        {addons.length === 0 ? (
-          <p className="mt-2 text-sm">
-            <Link
-              href="/dashboard/menu/addon/baru"
-              className="font-semibold underline underline-offset-2"
-            >
-              Buat add-on
-            </Link>
+      {!grouped && (
+        <fieldset>
+          <legend className={sectionTitle}>Add-on</legend>
+          <p className="text-ink-soft mt-1 text-sm">
+            Tambahan yang bisa dipilih pemesan untuk menu ini, mis. mentai atau
+            ekstra keju.
           </p>
-        ) : (
-          <>
-            <input type="hidden" name="addons_present" value="1" />
-            <ul className="divide-line border-line mt-2 divide-y border-b">
-              {addons.map((a) => (
-                <li key={a.id}>
-                  <label className="flex min-h-12 items-center gap-3 py-1">
-                    <input
-                      type="checkbox"
-                      name="addon_ids"
-                      value={a.id}
-                      defaultChecked={initial.addon_ids.includes(a.id)}
-                      className="size-5 shrink-0 accent-[var(--accent)]"
-                    />
-                    <span
-                      className={`flex-1 ${a.is_active ? "" : "text-ink-soft"}`}
-                    >
-                      {a.name}
-                      {!a.is_active && " · nonaktif"}
-                    </span>
-                    <span className="text-ink-soft text-sm tabular-nums">
-                      {a.price > 0 ? `+${formatRupiah(a.price)}` : "Gratis"}
-                    </span>
-                  </label>
-                </li>
-              ))}
-            </ul>
+          {addons.length === 0 ? (
             <p className="mt-2 text-sm">
               <Link
                 href="/dashboard/menu/addon/baru"
-                className="text-ink-soft font-medium underline underline-offset-2"
+                className="font-semibold underline underline-offset-2"
               >
-                Buat add-on baru
+                Buat add-on
               </Link>
             </p>
-          </>
-        )}
-      </fieldset>
+          ) : (
+            <>
+              <input type="hidden" name="addons_present" value="1" />
+              <ul className="divide-line border-line mt-2 divide-y border-b">
+                {addons.map((a) => (
+                  <li key={a.id}>
+                    <label className="flex min-h-12 items-center gap-3 py-1">
+                      <input
+                        type="checkbox"
+                        name="addon_ids"
+                        value={a.id}
+                        defaultChecked={initial.addon_ids.includes(a.id)}
+                        className="size-5 shrink-0 accent-[var(--accent)]"
+                      />
+                      <span
+                        className={`flex-1 ${a.is_active ? "" : "text-ink-soft"}`}
+                      >
+                        {a.name}
+                        {!a.is_active && " · nonaktif"}
+                      </span>
+                      <span className="text-ink-soft text-sm tabular-nums">
+                        {a.price > 0 ? `+${formatRupiah(a.price)}` : "Gratis"}
+                      </span>
+                    </label>
+                  </li>
+                ))}
+              </ul>
+              <p className="mt-2 text-sm">
+                <Link
+                  href="/dashboard/menu/addon/baru"
+                  className="text-ink-soft font-medium underline underline-offset-2"
+                >
+                  Buat add-on baru
+                </Link>
+              </p>
+            </>
+          )}
+        </fieldset>
+      )}
       <label className="flex min-h-11 items-center gap-3 font-semibold">
         <input
           type="checkbox"

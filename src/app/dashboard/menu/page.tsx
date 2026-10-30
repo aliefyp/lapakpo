@@ -122,12 +122,16 @@ async function CategoryList() {
   if (!store) return <p>Toko belum terhubung.</p>;
   const { data, error } = await supabase
     .from("categories")
-    .select("id, name, description, sort, products(id)")
+    .select("id, name, description, sort, products(id, parent_id)")
     .eq("store_id", store.id)
     .order("sort")
     .order("name");
   if (error) return <LoadError what="kategori" error={error} />;
-  const categories = data ?? [];
+  // Varian ikut kategori induknya; dihitung sekali lewat induknya.
+  const categories = (data ?? []).map((c) => ({
+    ...c,
+    products: c.products.filter((p) => !p.parent_id),
+  }));
   if (categories.length === 0) {
     return (
       <EmptyState
@@ -282,14 +286,20 @@ async function ProductList() {
   const { data, error } = await supabase
     .from("products")
     .select(
-      "id, name, description, base_price, photo_path, is_active, category_id, product_addons(addons(name))",
+      "id, name, description, base_price, photo_path, is_active, category_id, sort, parent_id, variant_label, variant_name, product_addons(addons(name))",
     )
     .eq("store_id", store.id)
     .order("is_active", { ascending: false })
     .order("sort")
     .order("name");
   if (error) return <LoadError what="menu" error={error} />;
-  const products = data ?? [];
+  const all = data ?? [];
+  // Varian tidak punya kartu sendiri; mereka diringkas di kartu induknya.
+  const variantsOf = new Map<string, typeof all>();
+  for (const p of all)
+    if (p.parent_id)
+      variantsOf.set(p.parent_id, [...(variantsOf.get(p.parent_id) ?? []), p]);
+  const products = all.filter((p) => !p.parent_id);
   if (products.length === 0) {
     return (
       <EmptyState
@@ -340,6 +350,10 @@ async function ProductList() {
             {group.items.map((p) => {
               const index = position.get(p.id) ?? 0;
               const photo = storagePublicUrl(p.photo_path);
+              const kids = (variantsOf.get(p.id) ?? []).sort(
+                (a, b) => a.sort - b.sort,
+              );
+              const shown = kids.filter((k) => k.is_active);
               return (
                 <li
                   key={p.id}
@@ -372,9 +386,18 @@ async function ProductList() {
                       {p.name}
                       {!p.is_active && <Pill tone="neutral">Nonaktif</Pill>}
                     </span>
-                    <span className="text-ink-soft mt-0.5 block text-sm tabular-nums">
-                      {formatRupiah(p.base_price)}
-                    </span>
+                    {p.variant_label ? (
+                      <span className="text-ink-soft mt-0.5 block text-sm">
+                        {p.variant_label}:{" "}
+                        {shown.map((k) => k.variant_name).join(", ")}
+                        {kids.length > shown.length &&
+                          ` · ${kids.length - shown.length} disembunyikan`}
+                      </span>
+                    ) : (
+                      <span className="text-ink-soft mt-0.5 block text-sm tabular-nums">
+                        {formatRupiah(p.base_price)}
+                      </span>
+                    )}
                     {p.product_addons.length > 0 && (
                       <span className="text-ink-soft mt-0.5 block truncate text-[0.8125rem]">
                         Add-on:{" "}
