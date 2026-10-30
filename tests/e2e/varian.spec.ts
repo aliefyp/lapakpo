@@ -51,7 +51,7 @@ test("owner creates a menu with variants, adds it to the PO, and customers order
   // 1. Menu bervarian.
   await page.goto("/dashboard/menu/baru");
   await page.getByLabel("Nama menu").fill("Kaos Tes");
-  await page.getByLabel("Menu ini punya varian").check();
+  await page.getByRole("radio", { name: /Beberapa varian/ }).check();
   await page.getByLabel("Dibedakan menurut").fill("Ukuran");
   await page.getByLabel("Nama varian").nth(0).fill("S");
   await page.getByLabel("Harga dasar").nth(0).fill("85000");

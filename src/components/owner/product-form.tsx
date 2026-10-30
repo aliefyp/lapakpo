@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { startTransition, useActionState, useRef, useState } from "react";
 import type { ProductState } from "@/app/dashboard/menu/actions";
-import { Field, MoneyInput, inputClass, sectionTitle } from "./fields";
+import { Field, MoneyInput, inputClass } from "./fields";
+import { FormSection } from "./form-section";
 import { Saving } from "./ui";
 import { useResultToast } from "./use-result-toast";
 import { PhotoInput } from "./photo-input";
@@ -42,6 +43,16 @@ type Props = {
   canMakeGroup?: boolean;
   submitLabel: string;
 };
+
+/** Dua jenis menu pada form baru; urutannya: biasa dulu. */
+const KINDS = [
+  [false, "Satu harga", "Satu harga untuk semua. Contoh: Brownies Panggang."],
+  [
+    true,
+    "Beberapa varian",
+    "Pemesan wajib memilih satu varian, masing-masing dengan harga dan kuota sendiri. Contoh: Kaos Polos ukuran S, M, L. Add-on belum bisa dipakai.",
+  ],
+] as const;
 
 const blankRow = (key: string): VariantRow => ({
   key,
@@ -119,7 +130,7 @@ export function ProductForm({
         startTransition(() => formAction(form));
       }}
       noValidate
-      className="space-y-5"
+      className="space-y-8"
     >
       {state.error && (
         <p
@@ -129,114 +140,135 @@ export function ProductForm({
           {state.error}
         </p>
       )}
-      <Field
-        label="Nama menu"
-        required
-        htmlFor="name"
-        error={err.name ?? groupErrors?.name}
-      >
-        <input
-          id="name"
-          name="name"
-          defaultValue={initial.name}
-          maxLength={grouped ? GROUP_NAME_MAX : 80}
-          className={inputClass}
-        />
-      </Field>
       {canMakeGroup && (
-        <label className="flex min-h-11 items-start gap-3 font-semibold">
-          <input
-            type="checkbox"
-            checked={grouped}
-            onChange={(e) => setGrouped(e.target.checked)}
-            className="mt-1 size-5 accent-[var(--accent)]"
-          />
-          <span>
-            Menu ini punya varian (ukuran, rasa, atau warna)
-            <span className="text-ink-soft block text-sm font-normal">
-              Contoh: Kaos Polos dengan varian S, M, L. Pemesan wajib memilih
-              satu, dan harga serta kuota tiap varian diisi di setiap PO. Add-on
-              belum bisa dipakai untuk menu bervarian.
-            </span>
-          </span>
-        </label>
-      )}
-      <Field
-        label="Keterangan (opsional)"
-        htmlFor="description"
-        hint="Mis. isi, ukuran, atau berat."
-      >
-        <input
-          id="description"
-          name="description"
-          defaultValue={initial.description}
-          className={inputClass}
-        />
-      </Field>
-      <Field
-        label="Kategori"
-        htmlFor="category_id"
-        hint={
-          categories.length
-            ? "Mengelompokkan menu di halaman pemesan, mis. semua ukuran Dimsum Ori."
-            : undefined
-        }
-      >
-        {categories.length > 0 ? (
-          <>
-            <input type="hidden" name="category_present" value="1" />
-            <select
-              id="category_id"
-              name="category_id"
-              defaultValue={initial.category_id ?? ""}
-              className={inputClass}
-            >
-              <option value="">Tanpa kategori</option>
-              {categories.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.name}
-                </option>
-              ))}
-            </select>
-          </>
-        ) : (
-          <p className="text-sm">
-            <Link
-              href="/dashboard/menu/kategori/baru"
-              className="font-semibold underline underline-offset-2"
-            >
-              Buat kategori
-            </Link>{" "}
-            <span className="text-ink-soft">
-              untuk mengelompokkan menu, mis. &ldquo;Dimsum Ori&rdquo;.
-            </span>
-          </p>
-        )}
-      </Field>
-      {grouped ? (
-        <fieldset>
-          <legend className={sectionTitle}>Varian</legend>
-          <p className="text-ink-soft mt-1 mb-4 text-sm">
-            Harga dasar tiap varian dipakai sebagai harga awal saat dimasukkan
-            ke PO.
-          </p>
-          <div className="mb-4">
-            <Field
-              label="Dibedakan menurut"
-              required
-              htmlFor="variant_label"
-              error={groupErrors?.label}
-              hint="Mis. Ukuran, Rasa, atau Warna. Tombol di halaman pemesan memakai kata ini, mis. “Pilih ukuran”."
-            >
-              <input
-                id="variant_label"
-                value={label}
-                maxLength={VARIANT_LABEL_MAX}
-                onChange={(e) => setLabel(e.target.value)}
-                className={inputClass}
-              />
-            </Field>
+        <FormSection id="jenis" title="Jenis menu">
+          <div role="radiogroup" aria-labelledby="jenis" className="space-y-2">
+            {KINDS.map(([value, title, hint]) => (
+              <label
+                key={title}
+                className={`has-focus-visible:outline-accent bg-ground flex cursor-pointer items-start gap-3 rounded-xl border-2 p-3 has-focus-visible:outline-2 ${
+                  grouped === value ? "border-ink" : "border-line"
+                }`}
+              >
+                <input
+                  type="radio"
+                  name="jenis"
+                  checked={grouped === value}
+                  onChange={() => setGrouped(value)}
+                  className="mt-1 size-5"
+                />
+                <span>
+                  <span className="block font-bold">{title}</span>
+                  <span className="text-ink-soft block text-sm">{hint}</span>
+                </span>
+              </label>
+            ))}
           </div>
+        </FormSection>
+      )}
+
+      <FormSection
+        id="info"
+        title="Info menu"
+        description="Yang dilihat pemesan di halaman toko."
+      >
+        <Field
+          label="Nama menu"
+          required
+          htmlFor="name"
+          error={err.name ?? groupErrors?.name}
+        >
+          <input
+            id="name"
+            name="name"
+            defaultValue={initial.name}
+            maxLength={grouped ? GROUP_NAME_MAX : 80}
+            className={inputClass}
+          />
+        </Field>
+        <Field
+          label="Keterangan (opsional)"
+          htmlFor="description"
+          hint="Mis. isi, ukuran, atau berat."
+        >
+          <input
+            id="description"
+            name="description"
+            defaultValue={initial.description}
+            className={inputClass}
+          />
+        </Field>
+        <PhotoInput
+          name="photo_path"
+          storeId={storeId}
+          initialPath={initial.photo_path}
+          publicBase={publicBase}
+          label={grouped ? "Foto menu (opsional)" : "Foto (opsional)"}
+          prefix="menu"
+        />
+        <Field
+          label="Kategori"
+          htmlFor="category_id"
+          hint={
+            categories.length
+              ? "Mengelompokkan menu di halaman pemesan, mis. semua ukuran Dimsum Ori."
+              : undefined
+          }
+        >
+          {categories.length > 0 ? (
+            <>
+              <input type="hidden" name="category_present" value="1" />
+              <select
+                id="category_id"
+                name="category_id"
+                defaultValue={initial.category_id ?? ""}
+                className={inputClass}
+              >
+                <option value="">Tanpa kategori</option>
+                {categories.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.name}
+                  </option>
+                ))}
+              </select>
+            </>
+          ) : (
+            <p className="text-sm">
+              <Link
+                href="/dashboard/menu/kategori/baru"
+                className="font-semibold underline underline-offset-2"
+              >
+                Buat kategori
+              </Link>{" "}
+              <span className="text-ink-soft">
+                untuk mengelompokkan menu, mis. &ldquo;Dimsum Ori&rdquo;.
+              </span>
+            </p>
+          )}
+        </Field>
+      </FormSection>
+
+      {grouped ? (
+        <FormSection
+          id="varian"
+          title="Varian"
+          description="Pemesan wajib memilih satu varian. Harga dasar jadi harga awal di PO; kuota diisi di tiap PO."
+        >
+          <Field
+            label="Dibedakan menurut"
+            required
+            htmlFor="variant_label"
+            error={groupErrors?.label}
+            hint="Mis. Ukuran, Rasa, atau Warna. Tombol di halaman pemesan memakai kata ini, mis. “Pilih ukuran”."
+          >
+            <input
+              id="variant_label"
+              value={label}
+              maxLength={VARIANT_LABEL_MAX}
+              onChange={(e) => setLabel(e.target.value)}
+              className={inputClass}
+            />
+          </Field>
           <VariantEditor
             rows={rows}
             onChange={setRows}
@@ -245,35 +277,32 @@ export function ProductForm({
             publicBase={publicBase}
             errors={groupErrors}
           />
-        </fieldset>
+        </FormSection>
       ) : (
-        <Field
-          label="Harga dasar"
-          required
-          htmlFor="base_price"
-          error={err.price}
-          hint="Harga ini dipakai sebagai harga awal saat menu dimasukkan ke PO."
+        <FormSection
+          id="harga"
+          title="Harga"
+          description="Harga awal saat menu dimasukkan ke PO. Harga dan kuota bisa diubah lagi di tiap PO."
         >
-          <MoneyInput id="base_price" value={price} onChange={setPrice} />
-        </Field>
+          <Field
+            label="Harga dasar"
+            required
+            htmlFor="base_price"
+            error={err.price}
+          >
+            <MoneyInput id="base_price" value={price} onChange={setPrice} />
+          </Field>
+        </FormSection>
       )}
-      <PhotoInput
-        name="photo_path"
-        storeId={storeId}
-        initialPath={initial.photo_path}
-        publicBase={publicBase}
-        label="Foto (opsional)"
-        prefix="menu"
-      />
+
       {!grouped && (
-        <fieldset>
-          <legend className={sectionTitle}>Add-on</legend>
-          <p className="text-ink-soft mt-1 text-sm">
-            Tambahan yang bisa dipilih pemesan untuk menu ini, mis. mentai atau
-            ekstra keju.
-          </p>
+        <FormSection
+          id="addon"
+          title="Add-on"
+          description="Tambahan yang bisa dipilih pemesan untuk menu ini, mis. mentai atau ekstra keju."
+        >
           {addons.length === 0 ? (
-            <p className="mt-2 text-sm">
+            <p className="text-sm">
               <Link
                 href="/dashboard/menu/addon/baru"
                 className="font-semibold underline underline-offset-2"
@@ -282,9 +311,9 @@ export function ProductForm({
               </Link>
             </p>
           ) : (
-            <>
+            <div>
               <input type="hidden" name="addons_present" value="1" />
-              <ul className="divide-line border-line mt-2 divide-y border-b">
+              <ul className="divide-line border-line divide-y border-b">
                 {addons.map((a) => (
                   <li key={a.id}>
                     <label className="flex min-h-12 items-center gap-3 py-1">
@@ -316,19 +345,27 @@ export function ProductForm({
                   Buat add-on baru
                 </Link>
               </p>
-            </>
+            </div>
           )}
-        </fieldset>
+        </FormSection>
       )}
-      <label className="flex min-h-11 items-center gap-3 font-semibold">
-        <input
-          type="checkbox"
-          name="is_active"
-          defaultChecked={initial.is_active}
-          className="size-5 accent-[var(--accent)]"
-        />
-        Aktif di katalog
-      </label>
+
+      <FormSection id="status" title="Tampil di katalog">
+        <label className="flex min-h-11 items-start gap-3">
+          <input
+            type="checkbox"
+            name="is_active"
+            defaultChecked={initial.is_active}
+            className="mt-1 size-5 accent-[var(--accent)]"
+          />
+          <span>
+            <span className="block font-medium">Aktif di katalog</span>
+            <span className="text-ink-soft block text-sm">
+              Menu yang tidak aktif tidak bisa dipilih saat membuat PO baru.
+            </span>
+          </span>
+        </label>
+      </FormSection>
       <div className="border-line bg-frame sticky bottom-0 -mx-4 flex gap-2 border-t px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] lg:-mx-8 lg:px-8">
         <Link
           href="/dashboard/menu"
