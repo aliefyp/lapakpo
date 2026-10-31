@@ -189,9 +189,11 @@ async function Invoice({ params, searchParams }: Props) {
                     {store.pickup_address}
                   </p>
                 )}
-                <p className="text-ink-soft mt-0.5 tabular-nums">
-                  WA {displayWa(store.wa_number)}
-                </p>
+                {store.wa_number && (
+                  <p className="text-ink-soft mt-0.5 tabular-nums">
+                    WA {displayWa(store.wa_number)}
+                  </p>
+                )}
               </div>
             </div>
             <div className="sm:text-right print:text-right">

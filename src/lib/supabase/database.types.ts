@@ -521,6 +521,7 @@ export type Database = {
           id: string;
           logo_path: string | null;
           name: string;
+          onboarded_at: string | null;
           owner_id: string;
           payment_info: string | null;
           payment_qris_path: string | null;
@@ -530,7 +531,7 @@ export type Database = {
           theme_key: string;
           timezone: string;
           updated_at: string;
-          wa_number: string;
+          wa_number: string | null;
         };
         ComputedFields: never;
         Insert: {
@@ -539,6 +540,7 @@ export type Database = {
           id?: string;
           logo_path?: string | null;
           name: string;
+          onboarded_at?: string | null;
           owner_id: string;
           payment_info?: string | null;
           payment_qris_path?: string | null;
@@ -548,7 +550,7 @@ export type Database = {
           theme_key?: string;
           timezone?: string;
           updated_at?: string;
-          wa_number: string;
+          wa_number?: string | null;
         };
         Update: {
           created_at?: string;
@@ -556,6 +558,7 @@ export type Database = {
           id?: string;
           logo_path?: string | null;
           name?: string;
+          onboarded_at?: string | null;
           owner_id?: string;
           payment_info?: string | null;
           payment_qris_path?: string | null;
@@ -565,7 +568,7 @@ export type Database = {
           theme_key?: string;
           timezone?: string;
           updated_at?: string;
-          wa_number?: string;
+          wa_number?: string | null;
         };
         Relationships: [];
       };
@@ -594,6 +597,7 @@ export type Database = {
         };
         Returns: Json;
       };
+      ensure_store: { Args: { p_name: string }; Returns: string };
       order_lines: {
         Args: { p_items: Json };
         Returns: {

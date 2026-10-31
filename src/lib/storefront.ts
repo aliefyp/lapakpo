@@ -7,7 +7,11 @@ import type { Category } from "@/lib/domain/categories";
 import type { VariantInfo } from "@/lib/domain/variants";
 
 type Tables = Database["public"]["Tables"];
-export type Store = Tables["stores"]["Row"] & { logoUrl: string | null };
+/** Toko yang terlihat publik: RLS menyembunyikan toko draf, jadi nomor WhatsApp pasti ada. */
+export type Store = Omit<Tables["stores"]["Row"], "wa_number"> & {
+  wa_number: string;
+  logoUrl: string | null;
+};
 export type PreOrder = Tables["pre_orders"]["Row"];
 export type MenuItem = {
   id: string;
@@ -52,7 +56,12 @@ export async function getStore(slug: string): Promise<Store | null> {
       .maybeSingle(),
     "toko",
   );
-  return data ? { ...data, logoUrl: storagePublicUrl(data.logo_path) } : null;
+  if (!data?.wa_number) return null;
+  return {
+    ...data,
+    wa_number: data.wa_number,
+    logoUrl: storagePublicUrl(data.logo_path),
+  };
 }
 
 /** PO yang terlihat publik (dibuka dan ditutup), terbaru dulu. */

@@ -13,7 +13,8 @@ Langkah untuk menjalankan Larisin di produksi (Supabase + Vercel) dan mendaftark
    ```
    Jangan jalankan `supabase/seed.sql` di produksi: isinya data demo.
 3. **Authentication → Sign In / Providers**:
-   - Email: aktif. **Allow new users to sign up: matikan** (owner didaftarkan lewat skrip).
+   - Email: aktif. **Allow new users to sign up: aktif** (pendaftaran mandiri lewat Google; lihat
+     [pendaftaran.md](./pendaftaran.md) untuk setup Google).
    - Confirm email boleh dimatikan; akun dibuat sudah terkonfirmasi oleh skrip.
 4. **Authentication → URL Configuration**: Site URL = domain produksi (mis. `https://larisin.id`).
 5. Catat dari **Project Settings → API Keys**: Project URL, publishable key, secret key.

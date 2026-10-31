@@ -11,6 +11,7 @@ import {
   Clock,
   HandCoins,
   Plus,
+  Store,
   type LucideIcon,
 } from "lucide-react";
 import { CopyButton } from "@/components/owner/copy-button";
@@ -63,6 +64,26 @@ export default function DashboardPage() {
   );
 }
 
+/** Toko draf belum terlihat pemesan sampai nomor WhatsApp diisi. */
+function CompleteStoreCard() {
+  return (
+    <div className={`${card} flex flex-wrap items-center gap-4 p-4`}>
+      <Tile index={2}>
+        <Store aria-hidden className="size-5" />
+      </Tile>
+      <div className="min-w-0 flex-1">
+        <p className="font-semibold">Lengkapi data toko</p>
+        <p className="text-ink-soft text-sm">
+          Link toko belum bisa dibuka pemesan sampai nomor WhatsApp diisi.
+        </p>
+      </div>
+      <Link href="/dashboard/toko" className={primaryButton}>
+        Isi sekarang
+      </Link>
+    </div>
+  );
+}
+
 async function Home() {
   const owner = await requireOwner();
   if (!owner.store) return <p>Toko belum terhubung.</p>;
@@ -87,6 +108,7 @@ async function Home() {
   return (
     <div className="grid gap-8 xl:grid-cols-[minmax(0,1fr)_22rem] xl:items-start">
       <div className="flex min-w-0 flex-col gap-8">
+        {!store.wa_number && <CompleteStoreCard />}
         {pushOn && (
           <PushCard
             publicKey={process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY!}

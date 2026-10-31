@@ -2,7 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { createServerClient } from "@supabase/ssr";
 
 /**
- * Memperbarui sesi Supabase dan mengarahkan tamu dari dashboard ke halaman masuk.
+ * Memperbarui sesi Supabase dan mengarahkan tamu dari dashboard dan onboarding ke halaman masuk.
  * Ini hanya pemeriksaan awal; setiap halaman dan aksi tetap memeriksa sesi sendiri.
  */
 export async function proxy(request: NextRequest) {
@@ -26,7 +26,10 @@ export async function proxy(request: NextRequest) {
   const signedIn = !!data?.claims;
   const path = request.nextUrl.pathname;
 
-  if (!signedIn && path.startsWith("/dashboard")) {
+  if (
+    !signedIn &&
+    (path.startsWith("/dashboard") || path.startsWith("/mulai"))
+  ) {
     const url = request.nextUrl.clone();
     url.pathname = "/masuk";
     url.search = "";
@@ -42,5 +45,5 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/dashboard/:path*", "/masuk"],
+  matcher: ["/dashboard/:path*", "/mulai/:path*", "/masuk"],
 };
