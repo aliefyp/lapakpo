@@ -93,7 +93,7 @@ export function VariantSheet({
             return (
               <li
                 key={v.id}
-                className="t-choice flex min-h-14 items-center gap-3 px-3 py-2"
+                className="t-choice flex min-h-14 items-center gap-3 py-2 ps-5 pe-3"
               >
                 <div className="min-w-0 flex-1">
                   <p className={`font-semibold ${soldOut ? "opacity-60" : ""}`}>
