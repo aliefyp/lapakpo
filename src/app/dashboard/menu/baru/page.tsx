@@ -34,6 +34,7 @@ async function NewProduct() {
       storeId={store.id}
       addons={addons}
       categories={categories}
+      canMakeGroup
       publicBase={`${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public`}
       initial={{
         name: "",

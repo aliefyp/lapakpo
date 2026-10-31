@@ -1,6 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { requestOrigin } from "@/lib/request-origin";
 import { createSessionClient } from "@/lib/supabase/server";
 
 export type LoginState = { error?: string; email?: string };
@@ -24,4 +25,15 @@ export async function signOut() {
   const supabase = await createSessionClient();
   await supabase.auth.signOut();
   redirect("/masuk");
+}
+
+/** Mengirim pengguna ke Google; baru atau lama sama saja, akun dibuat saat pertama kali masuk. */
+export async function signInWithGoogle() {
+  const supabase = await createSessionClient();
+  const { data, error } = await supabase.auth.signInWithOAuth({
+    provider: "google",
+    options: { redirectTo: `${await requestOrigin()}/auth/callback` },
+  });
+  if (error || !data.url) redirect("/masuk?galat=google");
+  redirect(data.url);
 }

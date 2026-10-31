@@ -30,7 +30,11 @@ export function Receipt({
   shipping: "pending" | "free" | "fee";
   id: string;
   paper: ReceiptPaper;
-  store: { name: string; pickup_address: string | null; wa_number: string };
+  store: {
+    name: string;
+    pickup_address: string | null;
+    wa_number: string | null;
+  };
   order: {
     code: string;
     customer_name: string;
@@ -75,7 +79,7 @@ export function Receipt({
           {store.name}
         </p>
         {store.pickup_address && <p>{store.pickup_address}</p>}
-        <p>WA {displayWa(store.wa_number)}</p>
+        {store.wa_number && <p>WA {displayWa(store.wa_number)}</p>}
       </header>
 
       <div className={rule} />

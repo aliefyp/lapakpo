@@ -4,7 +4,7 @@ import Link from "next/link";
 import { startTransition, useActionState, useState } from "react";
 import type { PoState } from "@/app/dashboard/po/actions";
 import { Field, MoneyInput, inputClass, sectionTitle } from "./fields";
-import { Saving } from "./ui";
+import { Saving, textAction } from "./ui";
 import { useResultToast } from "./use-result-toast";
 
 export type PoFormProduct = {
@@ -14,6 +14,11 @@ export type PoFormProduct = {
   is_active: boolean;
   /** Nama add-on aktif yang ikut otomatis bersama menu ini. */
   addons: string[];
+  /** Varian: anak menunjuk induknya; induk membawa nama pilihannya ("Ukuran"). */
+  parent_id: string | null;
+  variant_label: string | null;
+  variant_name: string | null;
+  sort: number;
 };
 export type PoFormItem = {
   product_id: string;
@@ -128,8 +133,101 @@ export function PoForm({
     startTransition(() => formAction(form));
   };
 
-  // Menu yang sudah ada di PO tetap tampil walau dinonaktifkan di katalog.
-  const visibleProducts = products.filter((p) => p.is_active || items[p.id]);
+  // Menu yang sudah ada di PO tetap tampil walau dinonaktifkan di katalog. Varian hanya tampil
+  // bila induknya aktif; induk tanpa varian yang tampil tidak ditampilkan sama sekali.
+  const byId = new Map(products.map((p) => [p.id, p]));
+  const visibleProducts = products.filter((p) => {
+    if (p.variant_label)
+      return (
+        p.is_active || products.some((c) => c.parent_id === p.id && items[c.id])
+      );
+    if (p.parent_id)
+      return (p.is_active && byId.get(p.parent_id)?.is_active) || items[p.id];
+    return p.is_active || items[p.id];
+  });
+  const variantsOf = (groupId: string) =>
+    visibleProducts
+      .filter((p) => p.parent_id === groupId)
+      .sort((a, b) => a.sort - b.sort);
+
+  /** Pilih semua varian satu induk, atau lepas semuanya bila sudah terpilih semua. */
+  const toggleGroup = (kids: PoFormProduct[]) => {
+    if (kids.every((k) => items[k.id])) {
+      const next = { ...items };
+      for (const k of kids) delete next[k.id];
+      setItems(next);
+      setOrder(order.filter((id) => !kids.some((k) => k.id === id)));
+      return;
+    }
+    const missing = kids.filter((k) => !items[k.id]);
+    setItems({
+      ...items,
+      ...Object.fromEntries(
+        missing.map((k) => [k.id, { price: String(k.base_price), quota: "" }]),
+      ),
+    });
+    setOrder([...order, ...missing.map((k) => k.id)]);
+  };
+
+  /** Satu menu (biasa atau varian): kotak centang, lalu harga dan kuota bila terpilih. */
+  const productRow = (product: PoFormProduct, label: string) => {
+    const selected = items[product.id];
+    return (
+      <>
+        <label className="flex min-h-11 items-center gap-3 font-bold">
+          <input
+            type="checkbox"
+            checked={!!selected}
+            onChange={() => toggle(product)}
+            className="size-5"
+          />
+          <span>
+            {label}
+            {product.addons.length > 0 && (
+              <span className="text-ink-soft block text-[0.8125rem] font-normal">
+                Add-on: {product.addons.join(", ")}
+              </span>
+            )}
+          </span>
+        </label>
+        {selected && (
+          <div className="mt-2 grid grid-cols-2 gap-3 pl-8">
+            <Field label="Harga" htmlFor={`price-${product.id}`}>
+              <MoneyInput
+                id={`price-${product.id}`}
+                name=""
+                value={selected.price}
+                onChange={(v) =>
+                  setItems({
+                    ...items,
+                    [product.id]: { ...selected, price: v },
+                  })
+                }
+              />
+            </Field>
+            <Field label="Kuota" htmlFor={`quota-${product.id}`}>
+              <input
+                id={`quota-${product.id}`}
+                inputMode="numeric"
+                placeholder="Tanpa batas"
+                value={selected.quota}
+                onChange={(e) =>
+                  setItems({
+                    ...items,
+                    [product.id]: {
+                      ...selected,
+                      quota: e.target.value.replace(/\D/g, ""),
+                    },
+                  })
+                }
+                className={`${inputClass} tabular-nums`}
+              />
+            </Field>
+          </div>
+        )}
+      </>
+    );
+  };
 
   return (
     <form onSubmit={submit} noValidate className="space-y-8">
@@ -361,64 +459,46 @@ export function PoForm({
           </p>
         )}
         <ul className="divide-line border-line mt-2 divide-y border-b">
-          {visibleProducts.map((product) => {
-            const selected = items[product.id];
-            return (
-              <li key={product.id} className="py-3">
-                <label className="flex min-h-11 items-center gap-3 font-bold">
-                  <input
-                    type="checkbox"
-                    checked={!!selected}
-                    onChange={() => toggle(product)}
-                    className="size-5"
-                  />
-                  <span>
-                    {product.name}
-                    {product.addons.length > 0 && (
-                      <span className="text-ink-soft block text-[0.8125rem] font-normal">
-                        Add-on: {product.addons.join(", ")}
-                      </span>
-                    )}
-                  </span>
-                </label>
-                {selected && (
-                  <div className="mt-2 grid grid-cols-2 gap-3 pl-8">
-                    <Field label="Harga" htmlFor={`price-${product.id}`}>
-                      <MoneyInput
-                        id={`price-${product.id}`}
-                        name=""
-                        value={selected.price}
-                        onChange={(v) =>
-                          setItems({
-                            ...items,
-                            [product.id]: { ...selected, price: v },
-                          })
-                        }
-                      />
-                    </Field>
-                    <Field label="Kuota" htmlFor={`quota-${product.id}`}>
-                      <input
-                        id={`quota-${product.id}`}
-                        inputMode="numeric"
-                        placeholder="Tanpa batas"
-                        value={selected.quota}
-                        onChange={(e) =>
-                          setItems({
-                            ...items,
-                            [product.id]: {
-                              ...selected,
-                              quota: e.target.value.replace(/\D/g, ""),
-                            },
-                          })
-                        }
-                        className={`${inputClass} tabular-nums`}
-                      />
-                    </Field>
+          {visibleProducts
+            .filter((product) => !product.parent_id)
+            .map((product) => {
+              if (!product.variant_label)
+                return (
+                  <li key={product.id} className="py-3">
+                    {productRow(product, product.name)}
+                  </li>
+                );
+              const kids = variantsOf(product.id);
+              if (kids.length === 0) return null;
+              return (
+                <li key={product.id} className="py-3">
+                  <div className="flex items-center gap-3">
+                    <div className="min-w-0 flex-1">
+                      <p className="font-bold">{product.name}</p>
+                      <p className="text-ink-soft text-[0.8125rem]">
+                        {product.variant_label}: {kids.length} varian
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => toggleGroup(kids)}
+                      className={textAction}
+                    >
+                      {kids.every((k) => items[k.id])
+                        ? "Lepas semua"
+                        : "Pilih semua"}
+                    </button>
                   </div>
-                )}
-              </li>
-            );
-          })}
+                  <ul className="divide-line border-line mt-1 ml-3 divide-y border-l-2 pl-3">
+                    {kids.map((kid) => (
+                      <li key={kid.id} className="py-2">
+                        {productRow(kid, kid.variant_name ?? kid.name)}
+                      </li>
+                    ))}
+                  </ul>
+                </li>
+              );
+            })}
         </ul>
         {err.items && (
           <p className="text-danger mt-2 text-sm font-semibold">{err.items}</p>

@@ -48,3 +48,6 @@ next-env.d.ts
 # impeccable review captures
 /.impeccable/review/
 /.impeccable/questions/
+
+# build server tes E2E
+/.next-e2e/

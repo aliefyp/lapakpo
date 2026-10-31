@@ -57,7 +57,7 @@ async function StoreSettings() {
         initial={{
           name: store.name,
           slug: store.slug,
-          wa: displayWa(store.wa_number),
+          wa: store.wa_number ? displayWa(store.wa_number) : "",
           description: store.description ?? "",
           pickup_address: store.pickup_address ?? "",
           pickup_maps_url: store.pickup_maps_url ?? "",

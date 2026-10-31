@@ -3,6 +3,7 @@
 import { refresh } from "next/cache";
 import { requireOwner } from "@/lib/owner";
 import { normalizeWa } from "@/lib/domain/whatsapp";
+import { slugError } from "@/lib/domain/store-setup";
 import { THEMES } from "@/lib/themes";
 
 export type StoreField = "name" | "slug" | "wa";
@@ -13,18 +14,6 @@ export type StoreState = {
 };
 
 const TIMEZONES = ["Asia/Jakarta", "Asia/Makassar", "Asia/Jayapura"] as const;
-// Slug yang bentrok dengan rute aplikasi.
-const RESERVED = new Set([
-  "dashboard",
-  "masuk",
-  "api",
-  "admin",
-  "larisin",
-  "bitbaki",
-  "toko",
-  "pesanan",
-]);
-
 const text = (form: FormData, key: string, max = 300) =>
   String(form.get(key) ?? "")
     .trim()
@@ -42,12 +31,8 @@ export async function updateStore(
   const slug = text(form, "slug", 40).toLowerCase();
   const wa = normalizeWa(text(form, "wa", 30));
   if (!name) fields.name = "Isi nama toko.";
-  if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug) || slug.length < 3) {
-    fields.slug =
-      "3–40 huruf kecil, angka, atau tanda hubung. Contoh: dapur-bunda.";
-  } else if (RESERVED.has(slug)) {
-    fields.slug = "Link ini sudah dipakai sistem. Pilih yang lain.";
-  }
+  const slugProblem = slugError(slug);
+  if (slugProblem) fields.slug = slugProblem;
   if (!wa) fields.wa = "Nomor WhatsApp belum benar. Contoh: 0812 3456 7890.";
   if (Object.keys(fields).length > 0) return { fields };
 

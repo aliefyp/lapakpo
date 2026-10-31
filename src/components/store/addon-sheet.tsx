@@ -79,7 +79,7 @@ export function AddonSheet({
               return (
                 <label
                   key={a.id}
-                  className="t-choice flex min-h-12 cursor-pointer items-center gap-3 px-3"
+                  className="t-choice flex min-h-12 cursor-pointer items-center gap-3 ps-5 pe-4"
                 >
                   <input
                     type="checkbox"

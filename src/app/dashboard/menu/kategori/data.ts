@@ -10,6 +10,8 @@ export async function categoryFormProducts(
     .from("products")
     .select("id, name, is_active, category_id, categories(name)")
     .eq("store_id", storeId)
+    // Varian ikut kategori induknya; yang dipilih di sini induknya.
+    .is("parent_id", null)
     .order("is_active", { ascending: false })
     .order("sort")
     .order("name");

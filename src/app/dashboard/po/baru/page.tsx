@@ -30,7 +30,7 @@ async function NewPo() {
     supabase
       .from("products")
       .select(
-        "id, name, base_price, is_active, product_addons(addons(name, is_active))",
+        "id, name, base_price, is_active, sort, parent_id, variant_label, variant_name, product_addons(addons(name, is_active))",
       )
       .eq("store_id", store.id)
       .order("sort")

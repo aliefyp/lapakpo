@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { refresh } from "next/cache";
 import { flash } from "@/lib/flash";
 import { requireOwner } from "@/lib/owner";
+import { validateGroup } from "@/lib/domain/variants";
 
 export type ProductState = {
   fields?: { name?: string; price?: string };
@@ -22,6 +23,8 @@ export async function saveProduct(
 ): Promise<ProductState> {
   const { supabase, store } = await requireOwner();
   if (!store) return { error: "Toko tidak ditemukan." };
+  if (form.get("has_variants") === "1")
+    return saveGroup(supabase, store.id, productId, form);
 
   const name = text(form, "name", 80);
   const priceDigits = text(form, "base_price", 20).replace(/\D/g, "");
@@ -75,6 +78,100 @@ export async function saveProduct(
         error:
           "Menu tersimpan, tapi pilihan add-on belum. Buka lagi lalu simpan.",
       };
+  }
+  await flash("Menu tersimpan.");
+  redirect("/dashboard/menu");
+}
+
+/** Menu bervarian: induk dan semua variannya disimpan dalam satu transaksi database. */
+async function saveGroup(
+  supabase: OwnerClient,
+  storeId: string,
+  productId: string | null,
+  form: FormData,
+): Promise<ProductState> {
+  type Row = {
+    id?: string;
+    variant_name: string;
+    base_price: number;
+    photo_path: string;
+    is_active: boolean;
+  };
+  let variants: Row[];
+  try {
+    const parsed = JSON.parse(text(form, "variants", 20000)) as unknown;
+    if (!Array.isArray(parsed)) throw new Error("bukan daftar");
+    variants = parsed.slice(0, 50).map((v) => {
+      const photo = String(v?.photo_path ?? "");
+      return {
+        id: /^[0-9a-f-]{36}$/i.test(String(v?.id ?? ""))
+          ? String(v.id)
+          : undefined,
+        variant_name: String(v?.variant_name ?? "").trim(),
+        base_price: Math.min(
+          Math.max(Math.trunc(Number(v?.base_price) || 0), 0),
+          1_000_000_000,
+        ),
+        // Hanya terima foto dari folder toko sendiri.
+        photo_path: photo.startsWith(`toko/${storeId}/`) ? photo : "",
+        is_active: v?.is_active !== false,
+      };
+    });
+  } catch {
+    return { error: "Data varian tidak terbaca. Muat ulang halaman ini." };
+  }
+
+  const name = text(form, "name", 200);
+  const label = text(form, "variant_label", 100);
+  const invalid = validateGroup({
+    name,
+    label,
+    variants: variants.map((v) => ({
+      name: v.variant_name,
+      price: String(v.base_price),
+      is_active: v.is_active,
+    })),
+  });
+  if (invalid) {
+    const first =
+      invalid.name ??
+      invalid.label ??
+      invalid.variants ??
+      Object.values(invalid.rows)
+        .map((row) => row.name ?? row.price)
+        .find(Boolean);
+    return {
+      fields: invalid.name ? { name: invalid.name } : undefined,
+      error: first ?? "Isian menu belum benar.",
+    };
+  }
+
+  const photo = text(form, "photo_path", 300);
+  const { error } = await supabase.rpc("save_product_group", {
+    // null berarti menu baru; tipe yang dibuat Supabase tidak mengenal null untuk uuid.
+    p_product_id: productId as string,
+    p_group: {
+      store_id: storeId,
+      name,
+      description: text(form, "description", 300),
+      photo_path: photo.startsWith(`toko/${storeId}/`) ? photo : "",
+      is_active: form.get("is_active") === "on",
+      variant_label: label,
+      ...(form.has("category_present")
+        ? { category_id: text(form, "category_id", 36) }
+        : {}),
+    },
+    p_variants: variants,
+  });
+  if (error) {
+    if (error.code === "23505")
+      return { error: "Nama varian tidak boleh kembar." };
+    if (error.code === "23514")
+      return {
+        error: "Isian menu belum benar. Periksa nama dan jumlah varian.",
+      };
+    console.error("save_product_group failed", error);
+    return { error: "Menu belum tersimpan. Coba lagi." };
   }
   await flash("Menu tersimpan.");
   redirect("/dashboard/menu");

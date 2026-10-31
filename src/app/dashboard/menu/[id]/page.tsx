@@ -1,5 +1,5 @@
 import { Suspense } from "react";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import type { Metadata } from "next";
 import { OwnerPage } from "@/components/owner/owner-page";
 import { ProductForm } from "@/components/owner/product-form";
@@ -40,9 +40,18 @@ async function EditProduct({ params }: Pick<Props, "params">) {
     storeCategories(supabase, store.id),
   ]);
   if (!product) notFound();
+  // Varian diubah lewat menu induknya.
+  if (product.parent_id) redirect(`/dashboard/menu/${product.parent_id}`);
+  const { data: kids } = product.variant_label
+    ? await supabase
+        .from("products")
+        .select("id, variant_name, base_price, photo_path, is_active")
+        .eq("parent_id", product.id)
+        .order("sort")
+    : { data: null };
   return (
     <ProductForm
-      key={versionKey([product, addons, categories])}
+      key={versionKey([product, addons, categories, kids])}
       action={saveProduct.bind(null, product.id)}
       storeId={store.id}
       addons={addons}
@@ -56,6 +65,18 @@ async function EditProduct({ params }: Pick<Props, "params">) {
         is_active: product.is_active,
         addon_ids: product.product_addons.map((pa) => pa.addon_id),
         category_id: product.category_id,
+        group: product.variant_label
+          ? {
+              label: product.variant_label,
+              variants: (kids ?? []).map((kid) => ({
+                id: kid.id,
+                name: kid.variant_name ?? "",
+                price: String(kid.base_price),
+                photo_path: kid.photo_path ?? "",
+                is_active: kid.is_active,
+              })),
+            }
+          : undefined,
       }}
       submitLabel="Simpan perubahan"
     />

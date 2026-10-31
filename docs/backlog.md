@@ -6,19 +6,18 @@ dengan brainstorming seperti `docs/addons.md` sebelum membangun.
 
 ## Prioritas
 
-1. **Varian wajib pilih (ukuran, warna, rasa).** Celah terbesar di luar F&B: tiap varian biasanya
-   punya harga dan kuota sendiri. Sekarang hanya ada add-on opsional, jadi owner harus membuat menu
-   terpisah per varian.
-2. **Pemberitahuan pesanan baru ke owner.** Push PWA selesai (30 Okt 2026), lihat
-   [notifikasi.md](./notifikasi.md): langganan perangkat, kartu aktivasi di Dashboard, bagian
-   Notifikasi di Toko, dan kiriman dari checkout. Sisa: penanda langsung di dashboard lewat Supabase
-   Realtime (papan PO bertambah sendiri, toast "Pesanan baru dari …", angka "Baru" di menu Pre Order;
-   cek batas koneksi Realtime di halaman harga Supabase sebelum rilis), lalu peringatan kuota hampir
-   habis dan PO hampir tutup di atas fondasi push yang sama.
-
+1. **Varian wajib pilih (ukuran, warna, rasa).** Selesai (31 Okt 2026), lihat
+   [varian.md](./varian.md): satu pilihan wajib per menu, harga dan kuota per varian di PO. Belum
+   ada: dua dimensi (ukuran × warna), add-on pada menu bervarian, dan mengubah menu biasa jadi
+   bervarian; tambahkan bila pilot meminta.
+2. **Pemberitahuan pesanan baru ke owner.** Selesai (30 Okt 2026): push PWA
+   ([notifikasi.md](./notifikasi.md)) dan pesanan baru langsung di dashboard lewat Realtime
+   ([realtime.md](./realtime.md)). Peringatan kuota hampir habis dan PO hampir tutup tidak
+   dikerjakan (diputuskan tidak perlu).
 3. **Info bayar dan DP untuk pemesan.** Sebagian selesai (27 Okt 2026): info pembayaran teks dan
    QRIS toko tampil di halaman pesanan, dan ongkir flat per PO membuat total langsung pasti. Sisa:
-   aturan DP (mis. wajib 50%, dihitung otomatis) dan unggah bukti transfer oleh pemesan.
+   aturan DP (mis. wajib 50%, dihitung otomatis) dan unggah bukti transfer oleh pemesan. Ditunda
+   sampai pilot menunjukkan owner kerepotan mencocokkan transfer lewat chat.
 
 ## Berikutnya
 

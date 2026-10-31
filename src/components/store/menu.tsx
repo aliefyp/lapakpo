@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { MessageCircle, Minus, Plus, Search } from "lucide-react";
 import { AddonSheet } from "@/components/store/addon-sheet";
+import { VariantSheet } from "@/components/store/variant-sheet";
 import { CategoryMenu, CategoryNav } from "@/components/store/category-nav";
 import { addLine, itemQty, resolveLines } from "@/lib/cart/lines";
 import { setQty, updateCart, useCart, usePrunedCart } from "@/lib/cart/store";
@@ -11,6 +12,12 @@ import { lineName, unitPrice } from "@/lib/domain/addons";
 import { groupByCategory, type Category } from "@/lib/domain/categories";
 import { formatRupiah } from "@/lib/domain/format";
 import { maxSelectable } from "@/lib/domain/quota";
+import {
+  cartBreakdown,
+  groupMenuItems,
+  groupSummary,
+  type MenuEntry,
+} from "@/lib/domain/variants";
 import { askOwnerMessage, waLink } from "@/lib/domain/whatsapp";
 import type { MenuItem } from "@/lib/storefront";
 
@@ -57,6 +64,11 @@ export function Menu({
   );
   // Lembar add-on dirender di luar daftar menu supaya tidak ikut gaya baris menu tema.
   const [choosing, setChoosing] = useState<MenuItem | null>(null);
+  // Menu bervarian memakai lembar sendiri (pilih ukuran/rasa/warna).
+  const [choosingGroup, setChoosingGroup] = useState<Extract<
+    MenuEntry<MenuItem>,
+    { kind: "group" }
+  > | null>(null);
   const lines = resolveLines(cart, items);
   const count = lines.reduce((sum, l) => sum + l.qty, 0);
   const total = lines.reduce(
@@ -151,16 +163,32 @@ export function Menu({
             </div>
           )}
           <ul className="t-menu px-4">
-            {group.items.map((item) => (
-              <MenuRow
-                key={item.id}
-                poId={poId}
-                item={item}
-                qty={itemQty(cart, item.id)}
-                open={open}
-                onChoose={() => setChoosing(item)}
-              />
-            ))}
+            {groupMenuItems(group.items).map((entry) =>
+              entry.kind === "item" ? (
+                <MenuRow
+                  key={entry.item.id}
+                  poId={poId}
+                  item={entry.item}
+                  qty={itemQty(cart, entry.item.id)}
+                  open={open}
+                  onChoose={() => setChoosing(entry.item)}
+                />
+              ) : (
+                <GroupRow
+                  key={`group-${entry.id}`}
+                  entry={entry}
+                  inCart={cartBreakdown(
+                    entry.variants.map((v) => ({
+                      name: v.variant?.name ?? "",
+                      qty: itemQty(cart, v.id),
+                    })),
+                  )}
+                  open={open}
+                  categoryDescription={group.category?.description ?? null}
+                  onChoose={() => setChoosingGroup(entry)}
+                />
+              ),
+            )}
           </ul>
         </section>
       ))}
@@ -181,6 +209,25 @@ export function Menu({
             )
           }
           onClose={() => setChoosing(null)}
+        />
+      )}
+
+      {choosingGroup && (
+        <VariantSheet
+          key={choosingGroup.id}
+          name={choosingGroup.info.groupName}
+          label={choosingGroup.info.label}
+          variants={choosingGroup.variants}
+          inCart={(itemId) => itemQty(cart, itemId)}
+          onAdd={(lines) =>
+            updateCart(poId, (current) =>
+              lines.reduce(
+                (next, line) => addLine(next, line.itemId, [], line.qty),
+                current,
+              ),
+            )
+          }
+          onClose={() => setChoosingGroup(null)}
         />
       )}
 
@@ -230,6 +277,92 @@ export function Menu({
         </div>
       )}
     </>
+  );
+}
+
+/** Menu bervarian: satu baris untuk semua varian, dengan tombol yang membuka lembar pilihan. */
+function GroupRow({
+  entry,
+  inCart,
+  open,
+  categoryDescription,
+  onChoose,
+}: {
+  entry: Extract<MenuEntry<MenuItem>, { kind: "group" }>;
+  /** Isi keranjang untuk menu ini per varian, mis. "S 1, M 2"; kosong bila tidak ada. */
+  inCart: string;
+  open: boolean;
+  categoryDescription: string | null;
+  onChoose: () => void;
+}) {
+  const { info, variants } = entry;
+  const summary = groupSummary(variants);
+  const photo =
+    info.groupPhotoUrl ?? variants.find((v) => v.photoUrl)?.photoUrl ?? null;
+  const description =
+    info.groupDescription && info.groupDescription !== categoryDescription
+      ? info.groupDescription
+      : null;
+
+  return (
+    <li className="t-item">
+      <div className="t-item-body min-w-0 flex-1">
+        <h3 className="t-title text-base leading-snug">{info.groupName}</h3>
+        {description && (
+          <p className="text-ink-soft mt-1 line-clamp-2 text-sm">
+            {description}
+          </p>
+        )}
+        <p className="t-price mt-2 text-lg">
+          {summary.uniform ? "" : "mulai "}
+          {formatRupiah(summary.from)}
+        </p>
+        <p
+          className={`mt-0.5 text-sm ${summary.soldOut ? "text-danger font-semibold" : "text-ink-soft"}`}
+        >
+          {summary.soldOut
+            ? "Habis"
+            : `${info.label}: ${variants.map((v) => v.variant?.name).join(", ")}`}
+        </p>
+      </div>
+      <div className="t-item-media">
+        {photo ? (
+          // eslint-disable-next-line @next/next/no-img-element -- foto menu dari Supabase Storage
+          <img
+            src={photo}
+            alt=""
+            loading="lazy"
+            decoding="async"
+            className="t-photo"
+          />
+        ) : (
+          // Hanya tampil di tema yang menu-nya berupa galeri foto.
+          <span aria-hidden className="t-placeholder">
+            {info.groupName.slice(0, 1).toUpperCase()}
+          </span>
+        )}
+        {open && (
+          <div className="t-add">
+            <button
+              type="button"
+              disabled={summary.soldOut}
+              onClick={onChoose}
+              aria-haspopup="dialog"
+              aria-label={`Pilih ${info.label.toLowerCase()} ${info.groupName}`}
+              className="t-btn-line inline-flex h-9 items-center gap-1 px-3.5 text-sm"
+            >
+              <Plus aria-hidden className="size-4" />
+              Pilih {info.label.toLowerCase()}
+            </button>
+            {inCart && (
+              <p className="mt-1 text-center text-xs font-semibold tabular-nums">
+                {inCart} di keranjang
+              </p>
+            )}
+          </div>
+        )}
+      </div>
+    </li>
   );
 }
 
