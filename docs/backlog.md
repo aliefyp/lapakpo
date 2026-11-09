@@ -26,8 +26,8 @@ dengan brainstorming seperti `docs/addons.md` sebelum membangun.
 5. **Batas per pemesan.** "Maksimal 2 per orang" untuk drop terbatas, selain kuota total.
 6. **Pengiriman antarkota.** Kota/kode pos, kurir ekspedisi, dan nomor resi yang bisa dilihat
    pemesan; ongkir manual sekarang cocok untuk antar lokal saja.
-7. **Riwayat lintas PO.** Daftar pelanggan langganan dan ekspor Excel untuk pembukuan; rekap kini
-   hanya per PO.
+7. **Riwayat lintas PO.** Ekspor Excel untuk pembukuan; rekap kini hanya per PO. Daftar pelanggan
+   sudah ada (halaman Pelanggan, lihat [pelanggan.md](./pelanggan.md)).
 
 ## Kecil / nanti
 
