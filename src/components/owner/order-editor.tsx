@@ -6,6 +6,7 @@ import { startTransition, useActionState, useState } from "react";
 import { Minus, Plus, Search } from "lucide-react";
 import type { EditorState } from "@/app/dashboard/pesanan/actions";
 import { AddonPicker } from "@/components/owner/addon-picker";
+import { useCustomerSuggest } from "@/components/owner/customer-suggest";
 import {
   addLine,
   cartLines,
@@ -16,6 +17,7 @@ import {
 import type { AddonSnap } from "@/lib/domain/addons";
 import { formatDate, formatRupiah } from "@/lib/domain/format";
 import { orderTotals } from "@/lib/domain/pricing";
+import { displayWa } from "@/lib/domain/whatsapp";
 import {
   ORDER_STATUS_LABEL,
   PAYMENT_METHOD_LABEL,
@@ -60,6 +62,8 @@ type Props = {
   cancelHref: string;
   /** Hanya untuk pesanan manual: pilihan PO, mengganti PO memuat ulang menu. */
   poPicker?: { options: { id: string; title: string }[]; value: string };
+  /** Hanya untuk pesanan baru: saran pelanggan saat mengetik nama atau nomor. */
+  suggestCustomers?: boolean;
 };
 
 export function OrderEditor({
@@ -71,6 +75,7 @@ export function OrderEditor({
   submitLabel,
   cancelHref,
   poPicker,
+  suggestCustomers = false,
 }: Props) {
   const router = useRouter();
   const [state, formAction, pending] = useActionState(
@@ -81,6 +86,18 @@ export function OrderEditor({
   const [qty, setQty] = useState<Cart>(initial.items);
   const [query, setQuery] = useState("");
   const [fulfillment, setFulfillment] = useState(initial.fulfillment);
+  // Kolom pemesan terkendali supaya memilih saran pelanggan bisa mengisinya sekaligus.
+  const [name, setName] = useState(initial.customer_name);
+  const [wa, setWa] = useState(initial.customer_wa);
+  const [address, setAddress] = useState(initial.address);
+  const [addressNote, setAddressNote] = useState(initial.address_note);
+  const suggest = useCustomerSuggest((customer) => {
+    setName(customer.name);
+    setWa(displayWa(customer.wa));
+    if (customer.fulfillment) setFulfillment(customer.fulfillment);
+    setAddress(customer.address ?? "");
+    setAddressNote(customer.address_note ?? "");
+  });
   const [shipping, setShipping] = useState(String(initial.shipping_fee || ""));
   const [discount, setDiscount] = useState(String(initial.discount || ""));
   const [payment, setPayment] = useState<PaymentStatusKey>(
@@ -298,24 +315,41 @@ export function OrderEditor({
           <h2 id="pemesan" className={sectionTitle}>
             Pemesan
           </h2>
+          {suggestCustomers && suggest.status}
           <Field label="Nama" required htmlFor="name" error={err.name}>
-            <input
-              id="name"
-              name="name"
-              defaultValue={initial.customer_name}
-              className={inputClass}
-            />
+            <div className="relative">
+              <input
+                id="name"
+                name="name"
+                value={name}
+                onChange={(e) => {
+                  setName(e.target.value);
+                  if (suggestCustomers) suggest.type("name", e.target.value);
+                }}
+                {...(suggestCustomers ? suggest.inputProps("name") : {})}
+                className={inputClass}
+              />
+              {suggestCustomers && suggest.list("name")}
+            </div>
           </Field>
           <Field label="Nomor WhatsApp" required htmlFor="wa" error={err.wa}>
-            <input
-              id="wa"
-              name="wa"
-              type="tel"
-              inputMode="tel"
-              defaultValue={initial.customer_wa}
-              placeholder="0812 3456 7890"
-              className={inputClass}
-            />
+            <div className="relative">
+              <input
+                id="wa"
+                name="wa"
+                type="tel"
+                inputMode="tel"
+                value={wa}
+                onChange={(e) => {
+                  setWa(e.target.value);
+                  if (suggestCustomers) suggest.type("wa", e.target.value);
+                }}
+                {...(suggestCustomers ? suggest.inputProps("wa") : {})}
+                placeholder="0812 3456 7890"
+                className={inputClass}
+              />
+              {suggestCustomers && suggest.list("wa")}
+            </div>
           </Field>
           <p className="bg-ground rounded-xl px-3 py-2 text-sm">
             Tanggal kirim{" "}
@@ -372,7 +406,8 @@ export function OrderEditor({
                   id="address"
                   name="address"
                   rows={3}
-                  defaultValue={initial.address}
+                  value={address}
+                  onChange={(e) => setAddress(e.target.value)}
                   className={`${inputClass} h-auto py-3`}
                 />
               </Field>
@@ -380,7 +415,8 @@ export function OrderEditor({
                 <input
                   id="address_note"
                   name="address_note"
-                  defaultValue={initial.address_note}
+                  value={addressNote}
+                  onChange={(e) => setAddressNote(e.target.value)}
                   className={inputClass}
                 />
               </Field>

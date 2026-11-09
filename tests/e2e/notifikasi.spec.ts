@@ -20,6 +20,7 @@ test.afterEach(async () => {
 
 test.afterAll(async () => {
   await admin.from("orders").delete().like("customer_name", "% Notif");
+  await admin.from("customers").delete().like("name", "% Notif");
 });
 
 /** Chromium headless tidak punya layanan push; langganan dan izinnya dipalsukan di browser. */

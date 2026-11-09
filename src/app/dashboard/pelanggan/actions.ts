@@ -1,6 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { SUGGEST_LIMIT, suggestionSearch } from "@/lib/domain/customers";
 import { flash } from "@/lib/flash";
 import { requireOwner } from "@/lib/owner";
 
@@ -62,4 +63,56 @@ export async function deleteCustomer(customerId: string) {
   if (error) await flash("Pelanggan belum terhapus. Coba lagi.", "error");
   else await flash("Pelanggan dihapus.");
   redirect("/dashboard/pelanggan");
+}
+
+export type CustomerSuggestion = {
+  id: string;
+  name: string;
+  wa: string;
+  fulfillment: "pickup" | "delivery" | null;
+  address: string | null;
+  address_note: string | null;
+  orders: number;
+};
+
+/**
+ * Saran pelanggan saat owner mengetik nama atau nomor di form pesanan. Hanya pelanggan toko ini
+ * (RLS dan `store_id`), paling baru memesan lebih dulu, maksimal lima. Isiannya yang terlalu
+ * pendek tidak dicari.
+ */
+export async function searchCustomers(
+  raw: string,
+): Promise<CustomerSuggestion[]> {
+  const { supabase, store } = await requireOwner();
+  const search = suggestionSearch(String(raw ?? ""));
+  if (!store || !search) return [];
+
+  let query = supabase
+    .from("customer_summaries")
+    .select("id, name, wa, fulfillment, address, address_note, order_count")
+    .eq("store_id", store.id)
+    .order("last_order_at", { ascending: false, nullsFirst: false })
+    .order("name")
+    .limit(SUGGEST_LIMIT);
+  query =
+    search.kind === "wa"
+      ? query.like("wa", `${search.prefix}%`)
+      : query.ilike("name", search.pattern);
+  const { data, error } = await query;
+  if (error || !data) return [];
+  return data.flatMap((c) =>
+    c.id && c.name && c.wa
+      ? [
+          {
+            id: c.id,
+            name: c.name,
+            wa: c.wa,
+            fulfillment: c.fulfillment,
+            address: c.address,
+            address_note: c.address_note,
+            orders: c.order_count ?? 0,
+          },
+        ]
+      : [],
+  );
 }

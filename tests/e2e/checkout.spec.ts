@@ -15,6 +15,7 @@ test.describe.configure({ mode: "serial" });
 // Pesanan tes masuk ke PO demo; hapus supaya tes dashboard tetap melihat data demo saja.
 test.afterAll(async () => {
   await admin.from("orders").delete().like("customer_name", "% Tes");
+  await admin.from("customers").delete().like("name", "% Tes");
 });
 
 async function addRisoles(page: Page, times: number) {

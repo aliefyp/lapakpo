@@ -12,9 +12,9 @@ import {
   secondaryButton,
   textAction,
 } from "@/components/owner/ui";
-import { CUSTOMER_LIST_LIMIT, escapeLike } from "@/lib/domain/customers";
+import { CUSTOMER_LIST_LIMIT, customerSearch } from "@/lib/domain/customers";
 import { formatOrderDate } from "@/lib/domain/format";
-import { displayWa, waSearchKey } from "@/lib/domain/whatsapp";
+import { displayWa } from "@/lib/domain/whatsapp";
 import { requireOwner } from "@/lib/owner";
 
 export const metadata: Metadata = {
@@ -52,13 +52,12 @@ async function CustomerList({ searchParams }: Pick<Props, "searchParams">) {
     .order("last_order_at", { ascending: false, nullsFirst: false })
     .order("name")
     .limit(CUSTOMER_LIST_LIMIT);
-  if (q) {
-    // Angka dicari sebagai awalan nomor (0812…, +62 812… sama saja); selain itu sebagai nama.
-    const key = waSearchKey(q);
-    query = key
-      ? query.like("wa", `${key}%`)
-      : query.ilike("name", `%${escapeLike(q)}%`);
-  }
+  const search = customerSearch(q);
+  if (search)
+    query =
+      search.kind === "wa"
+        ? query.like("wa", `${search.prefix}%`)
+        : query.ilike("name", search.pattern);
   const { data, error } = await query;
   if (error)
     return (
