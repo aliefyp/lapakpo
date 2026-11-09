@@ -9,7 +9,7 @@ import { savePo } from "../actions";
 import { FormSkeleton } from "@/components/owner/skeleton";
 
 export const metadata: Metadata = {
-  title: "Buat Pre Order · Larisin",
+  title: "Buat Pre Order · Lapak PO",
   robots: { index: false },
 };
 

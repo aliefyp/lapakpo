@@ -7,7 +7,7 @@ import { saveProduct } from "../actions";
 import { FormSkeleton } from "@/components/owner/skeleton";
 
 export const metadata: Metadata = {
-  title: "Tambah menu · Larisin",
+  title: "Tambah menu · Lapak PO",
   robots: { index: false },
 };
 

@@ -77,17 +77,17 @@ export function PushCard({
           </h2>
           <p className="text-ink-soft mt-1 text-sm">
             {status === "denied"
-              ? "Notifikasi diblokir di browser ini. Buka pengaturan situs (ikon di kolom alamat), lalu izinkan Notifikasi untuk Larisin."
+              ? "Notifikasi diblokir di browser ini. Buka pengaturan situs (ikon di kolom alamat), lalu izinkan Notifikasi untuk Lapak PO."
               : status === "ios-install"
-                ? "Di iPhone, notifikasi hanya jalan bila Larisin dipasang ke layar utama."
-                : "Dapat pemberitahuan di HP saat pemesan menekan Pesan, walau Larisin sedang tertutup."}
+                ? "Di iPhone, notifikasi hanya jalan bila Lapak PO dipasang ke layar utama."
+                : "Dapat pemberitahuan di HP saat pemesan menekan Pesan, walau Lapak PO sedang tertutup."}
           </p>
           {status === "ios-install" && (
             <ol className="mt-3 list-decimal space-y-1 pl-5 text-sm">
               <li>Ketuk tombol Bagikan di Safari.</li>
               <li>Pilih Tambahkan ke Layar Utama.</li>
               <li>
-                Buka Larisin dari ikon di layar utama, lalu aktifkan di sini.
+                Buka Lapak PO dari ikon di layar utama, lalu aktifkan di sini.
               </li>
             </ol>
           )}

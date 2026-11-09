@@ -5,7 +5,7 @@
 export const THEMES = [
   {
     key: "larisin",
-    label: "Larisin",
+    label: "Lapak PO",
     description: "Navy dan lime, kartu putih. Sama seperti dashboard.",
   },
   {

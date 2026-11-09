@@ -14,7 +14,7 @@ import { FormSkeleton } from "@/components/owner/skeleton";
 import { versionKey } from "@/lib/version-key";
 
 export const metadata: Metadata = {
-  title: "Ubah pesanan · Larisin",
+  title: "Ubah pesanan · Lapak PO",
   robots: { index: false },
 };
 

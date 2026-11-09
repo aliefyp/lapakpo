@@ -3,8 +3,8 @@ import type { MetadataRoute } from "next";
 /** PWA untuk owner: dipasang ke layar utama dan langsung membuka dashboard. */
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "Larisin",
-    short_name: "Larisin",
+    name: "Lapak PO",
+    short_name: "Lapak PO",
     description: "Kelola pre-order UMKM homemade dari HP.",
     lang: "id",
     start_url: "/dashboard",

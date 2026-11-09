@@ -16,7 +16,7 @@ import { PushSettings } from "@/components/owner/push-settings";
 import { FormSkeleton } from "@/components/owner/skeleton";
 
 export const metadata: Metadata = {
-  title: "Toko · Larisin",
+  title: "Toko · Lapak PO",
   robots: { index: false },
 };
 

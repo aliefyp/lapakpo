@@ -7,7 +7,7 @@ import { saveAddon } from "../../actions";
 import { FormSkeleton } from "@/components/owner/skeleton";
 
 export const metadata: Metadata = {
-  title: "Tambah add-on · Larisin",
+  title: "Tambah add-on · Lapak PO",
   robots: { index: false },
 };
 

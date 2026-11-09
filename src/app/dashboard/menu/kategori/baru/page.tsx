@@ -8,7 +8,7 @@ import { categoryFormProducts } from "../data";
 import { FormSkeleton } from "@/components/owner/skeleton";
 
 export const metadata: Metadata = {
-  title: "Tambah kategori · Larisin",
+  title: "Tambah kategori · Lapak PO",
   robots: { index: false },
 };
 

@@ -27,7 +27,7 @@ import { setAddonActive, setProductActive } from "./actions";
 import { ListSkeleton } from "@/components/owner/skeleton";
 
 export const metadata: Metadata = {
-  title: "Menu · Larisin",
+  title: "Menu · Lapak PO",
   robots: { index: false },
 };
 
