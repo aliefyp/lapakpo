@@ -43,65 +43,26 @@ export function VariantEditor({
         {rows.map((row, index) => {
           const err = errors?.rows[index] ?? {};
           return (
-            <li key={row.key} className="bg-field/60 space-y-3 rounded-2xl p-4">
-              <div className="grid grid-cols-2 gap-3">
-                <Field
-                  label="Nama varian"
-                  required
-                  htmlFor={`varian-nama-${row.key}`}
-                  error={err.name}
-                >
-                  <input
-                    id={`varian-nama-${row.key}`}
-                    value={row.name}
-                    maxLength={VARIANT_NAME_MAX}
-                    placeholder="Mis. M"
-                    onChange={(e) => update(row.key, { name: e.target.value })}
-                    aria-invalid={Boolean(err.name)}
-                    className={inputClass}
-                  />
-                </Field>
-                <Field
-                  label="Harga dasar"
-                  required
-                  htmlFor={`varian-harga-${row.key}`}
-                  error={err.price}
-                >
-                  <MoneyInput
-                    id={`varian-harga-${row.key}`}
-                    name=""
-                    value={row.price}
-                    onChange={(price) => update(row.key, { price })}
-                  />
-                </Field>
-              </div>
-              <PhotoInput
-                name={`variant_photo_${row.key}`}
-                storeId={storeId}
-                initialPath={row.photo_path || null}
-                publicBase={publicBase}
-                label="Foto varian (opsional)"
-                prefix="varian"
-              />
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <label className="flex min-h-11 items-center gap-3 text-sm font-semibold">
-                  <input
-                    type="checkbox"
-                    checked={row.is_active}
-                    onChange={(e) =>
-                      update(row.key, { is_active: e.target.checked })
-                    }
-                    className="size-5 accent-[var(--accent)]"
-                  />
-                  Tampil di toko
-                </label>
+            <li
+              key={row.key}
+              className="border-line bg-ground overflow-hidden rounded-2xl border"
+            >
+              <div className="border-line bg-field/70 flex items-center justify-between gap-2 border-b pr-1 pl-4">
+                <h3 className="flex min-w-0 items-baseline gap-2 text-sm font-semibold">
+                  Varian {index + 1}
+                  {row.name.trim() && (
+                    <span className="text-ink-soft min-w-0 truncate font-normal">
+                      {row.name.trim()}
+                    </span>
+                  )}
+                </h3>
                 <button
                   type="button"
                   onClick={() =>
                     onChange(rows.filter((r) => r.key !== row.key))
                   }
                   disabled={rows.length <= 2}
-                  className={`${textAction} disabled:opacity-40`}
+                  className={`${textAction} shrink-0 disabled:opacity-40`}
                 >
                   <Trash2 aria-hidden className="size-4" />
                   Hapus
@@ -110,6 +71,62 @@ export function VariantEditor({
                     varian {row.name || index + 1}
                   </span>
                 </button>
+              </div>
+              <div className="space-y-3 p-4">
+                <div className="grid grid-cols-2 gap-3">
+                  <Field
+                    label="Nama varian"
+                    required
+                    htmlFor={`varian-nama-${row.key}`}
+                    error={err.name}
+                  >
+                    <input
+                      id={`varian-nama-${row.key}`}
+                      value={row.name}
+                      maxLength={VARIANT_NAME_MAX}
+                      placeholder="Mis. M"
+                      onChange={(e) =>
+                        update(row.key, { name: e.target.value })
+                      }
+                      aria-invalid={Boolean(err.name)}
+                      className={inputClass}
+                    />
+                  </Field>
+                  <Field
+                    label="Harga dasar"
+                    required
+                    htmlFor={`varian-harga-${row.key}`}
+                    error={err.price}
+                  >
+                    <MoneyInput
+                      id={`varian-harga-${row.key}`}
+                      name=""
+                      value={row.price}
+                      onChange={(price) => update(row.key, { price })}
+                    />
+                  </Field>
+                </div>
+                <PhotoInput
+                  name={`variant_photo_${row.key}`}
+                  storeId={storeId}
+                  initialPath={row.photo_path || null}
+                  publicBase={publicBase}
+                  label="Foto varian (opsional)"
+                  prefix="varian"
+                />
+              </div>
+              <div className="border-line border-t px-4">
+                <label className="flex min-h-11 items-center gap-3 text-sm font-semibold">
+                  <input
+                    type="checkbox"
+                    checked={row.is_active}
+                    onChange={(e) =>
+                      update(row.key, { is_active: e.target.checked })
+                    }
+                    className="size-5 shrink-0 accent-[var(--accent)]"
+                  />
+                  Tampil di toko
+                </label>
               </div>
             </li>
           );

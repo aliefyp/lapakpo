@@ -26,8 +26,8 @@ import type { DashboardOrder } from "@/lib/owner";
 
 /**
  * Satu pesanan di papan: ringkas sampai dibutuhkan. Yang tampil hanya siapa, apa, berapa, status
- * bayar (bisa diketuk untuk mencatat pembayaran) dan langkah berikutnya. Ketuk nama untuk membuka
- * detail di tempat: kode, cara terima, alamat, catatan, Chat, Ubah, Invoice.
+ * bayar (bisa diketuk untuk mencatat pembayaran) dan langkah berikutnya. Ketuk di mana saja pada
+ * kartu untuk membuka detail di tempat: kode, cara terima, alamat, catatan, Chat, Ubah, Invoice.
  */
 export function OrderCard({ order }: { order: DashboardOrder }) {
   const [open, setOpen] = useState(false);
@@ -48,13 +48,13 @@ export function OrderCard({ order }: { order: DashboardOrder }) {
       className={cancelled ? "text-ink-soft" : ""}
       aria-label={`Pesanan ${order.code} dari ${order.customer_name}`}
     >
-      <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2.5 p-4 @2xl:grid-cols-[minmax(0,1fr)_auto_auto] @2xl:gap-x-5 @2xl:px-5">
+      <div className="hover:bg-field/50 relative grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2.5 p-4 transition-colors @2xl:grid-cols-[minmax(0,1fr)_auto_auto] @2xl:gap-x-5 @2xl:px-5">
         <button
           type="button"
           aria-expanded={open}
           aria-controls={detailId}
           onClick={() => setOpen((v) => !v)}
-          className="group col-start-1 row-start-1 -m-2 flex min-w-0 items-center gap-2 rounded-xl p-2 text-left focus-visible:[outline-offset:-2px]"
+          className="group focus-visible:after:outline-accent col-start-1 row-start-1 -m-2 flex min-w-0 cursor-pointer items-center gap-2 rounded-xl p-2 text-left after:absolute after:inset-0 after:cursor-pointer focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:-outline-offset-2"
         >
           <span className="min-w-0 flex-1">
             <span className="flex min-w-0 items-center gap-1.5">
@@ -83,7 +83,7 @@ export function OrderCard({ order }: { order: DashboardOrder }) {
           {formatRupiah(total)}
         </p>
 
-        <div className="col-span-2 row-start-2 flex flex-wrap items-center gap-2 @2xl:col-span-1 @2xl:col-start-3 @2xl:row-start-1">
+        <div className="relative z-10 col-span-2 row-start-2 flex flex-wrap items-center gap-2 @2xl:col-span-1 @2xl:col-start-3 @2xl:row-start-1">
           {!cancelled && (
             <PaymentButton
               orderId={order.id}
