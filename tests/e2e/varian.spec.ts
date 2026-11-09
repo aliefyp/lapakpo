@@ -16,6 +16,7 @@ test.describe.configure({ mode: "serial" });
 /** PO demo dibagi dengan tes lain; kembalikan seperti semula (pesanan dulu, lalu menu PO). */
 test.afterAll(async () => {
   await admin.from("orders").delete().like("customer_name", "% Varian");
+  await admin.from("customers").delete().like("name", "% Varian");
   const { data: groups } = await admin
     .from("products")
     .select("id")

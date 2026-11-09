@@ -86,6 +86,7 @@ async function NewOrder({ searchParams }: Pick<Props, "searchParams">) {
           action={createManualOrder}
           menu={await getEditorMenu(supabase, po.id)}
           submitLabel="Simpan pesanan"
+          suggestCustomers
           cancelHref={back}
           poPicker={{
             options: pos.map((p) => ({

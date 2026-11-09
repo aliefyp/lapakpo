@@ -1,6 +1,6 @@
 # Pelanggan
 
-Status: **tahap 1 dikerjakan** (tabel, pemicu, halaman Pelanggan); tahap 2 (saran di form pesanan) belum. Backlog nomor 7 (daftar pelanggan; ekspor Excel tetap tersisa).
+Status: **tahap 1 dan 2 dikerjakan** (tabel, pemicu, halaman Pelanggan, saran di form pesanan). Backlog nomor 7 (daftar pelanggan; ekspor Excel tetap tersisa).
 
 Owner mencatat pesanan dari chat WhatsApp lebih cepat: ketik sebagian nama atau nomor, data
 pelanggan langsung terisi. Ada juga halaman **Pelanggan** untuk melihat dan memperbaiki datanya.
@@ -182,3 +182,20 @@ reset`); cari "rina"; ubah alamat dan simpan; "Catat pesanan" membuka form denga
 - Tes database butuh Docker dan Supabase lokal (`npm run db -- start`).
 - Tanpa penomoran halaman di daftar; 100 pelanggan teratas dan pencarian cukup untuk 1–3 toko
   awal. Tambahkan bila ada toko yang melewatinya.
+
+## Tahap 2: saran di form "Tambah pesanan" (dikerjakan)
+
+- **Pencarian:** aksi server `searchCustomers` (`src/app/dashboard/pelanggan/actions.ts`) dengan
+  `suggestionSearch` (`src/lib/domain/customers.ts`): baru mencari setelah 2 huruf atau 3 angka,
+  maksimal 5 hasil, yang paling baru memesan lebih dulu, hanya pelanggan toko ini. Aturan nama
+  atau awalan nomor sama dengan halaman Pelanggan (`customerSearch`).
+- **Komponen:** `useCustomerSuggest` (`src/components/owner/customer-suggest.tsx`), pola
+  `combobox`/`listbox` yang dipakai bersama oleh kolom Nama dan Nomor WhatsApp. Jeda ketik 200 ms;
+  hasil yang datang terlambat dibuang; daftar hanya muncul setelah pengguna mengetik, jadi isian
+  yang terisi dari halaman Pelanggan tidak memunculkannya.
+- **Form:** `OrderEditor` mendapat prop `suggestCustomers` (hanya halaman pesanan baru). Nama,
+  nomor, alamat, dan patokan menjadi kolom terkendali supaya memilih saran mengisi semuanya,
+  termasuk alamat yang hanya dirender saat "Diantar".
+- **Tes:** unit untuk `customerSearch` dan `suggestionSearch`; e2e mengetik nama (panah, Enter,
+  Esc) dan nomor (ketukan), dan memastikan isian masih bisa diubah. Tes e2e lain yang membuat
+  pesanan kini juga menghapus pelanggan yang dibuat pemicu.

@@ -23,6 +23,7 @@ async function signIn(page: Page) {
 test.describe.configure({ mode: "serial" });
 test.afterAll(async () => {
   await admin.from("orders").delete().like("customer_name", "Pak Joko%");
+  await admin.from("customers").delete().like("name", "Pak Joko%");
 });
 
 test("owner adds a manual order from a chat", async ({ page }) => {
@@ -227,4 +228,5 @@ test("owner refreshes the board to see an order that just came in", async ({
   // Di HP jamnya hanya untuk pembaca layar; tetap diumumkan lewat aria-live.
   await expect(page.getByText(/^Diperbarui \d{2}\.\d{2}$/)).toHaveCount(1);
   await admin.from("orders").delete().eq("customer_name", "Refresh Tes");
+  await admin.from("customers").delete().eq("name", "Refresh Tes");
 });

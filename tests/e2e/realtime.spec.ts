@@ -13,6 +13,7 @@ const RISOLES_PO = "44444444-0000-0000-0000-000000000002";
 
 test.afterEach(async () => {
   await admin.from("orders").delete().like("customer_name", "% Live");
+  await admin.from("customers").delete().like("name", "% Live");
 });
 
 async function signIn(page: Page) {

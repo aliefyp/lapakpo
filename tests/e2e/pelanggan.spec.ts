@@ -92,7 +92,7 @@ test("owner fixes a customer and starts an order with the data filled in", async
   await expect(
     page.getByRole("heading", { name: "Pesanan manual" }),
   ).toBeVisible();
-  await expect(page.getByRole("textbox", { name: /^Nama/ })).toHaveValue(
+  await expect(page.getByRole("combobox", { name: /^Nama/ })).toHaveValue(
     "Contoh Rina",
   );
   await expect(page.getByLabel("Nomor WhatsApp")).toHaveValue("0813-0000-0001");
@@ -100,4 +100,59 @@ test("owner fixes a customer and starts an order with the data filled in", async
   await expect(page.getByLabel("Alamat pengantaran")).toHaveValue(
     "Jl. Melati 9 (tes)",
   );
+});
+
+test("owner fills a manual order by typing a name or a number", async ({
+  page,
+}) => {
+  await signIn(page);
+  await page.goto("/dashboard/pesanan/baru");
+  const name = page.getByRole("combobox", { name: /^Nama/ });
+  const wa = page.getByRole("combobox", { name: /^Nomor WhatsApp/ });
+
+  // Satu huruf terlalu pendek; dua huruf yang tak cocok tidak memunculkan apa pun.
+  await name.pressSequentially("r");
+  await expect(page.getByRole("listbox")).toHaveCount(0);
+  await name.pressSequentially("zz");
+  await expect(page.getByRole("listbox")).toHaveCount(0);
+
+  // Nama: panah dan Enter memilih (Enter tidak mengirim formulir).
+  await name.fill("");
+  await name.pressSequentially("rin");
+  const rina = page.getByRole("option", { name: /Contoh Rina/ });
+  await expect(rina).toBeVisible();
+  await expect(rina).toContainText("0813-0000-0001");
+  await name.press("Escape");
+  await expect(page.getByRole("listbox")).toHaveCount(0);
+  await name.pressSequentially("a");
+  await expect(rina).toBeVisible();
+  await name.press("ArrowDown");
+  await name.press("Enter");
+  await expect(page).toHaveURL(/\/dashboard\/pesanan\/baru/);
+  await expect(name).toHaveValue("Contoh Rina");
+  await expect(wa).toHaveValue("0813-0000-0001");
+  await expect(page.getByLabel("Diantar")).toBeChecked();
+  // Alamat yang tersimpan sekarang (tes sebelumnya mengubahnya dan baru memulihkannya di akhir).
+  const { data: saved } = await admin
+    .from("customers")
+    .select("address")
+    .eq("wa", RINA_WA)
+    .single();
+  await expect(page.getByLabel("Alamat pengantaran")).toHaveValue(
+    saved!.address!,
+  );
+
+  // Nomor ditulis dengan format apa pun; memilih dengan ketukan mengganti semua isian.
+  await wa.fill("");
+  await wa.pressSequentially("+62 813 0000 0002");
+  await page.getByRole("option", { name: /Contoh Budi/ }).click();
+  await expect(name).toHaveValue("Contoh Budi");
+  await expect(wa).toHaveValue("0813-0000-0002");
+  await expect(page.getByLabel("Ambil sendiri")).toBeChecked();
+  await expect(page.getByLabel("Alamat pengantaran")).toHaveCount(0);
+
+  // Isiannya tetap bisa diubah untuk pesanan ini.
+  await name.fill("Budi (titipan)");
+  await expect(name).toHaveValue("Budi (titipan)");
+  await expect(page.getByRole("listbox")).toHaveCount(0);
 });

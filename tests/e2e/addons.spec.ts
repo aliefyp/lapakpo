@@ -15,6 +15,7 @@ const admin = createClient(
 test.describe.configure({ mode: "serial" });
 test.afterAll(async () => {
   await admin.from("orders").delete().eq("customer_name", "Addon Tes");
+  await admin.from("customers").delete().eq("name", "Addon Tes");
   await admin.from("addons").delete().eq("name", "Mentai Tes");
 });
 
