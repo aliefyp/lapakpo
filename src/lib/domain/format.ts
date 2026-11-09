@@ -47,6 +47,16 @@ export function formatShortDate(date: string): string {
   }).format(new Date(`${date}T00:00:00Z`));
 }
 
+/** Waktu ISO → "9 Nov 2026" menurut zona waktu toko; untuk tanggal pesan di daftar pelanggan. */
+export function formatOrderDate(iso: string, timezone: string): string {
+  return new Intl.DateTimeFormat("id-ID", {
+    timeZone: timezone,
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  }).format(new Date(iso));
+}
+
 /** Batas tutup ringkas di zona waktu toko, mis. "Kam, 29 Okt 20.00". */
 export function formatShortDateTime(iso: string, timezone: string): string {
   const parts = new Intl.DateTimeFormat("id-ID", {
