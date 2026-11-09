@@ -83,7 +83,9 @@ export function OrderCard({ order }: { order: DashboardOrder }) {
           {formatRupiah(total)}
         </p>
 
-        <div className="relative z-10 col-span-2 row-start-2 flex flex-wrap items-center gap-2 @2xl:col-span-1 @2xl:col-start-3 @2xl:row-start-1">
+        {/* `relative` tanpa z-index: cukup untuk berada di atas area klik kartu (urutan DOM), dan tidak
+            membuat stacking context yang mengurung panel bayar/ongkir/status (z-50) di bawah navigasi bawah. */}
+        <div className="relative col-span-2 row-start-2 flex flex-wrap items-center gap-2 @2xl:col-span-1 @2xl:col-start-3 @2xl:row-start-1">
           {!cancelled && (
             <PaymentButton
               orderId={order.id}
