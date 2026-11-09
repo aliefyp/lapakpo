@@ -23,7 +23,7 @@ const spaceGrotesk = Space_Grotesk({
 });
 
 export const metadata: Metadata = {
-  title: "Larisin",
+  title: "Lapak PO",
   description: "Pre-order untuk UMKM homemade, langsung dari link di bio.",
 };
 

@@ -62,13 +62,13 @@ export function PushSettings({
       {status === "denied" && (
         <p className="text-ink-soft mt-2 text-sm">
           Izin notifikasi diblokir di browser ini. Buka pengaturan situs (ikon
-          di kolom alamat), lalu izinkan Notifikasi untuk Larisin.
+          di kolom alamat), lalu izinkan Notifikasi untuk Lapak PO.
         </p>
       )}
       {status === "ios-install" && (
         <p className="text-ink-soft mt-2 text-sm">
-          Di iPhone, pasang Larisin ke layar utama dulu (Bagikan, lalu Tambahkan
-          ke Layar Utama), buka dari ikonnya, lalu aktifkan di sini.
+          Di iPhone, pasang Lapak PO ke layar utama dulu (Bagikan, lalu
+          Tambahkan ke Layar Utama), buka dari ikonnya, lalu aktifkan di sini.
         </p>
       )}
       {status === "unsupported" && (

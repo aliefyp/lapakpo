@@ -55,7 +55,7 @@
   --shadow-float: 0 12px 40px -12px rgb(31 32 48 / 0.35);
 }
 
-/* Netral Larisin, dipakai di luar halaman toko (dashboard owner, halaman umum). */
+/* Netral Lapak PO, dipakai di luar halaman toko (dashboard owner, halaman umum). */
 :root {
   --ground: oklch(0.985 0.004 95);
   --ink: oklch(0.24 0.02 260);
@@ -128,7 +128,7 @@
  * Kunci tema tetap sama dengan versi pertama supaya toko lama tidak berubah kunci.
  */
 
-/* Larisin (default): tampilan dashboard owner. Kanvas abu, kartu putih, navy, lime untuk "Tambah". */
+/* Lapak PO (default): tampilan dashboard owner. Kanvas abu, kartu putih, navy, lime untuk "Tambah". */
 [data-theme="larisin"] {
   --ground: #f3f3ef;
   --ink: #1f2030;
@@ -447,7 +447,7 @@
     background: var(--ground);
   }
 
-  /* ---------- Larisin (default) ---------- */
+  /* ---------- Lapak PO (default) ---------- */
   [data-theme="larisin"] {
     --t-body: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
     --t-radius: 1rem;

@@ -14,7 +14,7 @@ export default function NotFound() {
           Coba buka lagi link dari bio Instagram atau chat penjualnya.
         </p>
         <Link href="/" className="text-accent mt-6 font-semibold underline">
-          Ke beranda Larisin
+          Ke beranda Lapak PO
         </Link>
       </main>
       <Attribution />

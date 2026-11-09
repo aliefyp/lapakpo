@@ -1,4 +1,4 @@
-// Service worker Larisin: hanya untuk notifikasi pesanan baru. Tanpa cache dan tanpa mode offline.
+// Service worker Lapak PO: hanya untuk notifikasi pesanan baru. Tanpa cache dan tanpa mode offline.
 
 self.addEventListener("push", (event) => {
   let data = {};
@@ -9,7 +9,7 @@ self.addEventListener("push", (event) => {
   }
   // Setiap push wajib menampilkan notifikasi (syarat userVisibleOnly, terutama di iPhone).
   event.waitUntil(
-    self.registration.showNotification(data.title || "Larisin", {
+    self.registration.showNotification(data.title || "Lapak PO", {
       body: data.body || "",
       tag: data.tag || undefined,
       icon: "/icon-192.png",

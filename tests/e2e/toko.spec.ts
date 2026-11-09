@@ -66,7 +66,7 @@ test("owner updates store settings and the storefront follows", async ({
 test("the owner app can be installed", async ({ request }) => {
   const manifest = await (await request.get("/manifest.webmanifest")).json();
   expect(manifest).toMatchObject({
-    name: "Larisin",
+    name: "Lapak PO",
     start_url: "/dashboard",
     display: "standalone",
   });

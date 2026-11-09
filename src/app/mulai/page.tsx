@@ -8,7 +8,7 @@ import { requestOrigin } from "@/lib/request-origin";
 import { BasicsForm, ContactForm, Done } from "./steps";
 
 export const metadata: Metadata = {
-  title: "Siapkan toko · Larisin",
+  title: "Siapkan toko · Lapak PO",
   robots: { index: false },
 };
 

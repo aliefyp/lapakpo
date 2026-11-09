@@ -27,7 +27,7 @@ import { storagePublicUrl } from "@/lib/supabase/public";
 import { FormSkeleton } from "@/components/owner/skeleton";
 
 export const metadata: Metadata = {
-  title: "Invoice · Larisin",
+  title: "Invoice · Lapak PO",
   robots: { index: false },
 };
 

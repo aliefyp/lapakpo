@@ -22,7 +22,7 @@ import { getOrderForCustomer } from "@/lib/orders";
 type Props = PageProps<"/[slug]/pesanan/[code]">;
 
 export const metadata: Metadata = {
-  title: "Pesanan · Larisin",
+  title: "Pesanan · Lapak PO",
   robots: { index: false },
 };
 

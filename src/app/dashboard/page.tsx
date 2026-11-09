@@ -40,7 +40,7 @@ import { getOverview, requireOwner } from "@/lib/owner";
 import { pushConfigured } from "@/lib/push";
 
 export const metadata: Metadata = {
-  title: "Dashboard · Larisin",
+  title: "Dashboard · Lapak PO",
   robots: { index: false },
 };
 

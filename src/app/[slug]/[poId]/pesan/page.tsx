@@ -11,7 +11,7 @@ import { getMenu, getPreOrder, getStore } from "@/lib/storefront";
 type Props = PageProps<"/[slug]/[poId]/pesan">;
 
 export const metadata: Metadata = {
-  title: "Pesan · Larisin",
+  title: "Pesan · Lapak PO",
   robots: { index: false },
 };
 

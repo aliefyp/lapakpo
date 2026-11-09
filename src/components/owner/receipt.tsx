@@ -200,7 +200,7 @@ export function Receipt({
       <div className={rule} />
       <footer className="text-center">
         <p>Terima kasih sudah memesan</p>
-        <p className="mt-1 text-[10px]">Dibuat dengan Larisin · bitbaki.com</p>
+        <p className="mt-1 text-[10px]">Dibuat dengan Lapak PO · bitbaki.com</p>
       </footer>
     </article>
   );

@@ -12,7 +12,7 @@ import { FormSkeleton } from "@/components/owner/skeleton";
 import { versionKey } from "@/lib/version-key";
 
 export const metadata: Metadata = {
-  title: "Ubah add-on · Larisin",
+  title: "Ubah add-on · Lapak PO",
   robots: { index: false },
 };
 

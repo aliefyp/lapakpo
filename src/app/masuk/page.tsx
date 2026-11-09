@@ -6,7 +6,7 @@ import { GoogleButton } from "./google-button";
 import { LoginForm } from "./login-form";
 
 export const metadata: Metadata = {
-  title: "Masuk · Larisin",
+  title: "Masuk · Lapak PO",
   robots: { index: false },
 };
 

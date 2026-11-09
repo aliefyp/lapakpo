@@ -13,7 +13,7 @@ import {
   Pencil,
   Plus,
 } from "lucide-react";
-import { LarisinMark } from "@/components/brand-mark";
+import { LapakPoMark } from "@/components/brand-mark";
 import { CopyButton } from "@/components/owner/copy-button";
 import { OwnerPage, addButton } from "@/components/owner/owner-page";
 import { PoDates } from "@/components/owner/po-dates";
@@ -29,7 +29,7 @@ import { requireOwner } from "@/lib/owner";
 import { ListSkeleton } from "@/components/owner/skeleton";
 
 export const metadata: Metadata = {
-  title: "Pre Order · Larisin",
+  title: "Pre Order · Lapak PO",
   robots: { index: false },
 };
 
@@ -178,7 +178,7 @@ async function PoList({ searchParams }: Pick<Props, "searchParams">) {
 /**
  * Link toko untuk bio dan chat. Kartu navy seperti panel dashboard: apa yang terbuka sekarang
  * lewat link ini, link-nya sebagai kolom alamat (nama toko yang ditonjolkan), lalu salin, bagikan
- * dan buka. Label PO dari tanda Larisin menjadi motif di pojok.
+ * dan buka. Label PO dari tanda Lapak PO menjadi motif di pojok.
  */
 function StoreLinkCard({
   url,
@@ -198,8 +198,8 @@ function StoreLinkCard({
       aria-labelledby="link-toko"
       className="bg-sidebar text-sidebar-ink relative mt-6 overflow-hidden rounded-3xl p-5 sm:p-7"
     >
-      {/* Tanda Larisin besar, menyembul di pojok seperti stiker di kemasan pesanan. */}
-      <LarisinMark className="text-brand pointer-events-none absolute -right-3 -bottom-16 hidden size-72 md:block" />
+      {/* Tanda Lapak PO besar, menyembul di pojok seperti stiker di kemasan pesanan. */}
+      <LapakPoMark className="text-brand pointer-events-none absolute -right-3 -bottom-16 hidden size-52 md:block" />
 
       <div className="relative md:max-w-[calc(100%-12rem)]">
         <div className="flex flex-wrap items-center gap-x-3 gap-y-2">

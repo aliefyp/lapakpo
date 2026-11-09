@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { ArrowRight, ExternalLink, LogOut } from "lucide-react";
 import { signOut } from "@/app/masuk/actions";
-import { LarisinMark } from "@/components/brand-mark";
+import { LapakPoMark, LapakPoWordmark } from "@/components/brand-mark";
 import { ConfirmButton } from "@/components/owner/confirm-button";
 import { OrderLive } from "@/components/owner/order-live";
 import { NewBadge, OwnerNav, OwnerSideNav } from "@/components/owner/owner-nav";
@@ -32,7 +32,7 @@ export function OwnerShell({
         </Suspense>
         <div className="bg-frame text-ink min-h-dvh pb-[calc(4rem+env(safe-area-inset-bottom))] lg:grid lg:grid-cols-[16rem_minmax(0,1fr)] lg:pb-0 print:block print:min-h-0 print:bg-transparent print:pb-0">
           <aside
-            aria-label="Panel Larisin"
+            aria-label="Panel Lapak PO"
             className="bg-sidebar text-sidebar-ink sticky top-3 m-3 hidden h-[calc(100dvh-1.5rem)] flex-col rounded-3xl py-5 lg:flex print:hidden"
           >
             <Wordmark large className="px-5" />
@@ -106,7 +106,7 @@ async function LiveOrders() {
   return store ? <OrderLive storeId={store.id} /> : null;
 }
 
-/** Tanda Larisin (LarisinMark) dengan nama di sebelahnya. */
+/** Tanda Lapak PO (LapakPoMark) dengan wordmark di sebelahnya. */
 export function Wordmark({
   className = "",
   compact = false,
@@ -119,20 +119,16 @@ export function Wordmark({
 }) {
   return (
     <span
-      className={`flex items-center ${large ? "gap-2.5" : "gap-2"} ${className}`}
+      className={`flex items-center ${large ? "gap-2" : "gap-1.5"} ${className}`}
     >
-      <LarisinMark
-        className={`text-brand shrink-0 ${large ? "size-10" : "size-7"}`}
+      <LapakPoMark
+        className={`text-brand shrink-0 ${large ? "size-8" : "size-6"}`}
       />
-      <span
-        className={
-          compact
-            ? "sr-only"
-            : `font-bold tracking-[-0.01em] ${large ? "text-xl" : "text-base"}`
-        }
-      >
-        Larisin
-      </span>
+      {compact ? (
+        <span className="sr-only">Lapak PO</span>
+      ) : (
+        <LapakPoWordmark className={large ? "h-6" : "h-[1.125rem]"} />
+      )}
     </span>
   );
 }

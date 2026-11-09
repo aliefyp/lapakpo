@@ -39,7 +39,7 @@ export function orderPush(order: PushOrder): PushPayload {
 /** Notifikasi uji dari halaman Toko. */
 export function testPush(): PushPayload {
   return {
-    title: "Notifikasi Larisin aktif",
+    title: "Notifikasi Lapak PO aktif",
     body: "Pesanan baru dari link toko akan muncul seperti ini.",
     url: "/dashboard",
     tag: "tes",

@@ -12,7 +12,7 @@ import { createManualOrder } from "../actions";
 import { FormSkeleton } from "@/components/owner/skeleton";
 
 export const metadata: Metadata = {
-  title: "Pesanan baru · Larisin",
+  title: "Pesanan baru · Lapak PO",
   robots: { index: false },
 };
 

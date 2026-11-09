@@ -345,7 +345,7 @@ The owner side (dashboard, order editor, PO and menu lists, store settings) is a
 
 ## Logo
 
-`src/components/brand-mark.tsx` (`LarisinMark`): a price tag tilted −15° with a string hole and a smile cut out (evenodd) and one spark dot, one colour via `currentColor`, viewBox 100. Lime on navy in the app (sidebar, phone bar, login, store link card). App icons come from the same artwork (`public/brand/*.svg`, from `larisin-logo-export`): `src/app/icon.svg` and `icon.png` (navy rounded tile, lime mark) for the favicon; `apple-icon.png` and `icon-512-maskable.png` are rendered full-bleed navy squares (the OS rounds them itself), the maskable one with the mark shrunk into the 80% safe zone; `icon-192/512.png` keep the rounded tile. The manifest uses navy `#1f2030` as theme colour and the `#f3f3ef` canvas as background. The logo lime is `#D9EE7D`; the UI `brand` token stays `#d4ef6a`.
+`src/components/brand-mark.tsx` (`LapakPoMark`, plus `LapakPoWordmark`): a price tag tilted −15° with a string hole and a smile cut out (evenodd), no spark dot, one colour via `currentColor`, viewBox 100. Lime on navy in the app (sidebar, phone bar, login, store link card). App icons come from the same artwork (`public/brand/*.svg`, from `larisin-logo-export`): `src/app/icon.svg` and `icon.png` (navy rounded tile, lime mark) for the favicon; `apple-icon.png` and `icon-512-maskable.png` are rendered full-bleed navy squares (the OS rounds them itself), the maskable one with the mark shrunk into the 80% safe zone; `icon-192/512.png` keep the rounded tile. The manifest uses navy `#1f2030` as theme colour and the `#f3f3ef` canvas as background. The logo lime is `#D9EE7D`; the UI `brand` token stays `#d4ef6a`.
 
 ## Colors
 
