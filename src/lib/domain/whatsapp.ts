@@ -12,6 +12,19 @@ export function normalizeWa(input: string): string | null {
   return /^62\d{8,13}$/.test(digits) ? digits : null;
 }
 
+/**
+ * Awalan nomor untuk mencari pelanggan sambil mengetik: "0812-34", "+62 812 34" dan "81234" semuanya
+ * menjadi "6281234". Null bila isiannya bukan angka (berarti dicari sebagai nama) atau kosong.
+ */
+export function waSearchKey(input: string): string | null {
+  if (/[a-z]/i.test(input)) return null;
+  let digits = input.replace(/[^\d]/g, "");
+  if (!digits) return null;
+  if (digits.startsWith("0")) digits = `62${digits.slice(1)}`;
+  else if (digits.startsWith("8")) digits = `62${digits}`;
+  return digits;
+}
+
 /** 6281234567890 → "0812-3456-7890" untuk ditampilkan. */
 export function displayWa(wa: string): string {
   const local = `0${wa.slice(2)}`;

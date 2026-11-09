@@ -7,6 +7,7 @@ import { Attribution } from "@/components/attribution";
 import { textAction } from "@/components/owner/ui";
 import { OrderEditor } from "@/components/owner/order-editor";
 import { formatShortDate } from "@/lib/domain/format";
+import { displayWa } from "@/lib/domain/whatsapp";
 import { getEditorMenu, requireOwner } from "@/lib/owner";
 import { createManualOrder } from "../actions";
 import { FormSkeleton } from "@/components/owner/skeleton";
@@ -54,6 +55,17 @@ async function NewOrder({ searchParams }: Pick<Props, "searchParams">) {
     pos.find((p) => p.status === "open") ??
     pos[0];
   const back = po ? `/dashboard/po/${po.id}` : "/dashboard/po";
+  // Dari tombol "Catat pesanan" di halaman Pelanggan: data pelanggan mengisi formulir.
+  const customerId = pick("pelanggan");
+  const { data: customer } =
+    customerId && /^[0-9a-f-]{36}$/i.test(customerId)
+      ? await supabase
+          .from("customers")
+          .select("name, wa, fulfillment, address, address_note")
+          .eq("id", customerId)
+          .eq("store_id", store.id)
+          .maybeSingle()
+      : { data: null };
 
   return (
     <main className="w-full max-w-xl flex-1 px-4 pt-4 lg:max-w-6xl lg:px-8 lg:pt-6">
@@ -83,11 +95,11 @@ async function NewOrder({ searchParams }: Pick<Props, "searchParams">) {
             value: po.id,
           }}
           initial={{
-            customer_name: "",
-            customer_wa: "",
-            fulfillment: null,
-            address: "",
-            address_note: "",
+            customer_name: customer?.name ?? "",
+            customer_wa: customer ? displayWa(customer.wa) : "",
+            fulfillment: customer?.fulfillment ?? null,
+            address: customer?.address ?? "",
+            address_note: customer?.address_note ?? "",
             delivery_date: po.delivery_date,
             time_note: "",
             notes: "",

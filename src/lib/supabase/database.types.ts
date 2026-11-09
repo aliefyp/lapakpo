@@ -109,6 +109,54 @@ export type Database = {
           },
         ];
       };
+      customers: {
+        Row: {
+          address: string | null;
+          address_note: string | null;
+          created_at: string;
+          fulfillment: Database["public"]["Enums"]["fulfillment"] | null;
+          id: string;
+          name: string;
+          notes: string | null;
+          store_id: string;
+          updated_at: string;
+          wa: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          address?: string | null;
+          address_note?: string | null;
+          created_at?: string;
+          fulfillment?: Database["public"]["Enums"]["fulfillment"] | null;
+          id?: string;
+          name: string;
+          notes?: string | null;
+          store_id: string;
+          updated_at?: string;
+          wa: string;
+        };
+        Update: {
+          address?: string | null;
+          address_note?: string | null;
+          created_at?: string;
+          fulfillment?: Database["public"]["Enums"]["fulfillment"] | null;
+          id?: string;
+          name?: string;
+          notes?: string | null;
+          store_id?: string;
+          updated_at?: string;
+          wa?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "customers_store_id_fkey";
+            columns: ["store_id"];
+            isOneToOne: false;
+            referencedRelation: "stores";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       order_items: {
         Row: {
           addons: NonNullable<Json>;
@@ -574,7 +622,32 @@ export type Database = {
       };
     };
     Views: {
-      [_ in never]: never;
+      customer_summaries: {
+        Row: {
+          address: string | null;
+          address_note: string | null;
+          created_at: string | null;
+          fulfillment: Database["public"]["Enums"]["fulfillment"] | null;
+          id: string | null;
+          last_order_at: string | null;
+          name: string | null;
+          notes: string | null;
+          order_count: number | null;
+          store_id: string | null;
+          updated_at: string | null;
+          wa: string | null;
+        };
+        ComputedFields: never;
+        Relationships: [
+          {
+            foreignKeyName: "customers_store_id_fkey";
+            columns: ["store_id"];
+            isOneToOne: false;
+            referencedRelation: "stores";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
     };
     Functions: {
       addons_price: { Args: { p_addons: Json }; Returns: number };

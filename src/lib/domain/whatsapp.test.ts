@@ -5,6 +5,7 @@ import {
   normalizeWa,
   orderMessage,
   waLink,
+  waSearchKey,
 } from "./whatsapp";
 
 describe("normalizeWa", () => {
@@ -121,4 +122,23 @@ describe("whatsapp links and messages", () => {
       "Halo Dapur Demo, saya mau pesan Brownies 3 untuk Minggu, 25 Okt 2026 (PO Lebaran), tapi PO-nya sudah tutup. Apakah masih bisa?",
     );
   });
+});
+
+describe("waSearchKey", () => {
+  it.each([
+    ["0812-34", "6281234"],
+    ["+62 812 34", "6281234"],
+    ["62812", "62812"],
+    ["81234", "6281234"],
+    ["0", "62"],
+  ])("%s → %s", (input, expected) => {
+    expect(waSearchKey(input)).toBe(expected);
+  });
+
+  it.each(["", "   ", "---", "Rina", "Rina 0812", "budi_2"])(
+    "%j dicari sebagai nama (null)",
+    (input) => {
+      expect(waSearchKey(input)).toBeNull();
+    },
+  );
 });

@@ -2,7 +2,13 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { CalendarRange, LayoutDashboard, Package, Store } from "lucide-react";
+import {
+  CalendarRange,
+  LayoutDashboard,
+  Package,
+  Store,
+  Users,
+} from "lucide-react";
 import { countBadge } from "@/lib/domain/format";
 
 // Pesanan tidak punya menu sendiri: selalu dibuka dari Pre Order-nya.
@@ -25,6 +31,12 @@ const ITEMS = [
     label: "Menu",
     icon: Package,
     match: (p: string) => p.startsWith("/dashboard/menu"),
+  },
+  {
+    href: "/dashboard/pelanggan",
+    label: "Pelanggan",
+    icon: Users,
+    match: (p: string) => p.startsWith("/dashboard/pelanggan"),
   },
   {
     href: "/dashboard/toko",
@@ -100,7 +112,9 @@ export function OwnerNav({ badge }: { badge?: React.ReactNode }) {
   const pathname = usePathname();
   const isForm =
     /\/(baru|ubah)$/.test(pathname) ||
-    /\/(pesanan|menu|addon|kategori)\/[0-9a-f-]{36}$/.test(pathname) ||
+    /\/(pesanan|menu|addon|kategori|pelanggan)\/[0-9a-f-]{36}$/.test(
+      pathname,
+    ) ||
     /\/invoice$/.test(pathname);
   if (isForm) return null;
   return (
@@ -108,7 +122,7 @@ export function OwnerNav({ badge }: { badge?: React.ReactNode }) {
       aria-label="Menu owner"
       className="border-line bg-ground fixed inset-x-0 bottom-0 z-30 border-t pb-[env(safe-area-inset-bottom)] lg:hidden"
     >
-      <ul className="mx-auto grid max-w-lg grid-cols-4">
+      <ul className="mx-auto grid max-w-lg grid-cols-5">
         {ITEMS.map(({ href, label, icon: Icon, match }) => {
           const active = match(pathname);
           return (
