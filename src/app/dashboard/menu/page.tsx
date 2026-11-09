@@ -15,6 +15,7 @@ import {
   Pill,
   Tile,
   card,
+  dangerAction,
   textAction,
 } from "@/components/owner/ui";
 import { ViewTabs } from "@/components/owner/view-tabs";
@@ -264,7 +265,7 @@ async function AddonList() {
                 question="Sembunyikan dari pemesan?"
                 confirmLabel="Ya"
                 stack
-                className={textAction}
+                className={dangerAction}
               />
             ) : (
               <ActionButton
@@ -440,7 +441,7 @@ async function ProductList() {
                       question="Sembunyikan dari pemesan?"
                       confirmLabel="Ya"
                       stack
-                      className={textAction}
+                      className={dangerAction}
                     />
                   ) : (
                     <ActionButton

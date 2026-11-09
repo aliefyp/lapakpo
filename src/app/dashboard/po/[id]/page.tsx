@@ -10,6 +10,7 @@ import {
   Check,
   ChevronRight,
   ClipboardList,
+  DoorOpen,
   HandCoins,
   LayoutGrid,
   List,
@@ -25,7 +26,9 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { Attribution } from "@/components/attribution";
+import { openPreOrder } from "@/app/dashboard/po/actions";
 import { ChatProvider } from "@/components/owner/chat-context";
+import { ActionButton } from "@/components/owner/confirm-button";
 import { ChipRow } from "@/components/owner/chip-row";
 import { CopyButton } from "@/components/owner/copy-button";
 import { OrderCard } from "@/components/owner/order-card";
@@ -187,6 +190,7 @@ async function Dashboard({ params, searchParams }: Props) {
     ongkir: todo.missingShipping,
   };
   const open = isPoOpen(po);
+  const draft = po.status === "draft";
   const chat = {
     storeName: store.name,
     storeUrl,
@@ -246,9 +250,18 @@ async function Dashboard({ params, searchParams }: Props) {
           </div>
           <div className="hidden items-center gap-2 self-start sm:flex">
             <RefreshButton />
+            {draft && (
+              <ActionButton
+                action={openPreOrder.bind(null, po.id)}
+                className={primaryButton}
+              >
+                <DoorOpen aria-hidden className="size-4" />
+                Buka PO
+              </ActionButton>
+            )}
             <Link
               href={`/dashboard/pesanan/baru?po=${po.id}`}
-              className={primaryButton}
+              className={draft ? secondaryButton : primaryButton}
             >
               <Plus aria-hidden className="size-4" />
               Tambah pesanan
@@ -320,7 +333,7 @@ async function Dashboard({ params, searchParams }: Props) {
         className={`mt-5 ${pad}`}
         items={(
           [
-            ["pesanan", "Daftar", List],
+            ["pesanan", "Pesanan", List],
             ["rekap", "Rekap produksi", ClipboardList],
             ["antar", "Antar & ambil", Bike],
           ] as const
@@ -414,14 +427,25 @@ async function Dashboard({ params, searchParams }: Props) {
         ) : (
           <Deliveries po={po} orders={data.orders} chat={chat} />
         )}
-        {/* Di HP aksi utama melayang di jangkauan jempol, di atas navigasi bawah. */}
-        <Link
-          href={`/dashboard/pesanan/baru?po=${po.id}`}
-          className={`${primaryButton} shadow-float fixed right-4 bottom-[calc(5rem+env(safe-area-inset-bottom))] z-20 h-12 rounded-full px-5 sm:hidden`}
-        >
-          <Plus aria-hidden className="size-5" />
-          Tambah pesanan
-        </Link>
+        {/* Di HP aksi utama melayang di jangkauan jempol, di atas navigasi bawah. Selama PO masih
+            draf, aksi utamanya membuka PO. */}
+        {draft ? (
+          <ActionButton
+            action={openPreOrder.bind(null, po.id)}
+            className={`${primaryButton} shadow-float fixed right-4 bottom-[calc(5rem+env(safe-area-inset-bottom))] z-20 h-12 rounded-full px-5 sm:hidden`}
+          >
+            <DoorOpen aria-hidden className="size-5" />
+            Buka PO
+          </ActionButton>
+        ) : (
+          <Link
+            href={`/dashboard/pesanan/baru?po=${po.id}`}
+            className={`${primaryButton} shadow-float fixed right-4 bottom-[calc(5rem+env(safe-area-inset-bottom))] z-20 h-12 rounded-full px-5 sm:hidden`}
+          >
+            <Plus aria-hidden className="size-5" />
+            Tambah pesanan
+          </Link>
+        )}
       </div>
     </main>
   );

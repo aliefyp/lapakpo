@@ -13,6 +13,10 @@ export const secondaryButton =
 export const textAction =
   "inline-flex h-11 items-center gap-1.5 rounded-full px-3 text-sm font-medium text-ink-soft transition-colors hover:bg-ink/5 hover:text-ink";
 
+/** Aksi teks yang menyembunyikan atau menghapus: Nonaktifkan. Merah supaya beda dari aksi tenang. */
+export const dangerAction =
+  "inline-flex h-11 items-center gap-1.5 rounded-full px-3 text-sm font-medium text-danger transition-colors hover:bg-danger/10";
+
 /** Wadah kerja: kartu putih membulat tanpa garis di atas kanvas abu. */
 export const card = "rounded-2xl bg-ground";
 
@@ -101,7 +105,7 @@ export function EmptyState({
   return (
     <section
       aria-label={title}
-      className={`border-control flex gap-4 rounded-2xl border border-dashed ${compact ? "items-center px-4 py-4" : "flex-col items-start p-6 sm:flex-row sm:p-7"}`}
+      className={`border-control bg-ground flex gap-4 rounded-2xl border border-dashed ${compact ? "items-center px-4 py-4" : "flex-col items-start p-6 sm:flex-row sm:p-7"}`}
     >
       <Tile className={compact ? "size-10" : "size-12"}>
         <Icon className="size-5" strokeWidth={1.75} />

@@ -437,6 +437,63 @@
       border-radius: calc(var(--t-radius) * 2.5);
     }
   }
+  /*
+   * Buka/tutup lembar (daftar kategori "Menu", pilih add-on, pilih varian): naik dari bawah di HP,
+   * membesar halus dari tengah mulai 640px, sementara latar menggelap pelan. Mati bila pemesan
+   * mematikan gerak. Deklarasi kedua (allow-discrete) menjaga dialog tetap tampil sampai animasi
+   * tutup selesai; browser yang belum mengenalnya membuang baris itu dan tetap membuka seketika.
+   */
+  @media (prefers-reduced-motion: no-preference) {
+    .t-sheet {
+      opacity: 0;
+      transform: translateY(100%);
+      transition:
+        transform 300ms cubic-bezier(0.16, 1, 0.3, 1),
+        opacity 200ms ease-out;
+      transition:
+        transform 300ms cubic-bezier(0.16, 1, 0.3, 1),
+        opacity 200ms ease-out,
+        overlay 300ms allow-discrete,
+        display 300ms allow-discrete;
+    }
+    .t-sheet[open] {
+      opacity: 1;
+      transform: none;
+    }
+    .t-sheet::backdrop {
+      opacity: 0;
+      transition: opacity 250ms ease-out;
+      transition:
+        opacity 250ms ease-out,
+        overlay 300ms allow-discrete,
+        display 300ms allow-discrete;
+    }
+    .t-sheet[open]::backdrop {
+      opacity: 1;
+    }
+    @starting-style {
+      .t-sheet[open] {
+        opacity: 0;
+        transform: translateY(100%);
+      }
+      .t-sheet[open]::backdrop {
+        opacity: 0;
+      }
+    }
+    @media (min-width: 640px) {
+      .t-sheet {
+        transform: translateY(0.75rem) scale(0.97);
+      }
+      .t-sheet[open] {
+        transform: none;
+      }
+      @starting-style {
+        .t-sheet[open] {
+          transform: translateY(0.75rem) scale(0.97);
+        }
+      }
+    }
+  }
   .t-bar {
     border-top: 1px solid var(--line);
     background: var(--field);

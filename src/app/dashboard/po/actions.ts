@@ -1,6 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { refresh } from "next/cache";
 import { flash } from "@/lib/flash";
 import { requireOwner } from "@/lib/owner";
 import { localDateTimeToUtc } from "@/lib/domain/schedule";
@@ -148,4 +149,66 @@ export async function savePo(
   }
   await flash("PO tersimpan.");
   redirect("/dashboard/po");
+}
+
+/**
+ * Membuka PO yang masih draf dengan satu ketukan dari halaman detailnya. Aturannya sama dengan
+ * form: perlu minimal satu menu, dan satu toko hanya boleh punya satu PO yang dibuka. Batas tutup
+ * yang sudah lewat ditolak karena PO langsung tampak "Lewat batas" dan tidak bisa dipesan.
+ */
+export async function openPreOrder(
+  poId: string,
+): Promise<{ ok: boolean; message: string }> {
+  const { supabase, store } = await requireOwner();
+  if (!store) return { ok: false, message: "Toko tidak ditemukan." };
+
+  const { data: po } = await supabase
+    .from("pre_orders")
+    .select("status, closes_at, po_items(count)")
+    .eq("id", poId)
+    .eq("store_id", store.id)
+    .maybeSingle();
+  if (!po) return { ok: false, message: "PO tidak ditemukan." };
+  if (po.status !== "draft") {
+    refresh();
+    return { ok: false, message: "PO ini sudah tidak berstatus draf." };
+  }
+  if ((po.po_items?.[0]?.count ?? 0) === 0)
+    return {
+      ok: false,
+      message: "Pilih minimal satu menu lewat Ubah sebelum PO dibuka.",
+    };
+  if (new Date(po.closes_at).getTime() <= Date.now())
+    return {
+      ok: false,
+      message: "Batas tutup sudah lewat. Ubah batas tutupnya dulu lewat Ubah.",
+    };
+
+  const { error } = await supabase
+    .from("pre_orders")
+    .update({ status: "open" })
+    .eq("id", poId)
+    .eq("store_id", store.id);
+  if (error?.code === "23505") {
+    const { data: other } = await supabase
+      .from("pre_orders")
+      .select("title")
+      .eq("store_id", store.id)
+      .eq("status", "open")
+      .maybeSingle();
+    return {
+      ok: false,
+      message: `${other ? `"${other.title}"` : "PO lain"} masih dibuka. Tutup PO itu dulu.`,
+    };
+  }
+  if (error)
+    return {
+      ok: false,
+      message: "PO belum dibuka. Periksa sinyal, lalu coba lagi.",
+    };
+  refresh();
+  return {
+    ok: true,
+    message: "PO dibuka. Pemesan sudah bisa memesan lewat link toko.",
+  };
 }

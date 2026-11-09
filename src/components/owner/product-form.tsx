@@ -155,7 +155,7 @@ export function ProductForm({
                   name="jenis"
                   checked={grouped === value}
                   onChange={() => setGrouped(value)}
-                  className="mt-1 size-5"
+                  className="mt-1 size-5 shrink-0"
                 />
                 <span>
                   <span className="block font-bold">{title}</span>
