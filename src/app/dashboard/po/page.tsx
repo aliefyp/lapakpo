@@ -118,22 +118,38 @@ async function PoList({ searchParams }: Pick<Props, "searchParams">) {
                     ? "Lewat batas"
                     : "Ditutup";
             const count = po.orders?.[0]?.count ?? 0;
+            // Yang dibuka disorot (garis lime tebal); yang sudah tutup diredam supaya daftar
+            // pertama-tama menunjukkan PO yang masih berjalan. Draf tampil biasa.
+            const ended = po.status !== "draft" && !open;
             return (
               <li
                 key={po.id}
-                className={`${card} has-[a:first-child:hover]:shadow-lift flex items-center gap-1 pr-2 transition-shadow`}
+                className={`has-[a:first-child:hover]:shadow-lift flex items-center gap-1 pr-2 transition-shadow ${
+                  open
+                    ? `${card} ring-brand ring-2`
+                    : ended
+                      ? "border-line rounded-2xl border"
+                      : card
+                }`}
               >
                 <Link
                   href={`/dashboard/po/${po.id}`}
                   className="group flex min-w-0 flex-1 items-start gap-3.5 rounded-2xl p-4 focus-visible:[outline-offset:-2px] sm:items-center sm:gap-4"
                 >
-                  <Tile index={index} className="size-11">
+                  <Tile
+                    index={index}
+                    className={`size-11 ${ended ? "opacity-50 grayscale" : ""}`}
+                  >
                     <CalendarRange className="size-5" strokeWidth={1.75} />
                   </Tile>
                   <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-4 gap-y-2 sm:flex-nowrap">
                     <div className="min-w-0 flex-1 basis-full sm:basis-auto">
                       <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                        <span className="font-semibold">{po.title}</span>
+                        <span
+                          className={`font-semibold ${ended ? "text-ink-soft" : ""}`}
+                        >
+                          {po.title}
+                        </span>
                         <Pill tone={open ? "positive" : "neutral"}>
                           {label}
                         </Pill>

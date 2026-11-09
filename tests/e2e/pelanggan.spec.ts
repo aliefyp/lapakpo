@@ -45,18 +45,15 @@ test("owner finds a customer by name or number and sees the order count", async 
   await expect(page.getByRole("link", { name: /Contoh Budi/ })).toBeVisible();
 
   await page.getByLabel("Cari pelanggan").fill("rina");
-  await page.getByRole("button", { name: "Cari" }).click();
   await expect(page.getByRole("link", { name: /Contoh Rina/ })).toBeVisible();
   await expect(page.getByRole("link", { name: /Contoh Budi/ })).toHaveCount(0);
 
   // 0813-…, +62 813… dan 62813… sama saja.
   await page.getByLabel("Cari pelanggan").fill("0813-0000-0002");
-  await page.getByRole("button", { name: "Cari" }).click();
   await expect(page.getByRole("link", { name: /Contoh Budi/ })).toBeVisible();
   await expect(page.getByRole("link", { name: /Contoh Rina/ })).toHaveCount(0);
 
   await page.getByLabel("Cari pelanggan").fill("zzz");
-  await page.getByRole("button", { name: "Cari" }).click();
   await expect(page.getByText("Tidak ada pelanggan yang cocok")).toBeVisible();
 });
 

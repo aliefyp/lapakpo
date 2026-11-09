@@ -7,20 +7,26 @@ import { LoaderCircle, Search } from "lucide-react";
 const DELAY = 300;
 
 /**
- * Kolom cari pesanan: hasil menyusul ketikan setelah jeda singkat, Enter langsung mencari.
- * Tanpa JavaScript tetap berupa form GET biasa ke `action`. `base` adalah URL papan saat ini
- * tanpa `q`.
+ * Kolom cari di halaman owner (pesanan, pelanggan): hasil menyusul ketikan setelah jeda singkat,
+ * Enter langsung mencari. Tanpa JavaScript tetap berupa form GET biasa ke `action`. `base` adalah
+ * URL halaman saat ini tanpa `q`.
  */
 export function OrderSearch({
   action,
   base,
   query,
-  hidden,
+  hidden = {},
+  label = "Cari pesanan",
+  placeholder = "Cari nama, kode, atau menu",
+  className = "relative lg:w-64 xl:w-auto 2xl:w-64",
 }: {
   action: string;
   base: string;
   query: string;
-  hidden: Record<string, string>;
+  hidden?: Record<string, string>;
+  label?: string;
+  placeholder?: string;
+  className?: string;
 }) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
@@ -58,7 +64,7 @@ export function OrderSearch({
     <form
       action={action}
       role="search"
-      className="relative lg:w-64 xl:w-auto 2xl:w-64"
+      className={className}
       onSubmit={(e) => {
         e.preventDefault();
         go(value);
@@ -82,8 +88,8 @@ export function OrderSearch({
           timer.current = setTimeout(() => go(next), DELAY);
         }}
         enterKeyHint="search"
-        aria-label="Cari pesanan"
-        placeholder="Cari nama, kode, atau menu"
+        aria-label={label}
+        placeholder={placeholder}
         className="bg-ground placeholder:text-ink-soft border-control focus:border-ink focus:ring-ink/10 h-11 w-full rounded-full border pr-4 pl-10 text-base focus:ring-3 focus:outline-none sm:text-sm"
       />
     </form>
