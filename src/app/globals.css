@@ -197,6 +197,20 @@
   --accent-ink: #ffffff;
 }
 
+/* Bubble: merah bata dan krem, huruf bulat tebal, kartu bergaris merah seperti stiker. */
+[data-theme="bubble"] {
+  --ground: #fbf1e4;
+  --ink: #3b1216;
+  --ink-soft: #7a3d40;
+  --line: #e8cfc0;
+  --field: #f5e0cd;
+  --banner: #a8232d;
+  --banner-ink: #fbf1e4;
+  --accent: #a8232d;
+  --accent-ink: #fbf1e4;
+  --danger: #8f1d1d;
+}
+
 /* Kartu Menu: menu cetak toko roti, serif, garis ganda, tanpa sudut. */
 [data-theme="coklat-bakery"] {
   --ground: #f6efe3;
@@ -879,6 +893,83 @@
     border-radius: 1.75rem 1.75rem 0 0;
     background: #fff;
     box-shadow: 0 -10px 30px -18px rgb(184 58 114 / 0.5);
+  }
+
+  /* ---------- Bubble ---------- */
+  [data-theme="bubble"] {
+    --t-body: var(--font-nunito), ui-rounded, system-ui, sans-serif;
+    --t-radius: 1rem;
+    --t-bw: 2px;
+  }
+  [data-theme="bubble"]
+    :is(.t-display, .t-subdisplay, .t-title, .t-heading, .t-price) {
+    font-stretch: 100%;
+    text-transform: none;
+    letter-spacing: -0.015em;
+  }
+  [data-theme="bubble"] .t-display {
+    font-weight: 900;
+    line-height: 1.02;
+  }
+  [data-theme="bubble"] :is(.t-subdisplay, .t-title, .t-heading, .t-price) {
+    font-weight: 800;
+  }
+  [data-theme="bubble"] .t-banner {
+    border-radius: 1.5rem;
+    box-shadow:
+      inset 0 0 0 3px var(--banner),
+      inset 0 0 0 5px var(--banner-ink);
+  }
+  [data-theme="bubble"] .t-bleed {
+    margin-inline: 1rem;
+    margin-block: 0.25rem 0.5rem;
+  }
+  [data-theme="bubble"] .t-mark {
+    border-radius: 9999px;
+    font-weight: 900;
+  }
+  [data-theme="bubble"] .t-menu {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    padding-block: 0.75rem;
+  }
+  [data-theme="bubble"] .t-item,
+  [data-theme="bubble"] .t-item:last-child {
+    border: 2px solid var(--accent);
+    border-radius: 1.5rem;
+    background: #fffaf3;
+    padding: 0.875rem;
+  }
+  [data-theme="bubble"]
+    :is(.t-btn, .t-btn-line, .t-btn-off, .t-btn-ground, .t-choice, .t-chip) {
+    border-radius: 9999px;
+    font-weight: 800;
+  }
+  [data-theme="bubble"] :is(.t-btn, .t-btn-line):active:not(:disabled) {
+    transform: scale(0.96);
+  }
+  [data-theme="bubble"] .t-btn-line {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+  [data-theme="bubble"] .t-input {
+    border-color: var(--line);
+    background: #fffaf3;
+  }
+  [data-theme="bubble"] .t-input:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 4px color-mix(in oklab, var(--accent) 18%, transparent);
+  }
+  [data-theme="bubble"] .t-panel,
+  [data-theme="bubble"] .t-panel-danger {
+    border-radius: 1.5rem;
+  }
+  [data-theme="bubble"] .t-bar,
+  [data-theme="bubble"] .t-bar-plain {
+    border-top: 2px solid var(--accent);
+    border-radius: 1.5rem 1.5rem 0 0;
+    background: #fffaf3;
   }
 
   /* ---------- Kartu Menu ---------- */

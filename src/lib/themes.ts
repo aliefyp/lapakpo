@@ -29,6 +29,11 @@ export const THEMES = [
     description: "Kartu bulat melayang, warna pastel.",
   },
   {
+    key: "bubble",
+    label: "Bubble",
+    description: "Merah bata dan krem, huruf bulat tebal, kartu bergaris.",
+  },
+  {
     key: "coklat-bakery",
     label: "Kartu Menu",
     description: "Serif klasik seperti menu cetak toko roti.",
