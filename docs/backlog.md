@@ -29,8 +29,16 @@ dengan brainstorming seperti `docs/addons.md` sebelum membangun.
 7. **Riwayat lintas PO.** Ekspor Excel untuk pembukuan; rekap kini hanya per PO. Daftar pelanggan
    sudah ada (halaman Pelanggan, lihat [pelanggan.md](./pelanggan.md)).
 
+## Rencana monetisasi
+
+Arah freemium (Gratis/Pro) dan urutan fitur berbayar ada di [monetisasi.md](./monetisasi.md).
+Butir 4 (beberapa PO) dan 7 (riwayat lintas PO) di atas calon fitur Pro pertama. Pembayaran lewat
+payment gateway tahap 1 menunggu sinyal pilot.
+
 ## Kecil / nanti
 
+- **Ready stock** (prioritas terendah): jenis PO tanpa tanggal tutup, dengan kuota sebagai stok.
+  Sebagian besar tertutup oleh beberapa PO bersamaan; lihat [monetisasi.md](./monetisasi.md).
 - Kode promo atau diskon otomatis.
 - Daftar tunggu saat kuota habis.
 - Akun staf (lebih dari satu orang mengelola toko).
