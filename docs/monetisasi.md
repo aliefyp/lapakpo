@@ -15,7 +15,7 @@ bukan dicabut dari pengguna gratis kemudian.
 ## Keputusan
 
 - **Model:** langganan **Gratis / Pro** per toko per bulan. Komisi per transaksi ditunda: pembayaran
-  terjadi di luar aplikasi, jadi Larisin tidak melihat uangnya. Pengingat WhatsApp (ada biaya API
+  terjadi di luar aplikasi, jadi Lapak PO tidak melihat uangnya. Pengingat WhatsApp (ada biaya API
   per pesan) bisa jadi tambahan berbayar sesuai pakai, nanti.
 - **Janji ke pengguna:** bila perlu menyebut harga, tulis "gratis selama masa awal", bukan "gratis
   selamanya".
@@ -27,19 +27,20 @@ bukan dicabut dari pengguna gratis kemudian.
 
 ## Gratis (tidak dicabut)
 
-Katalog (menu, varian, add-on, kategori), PO, checkout pemesan, pesanan, rekap produksi, daftar
-antar, notifikasi push dan Realtime, info bayar dan QRIS, tema bawaan. Apa pun yang membuat pemesan
-percaya pada toko (QRIS, info bayar, status pesanan) tidak masuk Pro.
+Katalog (menu, varian, add-on, kategori), PO, checkout pemesan, pesanan, daftar pelanggan, rekap
+produksi, daftar antar, notifikasi push dan Realtime, info bayar dan QRIS, tema bawaan. Apa pun yang
+membuat pemesan percaya pada toko (QRIS, info bayar, status pesanan) tidak masuk Pro.
 
 ## Calon Pro, urut pembangunan
 
 1. **Beberapa PO dibuka bersamaan.** Gratis tetap satu PO dibuka (aturan itu sudah ada di database),
    jadi tidak ada yang dicabut. Batas gratis tentatif: **dua PO dibuka**, Pro tanpa batas; angka
    ditetapkan setelah ada data pemakaian.
-2. **Riwayat pelanggan dan ekspor Excel** (backlog 7).
+2. **Ekspor Excel untuk pembukuan** (backlog 7). Daftar pelanggan sudah dibangun dan gratis
+   (halaman Pelanggan, [pelanggan.md](./pelanggan.md)); hanya ekspornya yang calon Pro.
 3. **Pembayaran lewat payment gateway, tahap 1:** owner menyambungkan akun gateway miliknya
-   (Midtrans atau Xendit). Larisin membuat tagihan dan menerima webhook yang menandai pesanan
-   Lunas; dana langsung ke owner, jadi Larisin tidak memegang uang. Opsional per toko, tidak
+   (Midtrans atau Xendit). Lapak PO membuat tagihan dan menerima webhook yang menandai pesanan
+   Lunas; dana langsung ke owner, jadi Lapak PO tidak memegang uang. Opsional per toko, tidak
    menggantikan alur WhatsApp. Mulai bila pilot kerepotan mencocokkan transfer. Tahap 2 (gateway
    platform dengan komisi) hanya bila diminta.
 4. Kode promo dan diskon otomatis; akun staf; batas per pemesan dan daftar tunggu; DP otomatis dan
@@ -61,7 +62,7 @@ halaman paket di Pengaturan Toko. Ini proyek tersendiri, dikerjakan setelah rili
 ## Urutan
 
 1. Rilis dengan semua fitur gratis (tahap sekarang).
-2. Setelah rilis: beberapa PO bersamaan, riwayat pelanggan dan ekspor Excel, bersama kolom `plan`
+2. Setelah rilis: beberapa PO bersamaan, ekspor Excel, bersama kolom `plan`
    dan pencatatan pemakaian.
 3. Pembayaran tahap 1, bila ada sinyal dari pilot.
 4. Fitur Pro lain dan penagihan.
