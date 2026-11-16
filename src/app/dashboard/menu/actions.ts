@@ -436,3 +436,76 @@ export async function deleteCategory(categoryId: string) {
   else await flash("Kategori dihapus.");
   redirect("/dashboard/menu?tab=kategori");
 }
+
+const UUID = /^[0-9a-f-]{36}$/i;
+
+/** Urutan kategori hasil seret: `sort` mengikuti posisi di daftar. */
+export async function reorderCategories(
+  categoryIds: string[],
+): Promise<ToggleResult> {
+  const { supabase, store } = await requireOwner();
+  if (!store) return { ok: false, message: "Toko tidak ditemukan." };
+  const order = [...new Set(categoryIds.filter((id) => UUID.test(id)))].slice(
+    0,
+    200,
+  );
+  const results = await Promise.all(
+    order.map((id, index) =>
+      supabase
+        .from("categories")
+        .update({ sort: index + 1 })
+        .eq("id", id)
+        .eq("store_id", store.id),
+    ),
+  );
+  if (results.some((r) => r.error))
+    return {
+      ok: false,
+      message: "Urutan belum tersimpan. Periksa sinyal, lalu coba lagi.",
+    };
+  refresh();
+  return { ok: true, message: "Urutan kategori tersimpan." };
+}
+
+export type MenuLayout = { categoryId: string | null; productIds: string[] }[];
+
+/**
+ * Susunan menu hasil seret: kategori tiap menu dan urutannya. `sort` menu berjalan menurut urutan
+ * kelompok lalu posisi di dalamnya. Varian ikut kategori induknya lewat pemicu database.
+ */
+export async function saveMenuLayout(
+  layout: MenuLayout,
+): Promise<ToggleResult> {
+  const { supabase, store } = await requireOwner();
+  if (!store) return { ok: false, message: "Toko tidak ditemukan." };
+  const seen = new Set<string>();
+  const rows: { id: string; category_id: string | null; sort: number }[] = [];
+  for (const group of layout.slice(0, 201)) {
+    const categoryId =
+      group.categoryId && UUID.test(group.categoryId) ? group.categoryId : null;
+    for (const id of group.productIds) {
+      if (!UUID.test(id) || seen.has(id)) continue;
+      seen.add(id);
+      rows.push({ id, category_id: categoryId, sort: rows.length + 1 });
+    }
+  }
+  if (rows.length > 1000)
+    return { ok: false, message: "Terlalu banyak menu sekaligus." };
+  const results = await Promise.all(
+    rows.map(({ id, ...changes }) =>
+      supabase
+        .from("products")
+        .update(changes)
+        .eq("id", id)
+        .eq("store_id", store.id)
+        .is("parent_id", null),
+    ),
+  );
+  if (results.some((r) => r.error))
+    return {
+      ok: false,
+      message: "Susunan menu belum tersimpan. Periksa sinyal, lalu coba lagi.",
+    };
+  refresh();
+  return { ok: true, message: "Susunan menu tersimpan." };
+}

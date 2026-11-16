@@ -26,6 +26,8 @@ import { groupByCategory } from "@/lib/domain/categories";
 import { storagePublicUrl } from "@/lib/supabase/public";
 import { setAddonActive, setProductActive } from "./actions";
 import { ListSkeleton } from "@/components/owner/skeleton";
+import { MenuBoard } from "@/components/owner/menu-board";
+import { SortableCategories } from "@/components/owner/sortable-categories";
 
 export const metadata: Metadata = {
   title: "Menu · Lapak PO",
@@ -153,12 +155,14 @@ async function CategoryList() {
     );
   }
   return (
-    <ul className="grid gap-3 lg:grid-cols-2">
-      {categories.map((c, index) => (
-        <li key={c.id} className={`${card} p-0`}>
+    <SortableCategories
+      items={categories.map((c, index) => ({
+        id: c.id,
+        name: c.name,
+        node: (
           <Link
             href={`/dashboard/menu/kategori/${c.id}`}
-            className="group flex items-center gap-3 rounded-2xl p-3 sm:gap-4"
+            className="group flex items-center gap-3 rounded-2xl p-3 pl-1 sm:gap-4"
           >
             <Tile index={index + 2} className="size-14">
               <FolderOpen className="size-6" strokeWidth={1.75} />
@@ -185,9 +189,9 @@ async function CategoryList() {
               className="text-ink-soft size-4 shrink-0"
             />
           </Link>
-        </li>
-      ))}
-    </ul>
+        ),
+      }))}
+    />
   );
 }
 
@@ -221,7 +225,7 @@ async function AddonList() {
     );
   }
   return (
-    <ul className="grid gap-3 lg:grid-cols-2">
+    <ul className="grid gap-3">
       {addons.map((a, index) => {
         const menus = a.product_addons
           .map((pa) => pa.products?.name)
@@ -327,137 +331,119 @@ async function ProductList() {
   // Warna petak bergilir menurut urutan di seluruh daftar, bukan per kategori.
   const position = new Map(products.map((p, i) => [p.id, i]));
   return (
-    <div className="flex flex-col gap-6">
-      {groups.map((group) => (
-        <section key={group.category?.id ?? "lainnya"}>
-          {/* Tanpa kategori sama sekali: daftar biasa tanpa judul. */}
-          {categories.length > 0 && (
-            <h2 className="mb-2 flex items-baseline gap-2 text-sm font-semibold">
-              {group.category ? (
-                <Link
-                  href={`/dashboard/menu/kategori/${group.category.id}`}
-                  className="hover:underline"
-                >
-                  {group.category.name}
-                </Link>
-              ) : (
-                "Tanpa kategori"
-              )}
-              <span className="text-ink-soft font-normal tabular-nums">
-                {group.items.length}
-              </span>
-            </h2>
-          )}
-          <ul className="grid gap-3 lg:grid-cols-2">
-            {group.items.map((p) => {
-              const index = position.get(p.id) ?? 0;
-              const photo = storagePublicUrl(p.photo_path);
-              const kids = (variantsOf.get(p.id) ?? []).sort(
-                (a, b) => a.sort - b.sort,
-              );
-              const shown = kids.filter((k) => k.is_active);
-              const prices =
-                shown.length > 0
-                  ? groupSummary(
-                      shown.map((k) => ({
-                        price: k.base_price,
-                        remaining: null,
-                      })),
-                    )
-                  : null;
-              return (
-                <li
-                  key={p.id}
-                  className={`${card} flex items-center gap-3 p-3 sm:gap-4`}
-                >
-                  {photo ? (
-                    // eslint-disable-next-line @next/next/no-img-element -- foto dari Supabase Storage
-                    <img
-                      src={photo}
-                      alt=""
-                      loading="lazy"
-                      decoding="async"
-                      className={`size-14 shrink-0 rounded-xl object-cover ${p.is_active ? "" : "opacity-50"}`}
-                    />
-                  ) : (
-                    <Tile
-                      index={index}
-                      className={`size-14 text-lg font-bold ${p.is_active ? "" : "opacity-50"}`}
-                    >
-                      {p.name.trim().slice(0, 2)}
-                    </Tile>
-                  )}
-                  <Link
-                    href={`/dashboard/menu/${p.id}`}
-                    className="group min-w-0 flex-1"
+    <MenuBoard
+      groups={categories.map((c) => ({
+        id: c.id,
+        name: c.name,
+        href: `/dashboard/menu/kategori/${c.id}`,
+      }))}
+      items={groups
+        .flatMap((group) => group.items)
+        .map((p) => {
+          const index = position.get(p.id) ?? 0;
+          const photo = storagePublicUrl(p.photo_path);
+          const kids = (variantsOf.get(p.id) ?? []).sort(
+            (a, b) => a.sort - b.sort,
+          );
+          const shown = kids.filter((k) => k.is_active);
+          const prices =
+            shown.length > 0
+              ? groupSummary(
+                  shown.map((k) => ({ price: k.base_price, remaining: null })),
+                )
+              : null;
+          return {
+            id: p.id,
+            categoryId: p.category_id,
+            name: p.name,
+            node: (
+              <>
+                {photo ? (
+                  // eslint-disable-next-line @next/next/no-img-element -- foto dari Supabase Storage
+                  <img
+                    src={photo}
+                    alt=""
+                    loading="lazy"
+                    decoding="async"
+                    className={`size-14 shrink-0 rounded-xl object-cover ${p.is_active ? "" : "opacity-50"}`}
+                  />
+                ) : (
+                  <Tile
+                    index={index}
+                    className={`size-14 text-lg font-bold ${p.is_active ? "" : "opacity-50"}`}
                   >
-                    <span
-                      className={`flex flex-wrap items-center gap-x-2 gap-y-1 font-semibold group-hover:underline ${p.is_active ? "" : "text-ink-soft"}`}
-                    >
-                      {p.name}
-                      {!p.is_active && <Pill tone="neutral">Nonaktif</Pill>}
-                    </span>
-                    {p.variant_label ? (
-                      <>
-                        <span
-                          className={`mt-0.5 block text-sm whitespace-nowrap tabular-nums ${prices ? "text-ink-soft" : "text-pill-warning-ink"}`}
-                        >
-                          {!prices
-                            ? kids.length === 0
-                              ? "Belum ada varian"
-                              : "Semua varian disembunyikan"
-                            : prices.uniform
-                              ? formatRupiah(prices.from)
-                              : `${formatRupiah(prices.from)} – ${formatRupiah(prices.to)}`}
+                    {p.name.trim().slice(0, 2)}
+                  </Tile>
+                )}
+                <Link
+                  href={`/dashboard/menu/${p.id}`}
+                  className="group min-w-0 flex-1"
+                >
+                  <span
+                    className={`flex flex-wrap items-center gap-x-2 gap-y-1 font-semibold group-hover:underline ${p.is_active ? "" : "text-ink-soft"}`}
+                  >
+                    {p.name}
+                    {!p.is_active && <Pill tone="neutral">Nonaktif</Pill>}
+                  </span>
+                  {p.variant_label ? (
+                    <>
+                      <span
+                        className={`mt-0.5 block text-sm whitespace-nowrap tabular-nums ${prices ? "text-ink-soft" : "text-pill-warning-ink"}`}
+                      >
+                        {!prices
+                          ? kids.length === 0
+                            ? "Belum ada varian"
+                            : "Semua varian disembunyikan"
+                          : prices.uniform
+                            ? formatRupiah(prices.from)
+                            : `${formatRupiah(prices.from)} – ${formatRupiah(prices.to)}`}
+                      </span>
+                      {shown.length > 0 && (
+                        <span className="text-ink-soft mt-0.5 block truncate text-[0.8125rem]">
+                          {shown.length} varian · {p.variant_label}:{" "}
+                          {shown.map((k) => k.variant_name).join(", ")}
+                          {kids.length > shown.length &&
+                            ` · ${kids.length - shown.length} disembunyikan`}
                         </span>
-                        {shown.length > 0 && (
-                          <span className="text-ink-soft mt-0.5 block truncate text-[0.8125rem]">
-                            {shown.length} varian · {p.variant_label}:{" "}
-                            {shown.map((k) => k.variant_name).join(", ")}
-                            {kids.length > shown.length &&
-                              ` · ${kids.length - shown.length} disembunyikan`}
-                          </span>
-                        )}
-                      </>
-                    ) : (
-                      <span className="text-ink-soft mt-0.5 block text-sm tabular-nums">
-                        {formatRupiah(p.base_price)}
-                      </span>
-                    )}
-                    {p.product_addons.length > 0 && (
-                      <span className="text-ink-soft mt-0.5 block truncate text-[0.8125rem]">
-                        Add-on:{" "}
-                        {p.product_addons
-                          .map((pa) => pa.addons?.name)
-                          .filter(Boolean)
-                          .join(", ")}
-                      </span>
-                    )}
-                  </Link>
-                  {p.is_active ? (
-                    <ConfirmButton
-                      action={setProductActive.bind(null, p.id, false)}
-                      label="Nonaktifkan"
-                      question="Sembunyikan dari pemesan?"
-                      confirmLabel="Ya"
-                      stack
-                      className={dangerAction}
-                    />
+                      )}
+                    </>
                   ) : (
-                    <ActionButton
-                      action={setProductActive.bind(null, p.id, true)}
-                      className={textAction}
-                    >
-                      Aktifkan
-                    </ActionButton>
+                    <span className="text-ink-soft mt-0.5 block text-sm tabular-nums">
+                      {formatRupiah(p.base_price)}
+                    </span>
                   )}
-                </li>
-              );
-            })}
-          </ul>
-        </section>
-      ))}
-    </div>
+                  {p.product_addons.length > 0 && (
+                    <span className="text-ink-soft mt-0.5 block truncate text-[0.8125rem]">
+                      Add-on:{" "}
+                      {p.product_addons
+                        .map((pa) => pa.addons?.name)
+                        .filter(Boolean)
+                        .join(", ")}
+                    </span>
+                  )}
+                </Link>
+                {p.is_active ? (
+                  <ConfirmButton
+                    action={setProductActive.bind(null, p.id, false)}
+                    label="Nonaktifkan"
+                    question="Sembunyikan dari pemesan?"
+                    confirmLabel="Ya"
+                    stack
+                    className={dangerAction}
+                  />
+                ) : (
+                  <ActionButton
+                    action={setProductActive.bind(null, p.id, true)}
+                    className={textAction}
+                  >
+                    Aktifkan
+                  </ActionButton>
+                )}
+              </>
+            ),
+          };
+        })}
+    />
   );
 }
 
