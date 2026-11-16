@@ -14,7 +14,7 @@ test("store link goes straight to the open PO", async ({ page }) => {
 
 test("customer fills the cart and keeps it after reload", async ({ page }) => {
   await page.goto(RISOLES_PO);
-  await expect(page.getByText(/^Kirim /)).toBeVisible();
+  await expect(page.getByText("Kirim", { exact: true })).toBeVisible();
 
   await page.getByRole("button", { name: "Tambah" }).first().click();
   await page.getByRole("button", { name: /Tambah Risoles/ }).click();
