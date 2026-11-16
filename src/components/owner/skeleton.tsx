@@ -35,9 +35,7 @@ export function ListSkeleton({
 }) {
   return (
     <Busy>
-      <ul
-        className={grid ? "grid gap-3 lg:grid-cols-2" : "flex flex-col gap-3"}
-      >
+      <ul className={grid ? "grid gap-3" : "flex flex-col gap-3"}>
         {Array.from({ length: rows }, (_, i) => (
           <li
             key={i}

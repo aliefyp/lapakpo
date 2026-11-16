@@ -111,7 +111,7 @@ async function CustomerList({ searchParams }: Pick<Props, "searchParams">) {
           </EmptyState>
         )
       ) : (
-        <ul className="grid grid-cols-[minmax(0,1fr)] gap-3 md:grid-cols-2">
+        <ul className="grid grid-cols-[minmax(0,1fr)] gap-3">
           {rows.map((c, index) => {
             // Di kartu sempit (HP 320px) hitungan dan tanggal turun ke bawah nomor.
             const meta = (
