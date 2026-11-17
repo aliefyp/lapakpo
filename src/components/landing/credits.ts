@@ -1,0 +1,68 @@
+/** Kredit foto landing (Wikimedia Commons). Ditampilkan di /kredit; sumber lengkap di docs/landing-credits.json. */
+export const PHOTO_CREDITS = [
+  {
+    label: "Dimsum",
+    title: "Dimsum dan Chili Oil 01",
+    creator: "Pijri Paijar",
+    licence: "CC BY-SA 4.0",
+    licenceUrl: "https://creativecommons.org/licenses/by-sa/4.0/",
+    page: "https://commons.wikimedia.org/w/index.php?curid=174604644",
+  },
+  {
+    label: "Kue lapis",
+    title: "Kue Lapis",
+    creator: "Shitadevi",
+    licence: "CC BY-SA 4.0",
+    licenceUrl: "https://creativecommons.org/licenses/by-sa/4.0/",
+    page: "https://commons.wikimedia.org/w/index.php?curid=98616138",
+  },
+  {
+    label: "Toko camilan di Tokyo",
+    title:
+      "Illuminated wooden shelf with many glass jars containing cookies for sale in Tokyo",
+    creator: "Basile Morin",
+    licence: "CC BY-SA 4.0",
+    licenceUrl: "https://creativecommons.org/licenses/by-sa/4.0",
+    page: "https://commons.wikimedia.org/wiki/File:Illuminated_wooden_shelf_with_many_glass_jars_containing_cookies_for_sale_in_Tokyo.jpg",
+  },
+  {
+    label: "Rak kaos",
+    title: "T-Shirt folding skills (4111373509)",
+    creator: "Christian Heilmann",
+    licence: "CC BY 2.0",
+    licenceUrl: "https://creativecommons.org/licenses/by/2.0",
+    page: "https://commons.wikimedia.org/wiki/File:T-Shirt_folding_skills_(4111373509).jpg",
+  },
+  {
+    label: "Gerabah",
+    title: "Handmade Terracotta Ceramics (Unsplash)",
+    creator: "Igor Ovsyannykov igorovsyannykov",
+    licence: "CC0",
+    licenceUrl: "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    page: "https://commons.wikimedia.org/wiki/File:Handmade_Terracotta_Ceramics_(Unsplash).jpg",
+  },
+  {
+    label: "Penjual kue di Pasar Kamis, Cempaka",
+    title: "Penjual kue di Pasar Kamis, Cempaka, Banjarbaru",
+    creator: "Roniyronron",
+    licence: "CC BY 4.0",
+    licenceUrl: "https://creativecommons.org/licenses/by/4.0",
+    page: "https://commons.wikimedia.org/wiki/File:Penjual_kue_di_Pasar_Kamis,_Cempaka,_Banjarbaru.jpg",
+  },
+  {
+    label: "Penjual kue di Pasar Ahad, Kertak Hanyar",
+    title: "Penjual kue di Pasar Ahad, Kertak Hanyar, Banjar",
+    creator: "Roniyronron",
+    licence: "CC BY 4.0",
+    licenceUrl: "https://creativecommons.org/licenses/by/4.0",
+    page: "https://commons.wikimedia.org/wiki/File:Penjual_kue_di_Pasar_Ahad,_Kertak_Hanyar,_Banjar.jpg",
+  },
+  {
+    label: "Penjual kue dan buah-buahan",
+    title: "Penjual Kue dan Buah Buahan",
+    creator: "Herusutimbul",
+    licence: "CC BY-SA 4.0",
+    licenceUrl: "https://creativecommons.org/licenses/by-sa/4.0",
+    page: "https://commons.wikimedia.org/wiki/File:Penjual_Kue_dan_Buah_Buahan.jpg",
+  },
+] as const;

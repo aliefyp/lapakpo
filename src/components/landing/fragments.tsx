@@ -1,3 +1,5 @@
+import { QrCode } from "lucide-react";
+
 /**
  * Potongan tampilan produk untuk landing, dibangun dengan HTML (bukan tangkapan layar) dan data
  * contoh yang konsisten satu sama lain: PO "Akhir Pekan" dengan dimsum, kaos berukuran, dan
@@ -123,6 +125,92 @@ export function RecapFragment() {
       </ul>
       <p className="bg-sidebar text-sidebar-ink mt-4 rounded-full px-5 py-3 text-center text-sm font-semibold">
         Salin ke WhatsApp
+      </p>
+      <p className={sample}>Contoh tampilan</p>
+    </div>
+  );
+}
+
+export function ChooseFragment() {
+  return (
+    <div data-ui className={card}>
+      <p className="text-lg font-bold">PO Akhir Pekan</p>
+      <p className="text-ink-soft text-sm">
+        Kirim Sab, 22 Nov · tutup Kam, 20.00
+      </p>
+      <ul className="mt-3 space-y-2">
+        {[
+          ["Dimsum Ori (isi 6)", "Rp 25.000", 2],
+          ["Kaos Zodiak M", "Rp 85.000", 1],
+          ["Camilan Tokyo 200 g", "Rp 60.000", 0],
+        ].map(([name, price, qty]) => (
+          <li
+            key={name}
+            className="bg-field flex items-center justify-between gap-3 rounded-2xl px-4 py-2.5"
+          >
+            <span className="min-w-0 text-sm">
+              <span className="block truncate font-semibold">{name}</span>
+              <span className="text-ink-soft tabular-nums">{price}</span>
+            </span>
+            <span className="bg-ground flex shrink-0 items-center gap-3 rounded-full px-3 py-1.5 text-sm font-bold tabular-nums">
+              <span aria-hidden className="text-ink-soft">
+                −
+              </span>
+              {qty}
+              <span aria-hidden>+</span>
+            </span>
+          </li>
+        ))}
+      </ul>
+      <p className="bg-sidebar text-sidebar-ink mt-4 flex justify-between rounded-full px-5 py-3 text-sm font-semibold tabular-nums">
+        <span>Kirim ke WhatsApp</span>
+        <span>Rp 135.000</span>
+      </p>
+      <p className={sample}>Contoh tampilan</p>
+    </div>
+  );
+}
+
+export function WhatsAppFragment() {
+  return (
+    <div data-ui className={card}>
+      <p className="text-lg font-bold">Chat dengan Lapak Contoh</p>
+      <div className="bg-brand-soft mt-3 ml-6 rounded-2xl rounded-tr-sm px-4 py-3 text-sm leading-relaxed">
+        <p className="font-semibold">Halo, saya mau pesan PO Akhir Pekan:</p>
+        <p className="tabular-nums">2 × Dimsum Ori (isi 6)</p>
+        <p className="tabular-nums">1 × Kaos Zodiak M</p>
+        <p className="mt-1 font-semibold tabular-nums">Total Rp 135.000</p>
+        <p className="text-ink-soft mt-1">Rina · ambil sendiri · Sab, 22 Nov</p>
+      </div>
+      <p className="bg-field mt-2 mr-10 rounded-2xl rounded-tl-sm px-4 py-3 text-sm">
+        Siap kak, pesanan diterima.
+      </p>
+      <p className={sample}>Contoh tampilan</p>
+    </div>
+  );
+}
+
+export function PayFragment() {
+  return (
+    <div data-ui className={card}>
+      <p className="text-lg font-bold">Contoh Rina</p>
+      <p className="text-ink-soft text-sm">Ambil sendiri · Sab, 22 Nov</p>
+      <p className="mt-3 flex justify-between text-sm tabular-nums">
+        <span>Total pesanan</span>
+        <span className="font-bold">Rp 135.000</span>
+      </p>
+      <div className="bg-field mt-3 flex items-center gap-3 rounded-2xl px-4 py-3">
+        <QrCode aria-hidden className="size-8 shrink-0" />
+        <p className="text-sm">
+          <span className="font-semibold">Info bayar toko</span>
+          <span className="text-ink-soft block">Transfer atau QRIS</span>
+        </p>
+      </div>
+      <p className="mt-3 flex items-center justify-between text-sm">
+        <span className="bg-pill-positive text-pill-positive-ink rounded-full px-3 py-1 font-bold">
+          Lunas
+        </span>
+        <span className="text-ink-soft">ditandai oleh Anda</span>
       </p>
       <p className={sample}>Contoh tampilan</p>
     </div>

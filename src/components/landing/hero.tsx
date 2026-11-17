@@ -1,8 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
-import { PhoneMock } from "./phone-mock";
-import { Scallop } from "./scallop";
+import { AvatarStack } from "./people";
 
 type Chip = {
   src: string;
@@ -20,7 +19,7 @@ const CHIPS: Chip[] = [
     src: "/landing/dimsum.jpg",
     label: "Dimsum",
     note: "makanan",
-    position: "left-[4%] top-[14%]",
+    position: "left-[3%] top-[10%]",
     fit: "object-[85%_88%]",
     shift: "-70px",
     delay: "0s",
@@ -29,7 +28,7 @@ const CHIPS: Chip[] = [
     src: "/landing/kaos.jpg",
     label: "Kaos",
     note: "baju, ukuran S–XL",
-    position: "left-[11%] top-[50%]",
+    position: "left-[9%] top-[58%]",
     fit: "object-[30%_50%]",
     shift: "-30px",
     delay: "-1.8s",
@@ -38,7 +37,7 @@ const CHIPS: Chip[] = [
     src: "/landing/toples-tokyo.jpg",
     label: "Camilan Tokyo",
     note: "jastip",
-    position: "right-[4%] top-[12%]",
+    position: "right-[3%] top-[8%]",
     fit: "object-[50%_40%]",
     shift: "-60px",
     delay: "-3.2s",
@@ -47,14 +46,18 @@ const CHIPS: Chip[] = [
     src: "/landing/keramik.jpg",
     label: "Gerabah",
     note: "kerajinan",
-    position: "right-[10%] top-[48%]",
+    position: "right-[8%] top-[56%]",
     fit: "object-center",
     shift: "-26px",
     delay: "-4.4s",
   },
 ];
 
-const WORDS = ["Pre-order", "rapi,", "tanpa", "rekap", "chat."];
+/** Dua kelompok kata: yang kedua diberi blok lime sebagai aksen. */
+const HEADING = [
+  ["Pre-order", "rapi,"],
+  ["tanpa", "rekap", "chat."],
+] as const;
 
 function ChipPhoto({
   chip,
@@ -94,83 +97,90 @@ function ChipPhoto({
   );
 }
 
+/** Pembuka halaman di atas kanvas polos: judul beraksen, paragraf besar, ajakan, dan wajah penjual. */
 export function Hero() {
+  let n = 0;
   return (
-    <header className="relative pb-[18px]">
-      <div className="bg-brand-soft text-ink relative overflow-hidden rounded-t-[2rem] px-4 pt-14 lg:px-8 lg:pt-20">
-        <div className="relative z-10 mx-auto max-w-3xl text-center">
-          <h1 className="text-[clamp(2rem,5.6vw,4.75rem)] leading-[1] font-extrabold tracking-[-0.035em] text-balance">
-            {WORDS.map((word, i) => (
+    <header className="relative lg:min-h-[36rem]">
+      <div className="relative z-10 mx-auto max-w-4xl pt-10 text-center lg:pt-16">
+        <h1 className="text-[clamp(2rem,5.6vw,4.75rem)] leading-[1.08] font-extrabold tracking-[-0.035em] text-balance">
+          {HEADING.map((group, g) => {
+            const words = group.map((word, i) => (
               <span key={word}>
                 <span
                   className="lp-word"
-                  style={{ "--n": i } as React.CSSProperties}
+                  style={{ "--n": n++ } as React.CSSProperties}
                 >
                   {word}
                 </span>
-                {i < WORDS.length - 1 ? " " : ""}
+                {i < group.length - 1 ? " " : ""}
               </span>
-            ))}
-          </h1>
-          <p className="mx-auto mt-5 max-w-[36rem] text-lg leading-relaxed">
-            Satu link toko untuk PO makanan, baju, jastip, atau apa pun yang
-            Anda jual. Pesanan masuk ke WhatsApp, rekapnya kami hitungkan.
-          </p>
-          <div className="mt-8 flex flex-col items-center gap-3">
-            <Link
-              href="/masuk"
-              className="bg-accent text-accent-ink hover:bg-accent/90 inline-flex h-14 items-center gap-3 rounded-full pr-2 pl-7 text-base font-semibold transition-[background-color,transform] active:scale-[0.98]"
-            >
-              Daftar gratis dengan Google
-              <span className="bg-brand text-brand-ink grid size-10 place-items-center rounded-full">
-                <ArrowRight aria-hidden className="size-5" />
-              </span>
-            </Link>
-            <p className="text-ink-soft text-sm">
-              Gratis selama masa awal. Pemesan tidak perlu akun.
-            </p>
-          </div>
-        </div>
-
-        {/* Layar lebar: jenis jualan mengambang di kiri dan kanan, bergeser berbeda saat digulir. */}
-        <ul aria-label="Jenis jualan" className="hidden lg:block">
-          {CHIPS.map((chip) => (
-            <li key={chip.label} className={`absolute ${chip.position}`}>
-              <div
-                className="lp-par"
-                style={{ "--lp-shift": chip.shift } as React.CSSProperties}
+            ));
+            return g === 1 ? (
+              <span
+                key={g}
+                className="bg-brand text-brand-ink rounded-[0.22em] box-decoration-clone px-[0.2em] py-[0.02em]"
               >
-                <div
-                  className="lp-float"
-                  style={{ animationDelay: chip.delay }}
-                >
-                  <ChipPhoto chip={chip} size="size-[5.5rem]" />
-                </div>
-              </div>
-            </li>
-          ))}
-        </ul>
-        <ul
-          aria-label="Jenis jualan"
-          className="relative z-10 mx-auto mt-8 grid max-w-md grid-cols-2 gap-x-3 gap-y-4 lg:hidden"
-        >
-          {CHIPS.map((chip) => (
-            <li key={chip.label}>
-              <ChipPhoto chip={chip} size="size-16" pill={false} />
-            </li>
-          ))}
-        </ul>
-
-        <div className="relative z-10 mx-auto mt-10 h-[16rem] w-[19rem] overflow-hidden lg:h-[18rem]">
-          <div className="lp-phone">
-            <PhoneMock />
-          </div>
+                {words}
+              </span>
+            ) : (
+              <span key={g}>{words} </span>
+            );
+          })}
+        </h1>
+        <p className="mx-auto mt-7 max-w-[40rem] text-[clamp(1.25rem,2vw,1.625rem)] leading-snug">
+          Satu link toko untuk PO{" "}
+          <strong className="decoration-brand font-bold underline decoration-[0.38em] underline-offset-[-0.12em] [text-decoration-skip-ink:none]">
+            makanan, baju, jastip
+          </strong>
+          , atau apa pun yang Anda jual. Pesanan masuk ke{" "}
+          <strong className="decoration-brand font-bold underline decoration-[0.38em] underline-offset-[-0.12em] [text-decoration-skip-ink:none]">
+            WhatsApp
+          </strong>
+          , rekapnya kami hitungkan.
+        </p>
+        <div className="mt-9 flex flex-col items-center gap-3">
+          <Link
+            href="/masuk"
+            className="bg-accent text-accent-ink hover:bg-accent/90 inline-flex h-14 items-center gap-3 rounded-full pr-2 pl-7 text-base font-semibold transition-[background-color,transform] active:scale-[0.98]"
+          >
+            Daftar gratis dengan Google
+            <span className="bg-brand text-brand-ink grid size-10 place-items-center rounded-full">
+              <ArrowRight aria-hidden className="size-5" />
+            </span>
+          </Link>
+          <p className="text-ink-soft text-sm">
+            Gratis selama masa awal. Pemesan tidak perlu akun.
+          </p>
         </div>
+        <AvatarStack className="mt-10" />
       </div>
-      <Scallop
-        radius={18}
-        className="text-brand-soft absolute right-0 bottom-0 left-0"
-      />
+
+      {/* Layar lebar: jenis jualan mengambang di kiri dan kanan, bergeser berbeda saat digulir. */}
+      <ul aria-label="Jenis jualan" className="hidden lg:block">
+        {CHIPS.map((chip) => (
+          <li key={chip.label} className={`absolute ${chip.position}`}>
+            <div
+              className="lp-par"
+              style={{ "--lp-shift": chip.shift } as React.CSSProperties}
+            >
+              <div className="lp-float" style={{ animationDelay: chip.delay }}>
+                <ChipPhoto chip={chip} size="size-[5.5rem]" />
+              </div>
+            </div>
+          </li>
+        ))}
+      </ul>
+      <ul
+        aria-label="Jenis jualan"
+        className="relative z-10 mx-auto mt-10 grid max-w-md grid-cols-2 gap-x-3 gap-y-4 lg:hidden"
+      >
+        {CHIPS.map((chip) => (
+          <li key={chip.label}>
+            <ChipPhoto chip={chip} size="size-16" pill={false} />
+          </li>
+        ))}
+      </ul>
     </header>
   );
 }

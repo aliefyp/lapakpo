@@ -27,7 +27,11 @@ test("the page fits the phone width and credits its photos", async ({
     () => document.documentElement.scrollWidth - window.innerWidth,
   );
   expect(overflow).toBeLessThanOrEqual(0);
-  await expect(page.getByText(/Foto dari Wikimedia Commons/)).toBeVisible();
+  // Kredit foto tidak ditumpuk di footer, tapi tetap ada di halaman sendiri.
+  await expect(page.getByRole("link", { name: "Kredit foto" })).toHaveAttribute(
+    "href",
+    "/kredit",
+  );
   await expect(page.getByRole("link", { name: "bitbaki.com" })).toHaveAttribute(
     "href",
     "https://bitbaki.com",
@@ -61,7 +65,10 @@ test("the how-it-works story shows every step without any click", async ({
   for (const title of [
     "Buat PO",
     "Bagikan satu link",
-    "Pesanan masuk",
+    "Pemesan memilih produk",
+    "Pesanan sampai ke WhatsApp Anda",
+    "Pesanan tercatat, kuota berkurang",
+    "Konfirmasi dan tandai lunas",
     "Rekap siap",
   ]) {
     await expect(story.getByRole("heading", { name: title })).toBeAttached();
@@ -91,10 +98,43 @@ test("pricing and FAQ are fully readable without interaction", async ({
   await expect(pricing).toContainText("diumumkan sebelum Pro dibuka");
   await expect(pricing).not.toContainText(/Rp\s?[1-9]/);
 
+  // FAQ berbentuk percakapan: pertanyaan dan jawaban sama-sama terlihat tanpa klik.
   const faq = page.locator("#tanya-jawab");
   await faq.scrollIntoViewIfNeeded();
   await expect(
+    faq.getByText("Apakah pemesan harus membuat akun?"),
+  ).toBeAttached();
+  await expect(
     faq.getByText(/Tidak\. Pemesan membuka link toko/),
+  ).toBeAttached();
+  await expect(faq.getByText(/Belum\. Konfirmasi, ongkir/)).toBeAttached();
+});
+
+test("the selling points are concrete and the chat order form is not text-based", async ({
+  page,
+}) => {
+  const features = page.locator("#fitur");
+  await features.scrollIntoViewIfNeeded();
+  await expect(
+    features.getByRole("heading", {
+      name: "Tak ada lagi jual lebih dari yang sanggup dibuat",
+    }),
+  ).toBeAttached();
+  await expect(
+    features.getByRole("heading", {
+      name: "Pesanan dari chat, tinggal pilih produk",
+    }),
+  ).toBeAttached();
+  await expect(features).toContainText(
+    "Tidak perlu menulis format teks khusus",
+  );
+});
+
+test("the photo credits page lists every source", async ({ page }) => {
+  await page.goto("/kredit");
+  await expect(
+    page.getByRole("heading", { level: 1, name: "Kredit foto" }),
   ).toBeVisible();
-  await expect(faq.getByText(/Belum\. Konfirmasi, ongkir/)).toBeVisible();
+  await expect(page.getByText(/Pijri Paijar/)).toBeVisible();
+  await expect(page.getByText(/Roniyronron/).first()).toBeVisible();
 });

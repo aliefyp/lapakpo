@@ -2,36 +2,57 @@
 
 import { useEffect, useRef, useState } from "react";
 import {
+  ChooseFragment,
   LinkFragment,
   OrderFragment,
+  PayFragment,
   PoFragment,
   RecapFragment,
+  WhatsAppFragment,
 } from "./fragments";
 
 const STEPS = [
   {
     title: "Buat PO",
-    body: "Pilih produk, tentukan kuota, tanggal kirim, dan batas tutup. Cukup sekali, lalu pakai ulang di PO berikutnya.",
+    body: "Pilih produk, tentukan kuota, tanggal kirim, dan batas tutup. PO menutup sendiri tepat waktu.",
     Fragment: PoFragment,
     tone: "bg-brand-soft",
   },
   {
     title: "Bagikan satu link",
-    body: "Taruh di bio Instagram atau kirim lewat chat. Pemesan memilih sendiri dan tidak perlu membuat akun.",
+    body: "Taruh di bio Instagram atau kirim lewat chat. Satu link yang sama untuk semua pemesan.",
     Fragment: LinkFragment,
     tone: "bg-tile-3",
   },
   {
-    title: "Pesanan masuk",
-    body: "Kuota berkurang sendiri tiap ada pesanan. Pesanan dari chat tinggal Anda catat dengan satu form.",
-    Fragment: OrderFragment,
+    title: "Pemesan memilih produk",
+    body: "Pemesan membuka link, memilih produk dan jumlahnya, lalu memilih ambil sendiri atau diantar. Tanpa akun, secepat mengetik chat.",
+    Fragment: ChooseFragment,
     tone: "bg-tile-1",
   },
   {
-    title: "Rekap siap",
-    body: "Total produksi dan daftar antar dihitung dari pesanan yang masuk, tinggal disalin ke WhatsApp.",
-    Fragment: RecapFragment,
+    title: "Pesanan sampai ke WhatsApp Anda",
+    body: "Satu ketukan, dan ringkasan pesanan terkirim ke WhatsApp Anda lengkap dengan nama, alamat, dan total.",
+    Fragment: WhatsAppFragment,
     tone: "bg-tile-2",
+  },
+  {
+    title: "Pesanan tercatat, kuota berkurang",
+    body: "Pesanan juga masuk ke dashboard dan HP Anda berbunyi. Kuota berkurang sendiri, dan produk yang habis tidak bisa dipesan lagi.",
+    Fragment: OrderFragment,
+    tone: "bg-tile-3",
+  },
+  {
+    title: "Konfirmasi dan tandai lunas",
+    body: "Konfirmasi dan ongkir tetap di chat. Setelah pemesan membayar, tandai lunas dengan satu ketukan.",
+    Fragment: PayFragment,
+    tone: "bg-brand-soft",
+  },
+  {
+    title: "Rekap siap",
+    body: "Total produksi dan daftar antar dihitung dari semua pesanan, tinggal disalin ke WhatsApp.",
+    Fragment: RecapFragment,
+    tone: "bg-tile-1",
   },
 ] as const;
 
@@ -68,7 +89,7 @@ export function Story() {
         id="cara-kerja-judul"
         className="max-w-[20ch] text-[clamp(1.75rem,3.6vw,3.25rem)] leading-[1.02] font-extrabold tracking-[-0.03em] text-balance"
       >
-        Dari PO sampai rekap, empat langkah
+        Alur lengkap, dari PO sampai rekap
       </h2>
       <div className="mt-8 grid gap-10 lg:grid-cols-12 lg:gap-14">
         <ol className="min-w-0 lg:col-span-5">
@@ -79,7 +100,7 @@ export function Story() {
               ref={(el) => {
                 steps.current[i] = el;
               }}
-              className={`flex min-w-0 flex-col justify-center py-6 transition-opacity duration-300 lg:min-h-[62svh] ${i === active ? "lg:opacity-100" : "lg:opacity-35"}`}
+              className={`flex min-w-0 flex-col justify-center py-6 transition-opacity duration-300 lg:min-h-[46svh] ${i === active ? "lg:opacity-100" : "lg:opacity-35"}`}
             >
               <h3 className="flex items-center gap-3 text-2xl font-extrabold tracking-[-0.02em]">
                 <span

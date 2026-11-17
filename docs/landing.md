@@ -26,16 +26,24 @@ mendukung.
 ## Susunan
 
 1. **Header** menempel: wordmark ber-tinta (kontras), pintasan, Masuk, Daftar gratis.
-2. **Hero:** judul naik per kata, chip jenis jualan mengambang dan bergeser berbeda saat digulir,
-   ponsel contoh muncul dari bawah, tepi bergelombang kanopi lapak (satu-satunya pemakaian motif).
+2. **Hero** di atas kanvas polos (tanpa panel berwarna): judul dengan blok lime pada "tanpa rekap
+   chat.", paragraf besar dengan garis lime pada frasa kunci, ajakan, deretan wajah penjual, dan
+   chip jenis jualan yang mengambang serta bergeser berbeda saat digulir.
 3. **Manifesto:** satu pernyataan yang menyala kata demi kata (`manifesto.tsx`).
-4. **Cara kerja:** panel kanan menempel, empat langkah di kiri berganti saat melewati tengah layar
-   (`story.tsx`); di HP tiap langkah membawa potongan tampilannya sendiri.
-5. **Cocok untuk:** empat baris jenis jualan, foto mengecil pelan saat masuk layar.
-6. **Fitur:** tujuh kotak dengan animasi mikro (kuota habis, PO tutup, notifikasi, rekap, varian,
-   status bayar, pesanan manual) di `features.tsx` dan `landing.css`.
-7. **Harga:** Gratis dan Pro berdampingan. 8. **FAQ:** jawaban terlihat langsung. 9. **Penutup** dan
-   **footer** biasa dengan atribusi bitbaki.com.
+4. **Alur lengkap, tujuh langkah** (`story.tsx`): buat PO, bagikan link, pemesan memilih produk,
+   pesanan sampai ke WhatsApp, pesanan tercatat dan kuota berkurang, konfirmasi dan tandai lunas,
+   rekap. Panel kanan menempel dan berganti saat langkahnya melewati tengah layar; di HP tiap
+   langkah membawa potongan tampilannya sendiri.
+5. **Apa pun yang dijual lewat PO:** empat foto tegak dengan keterangan satu kalimat, naik-turun
+   berselang; sengaja tanpa daftar fitur agar tidak sesak.
+6. **Nilai jual** (`features.tsx`), ditulis sebagai manfaat bagi penjual, bukan nama fitur: tak ada
+   lagi jual lebih dari yang sanggup dibuat; tahu persis berapa yang harus dibuat; pesanan baru
+   langsung berbunyi di HP; lihat siapa yang sudah bayar; satu produk banyak ukuran dan warna;
+   pesanan dari chat tinggal pilih produk (form, bukan format teks); PO berikutnya siap dalam
+   hitungan menit. Tiap kotak punya animasi mikro sendiri.
+7. **Harga:** Gratis dan Pro berdampingan. 8. **FAQ berbentuk chat:** pertanyaan di kanan, jawaban
+   dengan avatar di kiri, muncul bergantian saat digulir. 9. **Penutup** dengan dua foto penjual,
+   lalu **footer** biasa dengan atribusi bitbaki.com.
 
 ## Referensi desain
 
@@ -46,13 +54,19 @@ Framer/Webflow marketplace untuk sticky scrolling (panel menempel dengan konten 
 
 ## Foto
 
-Dari Wikimedia Commons (CC BY-SA 4.0, CC BY 2.0, CC0), di `public/landing/`; kredit tampil di
-footer dan dicatat di `docs/landing-credits.json`. Ganti dengan foto UMKM sendiri bila sudah ada;
-hapus kreditnya bersama fotonya.
+Dari Wikimedia Commons (CC BY-SA 4.0, CC BY 4.0, CC BY 2.0, CC0), di `public/landing/`. Kredit
+tidak ditampilkan di footer; tautan kecil "Kredit foto" mengarah ke `/kredit` (data di
+`src/components/landing/credits.ts`, sumber lengkap di `docs/landing-credits.json`). Lisensi CC
+mewajibkan atribusi, jadi halaman itu jangan dihapus selama fotonya dipakai.
+
+Tiga foto penjual pasar (wajah di deretan avatar hero dan foto penutup) memperlihatkan orang
+sungguhan di ruang publik. Itu bukan pengguna Lapak PO, dan teksnya sengaja tidak mengklaim
+demikian ("Untuk penjual UMKM yang jualan lewat pre-order"). Ganti dengan foto pengguna sendiri
+(dengan izin) atau gambar buatan AI sebelum peluncuran besar.
 
 ## Pemeriksaan
 
 `tests/e2e/landing.spec.ts`. Inspeksi visual (1440, 768, 390 px) memakai `inspect.mjs` dari skill
 `design-taste-frontend`: 0 FAIL. Peringatan yang dibiarkan: tidak ada video (halaman dijaga ringan
-untuk jaringan lemah), warna petak peach (`--tile-1`) yang memang token platform, dan margin kanan
+untuk jaringan lemah), warna petak peach (`--tile-1`) yang memang token platform, jumlah ukuran huruf, dan margin kanan
 yang terukur lebih besar karena teks rata kiri di dalam ubin berwarna.
