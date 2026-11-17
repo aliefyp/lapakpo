@@ -157,7 +157,7 @@ const TILES: Tile[] = [
   {
     title: "Pesanan dari chat, tinggal pilih produk",
     text: "Satu form: pilih produk dan jumlahnya, tambah ongkir atau diskon. Nggak perlu nulis format teks khusus.",
-    tone: "bg-tile-1",
+    tone: "bg-ground",
     span: "lg:col-span-4",
     visual: (
       <div className={mini}>

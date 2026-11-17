@@ -295,7 +295,7 @@
       animation-timeline: scroll(root);
     }
   }
-  @keyframes lp-bounce {
+  @keyframes lp-nudge {
     0%,
     100% {
       transform: translateY(0);
@@ -304,8 +304,8 @@
       transform: translateY(6px);
     }
   }
-  .lp-bounce {
-    animation: lp-bounce 1.6s ease-in-out infinite;
+  .lp-nudge {
+    animation: lp-nudge 1.6s ease-in-out infinite;
   }
   @keyframes lp-bob {
     from {
@@ -332,13 +332,13 @@
 }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
   .lp-hop:hover {
-    animation: lp-hop 600ms cubic-bezier(0.34, 1.56, 0.64, 1);
+    animation: lp-hop 600ms cubic-bezier(0.25, 1, 0.5, 1);
   }
   .lp-stack:hover > li {
-    margin-left: 0.25rem;
+    translate: calc(var(--k) * 0.4rem) 0;
   }
   .lp-stack > li {
-    transition: margin 250ms cubic-bezier(0.16, 1, 0.3, 1);
+    transition: translate 250ms cubic-bezier(0.16, 1, 0.3, 1);
   }
 }
 

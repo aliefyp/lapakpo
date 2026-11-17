@@ -13,6 +13,12 @@ export const NAV = [
 export function SiteHeader() {
   return (
     <div className="bg-frame sticky top-0 z-40">
+      <a
+        href="#konten"
+        className="bg-ink text-ground sr-only absolute top-2 left-4 z-50 rounded-full px-4 py-2 text-sm font-semibold focus:not-sr-only"
+      >
+        Lewati ke konten
+      </a>
       <nav
         aria-label="Utama"
         className="mx-auto flex h-16 w-full max-w-[84rem] items-center justify-between gap-4 px-4 lg:px-6"

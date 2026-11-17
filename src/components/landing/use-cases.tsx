@@ -77,12 +77,12 @@ export function UseCases() {
                 className={`lp-zoom object-cover transition-transform duration-500 group-hover:scale-105 ${item.portrait.fit}`}
               />
               <span className="bg-frame absolute bottom-3 left-3 block rounded-full p-1 transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-12">
-                <span className="relative block size-16 overflow-hidden rounded-full lg:size-20">
+                <span className="relative block size-20 overflow-hidden rounded-full lg:size-28">
                   <Image
                     src={item.product}
                     alt=""
                     fill
-                    sizes="80px"
+                    sizes="112px"
                     className={`object-cover ${item.productFit}`}
                   />
                 </span>

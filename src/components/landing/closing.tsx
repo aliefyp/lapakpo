@@ -45,20 +45,20 @@ export function FinalCta() {
 
 /** Tumpukan bentuk di dasar footer: ukuran dan warna beragam, melompat kecil saat disentuh kursor. */
 const PILE = [
-  [Disc, "text-brand", "w-14", "-4deg"],
-  [HalfDisc, "text-tile-3", "w-20", "3deg"],
-  [Blob, "text-tile-1", "w-16", "8deg"],
-  [Ring, "text-ground", "w-12", "-6deg"],
-  [Disc, "text-tile-1", "w-10", "0deg"],
-  [HalfDisc, "text-brand", "w-24", "-3deg"],
-  [Sparkle, "text-ground", "w-9", "10deg"],
-  [Blob, "text-brand", "w-14", "-8deg"],
-  [Disc, "text-tile-3", "w-16", "4deg"],
-  [Ring, "text-brand", "w-14", "6deg"],
-  [HalfDisc, "text-tile-1", "w-16", "-5deg"],
-  [Disc, "text-ground", "w-10", "0deg"],
-  [Blob, "text-tile-3", "w-12", "7deg"],
-  [HalfDisc, "text-ground", "w-20", "2deg"],
+  [Disc, "text-brand", "w-10", "-4deg"],
+  [HalfDisc, "text-tile-3", "w-14", "3deg"],
+  [Blob, "text-tile-1", "w-12", "8deg"],
+  [Ring, "text-ground", "w-9", "-6deg"],
+  [Disc, "text-tile-1", "w-8", "0deg"],
+  [HalfDisc, "text-brand", "w-16", "-3deg"],
+  [Sparkle, "text-ground", "w-7", "10deg"],
+  [Blob, "text-brand", "w-10", "-8deg"],
+  [Disc, "text-tile-3", "w-12", "4deg"],
+  [Ring, "text-brand", "w-10", "6deg"],
+  [HalfDisc, "text-tile-1", "w-12", "-5deg"],
+  [Disc, "text-ground", "w-8", "0deg"],
+  [Blob, "text-tile-3", "w-9", "7deg"],
+  [HalfDisc, "text-ground", "w-14", "2deg"],
 ] as const;
 
 /**
@@ -141,13 +141,13 @@ export function SiteFooter() {
         className="mx-auto mt-8 w-full max-w-[84rem] px-4 select-none lg:px-6"
       >
         {/* Kotak setinggi ~78% kata merek: bagian bawahnya terpotong, bentuk-bentuk duduk di dasarnya. */}
-        <div className="relative aspect-[611/136] overflow-hidden">
+        <div className="relative aspect-[611/150] overflow-hidden">
           <LapakPoWordmark className="absolute top-0 left-0 h-auto w-full" />
           <ul className="absolute inset-x-0 bottom-0 flex items-end justify-center gap-1 lg:gap-2">
             {PILE.map(([Shape, color, width, rot], i) => (
               <li
                 key={i}
-                className="lp-hop -mb-2 shrink-0"
+                className="lp-hop -mb-3 shrink-0"
                 style={
                   {
                     "--lp-rot": rot,

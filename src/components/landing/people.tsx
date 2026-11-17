@@ -36,6 +36,7 @@ export function AvatarStack({ className = "" }: { className?: string }) {
         <li
           key={person.src}
           className="bg-frame -ml-3 rounded-full p-[3px] first:ml-0"
+          style={{ "--k": i } as React.CSSProperties}
         >
           <span className="relative block size-12 overflow-hidden rounded-full">
             <Image

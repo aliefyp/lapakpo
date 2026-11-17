@@ -93,7 +93,10 @@ export default function Home() {
         }}
       />
       <SiteHeader />
-      <main className="mx-auto flex w-full max-w-[84rem] flex-col gap-32 px-4 lg:gap-52 lg:px-6">
+      <main
+        id="konten"
+        className="mx-auto flex w-full max-w-[84rem] flex-col gap-32 px-4 lg:gap-52 lg:px-6"
+      >
         <Hero />
         <Manifesto />
         <Story />

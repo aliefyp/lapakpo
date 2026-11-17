@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowDown, ArrowRight } from "lucide-react";
 import { AvatarStack } from "./people";
-import { Blob, HalfDisc, Ring, Sparkle } from "./shapes";
+import { Ring, Sparkle } from "./shapes";
 
 type Chip = {
   src: string;
@@ -162,10 +162,8 @@ export function Hero() {
       {/* Bentuk geometris ceria di pinggir, bergeser pelan saat digulir. */}
       <div aria-hidden className="hidden lg:block">
         {[
-          ["left-[1%] top-[80%] w-16", HalfDisc, "text-sidebar", "-40px"],
           ["right-[2%] top-[80%] w-14", Ring, "text-tile-3", "-55px"],
           ["left-[24%] top-[2%] w-9", Sparkle, "text-brand", "-30px"],
-          ["right-[24%] top-[70%] w-12", Blob, "text-tile-1", "-45px"],
         ].map(([pos, Shape, color, shift], i) => {
           const Component = Shape as typeof Ring;
           return (
@@ -212,7 +210,7 @@ export function Hero() {
         aria-label="Gulir ke bawah"
         className="text-ink-soft hover:text-ink absolute bottom-3 left-1/2 hidden size-11 -translate-x-1/2 place-items-center rounded-full transition-colors sm:grid"
       >
-        <ArrowDown aria-hidden className="lp-bounce size-5" />
+        <ArrowDown aria-hidden className="lp-nudge size-5" />
       </a>
     </header>
   );

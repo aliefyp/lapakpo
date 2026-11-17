@@ -28,31 +28,31 @@ const STEPS = [
     title: "Pemesan memilih produk",
     body: "Pemesan buka link, pilih produk dan jumlahnya, lalu pilih ambil sendiri atau diantar. Tanpa akun, secepat ngetik chat.",
     Fragment: ChooseFragment,
-    tone: "bg-tile-1",
+    tone: "bg-brand-soft",
   },
   {
     title: "WhatsApp jadi penghubung",
     body: "Ringkasan pesanan ikut dikirim ke WhatsApp-mu, jadi kamu tetap bisa ngobrol dan konfirmasi di sana. Pencatatannya ada di Lapak PO.",
     Fragment: WhatsAppFragment,
-    tone: "bg-tile-2",
+    tone: "bg-tile-3",
   },
   {
     title: "Pesanan tercatat, kuota berkurang",
-    body: "Pesanan langsung masuk ke dashboard dan HP-mu berbunyi. Kuota berkurang sendiri, dan produk yang habis tidak bisa dipesan lagi.",
+    body: "Pesanan langsung muncul di halaman pesananmu dan HP-mu berbunyi. Kuota berkurang sendiri, dan produk yang habis tidak bisa dipesan lagi.",
     Fragment: OrderFragment,
-    tone: "bg-tile-3",
+    tone: "bg-brand-soft",
   },
   {
     title: "Konfirmasi dan tandai lunas",
     body: "Konfirmasi dan ongkir diobrolkan di chat. Begitu pemesan bayar, tandai lunas dengan satu ketukan.",
     Fragment: PayFragment,
-    tone: "bg-brand-soft",
+    tone: "bg-tile-3",
   },
   {
     title: "Rekap siap",
     body: "Total produksi dan daftar antar dihitung dari semua pesanan. Tinggal salin, atau bagikan ke tim dapur dan kurir.",
     Fragment: RecapFragment,
-    tone: "bg-tile-1",
+    tone: "bg-brand-soft",
   },
 ] as const;
 
@@ -100,7 +100,7 @@ export function Story() {
               ref={(el) => {
                 steps.current[i] = el;
               }}
-              className={`flex min-w-0 flex-col justify-center py-6 transition-opacity duration-300 lg:min-h-[46svh] ${i === active ? "lg:opacity-100" : "lg:opacity-35"}`}
+              className={`flex min-w-0 flex-col justify-center py-6 transition-opacity duration-300 lg:min-h-[40svh] ${i === active ? "lg:opacity-100" : "lg:opacity-70"}`}
             >
               <h3 className="flex items-center gap-3 text-2xl font-extrabold tracking-[-0.02em]">
                 <span
