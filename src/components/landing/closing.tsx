@@ -1,9 +1,9 @@
-import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { LapakPoMark, LapakPoWordmark } from "@/components/brand-mark";
 import { Attribution } from "@/components/attribution";
 import { NAV } from "./header";
+import { PeopleCollage } from "./people";
 import { Reveal } from "./reveal";
 
 /** Ajakan penutup: kalimat besar dan satu tombol di blok lime, dengan dua foto penjual di sisi kanan. */
@@ -34,25 +34,8 @@ export function FinalCta() {
             </p>
           </div>
         </div>
-        <div className="grid grid-cols-2 gap-3 lg:col-span-5">
-          <div className="relative aspect-[3/4] overflow-hidden rounded-[2rem] lg:mt-10">
-            <Image
-              src="/landing/kue-cempaka.jpg"
-              alt="Penjual kue di pasar menata dagangannya"
-              fill
-              sizes="(min-width: 1024px) 20vw, 45vw"
-              className="object-cover object-[40%_30%]"
-            />
-          </div>
-          <div className="relative aspect-[3/4] overflow-hidden rounded-[2rem]">
-            <Image
-              src="/landing/kue-buah.jpg"
-              alt="Dua penjual kue dan buah mendayung perahu di pasar terapung"
-              fill
-              sizes="(min-width: 1024px) 20vw, 45vw"
-              className="object-cover object-[45%_50%]"
-            />
-          </div>
+        <div className="lg:col-span-5">
+          <PeopleCollage />
         </div>
       </Reveal>
     </section>
@@ -62,7 +45,7 @@ export function FinalCta() {
 /** Footer biasa: merek dan satu kalimat, dua kelompok tautan, lalu atribusi dan kredit foto. */
 export function SiteFooter() {
   return (
-    <div className="bg-sidebar text-sidebar-ink mt-24 lg:mt-32">
+    <div className="bg-sidebar text-sidebar-ink mt-32 lg:mt-52">
       <footer className="mx-auto w-full max-w-[84rem] px-4 pt-14 lg:px-6 lg:pt-20">
         <div className="grid gap-10 lg:grid-cols-12">
           <div className="lg:col-span-5">

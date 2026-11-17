@@ -136,5 +136,5 @@ test("the photo credits page lists every source", async ({ page }) => {
     page.getByRole("heading", { level: 1, name: "Kredit foto" }),
   ).toBeVisible();
   await expect(page.getByText(/Pijri Paijar/)).toBeVisible();
-  await expect(page.getByText(/Roniyronron/).first()).toBeVisible();
+  await expect(page.getByText(/Unsplash/).first()).toBeVisible();
 });

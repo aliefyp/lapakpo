@@ -37,7 +37,7 @@ export default function Home() {
       className={`${jakartaVariable} bg-frame text-ink flex flex-1 flex-col`}
     >
       <SiteHeader />
-      <main className="mx-auto flex w-full max-w-[84rem] flex-col gap-24 px-4 lg:gap-32 lg:px-6">
+      <main className="mx-auto flex w-full max-w-[84rem] flex-col gap-32 px-4 lg:gap-52 lg:px-6">
         <Hero />
         <Manifesto />
         <Story />

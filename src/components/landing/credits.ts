@@ -1,5 +1,12 @@
-/** Kredit foto landing (Wikimedia Commons). Ditampilkan di /kredit; sumber lengkap di docs/landing-credits.json. */
-export const PHOTO_CREDITS = [
+/** Kredit foto landing. Ditampilkan di /kredit; sumber lengkap di docs/landing-credits.json. */
+export const PHOTO_CREDITS: readonly {
+  label: string;
+  title: string;
+  creator: string;
+  licence: string;
+  licenceUrl: string;
+  page: string;
+}[] = [
   {
     label: "Dimsum",
     title: "Dimsum dan Chili Oil 01",
@@ -42,27 +49,11 @@ export const PHOTO_CREDITS = [
     page: "https://commons.wikimedia.org/wiki/File:Handmade_Terracotta_Ceramics_(Unsplash).jpg",
   },
   {
-    label: "Penjual kue di Pasar Kamis, Cempaka",
-    title: "Penjual kue di Pasar Kamis, Cempaka, Banjarbaru",
-    creator: "Roniyronron",
-    licence: "CC BY 4.0",
-    licenceUrl: "https://creativecommons.org/licenses/by/4.0",
-    page: "https://commons.wikimedia.org/wiki/File:Penjual_kue_di_Pasar_Kamis,_Cempaka,_Banjarbaru.jpg",
+    label: "Potret orang (empat foto)",
+    title: "Potret studio berlatar dinding geometris",
+    creator: "Unsplash",
+    licence: "Unsplash License",
+    licenceUrl: "https://unsplash.com/license",
+    page: "https://unsplash.com/s/photos/asian-entrepreneur-portrait-colorful-background",
   },
-  {
-    label: "Penjual kue di Pasar Ahad, Kertak Hanyar",
-    title: "Penjual kue di Pasar Ahad, Kertak Hanyar, Banjar",
-    creator: "Roniyronron",
-    licence: "CC BY 4.0",
-    licenceUrl: "https://creativecommons.org/licenses/by/4.0",
-    page: "https://commons.wikimedia.org/wiki/File:Penjual_kue_di_Pasar_Ahad,_Kertak_Hanyar,_Banjar.jpg",
-  },
-  {
-    label: "Penjual kue dan buah-buahan",
-    title: "Penjual Kue dan Buah Buahan",
-    creator: "Herusutimbul",
-    licence: "CC BY-SA 4.0",
-    licenceUrl: "https://creativecommons.org/licenses/by-sa/4.0",
-    page: "https://commons.wikimedia.org/wiki/File:Penjual_Kue_dan_Buah_Buahan.jpg",
-  },
-] as const;
+];

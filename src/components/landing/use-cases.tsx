@@ -1,44 +1,45 @@
 import Image from "next/image";
+import { PORTRAITS } from "./people";
 import { Reveal } from "./reveal";
 
 const CASES = [
   {
     title: "Makanan dan kue",
     text: "Produksi sekali, kirim serentak, kuota per batch.",
-    src: "/landing/kue-lapis.jpg",
-    alt: "Tiga potong kue lapis berwarna di atas daun pisang",
-    fit: "object-[45%_50%]",
+    portrait: PORTRAITS[0],
+    product: "/landing/kue-lapis.jpg",
+    productFit: "object-[45%_50%]",
     offset: "",
   },
   {
     title: "Baju dan fashion",
     text: "Ukuran dan warna wajib dipilih, kuota per varian.",
-    src: "/landing/kaos.jpg",
-    alt: "Rak kaos bergambar terlipat di sebuah toko",
-    fit: "object-[30%_50%]",
+    portrait: PORTRAITS[1],
+    product: "/landing/kaos.jpg",
+    productFit: "object-[30%_50%]",
     offset: "lg:mt-14",
   },
   {
     title: "Jastip",
     text: "Buka titipan sebelum berangkat, tutup di hari yang Anda tentukan.",
-    src: "/landing/toples-tokyo.jpg",
-    alt: "Rak toples berisi camilan di sebuah toko di Tokyo",
-    fit: "object-[50%_40%]",
+    portrait: PORTRAITS[2],
+    product: "/landing/toples-tokyo.jpg",
+    productFit: "object-[50%_40%]",
     offset: "",
   },
   {
     title: "Kerajinan dan lainnya",
     text: "Dibuat sesuai pesanan, jumlah terbatas, QRIS di halaman pesanan.",
-    src: "/landing/keramik.jpg",
-    alt: "Tumpukan gerabah tanah liat buatan tangan",
-    fit: "object-[60%_50%]",
+    portrait: PORTRAITS[3],
+    product: "/landing/keramik.jpg",
+    productFit: "object-center",
     offset: "lg:mt-14",
   },
 ] as const;
 
 /**
- * Empat jenis jualan sebagai foto tegak dengan keterangan singkat, naik-turun berselang. Foto
- * mengecil pelan saat masuk layar. Sengaja tanpa daftar fitur supaya tidak sesak.
+ * Empat jenis penjual sebagai kartu potret tinggi (naik-turun berselang), tiap kartu membawa satu
+ * foto produk bundar di sudutnya. Potret hanya ilustrasi jenis penjual, bukan klaim pengguna.
  */
 export function UseCases() {
   return (
@@ -59,7 +60,7 @@ export function UseCases() {
           sama: satu link, kuota, dan rekap.
         </p>
       </div>
-      <ul className="mt-10 grid grid-cols-2 gap-x-3 gap-y-8 lg:grid-cols-4 lg:gap-x-5">
+      <ul className="mt-12 grid grid-cols-2 gap-x-3 gap-y-10 lg:grid-cols-4 lg:gap-x-5">
         {CASES.map((item, i) => (
           <Reveal
             as="li"
@@ -67,14 +68,25 @@ export function UseCases() {
             key={item.title}
             className={item.offset}
           >
-            <div className="relative aspect-[3/4] overflow-hidden rounded-[2rem]">
+            <div className="bg-tile-3 relative aspect-[3/4] overflow-hidden rounded-[2rem]">
               <Image
-                src={item.src}
-                alt={item.alt}
+                src={item.portrait.src}
+                alt={item.portrait.alt}
                 fill
                 sizes="(min-width: 1024px) 24vw, 48vw"
-                className={`lp-zoom object-cover ${item.fit}`}
+                className={`lp-zoom object-cover ${item.portrait.fit}`}
               />
+              <span className="bg-frame absolute bottom-3 left-3 block rounded-full p-1">
+                <span className="relative block size-16 overflow-hidden rounded-full lg:size-20">
+                  <Image
+                    src={item.product}
+                    alt=""
+                    fill
+                    sizes="80px"
+                    className={`object-cover ${item.productFit}`}
+                  />
+                </span>
+              </span>
             </div>
             <h3 className="mt-4 text-xl leading-snug font-extrabold tracking-[-0.01em]">
               {item.title}

@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { AvatarStack } from "./people";
+import { Blob, HalfDisc, Ring, Sparkle } from "./shapes";
 
 type Chip = {
   src: string;
@@ -101,7 +102,7 @@ function ChipPhoto({
 export function Hero() {
   let n = 0;
   return (
-    <header className="relative lg:min-h-[36rem]">
+    <header className="relative lg:min-h-[34rem]">
       <div className="relative z-10 mx-auto max-w-4xl pt-10 text-center lg:pt-16">
         <h1 className="text-[clamp(2rem,5.6vw,4.75rem)] leading-[1.08] font-extrabold tracking-[-0.035em] text-balance">
           {HEADING.map((group, g) => {
@@ -154,6 +155,27 @@ export function Hero() {
           </p>
         </div>
         <AvatarStack className="mt-10" />
+      </div>
+
+      {/* Bentuk geometris ceria di pinggir, bergeser pelan saat digulir. */}
+      <div aria-hidden className="hidden lg:block">
+        {[
+          ["left-[1%] top-[80%] w-16", HalfDisc, "text-sidebar", "-40px"],
+          ["right-[2%] top-[80%] w-14", Ring, "text-tile-3", "-55px"],
+          ["left-[24%] top-[2%] w-9", Sparkle, "text-brand", "-30px"],
+          ["right-[24%] top-[70%] w-12", Blob, "text-tile-1", "-45px"],
+        ].map(([pos, Shape, color, shift], i) => {
+          const Component = Shape as typeof Ring;
+          return (
+            <div
+              key={i}
+              className={`lp-par absolute ${pos as string}`}
+              style={{ "--lp-shift": shift } as React.CSSProperties}
+            >
+              <Component className={`${color as string} w-full`} />
+            </div>
+          );
+        })}
       </div>
 
       {/* Layar lebar: jenis jualan mengambang di kiri dan kanan, bergeser berbeda saat digulir. */}
