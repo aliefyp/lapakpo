@@ -94,11 +94,12 @@ Framer/Webflow marketplace untuk sticky scrolling (panel menempel dengan konten 
 
 - **Produk** (dimsum, kue lapis, kaos, camilan Tokyo, gerabah): Wikimedia Commons (CC BY-SA 4.0,
   CC BY 2.0, CC0), di `public/landing/`.
-- **Potret orang** (`potret-1..4.jpg`): Unsplash (Unsplash License), potret studio berlatar dinding
-  geometris warna-warni, dipilih agar searah referensi desain dari user (potret cerah pada kartu
-  berwarna dengan bentuk geometris). Dipakai di manifesto, kartu jenis penjual, dan kolase di CTA. Mereka model stok, bukan pengguna Lapak PO, dan teks di dekatnya tidak
-  mengklaim demikian. Wajahnya tidak khas Indonesia; ganti dengan foto pengguna sendiri (dengan
-  izin) atau gambar buatan AI bila ingin lebih lokal. Nama berkas dan posisi potong ada di
+- **Potret orang** (`potret-ai-1..4.jpg`): dibuat dengan AI oleh pemilik proyek (prompt di
+  `docs/landing-prompt-gambar.md`), tokoh fiktif orang Indonesia dengan latar bentuk geometris palet
+  platform. Dipakai di manifesto, kartu jenis penjual, dan kolase di CTA. Bukan pengguna Lapak PO,
+  dan teks di dekatnya tidak mengklaim demikian; `/kredit` menyebut bahwa potretnya buatan AI.
+  Berkas asli beresolusi penuh disimpan di luar repo; yang ada di `public/landing/` sudah dikecilkan
+  (1400-1600 px, JPG ~240-340 KB). Nama berkas dan posisi potong ada di
   `src/components/landing/people.tsx`.
 
 Kredit tidak ditampilkan di footer; tautan kecil "Kredit foto" mengarah ke `/kredit` (data di

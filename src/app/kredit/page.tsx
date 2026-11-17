@@ -28,9 +28,9 @@ export default function CreditsPage() {
           Kredit foto
         </h1>
         <p className="mt-3 text-lg leading-relaxed">
-          Foto produk di beranda berasal dari Wikimedia Commons, dan potret
-          orang dari Unsplash. Semuanya dipakai sesuai lisensinya. Potret adalah
-          model stok, bukan pengguna Lapak PO.
+          Foto produk di beranda berasal dari Wikimedia Commons dan dipakai
+          sesuai lisensinya. Potret orang dibuat dengan AI dan menggambarkan
+          tokoh fiktif, bukan pengguna Lapak PO.
         </p>
         <ul className="mt-8 space-y-3">
           {PHOTO_CREDITS.map((credit) => (

@@ -123,9 +123,7 @@ test("the selling points are concrete and the chat order form is not text-based"
       name: "Pesanan dari chat, tinggal pilih produk",
     }),
   ).toBeAttached();
-  await expect(features).toContainText(
-    "Nggak perlu nulis format teks khusus",
-  );
+  await expect(features).toContainText("Nggak perlu nulis format teks khusus");
 });
 
 test("the photo credits page lists every source", async ({ page }) => {
@@ -134,7 +132,7 @@ test("the photo credits page lists every source", async ({ page }) => {
     page.getByRole("heading", { level: 1, name: "Kredit foto" }),
   ).toBeVisible();
   await expect(page.getByText(/Pijri Paijar/)).toBeVisible();
-  await expect(page.getByText(/Unsplash/).first()).toBeVisible();
+  await expect(page.getByText(/dibuat dengan AI/)).toBeVisible();
 });
 
 test("the hero fills at least one full viewport", async ({ page }) => {

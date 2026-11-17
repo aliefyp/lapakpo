@@ -2,29 +2,29 @@ import Image from "next/image";
 import { Blob, Disc, HalfDisc, Ring, Sparkle } from "./shapes";
 
 /**
- * Potret studio (Unsplash, model stok) untuk memberi wajah pada halaman. Bukan pengguna Lapak PO,
- * dan teks di dekatnya tidak mengklaim demikian. Posisi `fit` menjaga wajah tetap di tengah.
+ * Potret buatan AI (tokoh fiktif) untuk memberi wajah pada halaman. Bukan pengguna Lapak PO, dan
+ * teks di dekatnya tidak mengklaim demikian. Posisi `fit` menjaga wajah tetap di tengah.
  */
 export const PORTRAITS = [
   {
-    src: "/landing/potret-1.jpg",
-    fit: "object-[56%_40%]",
-    alt: "Perempuan tersenyum lebar mengenakan kemeja putih di depan dinding warna-warni",
+    src: "/landing/potret-ai-1.jpg",
+    fit: "object-[50%_30%]",
+    alt: "Perempuan berhijab hijau mint dan celemek tersenyum sambil memegang nampan kue lapis",
   },
   {
-    src: "/landing/potret-2.jpg",
-    fit: "object-[53%_40%]",
-    alt: "Laki-laki berkacamata tersenyum mengenakan kemeja biru muda",
+    src: "/landing/potret-ai-2.jpg",
+    fit: "object-[50%_25%]",
+    alt: "Laki-laki berkacamata tersenyum memegang tumpukan kaus terlipat dan gantungan baju",
   },
   {
-    src: "/landing/potret-3.jpg",
-    fit: "object-[54%_36%]",
-    alt: "Perempuan berambut ikal tersenyum mengenakan sweter abu-abu",
+    src: "/landing/potret-ai-3.jpg",
+    fit: "object-[50%_32%]",
+    alt: "Perempuan berambut panjang tersenyum riang memegang paper bag belanja dan kardus paket",
   },
   {
-    src: "/landing/potret-4.jpg",
-    fit: "object-[55%_42%]",
-    alt: "Perempuan tersenyum tipis mengenakan sweter hijau muda",
+    src: "/landing/potret-ai-4.jpg",
+    fit: "object-[50%_30%]",
+    alt: "Ibu berblus batik tersenyum tipis memegang gerabah tanah liat",
   },
 ] as const;
 
@@ -50,12 +50,12 @@ export function PeopleCollage({ className = "" }: { className?: string }) {
       <PortraitMask
         person={PORTRAITS[1]}
         className="top-0 right-0 aspect-square w-[44%] rounded-full"
-        zoom="scale-[1.2]"
+        zoom="scale-100"
       />
       <PortraitMask
         person={PORTRAITS[2]}
         className="right-[6%] bottom-[10%] h-[44%] w-[44%] rounded-t-full rounded-b-[2rem]"
-        zoom="scale-[1.2]"
+        zoom="scale-100"
       />
     </div>
   );

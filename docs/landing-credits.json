@@ -114,45 +114,5 @@
   "credit": "\"Handmade Terracotta Ceramics (Unsplash)\" by Igor Ovsyannykov igorovsyannykov, CC0, via Wikimedia Commons",
   "notes": [],
   "saved": "2026-11-17T15:46:01.399Z"
- },
- {
-  "file": "public/landing/potret-1.jpg",
-  "media": "image",
-  "title": "Potret studio 1 (Unsplash)",
-  "license": "Unsplash License",
-  "licenseUrl": "https://unsplash.com/license",
-  "page": "https://unsplash.com/photos/1758600587815",
-  "via": "Unsplash",
-  "credit": "Unsplash, Unsplash License"
- },
- {
-  "file": "public/landing/potret-2.jpg",
-  "media": "image",
-  "title": "Potret studio 2 (Unsplash)",
-  "license": "Unsplash License",
-  "licenseUrl": "https://unsplash.com/license",
-  "page": "https://unsplash.com/photos/1758600588086",
-  "via": "Unsplash",
-  "credit": "Unsplash, Unsplash License"
- },
- {
-  "file": "public/landing/potret-3.jpg",
-  "media": "image",
-  "title": "Potret studio 3 (Unsplash)",
-  "license": "Unsplash License",
-  "licenseUrl": "https://unsplash.com/license",
-  "page": "https://unsplash.com/photos/1758600436074",
-  "via": "Unsplash",
-  "credit": "Unsplash, Unsplash License"
- },
- {
-  "file": "public/landing/potret-4.jpg",
-  "media": "image",
-  "title": "Potret studio 4 (Unsplash)",
-  "license": "Unsplash License",
-  "licenseUrl": "https://unsplash.com/license",
-  "page": "https://unsplash.com/photos/1758600588428",
-  "via": "Unsplash",
-  "credit": "Unsplash, Unsplash License"
  }
 ]

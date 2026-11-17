@@ -1,7 +1,11 @@
 # Prompt gambar AI untuk potret landing
 
-Empat potret menggantikan foto stok Unsplash di `public/landing/` (`potret-1.jpg` sampai
-`potret-4.jpg`). Kode tidak perlu diubah selama nama berkas dan urutannya sama; posisi potong ada di
+> **Status:** sudah dipakai (18 Nov 2026). Hasil generate dipasang sebagai
+> `public/landing/potret-ai-1.jpg` sampai `potret-ai-4.jpg` (nama baru supaya cache gambar lama
+> tidak ikut tersajikan). Dokumen ini dipertahankan untuk membuat ulang atau menambah potret.
+
+Empat potret menggantikan foto stok. Untuk mengganti, timpa berkas `potret-ai-N.jpg` (atau ganti
+namanya, lalu ubah `src/components/landing/people.tsx`); posisi potong ada di
 `src/components/landing/people.tsx` (`PORTRAITS`) dan bisa disetel bila wajah bergeser.
 
 Urutan penting: kartu "Apa pun yang dijual lewat PO" memakai nomor 1 sampai 4, manifesto memakai

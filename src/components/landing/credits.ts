@@ -48,12 +48,4 @@ export const PHOTO_CREDITS: readonly {
     licenceUrl: "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
     page: "https://commons.wikimedia.org/wiki/File:Handmade_Terracotta_Ceramics_(Unsplash).jpg",
   },
-  {
-    label: "Potret orang (empat foto)",
-    title: "Potret studio berlatar dinding geometris",
-    creator: "Unsplash",
-    licence: "Unsplash License",
-    licenceUrl: "https://unsplash.com/license",
-    page: "https://unsplash.com/s/photos/asian-entrepreneur-portrait-colorful-background",
-  },
 ];
