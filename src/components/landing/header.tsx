@@ -46,12 +46,17 @@ export function SiteHeader() {
           </Link>
           <Link
             href="/masuk"
-            className="bg-accent text-accent-ink hover:bg-accent/90 inline-flex min-h-11 items-center rounded-full px-4 text-sm font-semibold transition-colors active:scale-[0.98]"
+            className="bg-brand text-brand-ink hover:bg-brand/85 inline-flex min-h-11 items-center rounded-full px-4 text-sm font-semibold transition-[background-color,transform] active:scale-[0.97]"
           >
             Daftar gratis
           </Link>
         </span>
       </nav>
+      {/* Garis progres baca: tumbuh sejalan scroll (hanya di browser yang mendukung). */}
+      <span
+        aria-hidden
+        className="lp-progress bg-ink absolute inset-x-0 bottom-0 h-[3px] origin-left scale-x-0"
+      />
     </div>
   );
 }

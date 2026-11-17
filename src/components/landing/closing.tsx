@@ -1,9 +1,10 @@
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
-import { LapakPoMark, LapakPoWordmark } from "@/components/brand-mark";
+import { ArrowRight, ArrowUp } from "lucide-react";
+import { LapakPoWordmark } from "@/components/brand-mark";
 import { Attribution } from "@/components/attribution";
 import { NAV } from "./header";
 import { PeopleCollage } from "./people";
+import { Blob, Disc, HalfDisc, Ring, Sparkle } from "./shapes";
 import { Reveal } from "./reveal";
 
 /** Ajakan penutup: kalimat besar dan satu tombol di blok lime, dengan dua foto penjual di sisi kanan. */
@@ -29,8 +30,8 @@ export function FinalCta() {
               </span>
             </Link>
             <p className="max-w-[46ch] text-base">
-              Tokonya kami siapkan. Lengkapi nama dan nomor WhatsApp, lalu buat
-              PO pertama Anda.
+              Tokomu kami siapkan. Tinggal isi nama dan nomor WhatsApp-mu, lalu
+              buat PO pertamamu.
             </p>
           </div>
         </div>
@@ -42,33 +43,59 @@ export function FinalCta() {
   );
 }
 
-/** Footer biasa: merek dan satu kalimat, dua kelompok tautan, lalu atribusi dan kredit foto. */
+/** Tumpukan bentuk di dasar footer: ukuran dan warna beragam, melompat kecil saat disentuh kursor. */
+const PILE = [
+  [Disc, "text-brand", "w-14", "-4deg"],
+  [HalfDisc, "text-tile-3", "w-20", "3deg"],
+  [Blob, "text-tile-1", "w-16", "8deg"],
+  [Ring, "text-ground", "w-12", "-6deg"],
+  [Disc, "text-tile-1", "w-10", "0deg"],
+  [HalfDisc, "text-brand", "w-24", "-3deg"],
+  [Sparkle, "text-ground", "w-9", "10deg"],
+  [Blob, "text-brand", "w-14", "-8deg"],
+  [Disc, "text-tile-3", "w-16", "4deg"],
+  [Ring, "text-brand", "w-14", "6deg"],
+  [HalfDisc, "text-tile-1", "w-16", "-5deg"],
+  [Disc, "text-ground", "w-10", "0deg"],
+  [Blob, "text-tile-3", "w-12", "7deg"],
+  [HalfDisc, "text-ground", "w-20", "2deg"],
+] as const;
+
+/**
+ * Footer: kalimat singkat dan tautan di atas, lalu kata "lapakpo" raksasa yang terpotong di tepi
+ * bawah dengan tumpukan bentuk ceria di depannya (ide dari footer.design: kata merek raksasa dan
+ * tumpukan bentuk). Bentuknya melompat kecil saat disentuh kursor.
+ */
 export function SiteFooter() {
+  const link =
+    "text-sidebar-soft hover:text-sidebar-ink inline-flex min-h-11 items-center text-base transition-colors";
   return (
-    <div className="bg-sidebar text-sidebar-ink mt-32 lg:mt-52">
-      <footer className="mx-auto w-full max-w-[84rem] px-4 pt-14 lg:px-6 lg:pt-20">
-        <div className="grid gap-10 lg:grid-cols-12">
-          <div className="lg:col-span-5">
-            <p className="flex items-center gap-2">
-              <LapakPoMark className="text-brand size-8" />
-              <LapakPoWordmark className="h-6" />
+    <div className="bg-sidebar text-sidebar-ink mt-32 overflow-hidden lg:mt-52">
+      <footer className="mx-auto w-full max-w-[84rem] px-4 pt-16 lg:px-6 lg:pt-24">
+        <div className="grid gap-12 lg:grid-cols-12">
+          <div className="lg:col-span-6">
+            <p className="max-w-[18ch] text-[clamp(1.75rem,3.6vw,3.25rem)] leading-[1.05] font-extrabold tracking-[-0.03em] text-balance">
+              Pesanan rapi, rekap otomatis.
             </p>
-            <p className="text-sidebar-soft mt-4 max-w-[34ch] text-base leading-relaxed">
-              Pre-order rapi untuk UMKM: satu link toko, kuota, dan rekap.
-              WhatsApp tetap rumah Anda.
-            </p>
+            <Link
+              href="/masuk"
+              className="group bg-brand text-brand-ink hover:bg-brand/90 mt-8 inline-flex h-12 items-center gap-2 rounded-full px-6 font-semibold transition-[background-color,transform] active:scale-[0.98]"
+            >
+              Daftar gratis
+              <ArrowRight
+                aria-hidden
+                className="size-4 transition-transform duration-300 group-hover:translate-x-1"
+              />
+            </Link>
           </div>
           <nav
             aria-label="Pintasan"
-            className="grid grid-cols-2 gap-8 lg:col-span-4 lg:col-start-7"
+            className="grid grid-cols-2 gap-8 lg:col-span-4 lg:col-start-9"
           >
             <ul className="space-y-1">
               {NAV.map(([label, href]) => (
                 <li key={href}>
-                  <a
-                    href={href}
-                    className="text-sidebar-soft hover:text-sidebar-ink inline-flex min-h-11 items-center text-base transition-colors"
-                  >
+                  <a href={href} className={link}>
                     {label}
                   </a>
                 </li>
@@ -76,34 +103,64 @@ export function SiteFooter() {
             </ul>
             <ul className="space-y-1">
               <li>
-                <Link
-                  href="/masuk"
-                  className="text-sidebar-soft hover:text-sidebar-ink inline-flex min-h-11 items-center text-base transition-colors"
-                >
+                <Link href="/masuk" className={link}>
                   Masuk
                 </Link>
               </li>
               <li>
-                <Link
-                  href="/masuk"
-                  className="text-sidebar-soft hover:text-sidebar-ink inline-flex min-h-11 items-center text-base transition-colors"
-                >
+                <Link href="/masuk" className={link}>
                   Daftar gratis
+                </Link>
+              </li>
+              <li>
+                <Link href="/kredit" className={link}>
+                  Kredit foto
                 </Link>
               </li>
             </ul>
           </nav>
         </div>
-        <p className="mt-12 text-center">
-          <Link
-            href="/kredit"
-            className="text-sidebar-soft hover:text-sidebar-ink inline-flex min-h-11 items-center text-sm underline underline-offset-2"
+
+        <div className="text-sidebar-soft mt-14 flex flex-wrap items-center justify-between gap-x-6 text-sm">
+          <Attribution tone="dark" bare />
+          <a
+            href="#top"
+            className="hover:text-sidebar-ink group inline-flex min-h-11 items-center gap-2 transition-colors"
           >
-            Kredit foto
-          </Link>
-        </p>
-        <Attribution tone="dark" />
+            Kembali ke atas
+            <ArrowUp
+              aria-hidden
+              className="size-4 transition-transform duration-300 group-hover:-translate-y-1"
+            />
+          </a>
+        </div>
       </footer>
+
+      <div
+        aria-hidden
+        className="mx-auto mt-8 w-full max-w-[84rem] px-4 select-none lg:px-6"
+      >
+        {/* Kotak setinggi ~78% kata merek: bagian bawahnya terpotong, bentuk-bentuk duduk di dasarnya. */}
+        <div className="relative aspect-[611/136] overflow-hidden">
+          <LapakPoWordmark className="absolute top-0 left-0 h-auto w-full" />
+          <ul className="absolute inset-x-0 bottom-0 flex items-end justify-center gap-1 lg:gap-2">
+            {PILE.map(([Shape, color, width, rot], i) => (
+              <li
+                key={i}
+                className="lp-hop -mb-2 shrink-0"
+                style={
+                  {
+                    "--lp-rot": rot,
+                    "--lp-hop": `${10 + (i % 4) * 4}px`,
+                  } as React.CSSProperties
+                }
+              >
+                <Shape className={`${color} ${width} max-lg:w-8`} />
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
     </div>
   );
 }

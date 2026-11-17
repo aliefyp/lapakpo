@@ -124,7 +124,7 @@ export function RecapFragment() {
         ))}
       </ul>
       <p className="bg-sidebar text-sidebar-ink mt-4 rounded-full px-5 py-3 text-center text-sm font-semibold">
-        Salin ke WhatsApp
+        Salin rekap
       </p>
       <p className={sample}>Contoh tampilan</p>
     </div>

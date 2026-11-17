@@ -1,9 +1,12 @@
 "use client";
 
+import Image from "next/image";
 import { useEffect, useRef } from "react";
+import { PORTRAITS } from "./people";
+import { Blob, Sparkle } from "./shapes";
 
 const TEXT =
-  "Chat menumpuk, kuota terlewat, rekap ditulis tangan. Lapak PO mengumpulkan semua pesanan dari satu link dan menyiapkan rekapnya. WhatsApp tetap rumah Anda.";
+  "Chat menumpuk, kuota terlewat, rekap ditulis tangan. Lapak PO merapikan semua pesanan dan menghitung rekapnya. WhatsApp tetap buat ngobrol.";
 
 /**
  * Satu pernyataan yang menyala kata demi kata saat halaman digulir. Tanpa skrip (atau saat gerak
@@ -39,15 +42,16 @@ export function Manifesto() {
   const words = TEXT.split(" ");
   return (
     <section
-      aria-labelledby="mengapa"
-      className="mx-auto w-full max-w-5xl py-6"
+      id="mengapa"
+      aria-labelledby="mengapa-judul"
+      className="grid scroll-mt-20 items-center gap-12 lg:grid-cols-12"
     >
-      <h2 id="mengapa" className="sr-only">
+      <h2 id="mengapa-judul" className="sr-only">
         Mengapa Lapak PO
       </h2>
       <p
         ref={ref}
-        className="lp-lit text-[clamp(1.5rem,3vw,2.25rem)] leading-[1.25] font-semibold tracking-[-0.02em]"
+        className="lp-lit text-[clamp(1.5rem,3vw,2.25rem)] leading-[1.25] font-semibold tracking-[-0.02em] lg:col-span-7"
       >
         {words.map((word, i) => (
           <span
@@ -59,6 +63,38 @@ export function Manifesto() {
           </span>
         ))}
       </p>
+      <div className="relative mx-auto w-full max-w-sm lg:col-span-4 lg:col-start-9 lg:max-w-none">
+        <Blob className="text-tile-1 absolute -top-6 -right-4 w-20" />
+        <Sparkle className="text-brand absolute bottom-10 -left-4 w-8" />
+        <div className="bg-tile-3 relative aspect-[4/5] overflow-hidden rounded-[2rem]">
+          <Image
+            src={PORTRAITS[2].src}
+            alt={PORTRAITS[2].alt}
+            fill
+            sizes="(min-width: 1024px) 30vw, 80vw"
+            className={`object-cover ${PORTRAITS[2].fit}`}
+          />
+        </div>
+        {/* Gelembung chat yang menumpuk di sekitar potret, bergoyang pelan. */}
+        <ul
+          aria-label="Contoh chat yang menumpuk"
+          className="text-sm font-semibold"
+        >
+          {[
+            ["Kak, masih ada?", "left-2 top-6 lg:-left-6", "0s"],
+            ["Aku pesan 2 ya!", "right-2 top-[38%] lg:-right-5", "-1.2s"],
+            ["Rekapnya mana, ya?", "left-2 bottom-8 lg:-left-4", "-2.4s"],
+          ].map(([text, pos, delay]) => (
+            <li
+              key={text}
+              className={`lp-bob bg-ground text-ink absolute rounded-2xl px-4 py-2.5 whitespace-nowrap ${pos}`}
+              style={{ "--lp-d": delay } as React.CSSProperties}
+            >
+              {text}
+            </li>
+          ))}
+        </ul>
+      </div>
     </section>
   );
 }

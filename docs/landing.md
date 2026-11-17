@@ -25,12 +25,14 @@ mendukung.
 
 ## Susunan
 
-1. **Header** menempel: wordmark ber-tinta (kontras), pintasan, Masuk, Daftar gratis.
-2. **Hero** di atas kanvas polos (tanpa panel berwarna): judul dengan blok lime pada "tanpa rekap
+1. **Header** menempel: wordmark ber-tinta (kontras), pintasan, Masuk, dan tombol Daftar gratis
+   berwarna lime.
+2. **Hero** setinggi minimal satu layar penuh, di atas kanvas polos (tanpa panel berwarna): judul dengan blok lime pada "tanpa rekap
    chat.", paragraf besar dengan garis lime pada frasa kunci, ajakan, deretan wajah penjual, dan
    chip jenis jualan yang mengambang serta bergeser berbeda saat digulir, dan bentuk geometris
    datar di pinggir (lingkaran, setengah lingkaran, cincin, bunga, kilau; `shapes.tsx`).
-3. **Manifesto:** satu pernyataan yang menyala kata demi kata (`manifesto.tsx`).
+3. **Manifesto:** pernyataan yang menyala kata demi kata, rata kiri, ditemani potret dengan
+   gelembung chat yang menumpuk (`manifesto.tsx`).
 4. **Alur lengkap, tujuh langkah** (`story.tsx`): buat PO, bagikan link, pemesan memilih produk,
    pesanan sampai ke WhatsApp, pesanan tercatat dan kuota berkurang, konfirmasi dan tandai lunas,
    rekap. Panel kanan menempel dan berganti saat langkahnya melewati tengah layar; di HP tiap
@@ -45,6 +47,42 @@ mendukung.
 7. **Harga:** Gratis dan Pro berdampingan. 8. **FAQ berbentuk chat:** pertanyaan di kanan, jawaban
    dengan avatar di kiri, muncul bergantian saat digulir. 9. **Penutup** dengan kolase potret (pil, lingkaran, lengkung) dan bentuk geometris,
    lalu **footer** biasa dengan atribusi bitbaki.com.
+
+## Bahasa dan posisi WhatsApp
+
+- Gaya bahasa lebih ramah: "kamu", "bikin", "nggak perlu", bukan "Anda". Contoh tampilan produk
+  (potongan UI) tetap memakai suara aplikasi.
+- **WhatsApp bukan bagian dari sistem, hanya penghubung.** Inti Lapak PO adalah mekanisme order dan
+  rekap yang rapi dan terstruktur. Tulisan di landing: pesanan tercatat rapi dan rekap otomatis;
+  WhatsApp "tetap buat ngobrol" dan konfirmasi. Langkah 4 di alur berjudul "WhatsApp jadi
+  penghubung".
+
+## Interaksi mikro
+
+Tombol (panah bergeser dan berputar), chip hero (membesar dan miring), tumpukan avatar (melebar),
+kartu jenis penjual (foto membesar, foto produk berputar), kotak fitur dan harga (terangkat),
+gelembung FAQ (bergeser), tombol kembali ke atas, garis progres baca di bilah atas
+(`animation-timeline: scroll()`), panah gulir di hero, gelembung chat di sekitar potret manifesto
+yang bergoyang, dan bentuk di footer yang melompat saat disentuh kursor. Semua di `landing.css`
+dan kelas Tailwind `motion-safe:` / `@media (hover: hover)`; mati di `prefers-reduced-motion`.
+
+## Footer
+
+Ide dari footer.design: kata merek raksasa yang terpotong di tepi bawah, dengan tumpukan bentuk
+ceria (`shapes.tsx`) di dasarnya (gaya Chaosmos/Nothin'). Di atasnya: kalimat singkat, tombol
+daftar, tautan, atribusi bitbaki.com, dan "kembali ke atas".
+
+## SEO dan performa
+
+- `metadata` lengkap di `src/app/page.tsx` (judul, deskripsi, kata kunci, canonical, Open Graph,
+  Twitter), data terstruktur JSON-LD (`SoftwareApplication` dan `FAQPage` dari
+  `faq-data.ts`, sumber yang sama dengan tampilan FAQ), `src/app/robots.ts`,
+  `src/app/sitemap.ts`, dan `src/app/opengraph-image.tsx` (1200x630). `/kredit` ber-`noindex`.
+- Satu `h1`, hierarki `h2`/`h3` berurutan, teks alternatif pada foto, tautan deskriptif.
+- Halaman statis (prerender); gambar lewat `next/image` (AVIF/WebP, `sizes`, lazy kecuali hero).
+- Diukur pada build produksi dengan simulasi HP (jaringan lambat, CPU 4x lebih pelan): LCP 1,1 dtk,
+  CLS 0, JS 225 KB, CSS 21 KB, gambar 130 KB setelah menggulir seluruh halaman. Lighthouse tidak
+  bisa diunduh di lingkungan kerja ini, jadi jalankan manual sebelum rilis.
 
 ## Referensi desain
 

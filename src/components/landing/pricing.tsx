@@ -28,7 +28,7 @@ export function Pricing() {
         Gratis selama masa awal
       </h2>
       <div className="mt-8 grid gap-10 lg:grid-cols-12 lg:gap-3">
-        <Reveal className="bg-sidebar text-sidebar-ink flex flex-col justify-between gap-10 rounded-[2rem] p-6 lg:col-span-7 lg:p-10">
+        <Reveal className="bg-sidebar text-sidebar-ink flex flex-col justify-between gap-10 rounded-[2rem] p-6 transition-transform duration-300 motion-safe:hover:-translate-y-1 lg:col-span-7 lg:p-10">
           <div>
             <div className="flex flex-wrap items-start justify-between gap-4">
               <div>
@@ -59,7 +59,7 @@ export function Pricing() {
         </Reveal>
         <Reveal
           delay={100}
-          className="bg-ground flex flex-col gap-8 rounded-[2rem] p-6 lg:col-span-5 lg:p-10"
+          className="bg-ground flex flex-col gap-8 rounded-[2rem] p-6 transition-transform duration-300 motion-safe:hover:-translate-y-1 lg:col-span-5 lg:p-10"
         >
           <div>
             <h3 className="text-[clamp(2rem,5.6vw,4.75rem)] leading-none font-extrabold tracking-[-0.04em]">

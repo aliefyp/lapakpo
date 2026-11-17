@@ -21,7 +21,7 @@ const CASES = [
   },
   {
     title: "Jastip",
-    text: "Buka titipan sebelum berangkat, tutup di hari yang Anda tentukan.",
+    text: "Buka titipan sebelum berangkat, tutup di hari yang kamu tentukan.",
     portrait: PORTRAITS[2],
     product: "/landing/toples-tokyo.jpg",
     productFit: "object-[50%_40%]",
@@ -56,8 +56,8 @@ export function UseCases() {
           Apa pun yang dijual lewat PO
         </h2>
         <p className="text-lg leading-relaxed lg:col-span-5">
-          Selama jualan Anda dibuka sebentar lalu dikirim serentak, alurnya
-          sama: satu link, kuota, dan rekap.
+          Selama jualanmu dibuka sebentar lalu dikirim serentak, alurnya sama:
+          satu link, kuota, dan rekap.
         </p>
       </div>
       <ul className="mt-12 grid grid-cols-2 gap-x-3 gap-y-10 lg:grid-cols-4 lg:gap-x-5">
@@ -66,7 +66,7 @@ export function UseCases() {
             as="li"
             delay={i * 80}
             key={item.title}
-            className={item.offset}
+            className={`group ${item.offset}`}
           >
             <div className="bg-tile-3 relative aspect-[3/4] overflow-hidden rounded-[2rem]">
               <Image
@@ -74,9 +74,9 @@ export function UseCases() {
                 alt={item.portrait.alt}
                 fill
                 sizes="(min-width: 1024px) 24vw, 48vw"
-                className={`lp-zoom object-cover ${item.portrait.fit}`}
+                className={`lp-zoom object-cover transition-transform duration-500 group-hover:scale-105 ${item.portrait.fit}`}
               />
-              <span className="bg-frame absolute bottom-3 left-3 block rounded-full p-1">
+              <span className="bg-frame absolute bottom-3 left-3 block rounded-full p-1 transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-12">
                 <span className="relative block size-16 overflow-hidden rounded-full lg:size-20">
                   <Image
                     src={item.product}

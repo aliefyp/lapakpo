@@ -66,7 +66,7 @@ test("the how-it-works story shows every step without any click", async ({
     "Buat PO",
     "Bagikan satu link",
     "Pemesan memilih produk",
-    "Pesanan sampai ke WhatsApp Anda",
+    "WhatsApp jadi penghubung",
     "Pesanan tercatat, kuota berkurang",
     "Konfirmasi dan tandai lunas",
     "Rekap siap",
@@ -101,11 +101,9 @@ test("pricing and FAQ are fully readable without interaction", async ({
   // FAQ berbentuk percakapan: pertanyaan dan jawaban sama-sama terlihat tanpa klik.
   const faq = page.locator("#tanya-jawab");
   await faq.scrollIntoViewIfNeeded();
+  await expect(faq.getByText("Pemesan harus bikin akun?")).toBeAttached();
   await expect(
-    faq.getByText("Apakah pemesan harus membuat akun?"),
-  ).toBeAttached();
-  await expect(
-    faq.getByText(/Tidak\. Pemesan membuka link toko/),
+    faq.getByText(/Nggak perlu\. Pemesan buka link toko/),
   ).toBeAttached();
   await expect(faq.getByText(/Belum\. Konfirmasi, ongkir/)).toBeAttached();
 });
@@ -126,7 +124,7 @@ test("the selling points are concrete and the chat order form is not text-based"
     }),
   ).toBeAttached();
   await expect(features).toContainText(
-    "Tidak perlu menulis format teks khusus",
+    "Nggak perlu nulis format teks khusus",
   );
 });
 
@@ -137,4 +135,54 @@ test("the photo credits page lists every source", async ({ page }) => {
   ).toBeVisible();
   await expect(page.getByText(/Pijri Paijar/)).toBeVisible();
   await expect(page.getByText(/Unsplash/).first()).toBeVisible();
+});
+
+test("the hero fills at least one full viewport", async ({ page }) => {
+  const { hero, viewport } = await page.evaluate(() => ({
+    hero: document
+      .querySelector("header h1")!
+      .closest("header")!
+      .getBoundingClientRect().height,
+    viewport: window.innerHeight,
+  }));
+  // Bilah atas 64 px menempel di atas hero.
+  expect(hero).toBeGreaterThanOrEqual(viewport - 64 - 1);
+});
+
+test("WhatsApp is described as a bridge, not the product", async ({ page }) => {
+  await expect(
+    page.getByText("WhatsApp jadi penghubung").first(),
+  ).toBeAttached();
+  await expect(page.getByText(/Pencatatannya ada di Lapak PO/)).toBeAttached();
+  await expect(page.getByText("WhatsApp tetap buat ngobrol.")).toBeAttached();
+});
+
+test("search engines get title, description, canonical and structured data", async ({
+  page,
+  request,
+}) => {
+  await expect(page).toHaveTitle(/Lapak PO/);
+  await expect(page.locator('meta[name="description"]')).toHaveAttribute(
+    "content",
+    /baju, jastip/,
+  );
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+    "href",
+    /lapakpo\.com/,
+  );
+  await expect(page.locator("h1")).toHaveCount(1);
+  const ld = JSON.parse(
+    (await page.locator('script[type="application/ld+json"]').textContent())!,
+  );
+  const types = ld["@graph"].map((node: { "@type": string }) => node["@type"]);
+  expect(types).toEqual(["SoftwareApplication", "FAQPage"]);
+  expect(ld["@graph"][1].mainEntity).toHaveLength(6);
+
+  const robots = await (await request.get("/robots.txt")).text();
+  expect(robots).toContain("Disallow: /dashboard");
+  expect(robots).toContain("sitemap.xml");
+  expect((await request.get("/sitemap.xml")).ok()).toBeTruthy();
+  const og = await request.get("/opengraph-image");
+  expect(og.ok()).toBeTruthy();
+  expect(og.headers()["content-type"]).toContain("image/png");
 });

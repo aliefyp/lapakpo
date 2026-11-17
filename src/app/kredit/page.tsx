@@ -7,6 +7,7 @@ import { PHOTO_CREDITS } from "@/components/landing/credits";
 export const metadata: Metadata = {
   title: "Kredit foto · Lapak PO",
   description: "Sumber dan lisensi foto yang dipakai di beranda Lapak PO.",
+  robots: { index: false },
 };
 
 /** Kredit foto beranda (lisensi CC mewajibkan atribusi); dipisah dari footer agar halaman tetap ringkas. */

@@ -38,7 +38,7 @@ const TILES: Tile[] = [
   },
   {
     title: "Tahu persis berapa yang harus dibuat",
-    text: "Rekap produksi dan daftar antar dihitung dari semua pesanan, siap disalin ke WhatsApp.",
+    text: "Rekap produksi dan daftar antar dihitung dari semua pesanan, tinggal salin.",
     tone: "bg-brand",
     span: "lg:col-span-5",
     visual: (
@@ -60,7 +60,7 @@ const TILES: Tile[] = [
           ))}
         </ul>
         <p className="lp-pulse bg-sidebar text-sidebar-ink mt-3 rounded-full py-2 text-center text-base font-semibold">
-          Salin ke WhatsApp
+          Salin rekap
         </p>
       </div>
     ),
@@ -88,7 +88,7 @@ const TILES: Tile[] = [
   },
   {
     title: "Lihat siapa yang sudah bayar, sekali pandang",
-    text: "Status bayar tiap pesanan, dan info transfer atau QRIS tampil di halaman pesanan pemesan.",
+    text: "Status bayar tiap pesanan kelihatan jelas, dan info transfer atau QRIS tampil di halaman pesanan pemesan.",
     tone: "bg-ground",
     span: "lg:col-span-7",
     visual: (
@@ -156,7 +156,7 @@ const TILES: Tile[] = [
   },
   {
     title: "Pesanan dari chat, tinggal pilih produk",
-    text: "Satu form: pilih produk dan jumlahnya, tambahkan ongkir atau diskon. Tidak perlu menulis format teks khusus.",
+    text: "Satu form: pilih produk dan jumlahnya, tambah ongkir atau diskon. Nggak perlu nulis format teks khusus.",
     tone: "bg-tile-1",
     span: "lg:col-span-4",
     visual: (
@@ -221,7 +221,7 @@ export function Features() {
         id="fitur-judul"
         className="text-[clamp(1.75rem,3.6vw,3.25rem)] leading-[1.02] font-extrabold tracking-[-0.03em] text-balance"
       >
-        Yang tak perlu lagi Anda hitung sendiri
+        Yang tak perlu lagi kamu hitung sendiri
       </h2>
       <ul className="mt-8 grid gap-3 lg:grid-cols-12">
         {TILES.map((tile, i) => (
@@ -229,7 +229,7 @@ export function Features() {
             as="li"
             delay={(i % 3) * 80}
             key={tile.title}
-            className={`${tile.tone} ${tile.span} flex flex-col justify-between gap-8 rounded-[2rem] p-6 lg:p-8`}
+            className={`${tile.tone} ${tile.span} flex flex-col justify-between gap-8 rounded-[2rem] p-6 transition-transform duration-300 motion-safe:hover:-translate-y-1.5 lg:p-8`}
           >
             <div className="flex min-h-36 items-center justify-center">
               {tile.visual}

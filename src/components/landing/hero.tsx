@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
+import { ArrowDown, ArrowRight } from "lucide-react";
 import { AvatarStack } from "./people";
 import { Blob, HalfDisc, Ring, Sparkle } from "./shapes";
 
@@ -20,7 +20,7 @@ const CHIPS: Chip[] = [
     src: "/landing/dimsum.jpg",
     label: "Dimsum",
     note: "makanan",
-    position: "left-[3%] top-[10%]",
+    position: "left-[3%] top-[30%]",
     fit: "object-[85%_88%]",
     shift: "-70px",
     delay: "0s",
@@ -29,7 +29,7 @@ const CHIPS: Chip[] = [
     src: "/landing/kaos.jpg",
     label: "Kaos",
     note: "baju, ukuran S–XL",
-    position: "left-[9%] top-[58%]",
+    position: "left-[9%] top-[66%]",
     fit: "object-[30%_50%]",
     shift: "-30px",
     delay: "-1.8s",
@@ -38,7 +38,7 @@ const CHIPS: Chip[] = [
     src: "/landing/toples-tokyo.jpg",
     label: "Camilan Tokyo",
     note: "jastip",
-    position: "right-[3%] top-[8%]",
+    position: "right-[3%] top-[28%]",
     fit: "object-[50%_40%]",
     shift: "-60px",
     delay: "-3.2s",
@@ -47,7 +47,7 @@ const CHIPS: Chip[] = [
     src: "/landing/keramik.jpg",
     label: "Gerabah",
     note: "kerajinan",
-    position: "right-[8%] top-[56%]",
+    position: "right-[8%] top-[64%]",
     fit: "object-center",
     shift: "-26px",
     delay: "-4.4s",
@@ -80,6 +80,7 @@ function ChipPhoto({
             alt=""
             fill
             sizes="96px"
+            loading="eager"
             className={`object-cover ${chip.fit}`}
           />
         </span>
@@ -102,8 +103,8 @@ function ChipPhoto({
 export function Hero() {
   let n = 0;
   return (
-    <header className="relative lg:min-h-[34rem]">
-      <div className="relative z-10 mx-auto max-w-4xl pt-10 text-center lg:pt-16">
+    <header className="relative flex min-h-[calc(100svh-4rem)] flex-col justify-center pb-16">
+      <div className="relative z-10 mx-auto max-w-4xl pt-8 text-center">
         <h1 className="text-[clamp(2rem,5.6vw,4.75rem)] leading-[1.08] font-extrabold tracking-[-0.035em] text-balance">
           {HEADING.map((group, g) => {
             const words = group.map((word, i) => (
@@ -134,24 +135,25 @@ export function Hero() {
           <strong className="decoration-brand font-bold underline decoration-[0.38em] underline-offset-[-0.12em] [text-decoration-skip-ink:none]">
             makanan, baju, jastip
           </strong>
-          , atau apa pun yang Anda jual. Pesanan masuk ke{" "}
+          , atau apa pun yang kamu jual. Pesanan{" "}
           <strong className="decoration-brand font-bold underline decoration-[0.38em] underline-offset-[-0.12em] [text-decoration-skip-ink:none]">
-            WhatsApp
+            tercatat rapi
           </strong>
-          , rekapnya kami hitungkan.
+          , rekapnya jadi otomatis.
         </p>
         <div className="mt-9 flex flex-col items-center gap-3">
           <Link
             href="/masuk"
-            className="bg-accent text-accent-ink hover:bg-accent/90 inline-flex h-14 items-center gap-3 rounded-full pr-2 pl-7 text-base font-semibold transition-[background-color,transform] active:scale-[0.98]"
+            className="group bg-accent text-accent-ink hover:bg-accent/90 inline-flex h-14 items-center gap-3 rounded-full pr-2 pl-7 text-base font-semibold transition-[background-color,transform] active:scale-[0.98]"
           >
             Daftar gratis dengan Google
-            <span className="bg-brand text-brand-ink grid size-10 place-items-center rounded-full">
+            <span className="bg-brand text-brand-ink grid size-10 place-items-center rounded-full transition-transform duration-300 group-hover:translate-x-1 group-hover:rotate-[-45deg]">
               <ArrowRight aria-hidden className="size-5" />
             </span>
           </Link>
           <p className="text-ink-soft text-sm">
-            Gratis selama masa awal. Pemesan tidak perlu akun.
+            Gratis selama masa awal. Pemesan tanpa akun, ngobrol tetap lewat
+            WhatsApp.
           </p>
         </div>
         <AvatarStack className="mt-10" />
@@ -187,7 +189,9 @@ export function Hero() {
               style={{ "--lp-shift": chip.shift } as React.CSSProperties}
             >
               <div className="lp-float" style={{ animationDelay: chip.delay }}>
-                <ChipPhoto chip={chip} size="size-[5.5rem]" />
+                <div className="cursor-default transition-transform duration-300 hover:scale-110 hover:-rotate-3">
+                  <ChipPhoto chip={chip} size="size-[5.5rem]" />
+                </div>
               </div>
             </div>
           </li>
@@ -203,6 +207,13 @@ export function Hero() {
           </li>
         ))}
       </ul>
+      <a
+        href="#mengapa"
+        aria-label="Gulir ke bawah"
+        className="text-ink-soft hover:text-ink absolute bottom-3 left-1/2 hidden size-11 -translate-x-1/2 place-items-center rounded-full transition-colors sm:grid"
+      >
+        <ArrowDown aria-hidden className="lp-bounce size-5" />
+      </a>
     </header>
   );
 }

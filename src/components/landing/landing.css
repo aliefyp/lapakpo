@@ -282,6 +282,66 @@
   }
 }
 
+/* Micro-interaction: hanya saat ada kursor dan gerak diizinkan */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: scroll()) {
+    @keyframes lp-progress {
+      to {
+        transform: scaleX(1);
+      }
+    }
+    .lp-progress {
+      animation: lp-progress linear both;
+      animation-timeline: scroll(root);
+    }
+  }
+  @keyframes lp-bounce {
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(6px);
+    }
+  }
+  .lp-bounce {
+    animation: lp-bounce 1.6s ease-in-out infinite;
+  }
+  @keyframes lp-bob {
+    from {
+      translate: 0 -4px;
+    }
+    to {
+      translate: 0 4px;
+    }
+  }
+  .lp-bob {
+    animation: lp-bob 3.6s ease-in-out infinite alternate;
+    animation-delay: var(--lp-d, 0s);
+  }
+  @keyframes lp-hop {
+    0%,
+    100% {
+      transform: none;
+    }
+    40% {
+      transform: translateY(calc(var(--lp-hop, 14px) * -1))
+        rotate(var(--lp-rot, 0deg));
+    }
+  }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .lp-hop:hover {
+    animation: lp-hop 600ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  .lp-stack:hover > li {
+    margin-left: 0.25rem;
+  }
+  .lp-stack > li {
+    transition: margin 250ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+}
+
 /* Tanpa animasi: keadaan akhir yang bermakna */
 @media (prefers-reduced-motion: reduce) {
   .lp-badge-b,

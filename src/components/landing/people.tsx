@@ -28,32 +28,28 @@ export const PORTRAITS = [
   },
 ] as const;
 
-/** Deretan wajah yang saling menumpuk, dengan kalimat singkat di sebelahnya. */
+/** Deretan wajah yang saling menumpuk; melebar sedikit saat kursor lewat. */
 export function AvatarStack({ className = "" }: { className?: string }) {
   return (
-    <div className={`flex items-center justify-center gap-3 ${className}`}>
-      <ul className="flex">
-        {PORTRAITS.map((person, i) => (
-          <li
-            key={person.src}
-            className="bg-frame -ml-3 rounded-full p-[3px] first:ml-0"
-          >
-            <span className="relative block size-12 overflow-hidden rounded-full">
-              <Image
-                src={person.src}
-                alt={i === 0 ? person.alt : ""}
-                fill
-                sizes="48px"
-                className={`scale-[2.2] object-cover ${person.fit}`}
-              />
-            </span>
-          </li>
-        ))}
-      </ul>
-      <p className="text-ink max-w-[16rem] text-left text-sm leading-snug font-semibold">
-        Untuk penjual UMKM yang jualan lewat pre-order
-      </p>
-    </div>
+    <ul className={`lp-stack flex items-center justify-center ${className}`}>
+      {PORTRAITS.map((person, i) => (
+        <li
+          key={person.src}
+          className="bg-frame -ml-3 rounded-full p-[3px] first:ml-0"
+        >
+          <span className="relative block size-12 overflow-hidden rounded-full">
+            <Image
+              src={person.src}
+              alt={i === 0 ? person.alt : ""}
+              fill
+              sizes="48px"
+              loading="eager"
+              className={`scale-[2.2] object-cover ${person.fit}`}
+            />
+          </span>
+        </li>
+      ))}
+    </ul>
   );
 }
 
