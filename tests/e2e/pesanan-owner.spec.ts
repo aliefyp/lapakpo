@@ -42,6 +42,21 @@ test("owner adds a manual order from a chat", async ({ page }) => {
   await page
     .getByRole("button", { name: "Tambah Risoles Mayo (isi 10)" })
     .click();
+
+  // Menu yang dipilih terkumpul di ringkasan sebelum tagihan, dan bisa dihapus dari sana.
+  const summary = page.getByRole("region", { name: "Ringkasan pesanan" });
+  await expect(summary).toContainText("Risoles Mayo (isi 10)");
+  await expect(summary).toContainText("1 × Rp 45.000");
+  await expect(page.getByText("1 menu · 1 porsi dipilih")).toBeVisible();
+  await summary
+    .getByRole("button", { name: /^Hapus Risoles Mayo \(isi 10\)/ })
+    .click();
+  await expect(summary).toContainText("Belum ada menu dipilih.");
+  await page
+    .getByRole("button", { name: "Tambah Risoles Mayo (isi 10)" })
+    .click();
+  await expect(summary).toContainText("1 × Rp 45.000");
+
   await page.getByLabel("Nama").fill("Pak Joko");
   await page.getByLabel("Nomor WhatsApp").fill("0815 5555 0000");
   await page.getByText("Diantar", { exact: true }).click();

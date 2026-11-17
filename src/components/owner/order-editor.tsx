@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { startTransition, useActionState, useState } from "react";
-import { Minus, Plus, Search } from "lucide-react";
+import { Minus, Plus, Search, X } from "lucide-react";
 import type { EditorState } from "@/app/dashboard/pesanan/actions";
 import { AddonPicker } from "@/components/owner/addon-picker";
 import { useCustomerSuggest } from "@/components/owner/customer-suggest";
@@ -126,6 +126,26 @@ export function OrderEditor({
         return addon ? [addon] : [];
       }),
     }));
+  // Ringkasan untuk ditinjau sebelum disimpan: urut seperti daftar menu, bukan urut ditambahkan.
+  const rowOrder = new Map(rows.map((r, i) => [r.id, i]));
+  const summary = cartLines(qty)
+    .filter((l) => priceOf.has(l.poItemId))
+    .sort((a, b) => rowOrder.get(a.poItemId)! - rowOrder.get(b.poItemId)!)
+    .map((l) => {
+      const addons = l.addonIds.flatMap((id) => {
+        const addon = addonById.get(id);
+        return addon ? [addon] : [];
+      });
+      return {
+        key: l.key,
+        name: rows[rowOrder.get(l.poItemId)!].name,
+        addonNames: addons.map((a) => a.name).join(", "),
+        unit:
+          priceOf.get(l.poItemId)! + addons.reduce((n, a) => n + a.price, 0),
+        qty: l.qty,
+      };
+    });
+  const portions = summary.reduce((n, l) => n + l.qty, 0);
   const setLine = (key: string, value: number) => {
     const next = { ...qty };
     if (value > 0) next[key] = value;
@@ -204,6 +224,11 @@ export function OrderEditor({
         <h2 id="isi-pesanan" className={sectionTitle}>
           Isi pesanan
         </h2>
+        {portions > 0 && (
+          <p className="text-ink-soft mt-1 text-sm tabular-nums">
+            {summary.length} menu · {portions} porsi dipilih
+          </p>
+        )}
         <div className="relative mt-2">
           <Search
             aria-hidden
@@ -439,6 +464,46 @@ export function OrderEditor({
               className={`${inputClass} h-auto py-3`}
             />
           </Field>
+        </section>
+
+        <section aria-labelledby="ringkasan" className="space-y-3">
+          <h2 id="ringkasan" className={sectionTitle}>
+            Ringkasan pesanan
+          </h2>
+          {summary.length === 0 ? (
+            <p className="text-ink-soft bg-ground rounded-xl px-3 py-2 text-sm">
+              Belum ada menu dipilih.
+            </p>
+          ) : (
+            <ul className="bg-ground divide-line divide-y rounded-2xl px-4">
+              {summary.map((line) => (
+                <li key={line.key} className="flex items-center gap-3 py-3">
+                  <div className="min-w-0 flex-1">
+                    <p className="font-semibold">{line.name}</p>
+                    {line.addonNames && (
+                      <p className="text-ink-soft text-sm">
+                        + {line.addonNames}
+                      </p>
+                    )}
+                    <p className="text-ink-soft text-sm tabular-nums">
+                      {line.qty} × {formatRupiah(line.unit)}
+                    </p>
+                  </div>
+                  <p className="font-semibold tabular-nums">
+                    {formatRupiah(line.unit * line.qty)}
+                  </p>
+                  <button
+                    type="button"
+                    aria-label={`Hapus ${line.name}${line.addonNames ? ` + ${line.addonNames}` : ""} dari pesanan`}
+                    onClick={() => setLine(line.key, 0)}
+                    className="text-ink-soft hover:bg-ink/5 hover:text-ink -mr-2 grid size-11 shrink-0 place-items-center rounded-full"
+                  >
+                    <X aria-hidden className="size-5" />
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
         </section>
 
         <section aria-labelledby="tagihan" className="space-y-5">
