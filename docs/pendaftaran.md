@@ -48,5 +48,5 @@ Tes otomatis memakai akun kata sandi yang tokonya draf (`tests/e2e/pendaftaran.s
 
 ## Di luar cakupan
 
-Verifikasi email, menautkan akun Google ke akun kata sandi yang sudah ada dengan email berbeda,
-beranda `/` yang masih placeholder.
+Verifikasi email, menautkan akun Google ke akun kata sandi yang sudah ada dengan email berbeda.
+Beranda `/` sekarang berupa landing pemasaran, lihat [landing.md](./landing.md).

@@ -5,7 +5,7 @@ const LINK_CLASS = "underline underline-offset-2";
 
 export function Attribution() {
   return (
-    <footer className="text-ink-soft px-4 py-6 text-center text-xs">
+    <footer className="text-ink-soft px-4 py-6 text-center text-[0.8125rem]">
       Dibuat dengan{" "}
       <a
         href={LAPAKPO_URL}

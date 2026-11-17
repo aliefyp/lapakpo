@@ -1,0 +1,99 @@
+/* Landing Lapak PO: slider cara kerja, gerak masuk, dan chip yang mengambang. */
+
+.lp-range {
+  appearance: none;
+  -webkit-appearance: none;
+  background: transparent;
+  width: 100%;
+  height: 32px;
+  margin: 0;
+  cursor: pointer;
+}
+.lp-range::-webkit-slider-runnable-track {
+  background: transparent;
+  height: 32px;
+}
+.lp-range::-moz-range-track {
+  background: transparent;
+  height: 32px;
+}
+.lp-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 9999px;
+  background: var(--brand);
+  border: 0;
+}
+.lp-range::-moz-range-thumb {
+  width: 32px;
+  height: 32px;
+  border-radius: 9999px;
+  background: var(--brand);
+  border: 0;
+}
+.lp-range:focus-visible {
+  outline: 2px solid var(--sidebar-ink);
+  outline-offset: 4px;
+}
+@media (max-width: 1023px) {
+  .lp-range,
+  .lp-range::-webkit-slider-runnable-track,
+  .lp-range::-moz-range-track {
+    height: 44px;
+  }
+  .lp-range::-webkit-slider-thumb {
+    width: 40px;
+    height: 40px;
+  }
+  .lp-range::-moz-range-thumb {
+    width: 40px;
+    height: 40px;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes lp-float {
+    from {
+      transform: translateY(-6px);
+    }
+    to {
+      transform: translateY(6px);
+    }
+  }
+  .lp-float {
+    animation: lp-float 5.5s ease-in-out infinite alternate;
+  }
+
+  @keyframes lp-rise {
+    from {
+      opacity: 0;
+      transform: translateY(24px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  /* Elemen dengan data-lp-reveal hanya disembunyikan setelah skrip menandainya (data-lp-armed). */
+  [data-lp-armed] {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+  [data-lp-armed][data-lp-in] {
+    animation: lp-rise 600ms cubic-bezier(0.16, 1, 0.3, 1) both;
+    animation-delay: var(--lp-delay, 0ms);
+  }
+
+  @keyframes lp-fade {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+  .lp-swap {
+    animation: lp-fade 220ms ease-out both;
+  }
+}
