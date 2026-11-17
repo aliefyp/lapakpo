@@ -2,25 +2,25 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { LapakPoMark, LapakPoWordmark } from "@/components/brand-mark";
 import { Attribution } from "@/components/attribution";
-import { NAV } from "./hero";
+import { NAV } from "./header";
 import { Reveal } from "./reveal";
-import { Scallop } from "./scallop";
 
 const CREDITS = [
   ["Dimsum", "Pijri Paijar", "CC BY-SA 4.0"],
   ["Kue lapis", "Shitadevi", "CC BY-SA 4.0"],
-  ["Nastar", "Wiki Farazi", "CC0"],
-  ["Risoles", "Supardisahabu", "CC BY-SA 4.0"],
+  ["Kaos", "Christian Heilmann", "CC BY 2.0"],
+  ["Camilan Tokyo", "Basile Morin", "CC BY-SA 4.0"],
+  ["Gerabah", "Igor Ovsyannykov", "CC0"],
 ] as const;
 
-/** Ajakan penutup: satu kalimat besar dan satu tombol, di atas pita lime bertepi gelombang. */
+/** Ajakan penutup: satu kalimat besar dan satu tombol pada blok lime datar. */
 export function FinalCta() {
   return (
     <section aria-labelledby="penutup">
-      <Reveal className="bg-brand text-brand-ink relative rounded-t-[2rem] px-6 pt-12 pb-14 lg:px-14 lg:pt-20 lg:pb-20">
+      <Reveal className="bg-brand text-brand-ink rounded-[2rem] px-6 py-14 lg:px-14 lg:py-24">
         <h2
           id="penutup"
-          className="text-[clamp(2rem,5.6vw,4.75rem)] leading-[1] font-extrabold tracking-[-0.035em]"
+          className="max-w-[16ch] text-[clamp(2rem,5.6vw,4.75rem)] leading-[1] font-extrabold tracking-[-0.035em] text-balance"
         >
           Siap berhenti merekap dari chat?
         </h2>
@@ -40,54 +40,73 @@ export function FinalCta() {
           </p>
         </div>
       </Reveal>
-      <Scallop radius={18} className="text-brand" />
     </section>
   );
 }
 
+/** Footer biasa: merek dan satu kalimat, dua kelompok tautan, lalu atribusi dan kredit foto. */
 export function SiteFooter() {
   return (
-    <>
-      <footer className="bg-sidebar text-sidebar-ink mt-16 rounded-t-[2rem] px-6 pt-12 pb-8 lg:px-14 lg:pt-16">
-        <div className="flex items-end gap-3 lg:gap-5">
-          <LapakPoMark className="text-brand size-[clamp(3.5rem,11vw,9rem)] shrink-0" />
-          <LapakPoWordmark className="h-[clamp(2.75rem,9vw,7.5rem)]" />
-        </div>
-        <div className="mt-12 grid gap-10 lg:grid-cols-12">
-          <nav aria-label="Pintasan" className="lg:col-span-8">
-            <ul className="grid grid-cols-2 gap-x-6 gap-y-1 sm:grid-cols-5">
+    <div className="bg-sidebar text-sidebar-ink mt-24 lg:mt-32">
+      <footer className="mx-auto w-full max-w-[84rem] px-4 pt-14 lg:px-6 lg:pt-20">
+        <div className="grid gap-10 lg:grid-cols-12">
+          <div className="lg:col-span-5">
+            <p className="flex items-center gap-2">
+              <LapakPoMark className="text-brand size-8" />
+              <LapakPoWordmark className="h-6" />
+            </p>
+            <p className="text-sidebar-soft mt-4 max-w-[34ch] text-base leading-relaxed">
+              Pre-order rapi untuk UMKM: satu link toko, kuota, dan rekap.
+              WhatsApp tetap rumah Anda.
+            </p>
+          </div>
+          <nav
+            aria-label="Pintasan"
+            className="grid grid-cols-2 gap-8 lg:col-span-4 lg:col-start-7"
+          >
+            <ul className="space-y-1">
               {NAV.map(([label, href]) => (
                 <li key={href}>
                   <a
                     href={href}
-                    className="text-sidebar-soft hover:text-sidebar-ink inline-flex min-h-11 items-center text-sm transition-colors"
+                    className="text-sidebar-soft hover:text-sidebar-ink inline-flex min-h-11 items-center text-base transition-colors"
                   >
                     {label}
                   </a>
                 </li>
               ))}
+            </ul>
+            <ul className="space-y-1">
               <li>
                 <Link
                   href="/masuk"
-                  className="text-sidebar-soft hover:text-sidebar-ink inline-flex min-h-11 items-center text-sm transition-colors"
+                  className="text-sidebar-soft hover:text-sidebar-ink inline-flex min-h-11 items-center text-base transition-colors"
                 >
                   Masuk
                 </Link>
               </li>
+              <li>
+                <Link
+                  href="/masuk"
+                  className="text-sidebar-soft hover:text-sidebar-ink inline-flex min-h-11 items-center text-base transition-colors"
+                >
+                  Daftar gratis
+                </Link>
+              </li>
             </ul>
           </nav>
-          <p className="text-sidebar-soft text-sm lg:col-span-4">
-            Foto:{" "}
-            {CREDITS.map(([title, creator, licence], i) => (
-              <span key={title}>
-                {title} oleh {creator} ({licence}, Wikimedia Commons)
-                {i < CREDITS.length - 1 ? "; " : "."}
-              </span>
-            ))}
-          </p>
         </div>
+        <p className="text-sidebar-soft mt-12 text-sm leading-relaxed">
+          Foto dari Wikimedia Commons:{" "}
+          {CREDITS.map(([title, creator, licence], i) => (
+            <span key={title}>
+              {title} oleh {creator} ({licence})
+              {i < CREDITS.length - 1 ? "; " : "."}
+            </span>
+          ))}
+        </p>
+        <Attribution tone="dark" />
       </footer>
-      <Attribution />
-    </>
+    </div>
   );
 }

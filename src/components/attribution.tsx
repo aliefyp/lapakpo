@@ -3,9 +3,11 @@ export const LAPAKPO_URL = "https://lapakpo.com";
 
 const LINK_CLASS = "underline underline-offset-2";
 
-export function Attribution() {
+export function Attribution({ tone = "light" }: { tone?: "light" | "dark" }) {
   return (
-    <footer className="text-ink-soft px-4 py-6 text-center text-[0.8125rem]">
+    <footer
+      className={`px-4 py-6 text-center text-[0.8125rem] ${tone === "dark" ? "text-sidebar-soft" : "text-ink-soft"}`}
+    >
       Dibuat dengan{" "}
       <a
         href={LAPAKPO_URL}

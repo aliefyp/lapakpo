@@ -1,90 +1,88 @@
-"use client";
-
 import Link from "next/link";
-import { useState } from "react";
+import { Check } from "lucide-react";
+import { Reveal } from "./reveal";
 
-const PLANS = [
-  {
-    name: "Gratis",
-    figure: "Rp0",
-    period: "selama masa awal",
-    body: "Katalog dengan varian, add-on, dan kategori. PO dan checkout pemesan, pesanan, daftar pelanggan, rekap produksi, dan daftar antar. Notifikasi pesanan baru, info bayar dan QRIS, serta tema bawaan.",
-    action: "Daftar gratis",
-  },
-  {
-    name: "Pro",
-    figure: "Segera",
-    period: "direncanakan",
-    body: "Untuk toko yang makin ramai: beberapa PO dibuka bersamaan, ekspor Excel untuk pembukuan, dan fitur lanjutan lain. Isi dan harga diumumkan sebelum Pro dibuka, dan yang sudah gratis direncanakan tetap gratis.",
-    action: "Mulai gratis dulu",
-  },
-] as const;
+const FREE = [
+  "Katalog dengan varian, add-on, dan kategori",
+  "PO dan halaman pemesanan tanpa akun",
+  "Pesanan, daftar pelanggan, rekap produksi, daftar antar",
+  "Notifikasi pesanan baru",
+  "Info bayar dan QRIS",
+  "Logo dan tema toko bawaan",
+];
 
-/** Dua paket sebagai daftar nama; angka dan isi di kanan berganti mengikuti nama yang dipilih. */
+const PRO = [
+  "Beberapa PO dibuka bersamaan",
+  "Ekspor Excel untuk pembukuan",
+  "Fitur lanjutan lain",
+];
+
+/** Dua paket berdampingan, semuanya terbaca tanpa klik: Gratis di depan, Pro sebagai rencana. */
 export function Pricing() {
-  const [selected, setSelected] = useState(0);
-  const plan = PLANS[selected];
   return (
-    <section
-      id="harga"
-      aria-labelledby="harga-judul"
-      className="bg-ground scroll-mt-6 rounded-[2rem] px-5 py-10 lg:px-12 lg:py-16"
-    >
+    <section id="harga" aria-labelledby="harga-judul" className="scroll-mt-20">
       <h2
         id="harga-judul"
-        className="text-[clamp(1.75rem,3.6vw,3.25rem)] leading-[1.02] font-extrabold tracking-[-0.03em]"
+        className="max-w-[18ch] text-[clamp(1.75rem,3.6vw,3.25rem)] leading-[1.02] font-extrabold tracking-[-0.03em] text-balance"
       >
-        Mulai gratis, Pro menyusul
+        Gratis selama masa awal
       </h2>
-      <div className="mt-10 grid gap-10 lg:grid-cols-12">
-        <ul
-          role="tablist"
-          aria-label="Paket"
-          className="space-y-1 lg:col-span-6"
-        >
-          {PLANS.map((p, i) => (
-            <li key={p.name}>
-              <button
-                type="button"
-                role="tab"
-                id={`paket-${i}`}
-                aria-selected={i === selected}
-                aria-controls="paket-isi"
-                onClick={() => setSelected(i)}
-                className={`flex min-h-14 items-center gap-4 text-left text-[clamp(2rem,5.6vw,4.75rem)] leading-[1.1] font-extrabold tracking-[-0.03em] transition-colors ${i === selected ? "text-ink" : "text-ink-soft hover:text-ink"}`}
+      <div className="mt-8 grid gap-10 lg:grid-cols-12 lg:gap-3">
+        <Reveal className="bg-sidebar text-sidebar-ink flex flex-col justify-between gap-10 rounded-[2rem] p-6 lg:col-span-7 lg:p-10">
+          <div>
+            <div className="flex flex-wrap items-start justify-between gap-4">
+              <div>
+                <h3 className="text-[clamp(2rem,5.6vw,4.75rem)] leading-none font-extrabold tracking-[-0.04em]">
+                  Gratis
+                </h3>
+                <p className="mt-2 text-lg">Rp0 selama masa awal</p>
+              </div>
+              <Link
+                href="/masuk"
+                className="bg-brand text-brand-ink hover:bg-brand/90 inline-flex h-12 shrink-0 items-center rounded-full px-6 font-semibold transition-[background-color,transform] active:scale-[0.98]"
               >
-                <span
-                  aria-hidden
-                  className={`size-[0.3em] shrink-0 rounded-full transition-colors ${i === selected ? "bg-brand outline-ink outline-2 -outline-offset-2" : "bg-transparent"}`}
-                />
-                {p.name}
-              </button>
-            </li>
-          ))}
-        </ul>
-        <div
-          id="paket-isi"
-          role="tabpanel"
-          aria-labelledby={`paket-${selected}`}
-          key={selected}
-          className="lp-swap lg:col-span-5 lg:col-start-8"
+                Daftar gratis
+              </Link>
+            </div>
+            <ul className="mt-8 grid gap-x-8 gap-y-3 sm:grid-cols-2">
+              {FREE.map((item) => (
+                <li key={item} className="flex gap-3 text-base leading-snug">
+                  <Check
+                    aria-hidden
+                    className="text-brand mt-0.5 size-5 shrink-0"
+                  />
+                  {item}
+                </li>
+              ))}
+            </ul>
+          </div>
+        </Reveal>
+        <Reveal
+          delay={100}
+          className="bg-ground flex flex-col gap-8 rounded-[2rem] p-6 lg:col-span-5 lg:p-10"
         >
-          <p className="flex flex-wrap items-baseline gap-x-3">
-            <span className="text-[clamp(2rem,5.6vw,4.75rem)] leading-none font-extrabold tracking-[-0.04em]">
-              {plan.figure}
-            </span>
-            <span className="text-ink-soft text-lg">{plan.period}</span>
+          <div>
+            <h3 className="text-[clamp(2rem,5.6vw,4.75rem)] leading-none font-extrabold tracking-[-0.04em]">
+              Pro
+            </h3>
+            <p className="text-ink-soft mt-2 text-lg">Segera, direncanakan</p>
+            <ul className="mt-8 space-y-3">
+              {PRO.map((item) => (
+                <li key={item} className="flex gap-3 text-base leading-snug">
+                  <Check
+                    aria-hidden
+                    className="text-positive mt-0.5 size-5 shrink-0"
+                  />
+                  {item}
+                </li>
+              ))}
+            </ul>
+          </div>
+          <p className="text-ink-soft text-base leading-relaxed">
+            Isi dan harga diumumkan sebelum Pro dibuka. Yang sudah gratis
+            direncanakan tetap gratis.
           </p>
-          <p className="mt-5 max-w-[46ch] text-lg leading-relaxed">
-            {plan.body}
-          </p>
-          <Link
-            href="/masuk"
-            className="bg-accent text-accent-ink hover:bg-accent/90 mt-7 inline-flex h-12 items-center rounded-full px-6 font-semibold transition-[background-color,transform] active:scale-[0.98]"
-          >
-            {plan.action}
-          </Link>
-        </div>
+        </Reveal>
       </div>
     </section>
   );

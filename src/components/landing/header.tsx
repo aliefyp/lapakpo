@@ -1,0 +1,57 @@
+import Link from "next/link";
+import { LapakPoMark, LapakPoWordmark } from "@/components/brand-mark";
+
+export const NAV = [
+  ["Cara kerja", "#cara-kerja"],
+  ["Cocok untuk", "#cocok-untuk"],
+  ["Fitur", "#fitur"],
+  ["Harga", "#harga"],
+  ["Tanya jawab", "#tanya-jawab"],
+] as const;
+
+/** Bilah atas yang menempel: wordmark (huruf "po" ber-tinta supaya kontras), pintasan, dan dua aksi. */
+export function SiteHeader() {
+  return (
+    <div className="bg-frame sticky top-0 z-40">
+      <nav
+        aria-label="Utama"
+        className="mx-auto flex h-16 w-full max-w-[84rem] items-center justify-between gap-4 px-4 lg:px-6"
+      >
+        <Link
+          href="/"
+          aria-label="Lapak PO, ke atas"
+          className="text-ink flex items-center gap-1.5"
+        >
+          <LapakPoMark className="text-ink size-6" />
+          <LapakPoWordmark className="h-[1.125rem]" poClassName="text-ink" />
+        </Link>
+        <ul className="text-ink hidden items-center gap-1 text-sm font-semibold lg:flex">
+          {NAV.map(([label, href]) => (
+            <li key={href}>
+              <a
+                href={href}
+                className="hover:bg-ink/5 inline-flex min-h-11 items-center rounded-full px-3 transition-colors"
+              >
+                {label}
+              </a>
+            </li>
+          ))}
+        </ul>
+        <span className="flex items-center gap-1">
+          <Link
+            href="/masuk"
+            className="text-ink hover:bg-ink/5 inline-flex min-h-11 items-center rounded-full px-3 text-sm font-semibold transition-colors"
+          >
+            Masuk
+          </Link>
+          <Link
+            href="/masuk"
+            className="bg-accent text-accent-ink hover:bg-accent/90 inline-flex min-h-11 items-center rounded-full px-4 text-sm font-semibold transition-colors active:scale-[0.98]"
+          >
+            Daftar gratis
+          </Link>
+        </span>
+      </nav>
+    </div>
+  );
+}
