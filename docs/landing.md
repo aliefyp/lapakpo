@@ -28,7 +28,7 @@ mendukung.
 1. **Header** menempel: wordmark ber-tinta (kontras), pintasan, Masuk, dan tombol Daftar gratis
    berwarna lime.
 2. **Hero** setinggi minimal satu layar penuh, di atas kanvas polos (tanpa panel berwarna): judul dengan blok lime pada "tanpa rekap
-   chat.", paragraf besar dengan garis lime pada frasa kunci, ajakan, deretan wajah penjual, dan
+   chat.", paragraf besar dengan garis lime pada frasa kunci, ajakan, dan
    chip jenis jualan yang mengambang serta bergeser berbeda saat digulir, dan bentuk geometris
    datar di pinggir (lingkaran, setengah lingkaran, cincin, bunga, kilau; `shapes.tsx`).
 3. **Manifesto:** pernyataan yang menyala kata demi kata, rata kiri, ditemani potret dengan
@@ -59,8 +59,7 @@ mendukung.
 
 ## Interaksi mikro
 
-Tombol (panah bergeser dan berputar), chip hero (membesar dan miring), tumpukan avatar (melebar),
-kartu jenis penjual (foto membesar, foto produk berputar), kotak fitur dan harga (terangkat),
+Tombol (panah bergeser dan berputar), chip hero (membesar dan miring), kartu jenis penjual (foto membesar, foto produk berputar), kotak fitur dan harga (terangkat),
 gelembung FAQ (bergeser), tombol kembali ke atas, garis progres baca di bilah atas
 (`animation-timeline: scroll()`), panah gulir di hero, gelembung chat di sekitar potret manifesto
 yang bergoyang, dan bentuk di footer yang melompat saat disentuh kursor. Semua di `landing.css`
@@ -97,8 +96,7 @@ Framer/Webflow marketplace untuk sticky scrolling (panel menempel dengan konten 
   CC BY 2.0, CC0), di `public/landing/`.
 - **Potret orang** (`potret-1..4.jpg`): Unsplash (Unsplash License), potret studio berlatar dinding
   geometris warna-warni, dipilih agar searah referensi desain dari user (potret cerah pada kartu
-  berwarna dengan bentuk geometris). Dipakai di deretan avatar hero, kartu jenis penjual, dan
-  kolase di CTA. Mereka model stok, bukan pengguna Lapak PO, dan teks di dekatnya tidak
+  berwarna dengan bentuk geometris). Dipakai di manifesto, kartu jenis penjual, dan kolase di CTA. Mereka model stok, bukan pengguna Lapak PO, dan teks di dekatnya tidak
   mengklaim demikian. Wajahnya tidak khas Indonesia; ganti dengan foto pengguna sendiri (dengan
   izin) atau gambar buatan AI bila ingin lebih lokal. Nama berkas dan posisi potong ada di
   `src/components/landing/people.tsx`.

@@ -28,32 +28,6 @@ export const PORTRAITS = [
   },
 ] as const;
 
-/** Deretan wajah yang saling menumpuk; melebar sedikit saat kursor lewat. */
-export function AvatarStack({ className = "" }: { className?: string }) {
-  return (
-    <ul className={`lp-stack flex items-center justify-center ${className}`}>
-      {PORTRAITS.map((person, i) => (
-        <li
-          key={person.src}
-          className="bg-frame -ml-3 rounded-full p-[3px] first:ml-0"
-          style={{ "--k": i } as React.CSSProperties}
-        >
-          <span className="relative block size-12 overflow-hidden rounded-full">
-            <Image
-              src={person.src}
-              alt={i === 0 ? person.alt : ""}
-              fill
-              sizes="48px"
-              loading="eager"
-              className={`scale-[2.2] object-cover ${person.fit}`}
-            />
-          </span>
-        </li>
-      ))}
-    </ul>
-  );
-}
-
 /**
  * Kolase potret di blok CTA: potret dalam bentuk pil, lingkaran, dan lengkung, dikelilingi bentuk
  * geometris datar berwarna palet platform.

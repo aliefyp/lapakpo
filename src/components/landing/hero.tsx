@@ -1,7 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowDown, ArrowRight } from "lucide-react";
-import { AvatarStack } from "./people";
 import { Ring, Sparkle } from "./shapes";
 
 type Chip = {
@@ -156,7 +155,6 @@ export function Hero() {
             WhatsApp.
           </p>
         </div>
-        <AvatarStack className="mt-10" />
       </div>
 
       {/* Bentuk geometris ceria di pinggir, bergeser pelan saat digulir. */}
