@@ -52,9 +52,10 @@ mendukung.
 
 ## Bukti utama (`payoff.tsx`)
 
-Tepat di bawah hero: spanduk "Dari chat berantakan ke satu rekap" memakai tema Klasik halaman toko
-(Archivo sempit, tanpa preload), lalu chat contoh di samping rekap produksi dan daftar antar. Angkanya
-dihitung dari `sample-orders.ts`, jadi selalu cocok dengan chat. Lapak PO tidak membaca chat: teksnya
+Tepat di bawah hero, memakai bahasa visual landing yang sama (judul, kartu `rounded-[2rem]`, navy dan
+lime seperti bagian Harga): chat contoh di kartu putih, rekap produksi dan daftar antar di kartu navy.
+Angkanya dihitung dari `sample-orders.ts`, jadi selalu cocok dengan chat. Tema toko (spanduk) tidak
+dipakai di sini karena terasa seperti halaman lain. Lapak PO tidak membaca chat: teksnya
 menyebut pesanan masuk lewat link, dan yang dari chat dicatat owner di form. `/contoh/pesan`
 melanjutkan toko contoh sampai pesan WhatsApp dan rekap pemilik toko, tanpa menyimpan apa pun.
 

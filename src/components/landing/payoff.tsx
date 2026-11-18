@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
-import { archivoLazyVariable } from "@/app/fonts-lazy";
+import { Reveal } from "./reveal";
 import {
   SAMPLE_CHATS,
   SAMPLE_DELIVERIES,
@@ -9,47 +9,34 @@ import {
 } from "./sample-orders";
 
 const PICKUPS = SAMPLE_ORDERS.length - SAMPLE_DELIVERIES.length;
+const subheading = "text-2xl font-extrabold tracking-[-0.02em]";
+const listHeading = "mt-8 text-base font-bold";
 
 /**
- * Bukti utama halaman: chat yang berantakan di samping rekap dari pesanan yang sama, memakai bahasa
- * "spanduk PO" halaman toko (tema Klasik). Lapak PO tidak membaca chat; rekapnya datang dari
+ * Bukti utama halaman: chat yang berantakan di samping rekap dari pesanan yang sama, dengan kartu
+ * dan warna yang sama seperti bagian Harga. Lapak PO tidak membaca chat; rekapnya datang dari
  * pesanan lewat link atau yang dicatat owner, dan teksnya mengatakan begitu.
  */
 export function Payoff() {
   return (
-    <section
-      aria-labelledby="bukti-judul"
-      data-theme="krem-klasik"
-      className={`${archivoLazyVariable} bg-ground text-ink mx-[calc(50%-50vw)]`}
-    >
-      <div className="t-banner">
-        <div className="mx-auto max-w-[84rem] px-4 py-8 lg:px-6 lg:py-12">
-          <h2
-            id="bukti-judul"
-            className="t-display max-w-[14ch] text-[clamp(3.25rem,10vw,9rem)] lg:max-w-[20ch]"
-          >
-            Dari chat berantakan ke satu rekap
-          </h2>
-          <dl className="mt-6 grid max-w-md grid-cols-[auto_1fr] gap-x-4 gap-y-0.5 text-lg leading-snug">
-            <dt className="opacity-80">PO</dt>
-            <dd className="font-semibold">Akhir Pekan</dd>
-            <dt className="opacity-80">Kirim</dt>
-            <dd className="font-semibold">Sabtu</dd>
-            <dt className="opacity-80">Tutup</dt>
-            <dd className="font-semibold">Kamis, 20.00 WIB</dd>
-          </dl>
-          <p className="mt-4 text-base">
-            Semua nama dan pesanan di sini contoh.
-          </p>
-        </div>
+    <section aria-labelledby="bukti-judul" className="scroll-mt-20">
+      <div className="grid gap-4 lg:grid-cols-12 lg:items-end lg:gap-10">
+        <h2
+          id="bukti-judul"
+          className="text-[clamp(1.75rem,3.6vw,3.25rem)] leading-[1.02] font-extrabold tracking-[-0.03em] text-balance lg:col-span-7"
+        >
+          Dari chat berantakan ke satu rekap
+        </h2>
+        <p className="text-lg leading-relaxed lg:col-span-5">
+          Pesanan yang sama, dua cara mengurusnya. Semua nama dan pesanan di
+          sini contoh.
+        </p>
       </div>
 
-      <div className="mx-auto grid max-w-[84rem] gap-12 px-4 py-12 lg:grid-cols-12 lg:gap-16 lg:px-6 lg:py-20">
-        <div className="lg:col-span-5">
-          <h3 className="t-heading text-[clamp(2rem,4vw,3.25rem)]">
-            Kalau lewat chat
-          </h3>
-          <p className="text-ink-soft mt-3 max-w-[38ch] text-lg leading-snug">
+      <div className="mt-8 grid gap-3 lg:grid-cols-12">
+        <Reveal className="bg-ground rounded-[2rem] p-6 lg:col-span-5 lg:p-10">
+          <h3 className={subheading}>Kalau lewat chat</h3>
+          <p className="text-ink-soft mt-2 text-base leading-relaxed">
             Kamu baca satu per satu, ingat siapa yang ganti, lalu hitung
             sendiri.
           </p>
@@ -57,9 +44,9 @@ export function Payoff() {
             {SAMPLE_CHATS.map((chat, i) => (
               <li
                 key={`${chat.from}-${chat.text}`}
-                className={`bg-field w-fit max-w-[92%] rounded-2xl rounded-tl-sm px-4 py-2 ${i % 3 === 1 ? "ml-6" : ""}`}
+                className={`bg-field w-fit max-w-[92%] rounded-2xl rounded-bl-sm px-4 py-2.5 ${i % 3 === 1 ? "ml-5" : ""}`}
               >
-                <span className="text-ink-soft block text-sm font-semibold">
+                <span className="text-ink-soft block text-[0.8125rem] font-semibold">
                   {chat.from}
                 </span>
                 <span className="block text-base leading-snug">
@@ -68,59 +55,62 @@ export function Payoff() {
               </li>
             ))}
           </ol>
-        </div>
+        </Reveal>
 
-        <div className="lg:col-span-7">
-          <h3 className="t-heading text-[clamp(2rem,4vw,3.25rem)]">
-            Kalau lewat satu link
-          </h3>
-          <p className="text-ink-soft mt-3 max-w-[46ch] text-lg leading-snug">
+        <Reveal
+          delay={100}
+          className="bg-sidebar text-sidebar-ink rounded-[2rem] p-6 lg:col-span-7 lg:p-10"
+        >
+          <h3 className={subheading}>Kalau lewat satu link</h3>
+          <p className="text-sidebar-soft mt-2 max-w-[52ch] text-base leading-relaxed">
             Pesanan yang sama diisi pemesan sendiri, jadi jumlahnya terhitung.
             Yang masih datang lewat chat tinggal kamu catat di form.
           </p>
 
-          <h4 className="t-title mt-8 text-xl">Rekap produksi</h4>
-          <ul className="border-ink mt-2 border-t-2">
-            {SAMPLE_RECAP.map((row, i) => (
+          <h4 className={listHeading}>Rekap produksi</h4>
+          <ul className="mt-2">
+            {SAMPLE_RECAP.map((row) => (
               <li
                 key={row.name}
-                className="border-line flex items-baseline justify-between gap-4 border-b py-3"
+                className="border-sidebar-edge flex items-baseline justify-between gap-4 border-b py-2.5"
               >
-                <span className="t-title text-lg sm:text-2xl">{row.name}</span>
-                <span
-                  className="lp-stamp t-price text-accent shrink-0 text-[clamp(2.25rem,6vw,4rem)]"
-                  style={{ "--n": i } as React.CSSProperties}
-                >
+                <span className="text-base font-semibold sm:text-lg">
+                  {row.name}
+                </span>
+                <span className="text-brand shrink-0 text-[clamp(1.75rem,3vw,2.5rem)] leading-none font-extrabold tracking-[-0.03em] tabular-nums">
                   × {row.qty}
                 </span>
               </li>
             ))}
           </ul>
 
-          <h4 className="t-title mt-8 text-xl">Daftar antar</h4>
-          <ul className="border-ink mt-2 border-t-2">
+          <h4 className={listHeading}>Daftar antar</h4>
+          <ul className="mt-2">
             {SAMPLE_DELIVERIES.map((row) => (
               <li
                 key={row.name}
-                className="border-line flex flex-wrap justify-between gap-x-4 border-b py-2.5 text-base"
+                className="border-sidebar-edge flex flex-wrap justify-between gap-x-4 border-b py-2.5 text-base"
               >
                 <span className="font-semibold">{row.name}</span>
-                <span>{row.address}</span>
+                <span className="text-sidebar-soft">{row.address}</span>
               </li>
             ))}
           </ul>
-          <p className="text-ink-soft mt-3 text-base">
+          <p className="text-sidebar-soft mt-3 text-base">
             {PICKUPS} pesanan lain ambil sendiri.
           </p>
 
           <Link
             href="/contoh"
-            className="t-btn mt-8 inline-flex min-h-12 items-center gap-2 px-5 py-2 text-lg"
+            className="group bg-brand text-brand-ink hover:bg-brand/90 mt-8 inline-flex h-12 items-center gap-2 rounded-full px-6 font-semibold transition-[background-color,transform] active:scale-[0.98]"
           >
             Coba pesan di toko contoh
-            <ArrowRight aria-hidden className="size-5" />
+            <ArrowRight
+              aria-hidden
+              className="size-4 transition-transform duration-300 motion-safe:group-hover:translate-x-1"
+            />
           </Link>
-        </div>
+        </Reveal>
       </div>
     </section>
   );

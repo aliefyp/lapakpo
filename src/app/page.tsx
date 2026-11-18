@@ -87,7 +87,7 @@ export default function Home() {
     <div
       id="top"
       data-app="owner"
-      className={`${jakartaVariable} bg-frame text-ink flex flex-1 flex-col overflow-x-clip`}
+      className={`${jakartaVariable} bg-frame text-ink flex flex-1 flex-col`}
     >
       <script
         type="application/ld+json"
