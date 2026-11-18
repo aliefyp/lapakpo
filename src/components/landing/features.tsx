@@ -219,7 +219,7 @@ const TILES: Tile[] = [
 /** Tujuh nilai jual, tiap kotak dengan potongan kecil yang bergerak sendiri. */
 export function Features() {
   return (
-    <section id="fitur" aria-labelledby="fitur-judul" className="scroll-mt-20">
+    <section id="fitur" aria-labelledby="fitur-judul" className="scroll-mt-32">
       <h2
         id="fitur-judul"
         className="text-[clamp(1.75rem,3.6vw,3.25rem)] leading-[1.02] font-extrabold tracking-[-0.03em] text-balance"

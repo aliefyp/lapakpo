@@ -10,7 +10,7 @@ export function Faq() {
     <section
       id="tanya-jawab"
       aria-labelledby="tanya-jawab-judul"
-      className="grid scroll-mt-20 gap-10 lg:grid-cols-12 lg:gap-14"
+      className="grid scroll-mt-32 gap-10 lg:grid-cols-12 lg:gap-14"
     >
       <div className="lg:sticky lg:top-24 lg:col-span-5 lg:self-start">
         <h2

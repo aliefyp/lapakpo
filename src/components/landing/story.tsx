@@ -83,7 +83,7 @@ export function Story() {
     <section
       id="cara-kerja"
       aria-labelledby="cara-kerja-judul"
-      className="scroll-mt-20"
+      className="scroll-mt-32"
     >
       <h2
         id="cara-kerja-judul"

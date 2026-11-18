@@ -46,7 +46,7 @@ export function UseCases() {
     <section
       id="cocok-untuk"
       aria-labelledby="cocok-untuk-judul"
-      className="scroll-mt-20"
+      className="scroll-mt-32"
     >
       <div className="grid gap-4 lg:grid-cols-12 lg:gap-10">
         <h2

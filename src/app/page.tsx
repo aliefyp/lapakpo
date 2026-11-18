@@ -12,6 +12,7 @@ import { Hero } from "@/components/landing/hero";
 import { Manifesto } from "@/components/landing/manifesto";
 import { Payoff } from "@/components/landing/payoff";
 import { Pricing } from "@/components/landing/pricing";
+import { SmoothScroll } from "@/components/landing/smooth-scroll";
 import { Story } from "@/components/landing/story";
 import { UseCases } from "@/components/landing/use-cases";
 import "@/components/landing/landing.css";
@@ -98,7 +99,7 @@ export default function Home() {
       <SiteHeader />
       <main
         id="konten"
-        className="mx-auto flex w-full max-w-[84rem] flex-col gap-32 px-4 lg:gap-52 lg:px-6"
+        className="mx-auto flex w-full max-w-[84rem] scroll-mt-16 flex-col gap-32 px-4 lg:gap-52 lg:px-6"
       >
         <Hero />
         <Payoff />
@@ -112,6 +113,7 @@ export default function Home() {
       </main>
       <SiteFooter />
       <FirstTouchCapture />
+      <SmoothScroll />
       <Analytics />
     </div>
   );

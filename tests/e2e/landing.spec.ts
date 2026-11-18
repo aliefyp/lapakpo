@@ -57,6 +57,31 @@ test("the header has plain nav links that jump to their sections", async ({
   ).toHaveAttribute("href", "/daftar?dari=header");
 });
 
+test("anchor links scroll smoothly and stop clear of the header", async ({
+  page,
+}) => {
+  await expect(page.locator("html")).toHaveCSS("scroll-behavior", "smooth");
+  await page
+    .getByRole("navigation", { name: "Pintasan" })
+    .getByRole("link", { name: "Harga" })
+    .click();
+  await expect(page).toHaveURL(/#harga$/);
+  await expect
+    .poll(() =>
+      page.evaluate(() =>
+        Math.round(
+          document.getElementById("harga")!.getBoundingClientRect().top,
+        ),
+      ),
+    )
+    .toBe(128);
+
+  // Halaman lain tidak ikut bergulir halus setelah landing ditinggalkan.
+  await page.getByRole("link", { name: "Masuk" }).first().click();
+  await expect(page).toHaveURL(/\/masuk$/);
+  await expect(page.locator("html")).toHaveCSS("scroll-behavior", "auto");
+});
+
 test("the how-it-works story shows every step without any click", async ({
   page,
 }) => {

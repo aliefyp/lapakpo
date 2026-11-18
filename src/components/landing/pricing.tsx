@@ -16,7 +16,7 @@ const PRO = ["Beberapa PO dibuka bersamaan", "Ekspor Excel untuk pembukuan"];
 /** Dua paket berdampingan, semuanya terbaca tanpa klik: Gratis di depan, Pro sebagai rencana tanpa tanda centang. */
 export function Pricing() {
   return (
-    <section id="harga" aria-labelledby="harga-judul" className="scroll-mt-20">
+    <section id="harga" aria-labelledby="harga-judul" className="scroll-mt-32">
       <h2
         id="harga-judul"
         className="max-w-[18ch] text-[clamp(1.75rem,3.6vw,3.25rem)] leading-[1.02] font-extrabold tracking-[-0.03em] text-balance"

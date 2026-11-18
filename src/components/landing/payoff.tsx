@@ -19,7 +19,7 @@ const listHeading = "mt-8 text-base font-bold";
  */
 export function Payoff() {
   return (
-    <section aria-labelledby="bukti-judul" className="scroll-mt-20">
+    <section aria-labelledby="bukti-judul" className="scroll-mt-32">
       <div className="grid gap-4 lg:grid-cols-12 lg:items-end lg:gap-10">
         <h2
           id="bukti-judul"

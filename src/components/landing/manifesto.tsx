@@ -44,7 +44,7 @@ export function Manifesto() {
     <section
       id="mengapa"
       aria-labelledby="mengapa-judul"
-      className="grid scroll-mt-20 items-center gap-12 lg:grid-cols-12"
+      className="grid scroll-mt-32 items-center gap-12 lg:grid-cols-12"
     >
       <h2 id="mengapa-judul" className="sr-only">
         Mengapa Lapak PO
