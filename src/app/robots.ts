@@ -7,7 +7,7 @@ export default function robots(): MetadataRoute.Robots {
     rules: {
       userAgent: "*",
       allow: "/",
-      disallow: ["/dashboard", "/mulai", "/masuk", "/auth"],
+      disallow: ["/dashboard", "/mulai", "/masuk", "/daftar", "/auth"],
     },
     sitemap: `${LAPAKPO_URL}/sitemap.xml`,
   };

@@ -12,6 +12,7 @@ const STORE = "22222222-2222-2222-2222-222222222222";
 
 async function signIn(page: Page) {
   await page.goto("/masuk");
+  await page.getByText("Sudah punya akun dengan kata sandi?").click();
   await page.getByLabel("Email").fill("owner@demo.larisin.id");
   await page.getByLabel("Kata sandi").fill("demo12345");
   await page.getByRole("button", { name: "Masuk" }).click();
@@ -93,6 +94,7 @@ test("owner replaces the temporary password", async ({ page }) => {
     .single();
   try {
     await page.goto("/masuk");
+    await page.getByText("Sudah punya akun dengan kata sandi?").click();
     await page
       .getByLabel(/^Email/)
       .filter({ visible: true })
@@ -112,6 +114,7 @@ test("owner replaces the temporary password", async ({ page }) => {
     await page.getByRole("button", { name: "Keluar" }).click();
     await page.getByRole("button", { name: "Ya, keluar" }).click();
     await expect(page).toHaveURL(/\/masuk$/);
+    await page.getByText("Sudah punya akun dengan kata sandi?").click();
     await page
       .getByLabel(/^Email/)
       .filter({ visible: true })

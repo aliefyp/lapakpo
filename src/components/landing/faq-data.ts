@@ -2,7 +2,7 @@
 export const FAQ = [
   [
     "Pemesan harus bikin akun?",
-    "Nggak perlu. Pemesan buka link toko di HP, pilih produk, isi nama dan nomor WhatsApp, lalu pesanannya tercatat di Lapak PO dan ringkasannya ikut dikirim ke WhatsApp-mu.",
+    "Nggak perlu. Pemesan buka link toko di HP, pilih produk, isi nama dan nomor WhatsApp, lalu pesanannya langsung tercatat di Lapak PO. Setelah itu pemesan tinggal ketuk satu tombol untuk mengirim ringkasannya ke WhatsApp-mu.",
   ],
   [
     "Bayarnya lewat aplikasi?",
@@ -22,6 +22,6 @@ export const FAQ = [
   ],
   [
     "Gratis, nih?",
-    "Gratis selama masa awal. Kalau nanti ada paket berbayar, kamu akan diberi tahu lebih dulu.",
+    "Gratis selama masa awal. Fitur yang sudah gratis direncanakan tetap gratis, dan kalau nanti ada paket berbayar, kamu akan diberi tahu lebih dulu.",
   ],
 ] as const;

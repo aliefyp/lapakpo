@@ -5,7 +5,8 @@ ada untuk akun yang dibuat manual (`scripts/tambah-toko.mjs`).
 
 ## Alur
 
-1. `/masuk` → **Lanjut dengan Google** (server action `signInWithGoogle`, PKCE).
+1. Tombol daftar di landing → `/daftar`, atau `/masuk` → **Lanjut dengan Google** (PKCE). Browser
+   dalam aplikasi ditolak Google, jadi `/masuk` menampilkan petunjuk membuka Chrome atau Safari.
 2. Google mengembalikan ke `/auth/callback`: kode ditukar menjadi sesi, lalu RPC `ensure_store`
    membuat **toko draf** bila pengguna belum punya (nama "Toko {nama depan}", slug acak
    `toko-xxxxx`, WhatsApp kosong). Idempoten dan aman dipanggil bersamaan.
@@ -29,7 +30,7 @@ ada untuk akun yang dibuat manual (`scripts/tambah-toko.mjs`).
 1. **Google Cloud Console** → APIs & Services → Credentials → Create credentials → OAuth client ID
    (Web application).
    - Authorized redirect URI: `https://<project-ref>.supabase.co/auth/v1/callback`
-   - OAuth consent screen: nama aplikasi Larisin, scope default (email, profile, openid). Ubah
+   - OAuth consent screen: nama aplikasi Lapak PO, scope default (email, profile, openid). Ubah
      status ke **In production** supaya tidak dibatasi pengguna uji.
 2. **Supabase Dashboard** → Authentication → Providers → Google: aktifkan, isi Client ID dan
    Client Secret.

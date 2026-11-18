@@ -1,6 +1,6 @@
-import Link from "next/link";
 import { Check } from "lucide-react";
 import { Reveal } from "./reveal";
+import { SignupLink } from "./signup-link";
 
 const FREE = [
   "Katalog dengan varian, add-on, dan kategori",
@@ -37,12 +37,12 @@ export function Pricing() {
                 </h3>
                 <p className="mt-2 text-lg">Rp0 selama masa awal</p>
               </div>
-              <Link
-                href="/masuk"
+              <SignupLink
+                from="harga"
                 className="bg-brand text-brand-ink hover:bg-brand/90 inline-flex h-12 shrink-0 items-center rounded-full px-6 font-semibold transition-[background-color,transform] active:scale-[0.98]"
               >
                 Daftar gratis
-              </Link>
+              </SignupLink>
             </div>
             <ul className="mt-8 grid gap-x-8 gap-y-3 sm:grid-cols-2">
               {FREE.map((item) => (

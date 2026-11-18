@@ -6,6 +6,7 @@ import { NAV } from "./header";
 import { PeopleCollage } from "./people";
 import { Blob, Disc, HalfDisc, Ring, Sparkle } from "./shapes";
 import { Reveal } from "./reveal";
+import { SignupLink } from "./signup-link";
 
 /** Ajakan penutup: kalimat besar dan satu tombol di blok lime, dengan dua foto penjual di sisi kanan. */
 export function FinalCta() {
@@ -20,18 +21,18 @@ export function FinalCta() {
             Siap berhenti merekap dari chat?
           </h2>
           <div className="mt-8 flex flex-col items-start gap-4 lg:mt-10">
-            <Link
-              href="/masuk"
+            <SignupLink
+              from="penutup"
               className="bg-accent text-accent-ink hover:bg-accent/90 inline-flex h-14 items-center gap-3 rounded-full pr-2 pl-7 text-base font-semibold transition-[background-color,transform] active:scale-[0.98]"
             >
               Daftar gratis dengan Google
               <span className="bg-brand text-brand-ink grid size-10 place-items-center rounded-full">
                 <ArrowRight aria-hidden className="size-5" />
               </span>
-            </Link>
+            </SignupLink>
             <p className="max-w-[46ch] text-base">
-              Tokomu kami siapkan. Tinggal isi nama dan nomor WhatsApp-mu, lalu
-              buat PO pertamamu.
+              Tokomu kami siapkan. Isi nama toko dan nomor WhatsApp-mu, tambah
+              produk, lalu buka PO pertamamu.
             </p>
           </div>
         </div>
@@ -77,8 +78,8 @@ export function SiteFooter() {
             <p className="max-w-[18ch] text-[clamp(1.75rem,3.6vw,3.25rem)] leading-[1.05] font-extrabold tracking-[-0.03em] text-balance">
               Pesanan rapi, rekap otomatis.
             </p>
-            <Link
-              href="/masuk"
+            <SignupLink
+              from="footer"
               className="group bg-brand text-brand-ink hover:bg-brand/90 mt-8 inline-flex h-12 items-center gap-2 rounded-full px-6 font-semibold transition-[background-color,transform] active:scale-[0.98]"
             >
               Daftar gratis
@@ -86,7 +87,7 @@ export function SiteFooter() {
                 aria-hidden
                 className="size-4 transition-transform duration-300 group-hover:translate-x-1"
               />
-            </Link>
+            </SignupLink>
           </div>
           <nav
             aria-label="Pintasan"
@@ -108,8 +109,23 @@ export function SiteFooter() {
                 </Link>
               </li>
               <li>
-                <Link href="/masuk" className={link}>
+                <SignupLink from="footer" className={link}>
                   Daftar gratis
+                </SignupLink>
+              </li>
+              <li>
+                <Link href="/contoh" className={link}>
+                  Contoh toko
+                </Link>
+              </li>
+              <li>
+                <Link href="/privasi" className={link}>
+                  Privasi
+                </Link>
+              </li>
+              <li>
+                <Link href="/ketentuan" className={link}>
+                  Ketentuan
                 </Link>
               </li>
               <li>

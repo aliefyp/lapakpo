@@ -18,12 +18,12 @@ const STEPS = [
     lead: "Nama dan link ini yang dilihat pemesan. Bisa diganti kapan saja.",
   },
   {
-    title: "Ke mana pemesan menghubungi Anda?",
-    lead: "Pesanan masuk lewat WhatsApp, jadi nomornya perlu ada sebelum toko bisa dibuka.",
+    title: "Ke mana pemesan menghubungi kamu?",
+    lead: "Pemesan mengirim ringkasan pesanan ke nomor ini, jadi nomornya perlu ada sebelum toko bisa dibuka.",
   },
   {
-    title: "Toko Anda siap",
-    lead: "Tinggal isi menu, lalu buat Pre Order pertama.",
+    title: "Tokomu siap",
+    lead: "Tinggal tambah produk, lalu buka PO pertamamu.",
   },
 ] as const;
 

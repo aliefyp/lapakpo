@@ -32,13 +32,13 @@ const STEPS = [
   },
   {
     title: "WhatsApp jadi penghubung",
-    body: "Ringkasan pesanan ikut dikirim ke WhatsApp-mu, jadi kamu tetap bisa ngobrol dan konfirmasi di sana. Pencatatannya ada di Lapak PO.",
+    body: "Pemesan ketuk satu tombol untuk mengirim ringkasan pesanan ke WhatsApp-mu, jadi kamu tetap bisa ngobrol dan konfirmasi di sana. Pencatatannya ada di Lapak PO.",
     Fragment: WhatsAppFragment,
     tone: "bg-tile-3",
   },
   {
     title: "Pesanan tercatat, kuota berkurang",
-    body: "Pesanan langsung muncul di halaman pesananmu dan HP-mu berbunyi. Kuota berkurang sendiri, dan produk yang habis tidak bisa dipesan lagi.",
+    body: "Pesanan langsung muncul di halaman pesananmu, dan HP-mu berbunyi kalau notifikasi sudah diaktifkan. Kuota berkurang sendiri, dan produk yang habis tidak bisa dipesan lagi.",
     Fragment: OrderFragment,
     tone: "bg-brand-soft",
   },

@@ -10,6 +10,11 @@ export const RESERVED_SLUGS = new Set([
   "bitbaki",
   "toko",
   "pesanan",
+  "daftar",
+  "contoh",
+  "privasi",
+  "ketentuan",
+  "kredit",
 ]);
 
 export const SLUG_HINT =

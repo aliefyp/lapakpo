@@ -67,7 +67,7 @@ const TILES: Tile[] = [
   },
   {
     title: "Pesanan baru langsung berbunyi di HP",
-    text: "Notifikasi masuk begitu pesanan dikirim, dan daftar pesanan terbarui tanpa muat ulang.",
+    text: "Aktifkan notifikasi sekali, lalu HP berbunyi begitu pesanan masuk. Di iPhone, pasang dulu Lapak PO ke layar utama.",
     tone: "bg-sidebar text-sidebar-ink",
     span: "lg:col-span-5",
     visual: (

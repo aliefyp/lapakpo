@@ -1,8 +1,13 @@
 import { Suspense } from "react";
+import { headers } from "next/headers";
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Attribution } from "@/components/attribution";
 import { Wordmark } from "@/components/owner/owner-shell";
+import { isInAppBrowser } from "@/lib/domain/in-app-browser";
+import { requestOrigin } from "@/lib/request-origin";
 import { GoogleButton } from "./google-button";
+import { InAppNotice } from "./in-app-notice";
 import { LoginForm } from "./login-form";
 
 export const metadata: Metadata = {
@@ -27,14 +32,19 @@ export default function LoginPage({ searchParams }: PageProps<"/masuk">) {
             </p>
           </section>
           <section className="bg-ground mt-3 space-y-5 rounded-3xl p-6">
-            <Suspense>
-              <GoogleError searchParams={searchParams} />
+            <Suspense fallback={<GoogleButton />}>
+              <SignUpOptions searchParams={searchParams} />
             </Suspense>
-            <GoogleButton />
-            <p className="text-ink-soft flex items-center gap-3 text-sm">
-              <span aria-hidden className="bg-line h-px flex-1" />
-              atau pakai email
-              <span aria-hidden className="bg-line h-px flex-1" />
+            <p className="text-ink-soft text-center text-sm leading-relaxed">
+              Dengan lanjut, kamu setuju dengan{" "}
+              <Link href="/ketentuan" className="underline underline-offset-2">
+                Ketentuan Layanan
+              </Link>{" "}
+              dan{" "}
+              <Link href="/privasi" className="underline underline-offset-2">
+                Kebijakan Privasi
+              </Link>
+              .
             </p>
             <LoginForm />
           </section>
@@ -45,19 +55,30 @@ export default function LoginPage({ searchParams }: PageProps<"/masuk">) {
   );
 }
 
-async function GoogleError({
+/** Tombol Google, atau petunjuk membuka browser luar bila Google akan menolak login di sini. */
+async function SignUpOptions({
   searchParams,
 }: {
   searchParams: PageProps<"/masuk">["searchParams"];
 }) {
-  const { galat } = await searchParams;
-  if (galat !== "google") return null;
+  const [{ galat }, requestHeaders, origin] = await Promise.all([
+    searchParams,
+    headers(),
+    requestOrigin(),
+  ]);
+  if (isInAppBrowser(requestHeaders.get("user-agent")))
+    return <InAppNotice url={`${origin}/daftar`} />;
   return (
-    <p
-      role="alert"
-      className="bg-pill-negative text-pill-negative-ink rounded-xl p-3 text-sm font-medium"
-    >
-      Masuk dengan Google belum berhasil. Coba lagi, atau pakai email di bawah.
-    </p>
+    <>
+      {galat === "google" && (
+        <p
+          role="alert"
+          className="bg-pill-negative text-pill-negative-ink rounded-xl p-3 text-sm font-medium"
+        >
+          Masuk dengan Google belum berhasil. Coba lagi sebentar lagi.
+        </p>
+      )}
+      <GoogleButton />
+    </>
   );
 }

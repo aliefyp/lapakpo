@@ -1,7 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { requestOrigin } from "@/lib/request-origin";
+import { googleSignInUrl } from "@/lib/google-sign-in";
 import { createSessionClient } from "@/lib/supabase/server";
 
 export type LoginState = { error?: string; email?: string };
@@ -17,7 +17,11 @@ export async function signIn(
   const supabase = await createSessionClient();
   const { error } = await supabase.auth.signInWithPassword({ email, password });
   if (error)
-    return { error: "Email atau kata sandi belum cocok. Coba lagi.", email };
+    return {
+      error:
+        "Email atau kata sandi belum cocok. Belum punya akun? Daftar lewat tombol Google di atas.",
+      email,
+    };
   redirect("/dashboard");
 }
 
@@ -29,11 +33,5 @@ export async function signOut() {
 
 /** Mengirim pengguna ke Google; baru atau lama sama saja, akun dibuat saat pertama kali masuk. */
 export async function signInWithGoogle() {
-  const supabase = await createSessionClient();
-  const { data, error } = await supabase.auth.signInWithOAuth({
-    provider: "google",
-    options: { redirectTo: `${await requestOrigin()}/auth/callback` },
-  });
-  if (error || !data.url) redirect("/masuk?galat=google");
-  redirect(data.url);
+  redirect(await googleSignInUrl());
 }

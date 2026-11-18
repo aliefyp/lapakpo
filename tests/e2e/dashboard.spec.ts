@@ -13,6 +13,7 @@ const RINA = "55555555-0000-0000-0000-000000000001";
 /** Setelah login owner mendarat di Dashboard; tes lama bekerja dari daftar Pre Order. */
 async function signIn(page: Page, landing = "/dashboard/po") {
   await page.goto("/masuk");
+  await page.getByText("Sudah punya akun dengan kata sandi?").click();
   await page.getByLabel("Email").fill("owner@demo.larisin.id");
   await page.getByLabel("Kata sandi").fill("demo12345");
   await page.getByRole("button", { name: "Masuk" }).click();
@@ -31,6 +32,7 @@ test("guests are sent to the login page and wrong passwords are explained", asyn
 }) => {
   await page.goto("/dashboard");
   await expect(page).toHaveURL(/\/masuk$/);
+  await page.getByText("Sudah punya akun dengan kata sandi?").click();
   await page.getByLabel("Email").fill("owner@demo.larisin.id");
   await page.getByLabel("Kata sandi").fill("salah");
   await page.getByRole("button", { name: "Masuk" }).click();

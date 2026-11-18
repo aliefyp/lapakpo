@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowDown, ArrowRight } from "lucide-react";
 import { Ring, Sparkle } from "./shapes";
+import { SignupLink } from "./signup-link";
 
 type Chip = {
   src: string;
@@ -141,18 +142,24 @@ export function Hero() {
           , rekapnya jadi otomatis.
         </p>
         <div className="mt-9 flex flex-col items-center gap-3">
-          <Link
-            href="/masuk"
+          <SignupLink
+            from="hero"
             className="group bg-accent text-accent-ink hover:bg-accent/90 inline-flex h-14 items-center gap-3 rounded-full pr-2 pl-7 text-base font-semibold transition-[background-color,transform] active:scale-[0.98]"
           >
             Daftar gratis dengan Google
             <span className="bg-brand text-brand-ink grid size-10 place-items-center rounded-full transition-transform duration-300 group-hover:translate-x-1 group-hover:rotate-[-45deg]">
               <ArrowRight aria-hidden className="size-5" />
             </span>
+          </SignupLink>
+          <Link
+            href="/contoh"
+            className="decoration-brand inline-flex min-h-11 items-center text-base font-semibold underline decoration-2 underline-offset-4"
+          >
+            Lihat contoh toko
           </Link>
-          <p className="text-ink-soft text-sm">
-            Gratis selama masa awal. Pemesan tanpa akun, ngobrol tetap lewat
-            WhatsApp.
+          <p className="text-ink-soft max-w-[40ch] text-sm text-balance">
+            Gratis selama masa awal, dan kamu dikabari dulu sebelum ada paket
+            berbayar. Pemesan tanpa akun.
           </p>
         </div>
       </div>

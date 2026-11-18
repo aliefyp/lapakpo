@@ -1,7 +1,9 @@
 # Landing (`/`)
 
-Halaman pemasaran satu halaman untuk calon owner. Statis (tanpa membaca sesi), jadi ikut prerender;
-pengunjung yang sudah masuk tetap lewat `/masuk`. Kode: `src/app/page.tsx` dan
+Halaman pemasaran satu halaman untuk calon owner. Statis (tanpa membaca sesi), jadi ikut prerender.
+Tombol daftar menuju `/daftar` (langsung ke Google; browser dalam aplikasi diarahkan ke petunjuk di
+`/masuk`), `/contoh` adalah toko contoh tanpa database, dan pengukurannya ada di
+[pengukuran.md](./pengukuran.md). Kode: `src/app/page.tsx` dan
 `src/components/landing/`.
 
 ## Posisi dan isi

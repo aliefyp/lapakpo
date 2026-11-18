@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
+import { Analytics } from "@vercel/analytics/next";
 import { jakartaVariable } from "@/app/fonts-jakarta";
 import { BITBAKI_URL, LAPAKPO_URL } from "@/components/attribution";
 import { FAQ } from "@/components/landing/faq-data";
 import { FinalCta, SiteFooter } from "@/components/landing/closing";
 import { Faq } from "@/components/landing/faq";
 import { Features } from "@/components/landing/features";
+import { FirstTouchCapture } from "@/components/landing/first-touch";
 import { SiteHeader } from "@/components/landing/header";
 import { Hero } from "@/components/landing/hero";
 import { Manifesto } from "@/components/landing/manifesto";
@@ -78,7 +80,7 @@ const JSON_LD = {
   ],
 };
 
-/** Beranda pemasaran: halaman statis, tanpa membaca sesi. Pendaftaran lewat /masuk. */
+/** Beranda pemasaran: halaman statis, tanpa membaca sesi. Pendaftaran lewat /daftar. */
 export default function Home() {
   return (
     <div
@@ -107,6 +109,8 @@ export default function Home() {
         <FinalCta />
       </main>
       <SiteFooter />
+      <FirstTouchCapture />
+      <Analytics />
     </div>
   );
 }

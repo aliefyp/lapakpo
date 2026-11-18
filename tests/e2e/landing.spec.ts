@@ -14,7 +14,7 @@ test("landing says what it is and sends visitors to sign up", async ({
   await expect(page.getByText(/baju, jastip/).first()).toBeVisible();
   await expect(
     page.getByRole("link", { name: /^Daftar gratis dengan Google/ }).first(),
-  ).toHaveAttribute("href", "/masuk");
+  ).toHaveAttribute("href", "/daftar?dari=hero");
   await expect(
     page.getByRole("link", { name: "Masuk" }).first(),
   ).toHaveAttribute("href", "/masuk");
@@ -54,7 +54,7 @@ test("the header has plain nav links that jump to their sections", async ({
     page.getByRole("navigation", { name: "Utama" }).getByRole("link", {
       name: "Daftar gratis",
     }),
-  ).toHaveAttribute("href", "/masuk");
+  ).toHaveAttribute("href", "/daftar?dari=header");
 });
 
 test("the how-it-works story shows every step without any click", async ({
@@ -124,6 +124,42 @@ test("the selling points are concrete and the chat order form is not text-based"
     }),
   ).toBeAttached();
   await expect(features).toContainText("Nggak perlu nulis format teks khusus");
+});
+
+test("the demo store can be tried without reaching anyone", async ({
+  page,
+}) => {
+  await page.getByRole("link", { name: "Lihat contoh toko" }).click();
+  await expect(page).toHaveURL(/\/contoh$/);
+  await expect(page.getByText("Ini toko contoh.")).toBeVisible();
+  await expect(page.locator('a[href*="wa.me"]')).toHaveCount(0);
+  await expect(
+    page.getByRole("link", { name: /Daftar gratis dengan Google/ }),
+  ).toHaveAttribute("href", "/daftar?dari=contoh");
+});
+
+test("privacy and terms are linked from the footer", async ({ page }) => {
+  const footer = page.getByRole("navigation", { name: "Pintasan" });
+  await footer.getByRole("link", { name: "Privasi" }).click();
+  await expect(
+    page.getByRole("heading", { level: 1, name: "Kebijakan Privasi" }),
+  ).toBeVisible();
+  await page.goto("/ketentuan");
+  await expect(
+    page.getByRole("heading", { level: 1, name: "Ketentuan Layanan" }),
+  ).toBeVisible();
+});
+
+test("the first visit source is remembered for sign-up", async ({ page }) => {
+  await page.goto("/?utm_source=instagram&fbclid=abc");
+  await expect
+    .poll(async () => {
+      const cookies = await page.context().cookies();
+      return decodeURIComponent(
+        cookies.find((c) => c.name === "lp_asal")?.value ?? "",
+      );
+    })
+    .toContain("instagram");
 });
 
 test("the photo credits page lists every source", async ({ page }) => {

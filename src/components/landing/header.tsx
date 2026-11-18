@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { LapakPoMark, LapakPoWordmark } from "@/components/brand-mark";
+import { SignupLink } from "./signup-link";
 
 export const NAV = [
   ["Cara kerja", "#cara-kerja"],
@@ -50,12 +51,12 @@ export function SiteHeader() {
           >
             Masuk
           </Link>
-          <Link
-            href="/masuk"
+          <SignupLink
+            from="header"
             className="bg-brand text-brand-ink hover:bg-brand/85 inline-flex min-h-11 items-center rounded-full px-4 text-sm font-semibold transition-[background-color,transform] active:scale-[0.97]"
           >
             Daftar gratis
-          </Link>
+          </SignupLink>
         </span>
       </nav>
       {/* Garis progres baca: tumbuh sejalan scroll (hanya di browser yang mendukung). */}
