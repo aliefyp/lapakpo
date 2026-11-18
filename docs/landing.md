@@ -50,6 +50,14 @@ mendukung.
    dengan avatar di kiri, muncul bergantian saat digulir. 9. **Penutup** dengan kolase potret (pil, lingkaran, lengkung) dan bentuk geometris,
    lalu **footer** biasa dengan atribusi bitbaki.com.
 
+## Bukti utama (`payoff.tsx`)
+
+Tepat di bawah hero: spanduk "Dari chat berantakan ke satu rekap" memakai tema Klasik halaman toko
+(Archivo sempit, tanpa preload), lalu chat contoh di samping rekap produksi dan daftar antar. Angkanya
+dihitung dari `sample-orders.ts`, jadi selalu cocok dengan chat. Lapak PO tidak membaca chat: teksnya
+menyebut pesanan masuk lewat link, dan yang dari chat dicatat owner di form. `/contoh/pesan`
+melanjutkan toko contoh sampai pesan WhatsApp dan rekap pemilik toko, tanpa menyimpan apa pun.
+
 ## Bahasa dan posisi WhatsApp
 
 - Gaya bahasa lebih ramah: "kamu", "bikin", "nggak perlu", bukan "Anda". Contoh tampilan produk

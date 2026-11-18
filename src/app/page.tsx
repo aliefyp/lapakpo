@@ -10,6 +10,7 @@ import { FirstTouchCapture } from "@/components/landing/first-touch";
 import { SiteHeader } from "@/components/landing/header";
 import { Hero } from "@/components/landing/hero";
 import { Manifesto } from "@/components/landing/manifesto";
+import { Payoff } from "@/components/landing/payoff";
 import { Pricing } from "@/components/landing/pricing";
 import { Story } from "@/components/landing/story";
 import { UseCases } from "@/components/landing/use-cases";
@@ -86,7 +87,7 @@ export default function Home() {
     <div
       id="top"
       data-app="owner"
-      className={`${jakartaVariable} bg-frame text-ink flex flex-1 flex-col`}
+      className={`${jakartaVariable} bg-frame text-ink flex flex-1 flex-col overflow-x-clip`}
     >
       <script
         type="application/ld+json"
@@ -100,6 +101,7 @@ export default function Home() {
         className="mx-auto flex w-full max-w-[84rem] flex-col gap-32 px-4 lg:gap-52 lg:px-6"
       >
         <Hero />
+        <Payoff />
         <Manifesto />
         <Story />
         <UseCases />

@@ -14,7 +14,7 @@ export const FAQ = [
   ],
   [
     "Bisa diurus dari HP?",
-    "Bisa banget. Dashboard-nya dibuat untuk HP dan bisa dipasang di layar utama seperti aplikasi.",
+    "Bisa banget. Halaman kelola tokonya dibuat untuk HP dan bisa dipasang di layar utama seperti aplikasi.",
   ],
   [
     "Bisa buka beberapa PO sekaligus?",

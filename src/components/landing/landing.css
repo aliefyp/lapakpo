@@ -104,6 +104,27 @@
     }
   }
 
+  /* Angka rekap menghentak masuk satu per satu saat digulir: momen utama halaman */
+  @supports (animation-timeline: view()) {
+    @keyframes lp-stamp {
+      from {
+        opacity: 0;
+        transform: scale(1.6);
+      }
+      to {
+        opacity: 1;
+        transform: none;
+      }
+    }
+    .lp-stamp {
+      animation: lp-stamp linear both;
+      animation-timeline: view();
+      animation-range: cover calc(6% + var(--n) * 3%) cover
+        calc(16% + var(--n) * 3%);
+      transform-origin: right center;
+    }
+  }
+
   /* Cerita cara kerja */
   .lp-fade {
     transition:
@@ -117,27 +138,27 @@
     12% {
       width: 70%;
     }
-    62%,
+    78%,
     100% {
       width: 0%;
     }
   }
   @keyframes lp-badge-a {
     0%,
-    55% {
+    74% {
       opacity: 1;
     }
-    62%,
+    80%,
     100% {
       opacity: 0;
     }
   }
   @keyframes lp-badge-b {
     0%,
-    55% {
+    74% {
       opacity: 0;
     }
-    62%,
+    80%,
     100% {
       opacity: 1;
     }
@@ -153,17 +174,15 @@
   }
 
   @keyframes lp-toast {
-    0%,
-    10% {
+    0% {
       transform: translateY(1.5rem);
       opacity: 0;
     }
-    22%,
-    78% {
+    8%,
+    92% {
       transform: none;
       opacity: 1;
     }
-    92%,
     100% {
       transform: translateY(-0.75rem);
       opacity: 0;
@@ -225,10 +244,10 @@
 
   @keyframes lp-flip-a {
     0%,
-    45% {
+    72% {
       opacity: 1;
     }
-    52%,
+    78%,
     95% {
       opacity: 0;
     }
@@ -238,10 +257,10 @@
   }
   @keyframes lp-flip-b {
     0%,
-    45% {
+    72% {
       opacity: 0;
     }
-    52%,
+    78%,
     95% {
       opacity: 1;
     }
@@ -342,12 +361,14 @@
   }
 }
 
+/* Keadaan kedua tersembunyi sampai animasinya berjalan, termasuk selama jeda awal. */
+.lp-badge-b,
+.lp-flip-b {
+  opacity: 0;
+}
+
 /* Tanpa animasi: keadaan akhir yang bermakna */
 @media (prefers-reduced-motion: reduce) {
-  .lp-badge-b,
-  .lp-flip-b {
-    opacity: 0;
-  }
   .lp-drain {
     width: 30%;
   }

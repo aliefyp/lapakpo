@@ -85,7 +85,7 @@ export function SiteFooter() {
               Daftar gratis
               <ArrowRight
                 aria-hidden
-                className="size-4 transition-transform duration-300 group-hover:translate-x-1"
+                className="size-4 transition-transform duration-300 motion-safe:group-hover:translate-x-1"
               />
             </SignupLink>
           </div>
@@ -146,7 +146,7 @@ export function SiteFooter() {
             Kembali ke atas
             <ArrowUp
               aria-hidden
-              className="size-4 transition-transform duration-300 group-hover:-translate-y-1"
+              className="size-4 transition-transform duration-300 motion-safe:group-hover:-translate-y-1"
             />
           </a>
         </div>

@@ -16,7 +16,7 @@ export function SiteHeader() {
     <div className="bg-frame sticky top-0 z-40">
       <a
         href="#konten"
-        className="bg-ink text-ground sr-only absolute top-2 left-4 z-50 rounded-full px-4 py-2 text-sm font-semibold focus:not-sr-only"
+        className="bg-ink text-ground absolute top-2 left-4 z-50 -translate-y-24 rounded-full px-4 py-2 text-sm font-semibold focus:translate-y-0"
       >
         Lewati ke konten
       </a>
@@ -27,7 +27,7 @@ export function SiteHeader() {
         <Link
           href="/"
           aria-label="Lapak PO, ke atas"
-          className="text-ink flex items-center gap-1.5"
+          className="text-ink flex min-h-11 items-center gap-1.5"
         >
           <LapakPoMark className="text-ink size-6" />
           <LapakPoWordmark className="h-[1.125rem]" poClassName="text-ink" />
@@ -62,7 +62,7 @@ export function SiteHeader() {
       {/* Garis progres baca: tumbuh sejalan scroll (hanya di browser yang mendukung). */}
       <span
         aria-hidden
-        className="lp-progress bg-ink absolute inset-x-0 bottom-0 h-[3px] origin-left scale-x-0"
+        className="lp-progress bg-ink absolute inset-x-0 bottom-0 h-[3px] origin-left [transform:scaleX(0)]"
       />
     </div>
   );

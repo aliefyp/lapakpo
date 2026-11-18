@@ -5,7 +5,7 @@ import { Reveal } from "./reveal";
 const CASES = [
   {
     title: "Makanan dan kue",
-    text: "Produksi sekali, kirim serentak, kuota per batch.",
+    text: "Produksi sekali, kirim serentak, kuota per PO.",
     portrait: PORTRAITS[0],
     product: "/landing/kue-lapis.jpg",
     productFit: "object-[45%_50%]",
@@ -74,9 +74,9 @@ export function UseCases() {
                 alt={item.portrait.alt}
                 fill
                 sizes="(min-width: 1024px) 24vw, 48vw"
-                className={`lp-zoom object-cover transition-transform duration-500 group-hover:scale-105 ${item.portrait.fit}`}
+                className={`lp-zoom object-cover transition-transform duration-500 motion-safe:group-hover:scale-105 ${item.portrait.fit}`}
               />
-              <span className="bg-frame absolute bottom-3 left-3 block rounded-full p-1 transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-12">
+              <span className="bg-frame absolute bottom-3 left-3 block rounded-full p-1 transition-transform duration-300 motion-safe:group-hover:scale-110 motion-safe:group-hover:-rotate-12">
                 <span className="relative block size-20 overflow-hidden rounded-full lg:size-28">
                   <Image
                     src={item.product}

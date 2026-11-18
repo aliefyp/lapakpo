@@ -1,7 +1,10 @@
 import { Bell, Check, QrCode } from "lucide-react";
 import { Reveal } from "./reveal";
+import { SAMPLE_RECAP } from "./sample-orders";
 
-const mini = "bg-ground w-full max-w-md rounded-2xl p-5 text-ink";
+const miniShape = "w-full max-w-md rounded-2xl p-5 text-ink";
+const mini = `bg-ground ${miniShape}`;
+const miniField = `bg-field ${miniShape}`;
 
 type Tile = {
   title: string;
@@ -25,7 +28,10 @@ const TILES: Tile[] = [
           Dimsum Ori (isi 6)
           <span className="relative text-right tabular-nums">
             <span className="lp-badge-a">Sisa 14</span>
-            <span className="lp-badge-b bg-pill-negative text-pill-negative-ink absolute top-1/2 right-0 -translate-y-1/2 rounded-full px-3 py-1 whitespace-nowrap">
+            <span
+              aria-hidden
+              className="lp-badge-b bg-pill-negative text-pill-negative-ink absolute top-1/2 right-0 -translate-y-1/2 rounded-full px-3 py-1 whitespace-nowrap"
+            >
               Habis
             </span>
           </span>
@@ -44,18 +50,14 @@ const TILES: Tile[] = [
     visual: (
       <div className={mini}>
         <ul className="space-y-2 text-base font-semibold tabular-nums">
-          {[
-            ["Dimsum Ori (isi 6)", "× 12"],
-            ["Kaos Zodiak M", "× 5"],
-            ["Camilan Tokyo 200 g", "× 3"],
-          ].map(([name, qty], i) => (
+          {SAMPLE_RECAP.slice(0, 3).map(({ name, qty }, i) => (
             <li
               key={name}
               className="lp-line bg-field flex justify-between rounded-xl px-3 py-2"
               style={delay(i)}
             >
               <span>{name}</span>
-              <span>{qty}</span>
+              <span>× {qty}</span>
             </li>
           ))}
         </ul>
@@ -92,12 +94,12 @@ const TILES: Tile[] = [
     tone: "bg-ground",
     span: "lg:col-span-7",
     visual: (
-      <div className={`${mini} bg-field`}>
+      <div className={miniField}>
         <ul className="space-y-2 text-base">
           {[
             ["Rina", true, 0],
             ["Dewi", false, 1.2],
-            ["Sari", false, 2.4],
+            ["Sari", false, 3],
           ].map(([name, paid, wait]) => (
             <li
               key={String(name)}
@@ -121,6 +123,7 @@ const TILES: Tile[] = [
                       Belum bayar
                     </span>
                     <span
+                      aria-hidden
                       className="lp-flip-b bg-pill-positive text-pill-positive-ink absolute top-0 right-0 rounded-full px-3 py-1 whitespace-nowrap"
                       style={{ animationDelay: `${wait}s` }}
                     >
@@ -160,7 +163,7 @@ const TILES: Tile[] = [
     tone: "bg-ground",
     span: "lg:col-span-4",
     visual: (
-      <div className={mini}>
+      <div className={miniField}>
         <p className="text-ink-soft text-sm">Rina · ambil sendiri</p>
         <ul className="mt-2 space-y-2 text-base font-semibold">
           {[
@@ -169,10 +172,10 @@ const TILES: Tile[] = [
           ].map(([name, qty]) => (
             <li
               key={String(name)}
-              className="bg-field flex items-center justify-between gap-3 rounded-xl px-3 py-2"
+              className="bg-ground flex items-center justify-between gap-3 rounded-xl px-3 py-2"
             >
               {name}
-              <span className="bg-ground flex items-center gap-3 rounded-full px-3 py-1 text-sm tabular-nums">
+              <span className="bg-field flex items-center gap-3 rounded-full px-3 py-1 text-sm tabular-nums">
                 <span aria-hidden className="text-ink-soft">
                   −
                 </span>
@@ -187,7 +190,7 @@ const TILES: Tile[] = [
   },
   {
     title: "PO berikutnya siap dalam hitungan menit",
-    text: "Produk, harga, dan add-on tersimpan di katalog. PO baru tinggal pilih produk dan atur tanggal kirim.",
+    text: "Produk, harga, dan pilihan tambahan sudah tersimpan. PO baru tinggal pilih produk dan atur tanggal kirim.",
     tone: "bg-brand-soft",
     span: "lg:col-span-4",
     visual: (

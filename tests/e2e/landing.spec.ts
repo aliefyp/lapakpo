@@ -94,7 +94,7 @@ test("pricing and FAQ are fully readable without interaction", async ({
   const pricing = page.locator("#harga");
   await pricing.scrollIntoViewIfNeeded();
   await expect(pricing).toContainText("Rp0 selama masa awal");
-  await expect(pricing).toContainText("Segera, direncanakan");
+  await expect(pricing).toContainText("Direncanakan");
   await expect(pricing).toContainText("diumumkan sebelum Pro dibuka");
   await expect(pricing).not.toContainText(/Rp\s?[1-9]/);
 
@@ -124,6 +124,49 @@ test("the selling points are concrete and the chat order form is not text-based"
     }),
   ).toBeAttached();
   await expect(features).toContainText("Nggak perlu nulis format teks khusus");
+});
+
+test("the payoff shows sample chats adding up to one recap", async ({
+  page,
+}) => {
+  const payoff = page.locator('section[aria-labelledby="bukti-judul"]');
+  await payoff.scrollIntoViewIfNeeded();
+  await expect(
+    payoff.getByRole("heading", { name: "Dari chat berantakan ke satu rekap" }),
+  ).toBeVisible();
+  await expect(payoff).toContainText("Semua nama dan pesanan di sini contoh.");
+  await expect(payoff).toContainText("× 10");
+  await expect(payoff).toContainText("Jl. Kenanga 7");
+  await expect(payoff).toContainText("tinggal kamu catat di form");
+});
+
+test("keyboard focus stays visible on navy surfaces", async ({ page }) => {
+  const cta = page.locator("#harga").getByRole("link", {
+    name: "Daftar gratis",
+  });
+  await cta.focus();
+  await page.keyboard.press("Shift+Tab");
+  await page.keyboard.press("Tab");
+  await expect(cta).toBeFocused();
+  await expect(cta).toHaveCSS("outline-color", "rgb(212, 239, 106)");
+});
+
+test("the demo walks from order to the owner's recap", async ({ page }) => {
+  await page.goto("/contoh");
+  await page
+    .getByRole("button", { name: /Tambah/ })
+    .first()
+    .click();
+  await page.getByRole("link", { name: "Lanjut" }).click();
+  await expect(page).toHaveURL(/\/contoh\/pesan$/);
+  await page.getByRole("button", { name: "Pesan" }).click();
+  await expect(
+    page.getByRole("heading", { name: "Pesanan tercatat" }),
+  ).toBeVisible();
+  await expect(page.getByText(/Halo Lapak Contoh/)).toBeVisible();
+  // Satu dimsum dari pengunjung ditambah 10 dari pesanan contoh.
+  await expect(page.getByText("× 11")).toBeVisible();
+  await expect(page.locator('a[href*="wa.me"]')).toHaveCount(0);
 });
 
 test("the demo store can be tried without reaching anyone", async ({

@@ -3,7 +3,7 @@ import { Reveal } from "./reveal";
 import { SignupLink } from "./signup-link";
 
 const FREE = [
-  "Katalog dengan varian, add-on, dan kategori",
+  "Daftar produk dengan pilihan ukuran, tambahan, dan kategori",
   "PO dan halaman pemesanan tanpa akun",
   "Pesanan, daftar pelanggan, rekap produksi, daftar antar",
   "Notifikasi pesanan baru",
@@ -11,13 +11,9 @@ const FREE = [
   "Logo dan tema toko bawaan",
 ];
 
-const PRO = [
-  "Beberapa PO dibuka bersamaan",
-  "Ekspor Excel untuk pembukuan",
-  "Fitur lanjutan lain",
-];
+const PRO = ["Beberapa PO dibuka bersamaan", "Ekspor Excel untuk pembukuan"];
 
-/** Dua paket berdampingan, semuanya terbaca tanpa klik: Gratis di depan, Pro sebagai rencana. */
+/** Dua paket berdampingan, semuanya terbaca tanpa klik: Gratis di depan, Pro sebagai rencana tanpa tanda centang. */
 export function Pricing() {
   return (
     <section id="harga" aria-labelledby="harga-judul" className="scroll-mt-20">
@@ -65,14 +61,10 @@ export function Pricing() {
             <h3 className="text-[clamp(2rem,5.6vw,4.75rem)] leading-none font-extrabold tracking-[-0.04em]">
               Pro
             </h3>
-            <p className="text-ink-soft mt-2 text-lg">Segera, direncanakan</p>
-            <ul className="mt-8 space-y-3">
+            <p className="text-ink-soft mt-2 text-lg">Direncanakan</p>
+            <ul className="text-ink-soft mt-8 space-y-3">
               {PRO.map((item) => (
-                <li key={item} className="flex gap-3 text-base leading-snug">
-                  <Check
-                    aria-hidden
-                    className="text-positive mt-0.5 size-5 shrink-0"
-                  />
+                <li key={item} className="text-base leading-snug">
                   {item}
                 </li>
               ))}

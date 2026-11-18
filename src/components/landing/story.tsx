@@ -26,20 +26,20 @@ const STEPS = [
   },
   {
     title: "Pemesan memilih produk",
-    body: "Pemesan buka link, pilih produk dan jumlahnya, lalu pilih ambil sendiri atau diantar. Tanpa akun, secepat ngetik chat.",
+    body: "Pemesan buka link, pilih produk, isi nama dan nomor WhatsApp, lalu pilih ambil sendiri atau diantar. Tanpa akun, secepat ngetik chat.",
     Fragment: ChooseFragment,
     tone: "bg-brand-soft",
-  },
-  {
-    title: "WhatsApp jadi penghubung",
-    body: "Pemesan ketuk satu tombol untuk mengirim ringkasan pesanan ke WhatsApp-mu, jadi kamu tetap bisa ngobrol dan konfirmasi di sana. Pencatatannya ada di Lapak PO.",
-    Fragment: WhatsAppFragment,
-    tone: "bg-tile-3",
   },
   {
     title: "Pesanan tercatat, kuota berkurang",
     body: "Pesanan langsung muncul di halaman pesananmu, dan HP-mu berbunyi kalau notifikasi sudah diaktifkan. Kuota berkurang sendiri, dan produk yang habis tidak bisa dipesan lagi.",
     Fragment: OrderFragment,
+    tone: "bg-tile-3",
+  },
+  {
+    title: "WhatsApp jadi penghubung",
+    body: "Pemesan ketuk satu tombol untuk mengirim ringkasan pesanan ke WhatsApp-mu, jadi kamu tetap bisa ngobrol dan konfirmasi di sana. Pencatatannya ada di Lapak PO.",
+    Fragment: WhatsAppFragment,
     tone: "bg-brand-soft",
   },
   {
@@ -50,14 +50,14 @@ const STEPS = [
   },
   {
     title: "Rekap siap",
-    body: "Total produksi dan daftar antar dihitung dari semua pesanan. Tinggal salin, atau bagikan ke tim dapur dan kurir.",
+    body: "Total produksi dan daftar antar dijumlahkan dari semua pesanan. Tinggal salin, atau bagikan ke tim dapur dan kurir.",
     Fragment: RecapFragment,
     tone: "bg-brand-soft",
   },
 ] as const;
 
 /**
- * Cerita empat langkah yang mengikuti scroll: teks bergulir di kiri, potongan tampilan produk
+ * Cerita tujuh langkah yang mengikuti scroll: teks bergulir di kiri, potongan tampilan produk
  * menempel di kanan dan berganti saat langkahnya berada di tengah layar. Semua teks selalu
  * terbaca; di HP tiap langkah membawa potongan tampilannya sendiri.
  */

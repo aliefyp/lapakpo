@@ -28,7 +28,7 @@ const CHIPS: Chip[] = [
   {
     src: "/landing/kaos.jpg",
     label: "Kaos",
-    note: "baju, ukuran S–XL",
+    note: "baju, ukuran S\u2060–\u2060XL",
     position: "left-[9%] top-[66%]",
     fit: "object-[30%_50%]",
     shift: "-30px",
@@ -147,13 +147,13 @@ export function Hero() {
             className="group bg-accent text-accent-ink hover:bg-accent/90 inline-flex h-14 items-center gap-3 rounded-full pr-2 pl-7 text-base font-semibold transition-[background-color,transform] active:scale-[0.98]"
           >
             Daftar gratis dengan Google
-            <span className="bg-brand text-brand-ink grid size-10 place-items-center rounded-full transition-transform duration-300 group-hover:translate-x-1 group-hover:rotate-[-45deg]">
+            <span className="bg-brand text-brand-ink grid size-10 place-items-center rounded-full transition-transform duration-300 motion-safe:group-hover:translate-x-1 motion-safe:group-hover:rotate-[-45deg]">
               <ArrowRight aria-hidden className="size-5" />
             </span>
           </SignupLink>
           <Link
             href="/contoh"
-            className="decoration-brand inline-flex min-h-11 items-center text-base font-semibold underline decoration-2 underline-offset-4"
+            className="decoration-ink inline-flex min-h-11 items-center text-base font-semibold underline decoration-2 underline-offset-4"
           >
             Lihat contoh toko
           </Link>
@@ -192,7 +192,7 @@ export function Hero() {
               style={{ "--lp-shift": chip.shift } as React.CSSProperties}
             >
               <div className="lp-float" style={{ animationDelay: chip.delay }}>
-                <div className="cursor-default transition-transform duration-300 hover:scale-110 hover:-rotate-3">
+                <div className="cursor-default transition-transform duration-300 motion-safe:hover:scale-110 motion-safe:hover:-rotate-3">
                   <ChipPhoto chip={chip} size="size-[5.5rem]" />
                 </div>
               </div>

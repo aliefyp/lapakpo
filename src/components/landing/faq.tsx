@@ -20,14 +20,14 @@ export function Faq() {
           Pertanyaan umum, dijawab seperti chat
         </h2>
         <p className="mt-4 max-w-[34ch] text-lg leading-relaxed">
-          Enam hal yang paling sering ditanyakan.
+          Yang mungkin kamu tanyakan.
         </p>
       </div>
       <ol className="space-y-6 lg:col-span-7">
         {FAQ.map(([question, answer]) => (
           <li key={question} className="space-y-3">
             <Reveal className="flex justify-end">
-              <p className="bg-sidebar text-sidebar-ink max-w-[85%] rounded-2xl rounded-br-sm px-5 py-3 text-base font-semibold transition-transform duration-300 hover:-translate-x-1">
+              <p className="bg-sidebar text-sidebar-ink max-w-[85%] rounded-2xl rounded-br-sm px-5 py-3 text-base font-semibold transition-transform duration-300 motion-safe:hover:-translate-x-1">
                 {question}
               </p>
             </Reveal>
@@ -38,7 +38,7 @@ export function Faq() {
               >
                 LP
               </span>
-              <div className="bg-ground max-w-[90%] rounded-2xl rounded-bl-sm px-5 py-4 transition-transform duration-300 hover:translate-x-1">
+              <div className="bg-ground max-w-[90%] rounded-2xl rounded-bl-sm px-5 py-4 transition-transform duration-300 motion-safe:hover:translate-x-1">
                 <p className="text-ink-soft text-[0.8125rem] font-semibold">
                   Lapak PO
                 </p>

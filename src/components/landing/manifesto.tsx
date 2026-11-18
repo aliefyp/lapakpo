@@ -83,7 +83,7 @@ export function Manifesto() {
           {[
             ["Kak, masih ada?", "left-2 top-6 lg:-left-6", "0s"],
             ["Aku pesan 2 ya!", "right-2 top-[38%] lg:-right-5", "-1.2s"],
-            ["Rekapnya mana, ya?", "left-2 bottom-8 lg:-left-4", "-2.4s"],
+            ["Eh, ganti L aja", "left-2 bottom-8 lg:-left-4", "-2.4s"],
           ].map(([text, pos, delay]) => (
             <li
               key={text}
