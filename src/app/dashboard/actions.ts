@@ -236,16 +236,15 @@ export async function setPayment(
 }
 
 /**
- * Isi ongkir pesanan antar langsung dari kartu. Ongkir 0 berarti "belum diisi" di seluruh
- * dashboard, jadi yang disimpan harus lebih dari 0. Mengembalikan ongkir sebelumnya untuk Urungkan.
+ * Isi ongkir pesanan antar langsung dari kartu. 0 = gratis ongkir; `null` mengosongkan lagi
+ * (belum diisi), dipakai Urungkan. Mengembalikan ongkir sebelumnya untuk Urungkan.
  */
 export async function setShippingFee(
   orderId: string,
-  fee: number,
-  allowZero = false,
-): Promise<StatusResult & { previous?: number }> {
-  const value = Math.floor(Number(fee) || 0);
-  if (value < 0 || value > 10_000_000 || (value === 0 && !allowZero))
+  fee: number | null,
+): Promise<StatusResult & { previous?: number | null }> {
+  const value = fee === null ? null : Math.floor(Number(fee));
+  if (value !== null && !(value >= 0 && value <= 10_000_000))
     return { ok: false };
   const { supabase, store } = await requireOwner();
   if (!store) return { ok: false };

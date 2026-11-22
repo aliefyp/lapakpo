@@ -40,7 +40,7 @@ export type EditorInitial = {
   time_note: string;
   notes: string;
   internal_note: string;
-  shipping_fee: number;
+  shipping_fee: number | null;
   discount: number;
   status: OrderStatus;
   payment_status: PaymentStatusKey;
@@ -98,7 +98,10 @@ export function OrderEditor({
     setAddress(customer.address ?? "");
     setAddressNote(customer.address_note ?? "");
   });
-  const [shipping, setShipping] = useState(String(initial.shipping_fee || ""));
+  // Kosong = ongkir belum diisi; "0" = gratis ongkir.
+  const [shipping, setShipping] = useState(
+    initial.shipping_fee === null ? "" : String(initial.shipping_fee),
+  );
   const [discount, setDiscount] = useState(String(initial.discount || ""));
   const [payment, setPayment] = useState<PaymentStatusKey>(
     initial.payment_status,

@@ -58,6 +58,19 @@ describe("ongkir per PO", () => {
       }),
     );
     if (!result.ok) throw new Error(result.error);
-    expect((await shippingOf(result.order_id))?.shipping_fee).toBe(0);
+    expect(await shippingOf(result.order_id)).toEqual({
+      shipping_fee: null,
+      total: 100000,
+    });
+
+    // Owner boleh mencatat gratis ongkir (0) di PO dinamis; berbeda dari belum diisi.
+    await db
+      .from("orders")
+      .update({ shipping_fee: 0 })
+      .eq("id", result.order_id);
+    expect(await shippingOf(result.order_id)).toEqual({
+      shipping_fee: 0,
+      total: 100000,
+    });
   });
 });

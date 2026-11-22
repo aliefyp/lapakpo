@@ -48,7 +48,7 @@ export function Receipt({
     status: string;
     payment_status: keyof typeof PAYMENT_STATUS_LABEL;
     payment_method: keyof typeof PAYMENT_METHOD_LABEL | null;
-    shipping_fee: number;
+    shipping_fee: number | null;
     discount: number;
   };
   lines: {
@@ -150,7 +150,7 @@ export function Receipt({
                 ? "Belum diisi"
                 : shipping === "free"
                   ? "Gratis"
-                  : num(order.shipping_fee)}
+                  : num(order.shipping_fee ?? 0)}
             </dd>
           </div>
         )}

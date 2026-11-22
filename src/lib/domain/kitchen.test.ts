@@ -247,7 +247,7 @@ describe("customerChatText", () => {
   });
 
   it("says shipping is still to be confirmed on dynamic POs", () => {
-    const text = customerChatText({ ...base, shipping_fee: 0 }, ctx);
+    const text = customerChatText({ ...base, shipping_fee: null }, ctx);
     expect(text).toContain("Ongkir belum termasuk");
   });
 

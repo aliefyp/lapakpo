@@ -16,7 +16,7 @@ export function subtotal(lines: PricedLine[]): number {
 /** Rincian tagihan, sama dengan kolom subtotal/total di tabel orders. */
 export function orderTotals(input: {
   lines: PricedLine[];
-  shippingFee?: number;
+  shippingFee?: number | null;
   discount?: number;
   paymentStatus?: PaymentStatus;
   paidAmount?: number;

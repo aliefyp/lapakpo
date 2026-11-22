@@ -73,7 +73,12 @@ describe("attentionRows", () => {
       [po({})],
       [
         order({ id: "a", status: "baru" }),
-        order({ id: "b", status: "dikonfirmasi", fulfillment: "delivery" }),
+        order({
+          id: "b",
+          status: "dikonfirmasi",
+          fulfillment: "delivery",
+          shipping_fee: null,
+        }),
       ],
       NOW,
     );
