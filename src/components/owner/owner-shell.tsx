@@ -111,11 +111,14 @@ export function Wordmark({
   className = "",
   compact = false,
   large = false,
+  beta = true,
 }: {
   className?: string;
   compact?: boolean;
   /** Ukuran sidebar: tanda dan nama lebih besar sebagai kepala panel. */
   large?: boolean;
+  /** Label "BETA" di semua tampilan logo selama masa beta; ubah default ini saat rilis penuh. */
+  beta?: boolean;
 }) {
   return (
     <span
@@ -128,6 +131,11 @@ export function Wordmark({
         <span className="sr-only">Lapak PO</span>
       ) : (
         <LapakPoWordmark className={large ? "h-6" : "h-[1.125rem]"} />
+      )}
+      {beta && (
+        <span className="border-brand/50 text-brand ml-0.5 rounded-full border px-1.5 py-px text-[0.625rem] leading-4 font-semibold tracking-[0.08em]">
+          BETA
+        </span>
       )}
     </span>
   );
