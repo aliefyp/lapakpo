@@ -105,7 +105,7 @@ async function NewOrder({ searchParams }: Pick<Props, "searchParams">) {
             time_note: "",
             notes: "",
             internal_note: "",
-            shipping_fee: 0,
+            shipping_fee: null,
             discount: 0,
             status: "dikonfirmasi",
             payment_status: "belum_bayar",

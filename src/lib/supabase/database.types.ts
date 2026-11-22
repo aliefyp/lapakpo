@@ -223,7 +223,7 @@ export type Database = {
           payment_method: Database["public"]["Enums"]["payment_method"] | null;
           payment_status: Database["public"]["Enums"]["payment_status"];
           pre_order_id: string;
-          shipping_fee: number;
+          shipping_fee: number | null;
           source: Database["public"]["Enums"]["order_source"];
           status: Database["public"]["Enums"]["order_status"];
           store_id: string;
@@ -252,7 +252,7 @@ export type Database = {
           payment_method?: Database["public"]["Enums"]["payment_method"] | null;
           payment_status?: Database["public"]["Enums"]["payment_status"];
           pre_order_id: string;
-          shipping_fee?: number;
+          shipping_fee?: number | null;
           source?: Database["public"]["Enums"]["order_source"];
           status?: Database["public"]["Enums"]["order_status"];
           store_id: string;
@@ -280,7 +280,7 @@ export type Database = {
           payment_method?: Database["public"]["Enums"]["payment_method"] | null;
           payment_status?: Database["public"]["Enums"]["payment_status"];
           pre_order_id?: string;
-          shipping_fee?: number;
+          shipping_fee?: number | null;
           source?: Database["public"]["Enums"]["order_source"];
           status?: Database["public"]["Enums"]["order_status"];
           store_id?: string;

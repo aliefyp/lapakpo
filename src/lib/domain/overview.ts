@@ -26,7 +26,7 @@ export type OverviewOrder = {
   payment_status: "belum_bayar" | "dp" | "lunas";
   paid_amount: number;
   fulfillment: "pickup" | "delivery";
-  shipping_fee: number;
+  shipping_fee: number | null;
   subtotal: number;
   discount: number;
   delivery_date: string;
@@ -34,7 +34,7 @@ export type OverviewOrder = {
 
 /** Tagihan satu pesanan, dengan aturan yang sama seperti orderTotals. */
 export function orderMoney(o: OverviewOrder) {
-  const total = o.subtotal + o.shipping_fee - o.discount;
+  const total = o.subtotal + (o.shipping_fee ?? 0) - o.discount;
   const paid =
     o.payment_status === "lunas"
       ? total
@@ -95,7 +95,7 @@ export function attentionRows(
           href: base,
         });
     }
-    const noFee = mine.filter((o) => shippingPending(o, po.shipping_mode));
+    const noFee = mine.filter((o) => shippingPending(o));
     if (noFee.length > 0)
       rows.push({
         kind: "ongkir",

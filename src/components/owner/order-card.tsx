@@ -37,8 +37,8 @@ export function OrderCard({ order }: { order: DashboardOrder }) {
   const { total } = totalOf(order);
   const cancelled = order.status === "batal";
   const delivery = order.fulfillment === "delivery";
-  const missingShipping = shippingPending(order, order.shipping_mode);
-  const freeShipping = shippingFree(order, order.shipping_mode);
+  const missingShipping = shippingPending(order);
+  const freeShipping = shippingFree(order);
   const items = order.items
     .map((i) => `${lineName(i.product_name, i.addons)} ×${i.qty}`)
     .join(", ");
@@ -201,7 +201,7 @@ export function OrderCard({ order }: { order: DashboardOrder }) {
                     <span className="tabular-nums">
                       {freeShipping
                         ? "Gratis"
-                        : formatRupiah(order.shipping_fee)}
+                        : formatRupiah(order.shipping_fee ?? 0)}
                     </span>
                     <ShippingButton
                       orderId={order.id}

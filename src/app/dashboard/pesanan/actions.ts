@@ -78,7 +78,13 @@ function parse(form: FormData) {
     time_note: text(form, "time_note", 100) || null,
     notes: text(form, "notes", 500) || null,
     internal_note: text(form, "internal_note", 1000) || null,
-    shipping_fee: money(form, "shipping_fee"),
+    // Pesanan antar: kosong = belum diisi (NULL), 0 = gratis. Diambil sendiri selalu 0.
+    shipping_fee:
+      fulfillment !== "delivery"
+        ? 0
+        : text(form, "shipping_fee", 20).replace(/\D/g, "")
+          ? money(form, "shipping_fee")
+          : null,
     discount: money(form, "discount"),
     status: status in ORDER_STATUS_LABEL ? status : "baru",
     payment_status:

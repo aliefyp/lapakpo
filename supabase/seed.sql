@@ -84,7 +84,7 @@ with risoles as (
     ('55555555-0000-0000-0000-000000000001', '22222222-2222-2222-2222-222222222222',
      '44444444-0000-0000-0000-000000000002', 'Contoh Rina', '6281300000001', 'delivery',
      'Jl. Mawar 2, RT 03/RW 04', 'pagar hijau', current_date + 2, 'sore', null,
-     'baru', 'belum_bayar', 0, 0, 'link'),
+     'baru', 'belum_bayar', 0, null, 'link'),
     ('55555555-0000-0000-0000-000000000002', '22222222-2222-2222-2222-222222222222',
      '44444444-0000-0000-0000-000000000002', 'Contoh Budi', '6281300000002', 'pickup',
      null, null, current_date + 2, null, 'tanpa sambal', 'dikonfirmasi', 'dp', 50000, 0, 'link'),

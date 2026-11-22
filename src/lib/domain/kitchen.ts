@@ -23,7 +23,7 @@ export type KitchenOrder = {
   status: OrderStatus;
   payment_status: PaymentStatusKey;
   paid_amount: number;
-  shipping_fee: number;
+  shipping_fee: number | null;
   discount: number;
   /** Cara ongkir PO pesanan ini; tanpa nilai dianggap dinamis. */
   shipping_mode?: ShippingMode;
@@ -238,8 +238,7 @@ export function attention(orders: KitchenOrder[]) {
     waiting: live.filter((o) => o.status === "baru").length,
     unpaidCount: unpaid.length,
     unpaidTotal: unpaid.reduce((sum, due) => sum + due, 0),
-    missingShipping: live.filter((o) => shippingPending(o, o.shipping_mode))
-      .length,
+    missingShipping: live.filter((o) => shippingPending(o)).length,
   };
 }
 
@@ -257,7 +256,7 @@ export function matchesFilter(order: KitchenOrder, filter: OrderFilter | null) {
     case "belum-bayar":
       return totalOf(order).due > 0;
     case "ongkir":
-      return shippingPending(order, order.shipping_mode);
+      return shippingPending(order);
   }
 }
 
@@ -333,7 +332,7 @@ export function customerChatText(
   if (order.status !== "batal") {
     // Kabar ongkir hanya relevan selama pesanan masih berjalan.
     const pendingShipping =
-      order.status !== "selesai" && shippingPending(order, order.shipping_mode);
+      order.status !== "selesai" && shippingPending(order);
     if (due > 0 || pendingShipping) lines.push("");
     if (due > 0)
       lines.push(

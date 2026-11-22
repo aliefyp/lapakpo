@@ -65,8 +65,8 @@ async function OrderContent({
 
   // PO dinamis: ongkir diisi owner sesudah pesanan masuk lalu dikabari lewat WhatsApp.
   // PO flat: ongkir sudah tercatat saat checkout (0 = gratis).
-  const shippingPending = shippingPending_(order, po.shipping_mode);
-  const freeShipping = shippingFree(order, po.shipping_mode);
+  const shippingPending = shippingPending_(order);
+  const freeShipping = shippingFree(order);
   const message = orderMessage({
     storeName: store.name,
     poTitle: po.title,
@@ -92,7 +92,7 @@ async function OrderContent({
       : freeShipping
         ? "free"
         : order.fulfillment === "delivery"
-          ? order.shipping_fee
+          ? (order.shipping_fee ?? undefined)
           : undefined,
     orderUrl,
   });
@@ -199,7 +199,7 @@ async function OrderContent({
             <Row
               label="Ongkir"
               value={
-                order.shipping_fee > 0
+                order.shipping_fee
                   ? formatRupiah(order.shipping_fee)
                   : freeShipping
                     ? "Gratis"

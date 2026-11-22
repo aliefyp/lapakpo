@@ -22,20 +22,22 @@ export function ShippingButton({
 }: {
   orderId: string;
   name: string;
-  fee: number;
+  /** NULL = belum diisi; 0 = gratis. */
+  fee: number | null;
   missing: boolean;
 }) {
   const { open, toggle, close, root, trigger, id } = useQuickPanel();
   const [pending, start] = useTransition();
-  const [value, setValue] = useState(fee > 0 ? String(fee) : "");
+  const [value, setValue] = useState(fee === null ? "" : String(fee));
   const toast = useToast();
-  const amount = Number(value.replace(/\D/g, "")) || 0;
+  // Kosong = belum diisi (tidak bisa disimpan); "0" sah dan berarti gratis ongkir.
+  const digits = value.replace(/\D/g, "");
+  const amount = digits ? Number(digits) : null;
+  const canSave = amount !== null && amount !== fee;
 
-  const save = (next: number, undo: boolean) =>
+  const save = (next: number | null, undo: boolean) =>
     start(async () => {
-      const result = await setShippingFee(orderId, next, !undo).catch(
-        () => null,
-      );
+      const result = await setShippingFee(orderId, next).catch(() => null);
       if (!result?.ok) {
         toast({
           tone: "error",
@@ -49,9 +51,11 @@ export function ShippingButton({
       toast({
         tone: "done",
         message:
-          next > 0
-            ? `Ongkir ${name} dicatat ${formatRupiah(next)}.`
-            : `Ongkir ${name} dikosongkan lagi.`,
+          next === null
+            ? `Ongkir ${name} dikosongkan lagi.`
+            : next === 0
+              ? `Ongkir ${name} dicatat gratis.`
+              : `Ongkir ${name} dicatat ${formatRupiah(next)}.`,
         action:
           undo && previous !== undefined
             ? { label: "Urungkan", run: () => save(previous, false) }
@@ -109,7 +113,7 @@ export function ShippingButton({
             className="mt-3 flex gap-2"
             onSubmit={(e) => {
               e.preventDefault();
-              if (amount > 0 && amount !== fee) save(amount, true);
+              if (canSave) save(amount, true);
             }}
           >
             <label className="relative min-w-0 flex-1">
@@ -123,15 +127,15 @@ export function ShippingButton({
               <input
                 inputMode="numeric"
                 autoFocus
-                placeholder="Ongkir"
-                value={amount ? amount.toLocaleString("id-ID") : ""}
+                placeholder="0 = gratis"
+                value={amount === null ? "" : amount.toLocaleString("id-ID")}
                 onChange={(e) => setValue(e.target.value)}
                 className="border-control bg-ground focus:border-ink focus:ring-ink/10 h-11 w-full rounded-full border pr-3 pl-9 text-base tabular-nums focus:ring-3 focus:outline-none focus-visible:outline-none sm:text-sm"
               />
             </label>
             <button
               type="submit"
-              disabled={pending || amount <= 0 || amount === fee}
+              disabled={pending || !canSave}
               className="bg-accent text-accent-ink hover:bg-accent/90 h-11 shrink-0 rounded-full px-5 text-sm font-semibold disabled:opacity-50"
             >
               Simpan

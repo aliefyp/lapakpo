@@ -79,9 +79,8 @@ async function Invoice({ params, searchParams }: Props) {
   });
   const delivery = order.fulfillment === "delivery";
   const cancelled = order.status === "batal";
-  const shippingMode = order.pre_orders?.shipping_mode ?? "dinamis";
-  const missingShipping = shippingPending(order, shippingMode);
-  const freeShipping = shippingFree(order, shippingMode);
+  const missingShipping = shippingPending(order);
+  const freeShipping = shippingFree(order);
   const logo = storagePublicUrl(store.logo_path);
   const issued = localToday(store.timezone, new Date(order.created_at));
   const back = `/dashboard/po/${order.pre_order_id}`;
@@ -345,7 +344,7 @@ async function Invoice({ params, searchParams }: Props) {
                     ) : freeShipping ? (
                       "Gratis"
                     ) : (
-                      formatRupiah(order.shipping_fee)
+                      formatRupiah(order.shipping_fee ?? 0)
                     )}
                   </dd>
                 </>

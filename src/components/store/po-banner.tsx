@@ -10,7 +10,7 @@ import { askOwnerMessage, waLink } from "@/lib/domain/whatsapp";
 import type { PreOrder, Store } from "@/lib/storefront";
 
 /**
- * Pita PO: nama PO, lalu tanggal kirim dan batas tutup sebagai dua baris label-nilai. Saat tutup, berganti menjadi
+ * Pita PO: nama PO, lalu batas tutup dan tanggal kirim sebagai dua baris label-nilai. Saat tutup, berganti menjadi
  * pita "PO tutup" dengan jalan keluar ke WhatsApp owner.
  */
 export function PoBanner({
@@ -43,10 +43,10 @@ export function PoBanner({
   );
   const meta = (
     <dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-4 gap-y-0.5 text-base leading-snug">
-      <dt className="opacity-80">Kirim</dt>
-      <dd className="font-semibold">{formatShortDate(po.delivery_date)}</dd>
       <dt className="opacity-80">{open ? "Tutup" : "Sudah tutup"}</dt>
       <dd className="font-semibold">{deadline}</dd>
+      <dt className="opacity-80">Kirim</dt>
+      <dd className="font-semibold">{formatShortDate(po.delivery_date)}</dd>
     </dl>
   );
   const Heading = size === "large" ? "h1" : "h2";
