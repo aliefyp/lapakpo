@@ -38,7 +38,13 @@ async function NewAddon() {
     <AddonForm
       action={saveAddon.bind(null, null)}
       products={products ?? []}
-      initial={{ name: "", price: null, is_active: true, product_ids: [] }}
+      initial={{
+        name: "",
+        price: null,
+        hpp: null,
+        is_active: true,
+        product_ids: [],
+      }}
       submitLabel="Simpan add-on"
     />
   );

@@ -16,6 +16,45 @@ const text = (form: FormData, key: string, max = 300) =>
     .trim()
     .slice(0, max);
 
+/** HPP opsional dari form: kosong = belum diisi (null), bukan 0. */
+const hppOf = (form: FormData, key: string, max: number) => {
+  const digits = text(form, key, 20).replace(/\D/g, "");
+  return digits ? Math.min(Number(digits), max) : null;
+};
+
+/**
+ * Simpan modal per porsi (docs/hpp.md) di tabel biaya yang hanya bisa dibaca owner. null menghapus
+ * HPP (kembali "belum diisi").
+ */
+async function saveCosts(
+  supabase: OwnerClient,
+  kind: "product" | "addon",
+  rows: { id: string; hpp: number | null }[],
+) {
+  const set = rows.filter((r) => r.hpp !== null);
+  const clear = rows.filter((r) => r.hpp === null).map((r) => r.id);
+  const results = await Promise.all([
+    set.length
+      ? kind === "product"
+        ? supabase
+            .from("product_costs")
+            .upsert(set.map((r) => ({ product_id: r.id, hpp: r.hpp! })))
+        : supabase
+            .from("addon_costs")
+            .upsert(set.map((r) => ({ addon_id: r.id, hpp: r.hpp! })))
+      : null,
+    clear.length
+      ? kind === "product"
+        ? supabase.from("product_costs").delete().in("product_id", clear)
+        : supabase.from("addon_costs").delete().in("addon_id", clear)
+      : null,
+  ]);
+  return results.find((r) => r?.error)?.error ?? null;
+}
+
+const COST_FAILED = (what: string) =>
+  `${what} tersimpan, tapi modal per porsi belum. Buka lagi lalu simpan.`;
+
 export async function saveProduct(
   productId: string | null,
   _prev: ProductState,
@@ -65,6 +104,12 @@ export async function saveProduct(
         .select("id")
         .single();
   if (error || !saved) return { error: "Menu belum tersimpan. Coba lagi." };
+  if (
+    await saveCosts(supabase, "product", [
+      { id: saved.id, hpp: hppOf(form, "hpp", 1_000_000_000) },
+    ])
+  )
+    return { error: COST_FAILED("Menu") };
   // Form tanpa bagian add-on (toko belum punya add-on) tidak mengubah pemasangan.
   if (form.has("addons_present")) {
     const linkError = await syncLinks(
@@ -97,6 +142,8 @@ async function saveGroup(
     photo_path: string;
     is_active: boolean;
   };
+  /** HPP per nama varian; varian baru belum punya id sebelum disimpan. */
+  const hppByName = new Map<string, number | null>();
   let variants: Row[];
   try {
     const parsed = JSON.parse(text(form, "variants", 20000)) as unknown;
@@ -116,6 +163,15 @@ async function saveGroup(
         photo_path: photo.startsWith(`toko/${storeId}/`) ? photo : "",
         is_active: v?.is_active !== false,
       };
+    });
+    parsed.slice(0, 50).forEach((v) => {
+      const hpp = Number(v?.hpp);
+      hppByName.set(
+        String(v?.variant_name ?? "").trim(),
+        v?.hpp === null || v?.hpp === undefined || !Number.isFinite(hpp)
+          ? null
+          : Math.min(Math.max(Math.trunc(hpp), 0), 1_000_000_000),
+      );
     });
   } catch {
     return { error: "Data varian tidak terbaca. Muat ulang halaman ini." };
@@ -147,7 +203,7 @@ async function saveGroup(
   }
 
   const photo = text(form, "photo_path", 300);
-  const { error } = await supabase.rpc("save_product_group", {
+  const { data: groupId, error } = await supabase.rpc("save_product_group", {
     // null berarti menu baru; tipe yang dibuat Supabase tidak mengenal null untuk uuid.
     p_product_id: productId as string,
     p_group: {
@@ -173,6 +229,18 @@ async function saveGroup(
     console.error("save_product_group failed", error);
     return { error: "Menu belum tersimpan. Coba lagi." };
   }
+  const { data: kids } = await supabase
+    .from("products")
+    .select("id, variant_name")
+    .eq("parent_id", groupId);
+  const costError = await saveCosts(
+    supabase,
+    "product",
+    (kids ?? [])
+      .filter((k) => hppByName.has(k.variant_name ?? ""))
+      .map((k) => ({ id: k.id, hpp: hppByName.get(k.variant_name ?? "")! })),
+  );
+  if (costError) return { error: COST_FAILED("Menu") };
   await flash("Menu tersimpan.");
   redirect("/dashboard/menu");
 }
@@ -297,6 +365,12 @@ export async function saveAddon(
         .select("id")
         .single();
   if (error || !saved) return { error: "Add-on belum tersimpan. Coba lagi." };
+  if (
+    await saveCosts(supabase, "addon", [
+      { id: saved.id, hpp: hppOf(form, "hpp", 10_000_000) },
+    ])
+  )
+    return { error: COST_FAILED("Add-on") };
 
   const linkError = await syncLinks(
     supabase,

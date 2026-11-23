@@ -32,34 +32,41 @@ async function EditAddon({ params }: Pick<Props, "params">) {
   const { id } = await params;
   const { supabase, store } = await requireOwner();
   if (!store || !/^[0-9a-f-]{36}$/i.test(id)) notFound();
-  const [{ data: addon }, { data: products }] = await Promise.all([
-    supabase
-      .from("addons")
-      .select("id, name, price, is_active, product_addons(product_id)")
-      .eq("id", id)
-      .eq("store_id", store.id)
-      .maybeSingle(),
-    supabase
-      .from("products")
-      .select("id, name, is_active")
-      .eq("store_id", store.id)
-      // Menu bervarian belum mendukung add-on.
-      .is("parent_id", null)
-      .is("variant_label", null)
-      .order("is_active", { ascending: false })
-      .order("sort")
-      .order("name"),
-  ]);
+  const [{ data: addon }, { data: products }, { data: cost }] =
+    await Promise.all([
+      supabase
+        .from("addons")
+        .select("id, name, price, is_active, product_addons(product_id)")
+        .eq("id", id)
+        .eq("store_id", store.id)
+        .maybeSingle(),
+      supabase
+        .from("products")
+        .select("id, name, is_active")
+        .eq("store_id", store.id)
+        // Menu bervarian belum mendukung add-on.
+        .is("parent_id", null)
+        .is("variant_label", null)
+        .order("is_active", { ascending: false })
+        .order("sort")
+        .order("name"),
+      supabase
+        .from("addon_costs")
+        .select("hpp")
+        .eq("addon_id", id)
+        .maybeSingle(),
+    ]);
   if (!addon) notFound();
   return (
     <>
       <AddonForm
-        key={versionKey([addon, products])}
+        key={versionKey([addon, products, cost])}
         action={saveAddon.bind(null, addon.id)}
         products={products ?? []}
         initial={{
           name: addon.name,
           price: addon.price,
+          hpp: cost?.hpp ?? null,
           is_active: addon.is_active,
           product_ids: addon.product_addons.map((pa) => pa.product_id),
         }}

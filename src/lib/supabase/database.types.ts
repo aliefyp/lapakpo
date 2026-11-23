@@ -34,6 +34,33 @@ export type Database = {
   };
   public: {
     Tables: {
+      addon_costs: {
+        Row: {
+          addon_id: string;
+          hpp: number;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          addon_id: string;
+          hpp: number;
+          updated_at?: string;
+        };
+        Update: {
+          addon_id?: string;
+          hpp?: number;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "addon_costs_addon_id_fkey";
+            columns: ["addon_id"];
+            isOneToOne: true;
+            referencedRelation: "addons";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       addons: {
         Row: {
           created_at: string;
@@ -160,6 +187,7 @@ export type Database = {
       order_items: {
         Row: {
           addons: NonNullable<Json>;
+          hpp: number | null;
           id: string;
           order_id: string;
           po_item_id: string;
@@ -170,6 +198,7 @@ export type Database = {
         ComputedFields: never;
         Insert: {
           addons?: NonNullable<Json>;
+          hpp?: number | null;
           id?: string;
           order_id: string;
           po_item_id: string;
@@ -179,6 +208,7 @@ export type Database = {
         };
         Update: {
           addons?: NonNullable<Json>;
+          hpp?: number | null;
           id?: string;
           order_id?: string;
           po_item_id?: string;
@@ -441,6 +471,33 @@ export type Database = {
             foreignKeyName: "product_addons_product_id_fkey";
             columns: ["product_id"];
             isOneToOne: false;
+            referencedRelation: "products";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      product_costs: {
+        Row: {
+          hpp: number;
+          product_id: string;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          hpp: number;
+          product_id: string;
+          updated_at?: string;
+        };
+        Update: {
+          hpp?: number;
+          product_id?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "product_costs_product_id_fkey";
+            columns: ["product_id"];
+            isOneToOne: true;
             referencedRelation: "products";
             referencedColumns: ["id"];
           },

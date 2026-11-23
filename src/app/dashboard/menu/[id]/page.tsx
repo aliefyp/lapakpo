@@ -49,9 +49,15 @@ async function EditProduct({ params }: Pick<Props, "params">) {
         .eq("parent_id", product.id)
         .order("sort")
     : { data: null };
+  // Modal per porsi dari tabel biaya (hanya owner), untuk menu ini atau tiap variannya.
+  const { data: costs } = await supabase
+    .from("product_costs")
+    .select("product_id, hpp")
+    .in("product_id", [product.id, ...(kids ?? []).map((k) => k.id)]);
+  const hppOf = new Map((costs ?? []).map((c) => [c.product_id, c.hpp]));
   return (
     <ProductForm
-      key={versionKey([product, addons, categories, kids])}
+      key={versionKey([product, addons, categories, kids, costs])}
       action={saveProduct.bind(null, product.id)}
       storeId={store.id}
       addons={addons}
@@ -61,6 +67,7 @@ async function EditProduct({ params }: Pick<Props, "params">) {
         name: product.name,
         description: product.description ?? "",
         base_price: product.base_price,
+        hpp: hppOf.get(product.id) ?? null,
         photo_path: product.photo_path,
         is_active: product.is_active,
         addon_ids: product.product_addons.map((pa) => pa.addon_id),
@@ -72,6 +79,7 @@ async function EditProduct({ params }: Pick<Props, "params">) {
                 id: kid.id,
                 name: kid.variant_name ?? "",
                 price: String(kid.base_price),
+                hpp: hppOf.has(kid.id) ? String(hppOf.get(kid.id)) : "",
                 photo_path: kid.photo_path ?? "",
                 is_active: kid.is_active,
               })),

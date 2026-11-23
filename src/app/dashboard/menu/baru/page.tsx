@@ -40,6 +40,7 @@ async function NewProduct() {
         name: "",
         description: "",
         base_price: 0,
+        hpp: null,
         photo_path: null,
         is_active: true,
         addon_ids: [],

@@ -70,6 +70,7 @@ import { ORDER_STATUS_LABEL, type OrderStatus } from "@/lib/domain/status";
 import { displayWa, waLink } from "@/lib/domain/whatsapp";
 import {
   getDashboard,
+  getPoProfit,
   requireOwner,
   type DashboardOrder,
   type DashboardPo,
@@ -423,7 +424,21 @@ async function Dashboard({ params, searchParams }: Props) {
             </div>
           </ChatProvider>
         ) : tab === "rekap" ? (
-          <Recap po={po} orders={data.orders} menu={data.menu} />
+          <Recap
+            po={po}
+            orders={data.orders}
+            menu={data.menu}
+            profit={
+              <Suspense
+                fallback={<div className={`${card} h-56 animate-pulse`} />}
+              >
+                <ProfitCard
+                  owner={{ supabase: owner.supabase, store }}
+                  poId={po.id}
+                />
+              </Suspense>
+            }
+          />
         ) : (
           <Deliveries po={po} orders={data.orders} chat={chat} />
         )}
@@ -879,10 +894,13 @@ function Recap({
   po,
   orders,
   menu,
+  profit,
 }: {
   po: DashboardPo;
   orders: DashboardOrder[];
   menu: QuotaLine[];
+  /** Kartu laba kotor; dimuat terpisah karena butuh tabel biaya. */
+  profit: React.ReactNode;
 }) {
   const text = recapText(po, orders);
   return (
@@ -904,8 +922,128 @@ function Recap({
           <QuotaList orders={orders} menu={menu} large />
         </div>
       </section>
-      <WaPreview title="Yang tersalin ke WhatsApp" text={text} />
+      <div className="lg:mt-[3.75rem]">{profit}</div>
     </div>
+  );
+}
+
+const UUID = /^[0-9a-f-]{36}$/i;
+
+/**
+ * Laba kotor PO (docs/hpp.md). Tidak ikut ke teks rekap WhatsApp, yang sering diteruskan ke tim
+ * dapur. Baris tanpa HPP tidak dihitung sebagai modal 0; labanya ditandai sementara.
+ */
+async function ProfitCard({
+  owner,
+  poId,
+}: {
+  owner: Parameters<typeof getPoProfit>[0];
+  poId: string;
+}) {
+  const p = await getPoProfit(owner, poId);
+  const missing = [
+    ...p.missingProducts.map((m) => ({
+      ...m,
+      href: UUID.test(m.id) ? `/dashboard/menu/${m.id}` : null,
+    })),
+    ...p.missingAddons.map((m) => ({
+      ...m,
+      href: UUID.test(m.id) ? `/dashboard/menu/addon/${m.id}` : null,
+    })),
+  ];
+  const percent =
+    p.margin === null
+      ? null
+      : new Intl.NumberFormat("id-ID", {
+          style: "percent",
+          maximumFractionDigits: 0,
+        }).format(p.margin);
+
+  return (
+    <section aria-labelledby="laba" className={`${card} p-4`}>
+      <div className="flex items-center gap-2">
+        <h2 id="laba" className="flex-1 text-sm font-semibold">
+          Laba kotor
+        </h2>
+        {p.orders > 0 && !p.noCost && !p.complete && (
+          <Pill tone="warning">Sementara</Pill>
+        )}
+      </div>
+
+      {p.orders === 0 ? (
+        <p className="text-ink-soft mt-2 text-sm">
+          Belum ada pesanan. Laba muncul begitu pesanan masuk.
+        </p>
+      ) : p.noCost ? (
+        <div className="mt-2 space-y-3">
+          <p className="text-sm">
+            Isi <span className="font-semibold">modal per porsi (HPP)</span>{" "}
+            tiap menu untuk melihat laba PO ini.
+          </p>
+          <Link href="/dashboard/menu" className={secondaryButton}>
+            Isi modal di Menu
+            <ChevronRight aria-hidden className="size-4" />
+          </Link>
+        </div>
+      ) : (
+        <>
+          <p
+            className={`mt-3 text-[1.75rem] leading-none font-bold tracking-[-0.02em] tabular-nums ${p.profit < 0 ? "text-danger" : ""}`}
+          >
+            <span className="text-ink-soft mr-1 text-lg font-semibold">
+              {p.profit < 0 ? "−Rp" : "Rp"}
+            </span>
+            {formatRupiah(Math.abs(p.profit)).replace(/^Rp\s?/, "")}
+          </p>
+          <p className="text-ink-soft mt-1.5 text-[0.8125rem]">
+            {percent !== null && `Margin ${percent} · `}
+            {p.orders} pesanan aktif
+          </p>
+          <dl className="divide-rule mt-4 divide-y text-sm tabular-nums">
+            <div className="flex justify-between gap-3 py-2">
+              <dt className="text-ink-soft">Nilai pesanan</dt>
+              <dd>{formatRupiah(p.revenue)}</dd>
+            </div>
+            <div className="flex justify-between gap-3 py-2">
+              <dt className="text-ink-soft">Modal (HPP)</dt>
+              <dd>−{formatRupiah(p.cost)}</dd>
+            </div>
+          </dl>
+        </>
+      )}
+
+      {p.orders > 0 && !p.noCost && missing.length > 0 && (
+        <div className="bg-pill-warning text-pill-warning-ink mt-3 rounded-xl p-3 text-[0.8125rem]">
+          <p className="font-medium">
+            Modal belum diisi, jadi belum ikut dihitung:
+          </p>
+          <ul className="mt-1.5 flex flex-wrap gap-x-3 gap-y-1">
+            {missing.map((m) =>
+              m.href ? (
+                <li key={m.id}>
+                  <Link
+                    href={m.href}
+                    className="font-semibold underline underline-offset-2"
+                  >
+                    {m.name}
+                  </Link>
+                </li>
+              ) : (
+                <li key={m.id} className="font-semibold">
+                  {m.name}
+                </li>
+              ),
+            )}
+          </ul>
+        </div>
+      )}
+
+      {p.orders > 0 && (
+        <p className="text-ink-soft mt-3 text-xs">
+          Ongkir tidak dihitung. Batal tidak dihitung. Hanya terlihat oleh Anda.
+        </p>
+      )}
+    </section>
   );
 }
 
@@ -1053,25 +1191,6 @@ function Deliveries({
 }
 
 /** Pratinjau teks yang disalin, ditampilkan seperti pesan yang akan dikirim ke tim dapur. */
-function WaPreview({ title, text }: { title: string; text: string }) {
-  return (
-    <section aria-label={title} className={`${card} p-4 lg:mt-[3.75rem]`}>
-      <p className="text-ink-soft text-[0.8125rem]">{title}</p>
-      <p className="bg-brand-soft mt-2 rounded-2xl rounded-tl-sm p-3.5 text-sm leading-relaxed whitespace-pre-wrap">
-        {text.split(/(\*[^*]+\*)/).map((part, i) =>
-          part.startsWith("*") && part.endsWith("*") ? (
-            <strong key={i} className="font-semibold">
-              {part.slice(1, -1)}
-            </strong>
-          ) : (
-            part
-          ),
-        )}
-      </p>
-    </section>
-  );
-}
-
 function EmptyBox({ children }: { children: React.ReactNode }) {
   return (
     <p className="border-control text-ink-soft rounded-2xl border border-dashed px-4 py-3 text-sm">

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { startTransition, useActionState, useState } from "react";
 import type { AddonState } from "@/app/dashboard/menu/actions";
 import { Field, MoneyInput, inputClass, sectionTitle } from "./fields";
+import { HppField } from "./hpp-field";
 import { Saving } from "./ui";
 import { useResultToast } from "./use-result-toast";
 
@@ -13,20 +14,26 @@ type Props = {
   initial: {
     name: string;
     price: number | null;
+    /** Modal per porsi; null = belum diisi. */
+    hpp: number | null;
     is_active: boolean;
     product_ids: string[];
   };
   submitLabel: string;
 };
 
-/** Add-on toko: nama, harga tambahan per porsi, dan menu yang bisa memakainya. */
+/** Add-on toko: nama, harga tambahan dan modal per porsi, dan menu yang bisa memakainya. */
 export function AddonForm({ action, products, initial, submitLabel }: Props) {
   const [state, formAction, pending] = useActionState(action, {} as AddonState);
   useResultToast(state);
   const [price, setPrice] = useState(
     initial.price === null ? "" : String(initial.price),
   );
+  const [hpp, setHpp] = useState(
+    initial.hpp === null ? "" : String(initial.hpp),
+  );
   const err = state.fields ?? {};
+  const priceDigits = price.replace(/\D/g, "");
 
   return (
     <form
@@ -70,6 +77,12 @@ export function AddonForm({ action, products, initial, submitLabel }: Props) {
       >
         <MoneyInput id="price" value={price} onChange={setPrice} />
       </Field>
+      <HppField
+        id="hpp"
+        value={hpp}
+        onChange={setHpp}
+        price={priceDigits ? Number(priceDigits) : null}
+      />
 
       <fieldset>
         <legend className={sectionTitle}>Bisa dipilih di menu</legend>
