@@ -4,6 +4,7 @@ import { Plus, Trash2 } from "lucide-react";
 import type { GroupErrors } from "@/lib/domain/variants";
 import { VARIANT_NAME_MAX } from "@/lib/domain/variants";
 import { Field, MoneyInput, inputClass } from "./fields";
+import { HppField } from "./hpp-field";
 import { PhotoInput } from "./photo-input";
 import { secondaryButton, textAction } from "./ui";
 
@@ -14,11 +15,13 @@ export type VariantRow = {
   id?: string;
   name: string;
   price: string;
+  /** Modal per porsi; kosong = belum diisi. */
+  hpp: string;
   photo_path: string;
   is_active: boolean;
 };
 
-/** Daftar varian satu menu: nama, harga dasar, foto opsional, dan tampil/sembunyi. */
+/** Daftar varian satu menu: nama, harga dasar, modal per porsi, foto opsional, dan tampil/sembunyi. */
 export function VariantEditor({
   rows,
   onChange,
@@ -106,6 +109,18 @@ export function VariantEditor({
                     />
                   </Field>
                 </div>
+                <HppField
+                  id={`varian-hpp-${row.key}`}
+                  name=""
+                  compact
+                  value={row.hpp}
+                  onChange={(hpp) => update(row.key, { hpp })}
+                  price={
+                    row.price.replace(/\D/g, "")
+                      ? Number(row.price.replace(/\D/g, ""))
+                      : null
+                  }
+                />
                 <PhotoInput
                   name={`variant_photo_${row.key}`}
                   storeId={storeId}

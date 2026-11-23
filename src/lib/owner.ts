@@ -7,6 +7,7 @@ import { isPoOpen, localToday } from "@/lib/domain/schedule";
 import type { OverviewOrder, OverviewPo } from "@/lib/domain/overview";
 import type { KitchenOrder } from "@/lib/domain/kitchen";
 import { parseAddons, type AddonSnap } from "@/lib/domain/addons";
+import { poProfit, type ProfitAddon } from "@/lib/domain/profit";
 
 /**
  * Sesi owner dan tokonya. Mengarahkan ke /masuk bila belum masuk. Di-cache per request karena
@@ -104,6 +105,80 @@ export async function getDashboard(
   }
 
   return { today, po: po as DashboardPo | null, orders, menu };
+}
+
+/** Salinan add-on di pesanan beserta HPP-nya (parseAddons membuang HPP untuk tampilan). */
+function parseCostedAddons(value: unknown): ProfitAddon[] {
+  const hppOf = new Map<string, number>();
+  if (Array.isArray(value))
+    for (const a of value)
+      if (a && typeof a === "object" && typeof a.hpp === "number")
+        hppOf.set(String(a.id), a.hpp);
+  return parseAddons(value).map((a) => ({
+    ...a,
+    hpp: hppOf.get(a.id) ?? null,
+  }));
+}
+
+/**
+ * Laba kotor satu PO (docs/hpp.md). HPP dari salinan di pesanan; yang kosong memakai HPP katalog
+ * saat ini. Hanya untuk owner: tabel biaya dilindungi RLS.
+ */
+export async function getPoProfit(
+  { supabase, store }: { supabase: Owner["supabase"]; store: OwnerStore },
+  poId: string,
+) {
+  const [{ data: rows }, { data: poItems }] = await Promise.all([
+    supabase
+      .from("orders")
+      .select(
+        "status, discount, order_items(po_item_id, product_name, price, qty, hpp, addons)",
+      )
+      .eq("store_id", store.id)
+      .eq("pre_order_id", poId),
+    supabase.from("po_items").select("id, product_id").eq("pre_order_id", poId),
+  ]);
+  const productOf = new Map(
+    (poItems ?? []).map((item) => [item.id, item.product_id]),
+  );
+  const orders = (rows ?? []).map((o) => ({
+    status: o.status,
+    discount: o.discount,
+    lines: o.order_items.map((i) => ({
+      productId: productOf.get(i.po_item_id) ?? null,
+      productName: i.product_name,
+      qty: i.qty,
+      price: i.price,
+      hpp: i.hpp,
+      addons: parseCostedAddons(i.addons),
+    })),
+  }));
+
+  const productIds = [...new Set(productOf.values())];
+  const addonIds = [
+    ...new Set(
+      orders.flatMap((o) => o.lines.flatMap((l) => l.addons.map((a) => a.id))),
+    ),
+  ];
+  const [{ data: productCosts }, { data: addonCosts }] = await Promise.all([
+    productIds.length
+      ? supabase
+          .from("product_costs")
+          .select("product_id, hpp")
+          .in("product_id", productIds)
+      : Promise.resolve({ data: [] }),
+    addonIds.length
+      ? supabase
+          .from("addon_costs")
+          .select("addon_id, hpp")
+          .in("addon_id", addonIds)
+      : Promise.resolve({ data: [] }),
+  ]);
+
+  return poProfit(orders, {
+    products: new Map((productCosts ?? []).map((c) => [c.product_id, c.hpp])),
+    addons: new Map((addonCosts ?? []).map((c) => [c.addon_id, c.hpp])),
+  });
 }
 
 export type EditorMenuItem = {

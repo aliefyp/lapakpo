@@ -4,6 +4,7 @@ import Link from "next/link";
 import { startTransition, useActionState, useRef, useState } from "react";
 import type { ProductState } from "@/app/dashboard/menu/actions";
 import { Field, MoneyInput, inputClass } from "./fields";
+import { HppField } from "./hpp-field";
 import { FormSection } from "./form-section";
 import { Saving } from "./ui";
 import { useResultToast } from "./use-result-toast";
@@ -29,6 +30,8 @@ type Props = {
     name: string;
     description: string;
     base_price: number;
+    /** Modal per porsi; null = belum diisi. */
+    hpp: number | null;
     photo_path: string | null;
     is_active: boolean;
     addon_ids: string[];
@@ -58,6 +61,7 @@ const blankRow = (key: string): VariantRow => ({
   key,
   name: "",
   price: "",
+  hpp: "",
   photo_path: "",
   is_active: true,
 });
@@ -80,7 +84,14 @@ export function ProductForm({
   const [price, setPrice] = useState(
     initial.base_price ? String(initial.base_price) : "",
   );
+  const [hpp, setHpp] = useState(
+    initial.hpp === null ? "" : String(initial.hpp),
+  );
   const err = state.fields ?? {};
+  const digitsOf = (v: string) => {
+    const d = v.replace(/\D/g, "");
+    return d ? Number(d) : null;
+  };
 
   // Menu bervarian: nama pilihan dan daftar varian menggantikan harga dasar.
   const [grouped, setGrouped] = useState(Boolean(initial.group));
@@ -119,6 +130,7 @@ export function ProductForm({
                 id: r.id,
                 variant_name: r.name.trim(),
                 base_price: Number(r.price.replace(/\D/g, "")),
+                hpp: digitsOf(r.hpp),
                 photo_path: String(
                   form.get(`variant_photo_${r.key}`) ?? r.photo_path,
                 ),
@@ -292,6 +304,12 @@ export function ProductForm({
           >
             <MoneyInput id="base_price" value={price} onChange={setPrice} />
           </Field>
+          <HppField
+            id="hpp"
+            value={hpp}
+            onChange={setHpp}
+            price={digitsOf(price)}
+          />
         </FormSection>
       )}
 

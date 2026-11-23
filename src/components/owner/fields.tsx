@@ -45,11 +45,13 @@ export function MoneyInput({
   value,
   onChange,
   name = id,
+  placeholder = "0",
 }: {
   id: string;
   value: string;
   onChange: (v: string) => void;
   name?: string;
+  placeholder?: string;
 }) {
   const digits = value.replace(/\D/g, "");
   return (
@@ -66,7 +68,7 @@ export function MoneyInput({
         inputMode="numeric"
         value={digits ? Number(digits).toLocaleString("id-ID") : ""}
         onChange={(e) => onChange(e.target.value)}
-        placeholder="0"
+        placeholder={placeholder}
         className={`${inputClass} pl-10 tabular-nums`}
       />
     </div>
