@@ -11,6 +11,7 @@ type Tables = Database["public"]["Tables"];
 export type Store = Omit<Tables["stores"]["Row"], "wa_number"> & {
   wa_number: string;
   logoUrl: string | null;
+  qrisUrl: string | null;
 };
 export type PreOrder = Tables["pre_orders"]["Row"];
 export type MenuItem = {
@@ -61,6 +62,7 @@ export async function getStore(slug: string): Promise<Store | null> {
     ...data,
     wa_number: data.wa_number,
     logoUrl: storagePublicUrl(data.logo_path),
+    qrisUrl: storagePublicUrl(data.payment_qris_path),
   };
 }
 
