@@ -219,6 +219,12 @@ async function OrderContent({
             label="Pembayaran"
             value={PAYMENT_STATUS_LABEL[order.payment_status]}
           />
+          {totals.paid > 0 && (
+            <Row
+              label="Sudah dibayar"
+              value={`− ${formatRupiah(totals.paid)}`}
+            />
+          )}
           {totals.paid > 0 && totals.due > 0 && (
             <Row label="Sisa tagihan" value={formatRupiah(totals.due)} />
           )}
