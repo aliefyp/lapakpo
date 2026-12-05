@@ -19,7 +19,7 @@ export async function getOrderForCustomer(
   const { data } = await createAdminClient()
     .from("orders")
     .select(
-      "*, order_items(id, product_name, price, qty, addons), pre_orders(title, pickup_address, pickup_maps_url, pickup_time_note, shipping_mode), stores!inner(id, slug, name, wa_number, theme_key, logo_path, timezone, description, pickup_address, pickup_maps_url, payment_info, payment_qris_path, owner_id, onboarded_at, created_at, updated_at)",
+      "*, order_items(id, product_name, price, qty, addons), pre_orders(title, pickup_address, pickup_maps_url, pickup_time_note, shipping_mode), stores!inner(id, slug, name, wa_number, theme_key, logo_path, timezone, description, pickup_address, pickup_maps_url, payment_info, payment_qris_path, multi_po, owner_id, onboarded_at, created_at, updated_at)",
     )
     .eq("stores.slug", slug)
     .eq("code", code)
