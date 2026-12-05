@@ -64,6 +64,7 @@ async function EditPo({ params }: Pick<Props, "params">) {
       storePickupAddress={store.pickup_address}
       submitLabel="Simpan perubahan"
       openPo={openPo}
+      multiPo={store.multi_po}
     />
   );
 }

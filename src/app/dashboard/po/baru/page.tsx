@@ -51,6 +51,7 @@ async function NewPo() {
       storePickupAddress={store.pickup_address}
       submitLabel="Simpan PO"
       openPo={openPo}
+      multiPo={store.multi_po}
     />
   );
 }
