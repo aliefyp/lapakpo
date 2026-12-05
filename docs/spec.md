@@ -56,7 +56,7 @@ pesanan per PO (setiap PO punya satu tanggal kirim: rekap produksi, daftar antar
    - **Ubah pesanan**: item & qty, alamat, ongkir, diskon, DP, catatan internal; total dihitung ulang.
    - **+ Pesanan manual**: form seperti checkout; boleh melewati kuota & batas waktu.
 2. **PO**: buat/ubah PO: judul, deskripsi, menu PO (dari katalog, harga & kuota per PO), jadwal,
-   opsi ambil/antar, alamat ambil (override), status draf → dibuka → ditutup. Satu toko hanya bisa membuka satu PO dalam satu waktu.
+   opsi ambil/antar, alamat ambil (override), status draf → dibuka → ditutup. Satu toko hanya bisa membuka satu PO dalam satu waktu, kecuali toko ber-izin banyak PO (lihat di bawah).
    Memperpanjang batas waktu membuka kembali PO. Daftar PO: PO yang dibuka di atas, tautan "Lihat n pesanan"
    ke dashboard PO itu; link toko (satu-satunya link yang dibagikan) selalu membuka PO yang sedang dibuka.
 3. **Menu (katalog)**: produk induk: foto, nama, deskripsi, harga dasar, aktif/nonaktif.
@@ -89,8 +89,11 @@ Tanpa UI. Toko & akun owner dibuat via dashboard Supabase / script seed.
 | `order_items` | order_id, po_item_id, product_name (snapshot), price (snapshot), qty                                                                                                                                                                                                                                                                           |
 
 **PO dianggap dibuka** bila `status = open` dan `now() < closes_at` (tanpa cron).
-Paling banyak satu PO berstatus `open` per toko (indeks unik); membuka PO menutup otomatis PO
-`open` lain yang sudah lewat batas tutup.
+Paling banyak satu PO berstatus `open` per toko, kecuali toko dengan `stores.multi_po = true`
+(whitelist atau paket berbayar). Aturan ini dijaga trigger `pre_orders_one_open_check` (kode
+23505), bukan indeks unik, karena bergantung pada toko. Membuka PO menutup otomatis PO `open` lain
+yang sudah lewat batas tutup. `multi_po` hanya bisa diubah dari luar aplikasi (role `postgres`,
+trigger `stores_guard_multi_po`): owner tidak bisa mengaktifkannya sendiri.
 **Kuota** = per `po_item` (per PO); terpakai = jumlah qty pesanan non-Batal.
 
 ### Status
@@ -142,5 +145,9 @@ Coklat Bakery, Minimal Hitam-Putih, Ceria. Dashboard owner satu gaya.
   "pemesan memilih tanggal" (rentang, H-n, tanggal libur) dihapus. Kuota kini per PO (`po_items.quota`).
 - **Satu PO dibuka per toko** (migrasi `20261025000000_one_open_po.sql`): link toko selalu langsung ke menu
   PO yang dibuka; form PO menonaktifkan "Dibuka" selama PO lain masih menerima pesanan.
+- **Banyak PO dibuka bersamaan** (migrasi `20261205000000_multi_po.sql`, kolom `stores.multi_po`): untuk
+  toko ber-izin, link toko menampilkan daftar PO yang dibuka (langsung ke menu bila hanya satu), dan
+  halaman PO menampilkan PO terbuka lainnya. Form PO tidak lagi memblokir "Dibuka". Toko lain tetap
+  satu PO.
 - **Dashboard per PO**: chip tanggal + pilihan PO diganti chip PO; rekap produksi dan daftar antar yang
   disalin menyebut nama PO dan tanggal kirimnya.

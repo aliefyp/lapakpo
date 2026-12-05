@@ -46,7 +46,7 @@ async function EditPo({ params }: Pick<Props, "params">) {
       .eq("store_id", store.id)
       .order("sort")
       .order("name"),
-    getOtherOpenPo(supabase, store.id, id),
+    getOtherOpenPo(supabase, store.id, store.multi_po, id),
   ]);
   if (!po) notFound();
   return (
@@ -64,6 +64,7 @@ async function EditPo({ params }: Pick<Props, "params">) {
       storePickupAddress={store.pickup_address}
       submitLabel="Simpan perubahan"
       openPo={openPo}
+      multiPo={store.multi_po}
     />
   );
 }

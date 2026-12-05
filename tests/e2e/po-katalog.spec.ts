@@ -79,6 +79,8 @@ test("only one PO can be open at a time", async ({ page }) => {
   await expect(
     page.getByText(/Hanya satu PO yang bisa dibuka\. PO Risoles & Bolu masih/),
   ).toBeVisible();
+  // Membuka lebih dari satu PO adalah fitur PRO; toko ini belum punya.
+  await expect(page.getByText("PRO", { exact: true })).toBeVisible();
   await page.getByRole("button", { name: "Simpan PO" }).click();
   await expect(page).toHaveURL(/\/dashboard\/po$/);
   await expect(

@@ -35,7 +35,7 @@ async function NewPo() {
       .eq("store_id", store.id)
       .order("sort")
       .order("name"),
-    getOtherOpenPo(supabase, store.id),
+    getOtherOpenPo(supabase, store.id, store.multi_po),
   ]);
   return (
     <PoForm
@@ -51,6 +51,7 @@ async function NewPo() {
       storePickupAddress={store.pickup_address}
       submitLabel="Simpan PO"
       openPo={openPo}
+      multiPo={store.multi_po}
     />
   );
 }

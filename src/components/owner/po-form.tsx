@@ -4,7 +4,7 @@ import Link from "next/link";
 import { startTransition, useActionState, useState } from "react";
 import type { PoState } from "@/app/dashboard/po/actions";
 import { Field, MoneyInput, inputClass, sectionTitle } from "./fields";
-import { Saving, textAction } from "./ui";
+import { Pill, Saving, textAction } from "./ui";
 import { useResultToast } from "./use-result-toast";
 
 export type PoFormProduct = {
@@ -52,6 +52,8 @@ type Props = {
   submitLabel: string;
   /** PO lain yang sedang menerima pesanan; selama ada, PO ini tidak bisa dibuka. */
   openPo: { id: string; title: string } | null;
+  /** Toko ber-izin banyak PO (fitur PRO). Selain itu, opsi "Dibuka" diberi label PRO. */
+  multiPo: boolean;
 };
 
 const STATUS_OPTIONS = [
@@ -72,6 +74,7 @@ export function PoForm({
   storePickupAddress,
   submitLabel,
   openPo,
+  multiPo,
 }: Props) {
   const [state, formAction, pending] = useActionState(action, {} as PoState);
   useResultToast(state);
@@ -510,6 +513,7 @@ export function PoForm({
         <div className="space-y-2">
           {STATUS_OPTIONS.map(([value, label, hint]) => {
             const blocked = value === "open" && openPo !== null;
+            const pro = value === "open" && !multiPo;
             return (
               <label
                 key={value}
@@ -528,8 +532,16 @@ export function PoForm({
                   className="mt-1 size-5"
                 />
                 <span>
-                  <span className="block font-bold">{label}</span>
+                  <span className="flex flex-wrap items-center gap-2">
+                    <span className="font-bold">{label}</span>
+                    {pro && <Pill tone="warning">PRO</Pill>}
+                  </span>
                   <span className="text-ink-soft block text-sm">{hint}</span>
+                  {pro && (
+                    <span className="text-ink-soft mt-1 block text-sm">
+                      Membuka beberapa PO sekaligus tersedia di paket PRO.
+                    </span>
+                  )}
                 </span>
               </label>
             );

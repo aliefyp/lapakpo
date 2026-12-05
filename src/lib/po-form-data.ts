@@ -60,12 +60,17 @@ export function poFormInitial(
   };
 }
 
-/** PO lain di toko ini yang masih menerima pesanan (paling banyak satu). */
+/**
+ * PO lain di toko ini yang masih menerima pesanan. Toko ber-izin banyak PO tidak punya batasan
+ * ini, jadi tidak ada yang memblokir status "Dibuka".
+ */
 export async function getOtherOpenPo(
   supabase: OwnerClient,
   storeId: string,
+  multiPo: boolean,
   excludeId?: string,
 ): Promise<{ id: string; title: string } | null> {
+  if (multiPo) return null;
   let query = supabase
     .from("pre_orders")
     .select("id, title")
