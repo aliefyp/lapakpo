@@ -49,10 +49,10 @@ type Props = {
 
 /** Dua jenis menu pada form baru; urutannya: biasa dulu. */
 const KINDS = [
-  [false, "Satu harga", "Satu harga untuk semua. Contoh: Brownies Panggang."],
+  [false, "Tanpa varian", "Satu harga untuk semua. Contoh: Brownies Panggang."],
   [
     true,
-    "Beberapa varian",
+    "Dengan varian",
     "Pemesan wajib memilih satu varian, masing-masing dengan harga dan kuota sendiri. Contoh: Kaos Polos ukuran S, M, L. Add-on belum bisa dipakai.",
   ],
 ] as const;
