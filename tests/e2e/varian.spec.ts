@@ -55,9 +55,9 @@ test("owner creates a menu with variants, adds it to the PO, and customers order
   await page.getByRole("radio", { name: /Beberapa varian/ }).check();
   await page.getByLabel("Dibedakan menurut").fill("Ukuran");
   await page.getByLabel("Nama varian").nth(0).fill("S");
-  await page.getByLabel("Harga dasar").nth(0).fill("85000");
+  await page.getByLabel("Harga jual").nth(0).fill("85000");
   await page.getByLabel("Nama varian").nth(1).fill("M");
-  await page.getByLabel("Harga dasar").nth(1).fill("90000");
+  await page.getByLabel("Harga jual").nth(1).fill("90000");
   await page.getByRole("button", { name: "Simpan menu" }).click();
   await expect(page).toHaveURL(/\/dashboard\/menu$/);
   const card = page

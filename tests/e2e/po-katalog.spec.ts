@@ -42,7 +42,7 @@ test("owner adds a menu item with a photo", async ({ page }) => {
   await expect(page.getByText("Isi nama menu.")).toBeVisible();
 
   await page.getByLabel("Nama menu").fill("Kastengel Tes");
-  await page.getByLabel("Harga dasar").fill("95000");
+  await page.getByLabel("Harga jual").fill("95000");
   const png = Buffer.from(
     "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==",
     "base64",
