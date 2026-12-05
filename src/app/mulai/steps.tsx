@@ -136,7 +136,7 @@ export function ContactForm() {
         />
       </Field>
       <Field
-        label="Alamat ambil (opsional)"
+        label="Alamat toko (opsional)"
         htmlFor="pickup_address"
         hint="Ditampilkan ke pemesan yang memilih ambil sendiri."
       >
