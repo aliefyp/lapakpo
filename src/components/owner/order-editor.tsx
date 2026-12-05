@@ -643,6 +643,15 @@ function Stepper({
   value: number;
   onChange: (value: number) => void;
 }) {
+  // Draft teks saat diketik; null berarti mengikuti `value`. Nilai baru
+  // di-commit saat blur atau Enter, supaya kosong/sementara tidak langsung
+  // menghapus baris pesanan.
+  const [draft, setDraft] = useState<string | null>(null);
+  const commit = (raw: string) => {
+    const next = Number(raw.replace(/\D/g, "") || 0);
+    setDraft(null);
+    if (next !== value) onChange(next);
+  };
   return (
     <div className="border-control bg-ground flex shrink-0 items-center rounded-full border">
       <button
@@ -654,12 +663,19 @@ function Stepper({
       >
         <Minus aria-hidden className="size-5" />
       </button>
-      <output
-        aria-live="polite"
-        className="min-w-8 text-center text-lg font-bold tabular-nums"
-      >
-        {value}
-      </output>
+      <input
+        type="text"
+        inputMode="numeric"
+        aria-label={`Jumlah ${label}`}
+        value={draft ?? String(value)}
+        onFocus={(e) => e.currentTarget.select()}
+        onChange={(e) => setDraft(e.target.value.replace(/\D/g, ""))}
+        onBlur={(e) => commit(e.currentTarget.value)}
+        onKeyDown={(e) => {
+          if (e.key === "Enter") e.currentTarget.blur();
+        }}
+        className="text-ink focus:ring-ink/20 w-14 [appearance:textfield] rounded-md bg-transparent text-center text-lg font-bold tabular-nums outline-none focus:ring-2 [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+      />
       <button
         type="button"
         aria-label={`Tambah ${label}`}
