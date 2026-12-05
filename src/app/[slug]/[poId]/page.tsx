@@ -40,29 +40,35 @@ async function PoContent({ params }: Pick<Props, "params">) {
   const open = isPoOpen(po);
   const [items, preOrders] = await Promise.all([
     getMenu(po.id),
-    open ? [] : getVisiblePreOrders(store.id),
+    getVisiblePreOrders(store.id),
   ]);
-  // Link PO lama: arahkan pemesan ke PO yang sedang dibuka (paling banyak satu per toko).
-  const current = preOrders.find((p) => p.id !== po.id && isPoOpen(p));
+  // PO lain yang sedang dibuka: link PO lama mengarah ke sana; PO yang dibuka menampilkannya
+  // sebagai pilihan lain (toko ber-izin bisa punya lebih dari satu PO yang dibuka).
+  const others = preOrders.filter((p) => p.id !== po.id && isPoOpen(p));
   const base = `/${slug}/${po.id}`;
 
   return (
     <StoreShell store={store}>
       <PoBanner store={store} po={po} showAskOwner={false} />
-      {current && (
+      {others.length > 0 && (
         <section aria-labelledby="po-dibuka" className="pt-6">
           <h2
             id="po-dibuka"
             className="text-ink-soft px-4 pb-2 text-sm font-semibold"
           >
-            PO yang sedang dibuka
+            {open ? "PO lain yang sedang dibuka" : "PO yang sedang dibuka"}
           </h2>
-          <PoBanner
-            store={store}
-            po={current}
-            href={`/${slug}/${current.id}`}
-            size="compact"
-          />
+          <div className="flex flex-col gap-2">
+            {others.map((other) => (
+              <PoBanner
+                key={other.id}
+                store={store}
+                po={other}
+                href={`/${slug}/${other.id}`}
+                size="compact"
+              />
+            ))}
+          </div>
         </section>
       )}
       {po.description && (

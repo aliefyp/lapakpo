@@ -625,6 +625,7 @@ export type Database = {
           description: string | null;
           id: string;
           logo_path: string | null;
+          multi_po: boolean;
           name: string;
           onboarded_at: string | null;
           owner_id: string;
@@ -644,6 +645,7 @@ export type Database = {
           description?: string | null;
           id?: string;
           logo_path?: string | null;
+          multi_po?: boolean;
           name: string;
           onboarded_at?: string | null;
           owner_id: string;
@@ -662,6 +664,7 @@ export type Database = {
           description?: string | null;
           id?: string;
           logo_path?: string | null;
+          multi_po?: boolean;
           name?: string;
           onboarded_at?: string | null;
           owner_id?: string;

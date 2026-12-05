@@ -185,10 +185,16 @@ async function PoList({ searchParams }: Pick<Props, "searchParams">) {
       <StoreLinkCard
         url={storeUrl}
         storeName={store.name}
-        openPo={pos.find((po) => isPoOpen(po))?.title ?? null}
+        openPo={openPoLabel(pos.filter((po) => isPoOpen(po)))}
       />
     </>
   );
+}
+
+/** Ringkasan PO yang dibuka untuk kartu link toko: judulnya, atau jumlahnya bila lebih dari satu. */
+function openPoLabel(open: { title: string }[]): string | null {
+  if (open.length === 0) return null;
+  return open.length === 1 ? open[0].title : `${open.length} PO`;
 }
 
 /**
