@@ -42,7 +42,6 @@ async function StoreContent({
   // Satu PO yang dibuka: pemesan langsung diarahkan ke menunya. Beberapa (toko ber-izin): daftar.
   const openPos = preOrders.filter((po) => isPoOpen(po));
   if (openPos.length === 1) redirect(`/${slug}/${openPos[0].id}`);
-  const closed = preOrders.filter((po) => !isPoOpen(po)).slice(0, 3);
 
   return (
     <StoreShell store={store}>
@@ -98,16 +97,6 @@ async function StoreContent({
             Tanya jadwal PO berikutnya
           </a>
         </section>
-      )}
-      {closed.length > 0 && (
-        <div className="mt-8 flex flex-col gap-2">
-          <h2 className="text-ink-soft px-4 text-sm font-semibold">
-            PO sebelumnya
-          </h2>
-          {closed.map((po) => (
-            <PoBanner key={po.id} store={store} po={po} size="compact" />
-          ))}
-        </div>
       )}
     </StoreShell>
   );

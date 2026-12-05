@@ -6,12 +6,7 @@ import { PoBanner } from "@/components/store/po-banner";
 import { StoreShell } from "@/components/store/store-shell";
 import { StoreSkeleton } from "@/components/store/skeleton";
 import { isPoOpen } from "@/lib/domain/schedule";
-import {
-  getMenu,
-  getPreOrder,
-  getStore,
-  getVisiblePreOrders,
-} from "@/lib/storefront";
+import { getMenu, getPreOrder, getStore } from "@/lib/storefront";
 
 type Props = PageProps<"/[slug]/[poId]">;
 
@@ -38,39 +33,12 @@ async function PoContent({ params }: Pick<Props, "params">) {
   if (!po) notFound();
 
   const open = isPoOpen(po);
-  const [items, preOrders] = await Promise.all([
-    getMenu(po.id),
-    getVisiblePreOrders(store.id),
-  ]);
-  // PO lain yang sedang dibuka: link PO lama mengarah ke sana; PO yang dibuka menampilkannya
-  // sebagai pilihan lain (toko ber-izin bisa punya lebih dari satu PO yang dibuka).
-  const others = preOrders.filter((p) => p.id !== po.id && isPoOpen(p));
+  const items = await getMenu(po.id);
   const base = `/${slug}/${po.id}`;
 
   return (
     <StoreShell store={store}>
       <PoBanner store={store} po={po} showAskOwner={false} />
-      {others.length > 0 && (
-        <section aria-labelledby="po-dibuka" className="pt-6">
-          <h2
-            id="po-dibuka"
-            className="text-ink-soft px-4 pb-2 text-sm font-semibold"
-          >
-            {open ? "PO lain yang sedang dibuka" : "PO yang sedang dibuka"}
-          </h2>
-          <div className="flex flex-col gap-2">
-            {others.map((other) => (
-              <PoBanner
-                key={other.id}
-                store={store}
-                po={other}
-                href={`/${slug}/${other.id}`}
-                size="compact"
-              />
-            ))}
-          </div>
-        </section>
-      )}
       {po.description && (
         <p className="text-ink-soft px-4 pt-4">{po.description}</p>
       )}

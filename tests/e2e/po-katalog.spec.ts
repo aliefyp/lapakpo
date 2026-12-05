@@ -109,11 +109,12 @@ test("only one PO can be open at a time", async ({ page }) => {
     .filter({ hasText: "PO Tes Kue Kering" });
   await expect(row).toContainText("Dibuka");
 
-  // Link lama PO demo yang ditutup mengarahkan pemesan ke PO yang sedang dibuka.
+  // PO yang ditutup tidak menampilkan PO lain yang sedang dibuka.
   await page.goto(`/dapur-demo/${RISOLES_PO}`);
   await expect(page.getByText("PO tutup")).toBeVisible();
-  await page.getByRole("link", { name: /PO Tes Kue Kering/i }).click();
-  await expect(page.getByText("Kastengel Tes")).toBeVisible();
+  await expect(
+    page.getByRole("link", { name: /PO Tes Kue Kering/i }),
+  ).toHaveCount(0);
 
   // Link toko langsung membuka menu PO yang sedang dibuka.
   await page.goto("/dapur-demo");
