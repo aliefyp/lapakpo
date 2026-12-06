@@ -113,16 +113,20 @@ export function MenuImportForm() {
         aria-live="polite"
         className="border-line bg-ground min-w-0 space-y-6 rounded-2xl border p-6"
       >
-        <h2
-          id={`${inputId}-pratinjau`}
-          className="border-rule -mx-6 border-b px-6 pb-4 text-lg font-bold"
-        >
-          {plan
-            ? count > 0
-              ? `${count} menu akan diimpor`
-              : "Tidak ada menu yang bisa diimpor"
-            : "Pratinjau"}
-        </h2>
+        <div className="border-rule -mx-6 flex flex-wrap items-center gap-x-3 gap-y-2 border-b px-6 pb-4">
+          <h2 id={`${inputId}-pratinjau`} className="text-lg font-bold">
+            Pratinjau
+          </h2>
+          {plan && (
+            <p
+              className={`inline-flex items-center rounded-full px-3 py-1 text-sm font-semibold ${count > 0 ? "bg-pill-positive text-pill-positive-ink" : "bg-pill-neutral text-pill-neutral-ink"}`}
+            >
+              {count > 0
+                ? `${count} menu akan diimpor`
+                : "Tidak ada menu yang bisa diimpor"}
+            </p>
+          )}
+        </div>
 
         {!plan && (
           <p className="text-ink-soft text-sm leading-relaxed">
