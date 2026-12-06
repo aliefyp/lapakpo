@@ -89,7 +89,7 @@ export function AddonPicker({
                     className={`has-[:focus-visible]:ring-ink/30 flex min-h-11 cursor-pointer items-center gap-3 rounded-xl px-3 transition-colors has-[:focus-visible]:ring-2 ${
                       on
                         ? "bg-ground shadow-[0_1px_2px_rgb(31_32_48/0.08)]"
-                        : "hover:bg-ground/60"
+                        : "hover:bg-gray-50"
                     }`}
                   >
                     <input

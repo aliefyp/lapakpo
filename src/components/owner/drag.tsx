@@ -58,7 +58,7 @@ export function DragHandle({
       type="button"
       aria-label={`Geser ${label}`}
       {...props}
-      className="text-ink-soft hover:bg-ink/5 hover:text-ink -ml-1 grid size-11 shrink-0 cursor-grab touch-none place-items-center rounded-full active:cursor-grabbing"
+      className="text-ink-soft hover:bg-active hover:text-ink -ml-1 grid size-11 shrink-0 cursor-grab touch-none place-items-center rounded-full active:cursor-grabbing"
     >
       <GripVertical aria-hidden className="size-5" />
     </button>

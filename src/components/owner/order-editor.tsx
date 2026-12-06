@@ -499,7 +499,7 @@ export function OrderEditor({
                     type="button"
                     aria-label={`Hapus ${line.name}${line.addonNames ? ` + ${line.addonNames}` : ""} dari pesanan`}
                     onClick={() => setLine(line.key, 0)}
-                    className="text-ink-soft hover:bg-ink/5 hover:text-ink -mr-2 grid size-11 shrink-0 place-items-center rounded-full"
+                    className="text-ink-soft hover:bg-active hover:text-ink -mr-2 grid size-11 shrink-0 place-items-center rounded-full"
                   >
                     <X aria-hidden className="size-5" />
                   </button>

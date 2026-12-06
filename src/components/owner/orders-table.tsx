@@ -216,7 +216,7 @@ export function OrdersTable({ orders }: { orders: DashboardOrder[] }) {
               return (
                 <tr
                   key={order.id}
-                  className={`${isSelected ? "bg-field" : "hover:bg-field/60"} ${cancelled ? "text-ink-soft" : ""}`}
+                  className={`${isSelected ? "bg-field" : "hover:bg-gray-50"} ${cancelled ? "text-ink-soft" : ""}`}
                 >
                   <td className="py-3 pl-4 align-middle">
                     <input
@@ -302,7 +302,7 @@ export function OrdersTable({ orders }: { orders: DashboardOrder[] }) {
                         rel="noopener"
                         aria-label={`Chat ${order.customer_name} di WhatsApp (tab baru)`}
                         title="Chat WhatsApp"
-                        className="text-ink-soft hover:bg-ink/5 hover:text-ink hit-44 grid size-9 place-items-center rounded-full"
+                        className="text-ink-soft hover:bg-active hover:text-ink hit-44 grid size-9 place-items-center rounded-full"
                       >
                         <MessageCircle aria-hidden className="size-4" />
                       </a>
@@ -310,7 +310,7 @@ export function OrdersTable({ orders }: { orders: DashboardOrder[] }) {
                         href={`/dashboard/pesanan/${order.id}`}
                         aria-label={`Ubah pesanan ${order.code} dari ${order.customer_name}`}
                         title="Ubah"
-                        className="text-ink-soft hover:bg-ink/5 hover:text-ink hit-44 grid size-9 place-items-center rounded-full"
+                        className="text-ink-soft hover:bg-active hover:text-ink hit-44 grid size-9 place-items-center rounded-full"
                       >
                         <Pencil aria-hidden className="size-4" />
                       </Link>
