@@ -669,7 +669,7 @@ function Kpi({
       href={href}
       scroll={false}
       aria-current={selected ? "page" : undefined}
-      className={`${cell} hover:bg-field/60 transition-colors`}
+      className={`${cell} hover:bg-field/40 transition-colors`}
     >
       {body}
     </Link>
