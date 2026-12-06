@@ -3,14 +3,16 @@ import type { OverviewPo } from "./overview";
 import type { CurrentCosts } from "./profit";
 import {
   addonReport,
+  alignEnd,
   change,
-  chartEnd,
+  chartLast,
   lapsedCustomers,
   loyalCustomers,
   menuReport,
   poRows,
   rangeMonths,
   summarize,
+  trend,
   type HistoryOrder,
   type ReportOrder,
 } from "./laporan";
@@ -71,7 +73,7 @@ const order = (
   ...over,
 });
 
-describe("rangeMonths and chartEnd", () => {
+describe("rangeMonths and chartLast", () => {
   it("lists the months of a range, oldest first", () => {
     expect(rangeMonths("2026-12", 3)).toEqual([
       "2026-10",
@@ -81,16 +83,29 @@ describe("rangeMonths and chartEnd", () => {
     expect(rangeMonths("2026-01", 2)).toEqual(["2025-12", "2026-01"]);
   });
 
-  it("keeps the chart on the current month while the whole range fits", () => {
-    expect(chartEnd("2026-11", 1, "2026-12", 6)).toBe("2026-12");
-    expect(chartEnd("2026-12", 6, "2026-12", 6)).toBe("2026-12");
-    expect(chartEnd("2026-09", 3, "2026-12", 6)).toBe("2026-12");
+  it("keeps monthly bars on the current month while the month is in view", () => {
+    expect(chartLast("2026-12", 1, "2026-12", 6)).toBe("2026-12");
+    expect(chartLast("2026-11", 1, "2026-12", 6)).toBe("2026-12");
+    expect(chartLast("2026-07", 1, "2026-12", 6)).toBe("2026-12");
+    // Juni tidak muat di Juli–Desember: grafik jadi Juni–November.
+    expect(chartLast("2026-06", 1, "2026-12", 6)).toBe("2026-11");
   });
 
-  it("shifts the chart only when the range starts before it", () => {
-    // Juni–Agustus tidak muat di Juli–Desember: grafik jadi Juni–November.
-    expect(chartEnd("2026-08", 3, "2026-12", 6)).toBe("2026-11");
-    expect(chartEnd("2025-12", 12, "2026-12", 12)).toBe("2025-12");
+  it("lines 3-month bars up with the viewed period and keeps them in place", () => {
+    // Okt–Des dilihat: batang terakhir Okt–Des.
+    expect(chartLast("2026-12", 3, "2026-12", 4)).toBe("2026-12");
+    // Jul–Sep dilihat: grafik tetap berakhir di Okt–Des.
+    expect(chartLast("2026-09", 3, "2026-12", 4)).toBe("2026-12");
+    // Periode yang tidak sejajar dengan bulan ini tetap utuh: Agu–Okt, lalu Nov–Jan tidak ada.
+    expect(chartLast("2026-10", 3, "2026-12", 4)).toBe("2026-10");
+    // Jan–Mar 2025 sudah keluar dari 4 batang terakhir: grafik bergeser.
+    expect(chartLast("2025-03", 3, "2026-12", 4)).toBe("2025-12");
+  });
+
+  it("does the same for yearly bars", () => {
+    expect(chartLast("2026-12", 12, "2026-12", 3)).toBe("2026-12");
+    expect(chartLast("2024-12", 12, "2026-12", 3)).toBe("2026-12");
+    expect(chartLast("2022-12", 12, "2026-12", 3)).toBe("2024-12");
   });
 });
 
@@ -291,5 +306,36 @@ describe("poRows", () => {
       profit: 30_000,
     });
     expect(rows[1]).toMatchObject({ unpaid: 70_000, profit: null });
+  });
+});
+
+describe("trend", () => {
+  it("sums each bar over its whole period", () => {
+    const pos = [
+      po({ id: "aug", delivery_date: "2026-08-10" }),
+      po({ id: "okt", delivery_date: "2026-10-10" }),
+      po({ id: "nov", delivery_date: "2026-11-10" }),
+    ];
+    const orders = [
+      order("aug", [line("Bolu", 1, 70_000)]),
+      order("okt", [line("Bolu", 1, 70_000)]),
+      order("nov", [line("Bolu", 2, 70_000)]),
+    ];
+    const bars = trend(pos, orders, NO_COSTS, "2026-12", 3, 2);
+    expect(bars.map((b) => [b.end, b.orders, b.omzet, b.pos])).toEqual([
+      ["2026-09", 1, 70_000, 1],
+      ["2026-12", 2, 210_000, 2],
+    ]);
+  });
+});
+
+describe("alignEnd", () => {
+  it("snaps a month to the period that contains it, counted back from this month", () => {
+    expect(alignEnd("2026-11", 3, "2026-12")).toBe("2026-12");
+    expect(alignEnd("2026-10", 3, "2026-12")).toBe("2026-12");
+    expect(alignEnd("2026-09", 3, "2026-12")).toBe("2026-09");
+    expect(alignEnd("2026-03", 6, "2026-12")).toBe("2026-06");
+    expect(alignEnd("2025-07", 12, "2026-12")).toBe("2025-12");
+    expect(alignEnd("2026-08", 1, "2026-12")).toBe("2026-08");
   });
 });

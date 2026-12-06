@@ -46,19 +46,37 @@ export function rangeMonths(end: string, span: number): string[] {
 }
 
 /**
- * Bulan terakhir grafik `count` bulan. Grafik tetap berakhir di bulan berjalan; baru bergeser bila
- * awal rentang yang dilihat jatuh sebelum jendela itu, supaya seluruh rentang tetap terlihat.
+ * Periode beberapa bulan selalu disejajarkan ke bulan berjalan (mis. Okt–Des, Jul–Sep), supaya
+ * bulan berjalan selalu ada di batang terakhir grafik. Bulan yang dipilih masuk ke periode yang
+ * memuatnya: November dengan rentang 3 bulan menjadi Okt–Des.
  */
-export function chartEnd(
+export function alignEnd(end: string, span: number, current: string): string {
+  const back = Math.floor(Math.max(monthsBetween(end, current), 0) / span);
+  return shiftMonth(current, -back * span);
+}
+
+/** Jumlah batang grafik per rentang: satu batang mewakili satu periode sepanjang rentang. */
+export const CHART_BARS: Record<Range, number> = { 1: 6, 3: 4, 6: 4, 12: 3 };
+
+function monthsBetween(from: string, to: string): number {
+  const [fy, fm] = from.split("-").map(Number);
+  const [ty, tm] = to.split("-").map(Number);
+  return ty * 12 + tm - (fy * 12 + fm);
+}
+
+/**
+ * Akhir periode paling kanan di grafik `count` periode sepanjang `span` bulan. Periode disejajarkan
+ * dengan periode yang dilihat (`end`), lalu didorong sejauh mungkin ke bulan berjalan: grafik tetap
+ * di tempat saat berpindah periode, dan baru bergeser bila periode yang dilihat keluar dari grafik.
+ */
+export function chartLast(
   end: string,
   span: number,
   current: string,
   count: number,
 ): string {
-  const start = shiftMonth(end, -(span - 1));
-  return start >= shiftMonth(current, -(count - 1))
-    ? current
-    : shiftMonth(start, count - 1);
+  const steps = Math.floor(Math.max(monthsBetween(end, current), 0) / span);
+  return shiftMonth(end, Math.min(steps, count - 1) * span);
 }
 
 function posIn(pos: OverviewPo[], months: readonly string[]) {
@@ -134,25 +152,29 @@ export function change(now: number, before: number): number | null {
   return before > 0 ? (now - before) / before : null;
 }
 
-export type TrendMonth = {
-  month: string;
+export type TrendPeriod = {
+  /** Bulan terakhir periode; menjadi kunci dan tautan batang. */
+  end: string;
   omzet: number;
   profit: number | null;
   orders: number;
   pos: number;
 };
 
+/** `count` periode sepanjang `span` bulan yang berakhir di `last`, terlama dulu. */
 export function trend(
   pos: OverviewPo[],
   orders: ReportOrder[],
   costs: CurrentCosts,
-  end: string,
+  last: string,
+  span: number,
   count: number,
-): TrendMonth[] {
-  return rangeMonths(end, count).map((month) => {
-    const s = summarize(pos, orders, costs, [month]);
+): TrendPeriod[] {
+  return Array.from({ length: count }, (_, i) => {
+    const end = shiftMonth(last, (i - (count - 1)) * span);
+    const s = summarize(pos, orders, costs, rangeMonths(end, span));
     return {
-      month,
+      end,
       omzet: s.omzet,
       profit: s.noCost ? null : s.profit,
       orders: s.orders,

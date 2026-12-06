@@ -67,10 +67,24 @@ test("owner reads the summary for a month and a longer range", async ({
     "true",
   );
 
-  // Rentang 3 bulan menyorot tiga batang dan memakai pembanding 3 bulan sebelumnya.
+  // Rentang 3 bulan: satu batang mewakili 3 bulan, dan pembandingnya 3 bulan sebelumnya.
   await page.getByRole("link", { name: "3 bulan" }).click();
   await expect(page).toHaveURL(/rentang=3/);
-  await expect(chart.locator('a[aria-current="date"]')).toHaveCount(3);
+  const quarters = page
+    .getByRole("region", { name: "Tren per 3 bulan" })
+    .locator("ol");
+  await expect(quarters.locator("li")).toHaveCount(4);
+  await expect(quarters.locator('a[aria-current="date"]')).toHaveCount(1);
+  // Bulan lalu masuk ke periode 3 bulan yang berakhir bulan ini.
+  const now = monthOffset(0).key;
+  await expect(page).toHaveURL(new RegExp(`bulan=${now}&rentang=3`));
+  await expect(quarters.locator('a[aria-current="date"]')).toHaveAttribute(
+    "href",
+    `/dashboard/laporan?bulan=${now}&rentang=3`,
+  );
+  await expect(quarters.locator("li > span:last-child").last()).toContainText(
+    monthOffset(0).short,
+  );
   await expect(page.getByText(/^Dibandingkan dengan /)).toBeVisible();
 
   // Tagihan dari semua bulan, dengan kode pesanan.

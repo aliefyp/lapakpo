@@ -19,7 +19,9 @@ import {
   RANGES,
   addonReport,
   change,
-  chartEnd,
+  CHART_BARS,
+  alignEnd,
+  chartLast,
   lapsedCustomers,
   loyalCustomers,
   menuReport,
@@ -87,6 +89,18 @@ function rangeLabel(end: string, span: number): string {
     : `${monthLabel(start)} – ${monthLabel(end)}`;
 }
 
+/** Label batang: "Des" untuk sebulan, "Okt–Des" untuk beberapa bulan, dengan tahun bila perlu. */
+function periodShort(end: string, span: number): string {
+  if (span === 1) return monthShort(end);
+  const start = shiftMonth(end, -(span - 1));
+  // Satu tahun kalender penuh cukup ditulis tahunnya.
+  if (span === 12 && start.endsWith("-01")) return start.slice(0, 4);
+  const year = (m: string) => `’${m.slice(2, 4)}`;
+  return span === 12 || start.slice(0, 4) !== end.slice(0, 4)
+    ? `${monthShort(start)} ${year(start)}–${monthShort(end)} ${year(end)}`
+    : `${monthShort(start)}–${monthShort(end)}`;
+}
+
 async function Report({ searchParams }: Pick<Props, "searchParams">) {
   const [owner, search, h] = await Promise.all([
     requireOwner(),
@@ -102,11 +116,11 @@ async function Report({ searchParams }: Pick<Props, "searchParams">) {
     typeof search.bulan === "string" && /^\d{4}-\d{2}$/.test(search.bulan)
       ? search.bulan
       : current;
-  // Bulan masa depan tidak ada datanya; kembali ke bulan berjalan.
-  const end = asked > current ? current : asked;
   const span = (RANGES as readonly number[]).includes(Number(search.rentang))
     ? (Number(search.rentang) as Range)
     : 1;
+  // Bulan masa depan tidak ada datanya; periode disejajarkan ke bulan berjalan.
+  const end = alignEnd(asked > current ? current : asked, span, current);
   const tab: Tab = TABS.some((t) => t.key === search.tab)
     ? (search.tab as Tab)
     : "ringkasan";
@@ -114,9 +128,10 @@ async function Report({ searchParams }: Pick<Props, "searchParams">) {
 
   const months = rangeMonths(end, span);
   const previous = rangeMonths(shiftMonth(end, -span), span);
-  const count = span === 12 ? 12 : 6;
-  const chartLast = chartEnd(end, span, current, count);
-  const chartFirst = shiftMonth(chartLast, -(count - 1));
+  // Satu batang = satu periode sepanjang rentang; muat data sejak awal batang paling kiri.
+  const count = CHART_BARS[span];
+  const last = chartLast(end, span, current, count);
+  const chartFirst = shiftMonth(last, -(count * span - 1));
   const since = `${chartFirst < previous[0] ? chartFirst : previous[0]}-01`;
 
   const data = await getReport({
@@ -156,7 +171,7 @@ async function Report({ searchParams }: Pick<Props, "searchParams">) {
           data={data}
           months={months}
           previous={previous}
-          chartLast={chartLast}
+          chartLast={last}
           count={count}
         />
       )}
@@ -190,7 +205,11 @@ function PeriodControls({ view, current }: { view: View; current: string }) {
         {RANGES.map((r) => (
           <Link
             key={r}
-            href={viewHref({ ...view, span: r })}
+            href={viewHref({
+              ...view,
+              span: r,
+              end: alignEnd(end, r, current),
+            })}
             aria-current={r === span ? "true" : undefined}
             className={`inline-flex h-9 items-center rounded-full px-3.5 text-sm font-semibold transition-colors ${
               r === span ? "bg-ground text-ink" : "text-ink-soft hover:text-ink"
@@ -321,18 +340,19 @@ function Overview({
   const { pos, orders, costs } = data;
   const now = summarize(pos, orders, costs, months);
   const before = summarize(pos, orders, costs, previous);
-  const inRange = new Set(months);
-  const points = trend(pos, orders, costs, chartLast, count).map((t) => ({
-    month: t.month,
-    short: monthShort(t.month),
-    label: monthLabel(t.month),
-    href: viewHref({ ...view, end: t.month, span: 1 }),
-    active: inRange.has(t.month),
-    omzet: t.omzet,
-    profit: t.profit,
-    orders: t.orders,
-    pos: t.pos,
-  }));
+  const points = trend(pos, orders, costs, chartLast, view.span, count).map(
+    (t) => ({
+      month: t.end,
+      short: periodShort(t.end, view.span),
+      label: rangeLabel(t.end, view.span),
+      href: viewHref({ ...view, end: t.end }),
+      active: t.end === view.end,
+      omzet: t.omzet,
+      profit: t.profit,
+      orders: t.orders,
+      pos: t.pos,
+    }),
+  );
   const rows = poRows(pos, orders, costs, months);
   const debt = debtors(data.unpaid);
   const debtTotal = debt.reduce((sum, d) => sum + d.amount, 0);
@@ -365,7 +385,9 @@ function Overview({
 
       <section aria-labelledby="tren">
         <h2 id="tren" className="mb-3 text-base font-semibold">
-          Tren {count} bulan
+          {view.span === 1
+            ? `Tren ${count} bulan`
+            : `Tren per ${view.span} bulan`}
         </h2>
         <div className={`${card} p-4 sm:p-5`}>
           <FinanceTrend points={points} />
