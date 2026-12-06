@@ -151,8 +151,8 @@ async function PoList({ searchParams }: Pick<Props, "searchParams">) {
                             aria-hidden
                             className="relative inline-flex size-2.5"
                           >
-                            <span className="bg-brand absolute inline-flex size-full rounded-full opacity-75 motion-safe:animate-ping" />
-                            <span className="bg-brand ring-ink/15 relative inline-flex size-2.5 rounded-full ring-1" />
+                            <span className="bg-pill-positive-ink absolute inline-flex size-full rounded-full opacity-50 motion-safe:animate-ping" />
+                            <span className="bg-pill-positive-ink relative inline-flex size-2.5 rounded-full" />
                           </span>
                         )}
                         <Pill tone={open ? "positive" : "neutral"}>
