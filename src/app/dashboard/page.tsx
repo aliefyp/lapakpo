@@ -3,7 +3,6 @@ import Link from "next/link";
 import { headers } from "next/headers";
 import type { Metadata } from "next";
 import {
-  Link2,
   BellRing,
   Bike,
   CalendarCheck,
@@ -473,27 +472,31 @@ function monthLabel(month: string): string {
 function StoreLinkRow({ url }: { url: string }) {
   const { host, pathname } = new URL(url);
   return (
-    <section
-      aria-label="Tautan toko"
-      className="bg-sidebar text-sidebar-ink flex flex-col gap-4 rounded-3xl p-5"
-    >
-      <div className="flex items-center gap-3">
-        <span className="bg-brand text-brand-ink grid size-10 shrink-0 place-items-center rounded-xl">
-          <Link2 aria-hidden className="size-5" strokeWidth={2} />
-        </span>
-        <p className="text-base font-semibold">Link toko</p>
+    <Section title="Link toko">
+      <div className="bg-sidebar text-sidebar-ink flex flex-col gap-4 rounded-3xl p-5">
+        <p className="bg-sidebar-hover ring-sidebar-edge rounded-2xl px-4 py-3 text-sm [overflow-wrap:anywhere] ring-1">
+          <span className="text-sidebar-ink">{host}</span>
+          <span className="text-brand font-semibold">
+            {pathname === "/" ? "" : pathname}
+          </span>
+        </p>
+        <div className="grid grid-cols-2 gap-2">
+          <CopyButton
+            text={url}
+            label="Salin link"
+            className="bg-brand text-brand-ink hover:bg-brand/90 inline-flex h-11 items-center justify-center gap-1.5 rounded-full px-4 text-sm font-semibold transition-[background-color,transform] active:scale-[0.98]"
+          />
+          <a
+            href={`https://wa.me/?text=${encodeURIComponent(`Pesan lewat link ini: ${url}`)}`}
+            target="_blank"
+            rel="noopener"
+            className="border-sidebar-edge hover:bg-sidebar-hover inline-flex h-11 items-center justify-center gap-1.5 rounded-full border px-4 text-sm font-semibold transition-colors"
+          >
+            Bagikan
+            <span className="sr-only"> (tab baru)</span>
+          </a>
+        </div>
       </div>
-      <p className="bg-sidebar-hover ring-sidebar-edge rounded-2xl px-4 py-3 text-sm [overflow-wrap:anywhere] ring-1">
-        <span className="text-sidebar-ink">{host}</span>
-        <span className="text-brand font-semibold">
-          {pathname === "/" ? "" : pathname}
-        </span>
-      </p>
-      <CopyButton
-        text={url}
-        label="Salin link"
-        className="bg-brand text-brand-ink hover:bg-brand/90 inline-flex h-11 w-full items-center justify-center gap-1.5 rounded-full px-5 text-sm font-semibold transition-[background-color,transform] active:scale-[0.98]"
-      />
-    </section>
+    </Section>
   );
 }
