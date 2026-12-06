@@ -5,6 +5,7 @@ import { connection } from "next/server";
 import { createSessionClient } from "@/lib/supabase/server";
 import { isPoOpen, localToday } from "@/lib/domain/schedule";
 import type { OverviewOrder, OverviewPo } from "@/lib/domain/overview";
+import type { FinanceOrder } from "@/lib/domain/keuangan";
 import type { KitchenOrder } from "@/lib/domain/kitchen";
 import { parseAddons, type AddonSnap } from "@/lib/domain/addons";
 import { poProfit, type ProfitAddon } from "@/lib/domain/profit";
@@ -345,3 +346,33 @@ export const getNewOrderCount = cache(async function getNewOrderCount() {
     .eq("status", "baru");
   return count ?? 0;
 });
+
+/**
+ * Data keuangan: semua PO dan semua pesanan toko, termasuk nama dan WA pelanggan untuk daftar
+ * tagihan. Dibatasi 5000 pesanan; toko kecil jauh di bawah itu.
+ */
+export async function getFinance({
+  supabase,
+  store,
+}: {
+  supabase: Owner["supabase"];
+  store: OwnerStore;
+}) {
+  const [{ data: poRows }, { data: orderRows }] = await Promise.all([
+    supabase
+      .from("pre_orders")
+      .select("id, title, status, closes_at, delivery_date, shipping_mode")
+      .eq("store_id", store.id),
+    supabase
+      .from("orders")
+      .select(
+        "id, pre_order_id, status, payment_status, paid_amount, fulfillment, shipping_fee, subtotal, discount, customer_name, customer_wa, order_items(product_name, qty)",
+      )
+      .eq("store_id", store.id)
+      .limit(5000),
+  ]);
+  return {
+    pos: (poRows ?? []) as OverviewPo[],
+    orders: (orderRows ?? []) as FinanceOrder[],
+  };
+}

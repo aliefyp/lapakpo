@@ -39,12 +39,16 @@ test("owner updates store settings and the storefront follows", async ({
     .click();
   await expect(page.getByLabel("Nama toko")).toHaveValue("Dapur Demo");
 
-  await page.getByLabel("Link toko").fill("dashboard");
+  await page
+    .getByRole("textbox", { name: "Link toko (wajib)" })
+    .fill("dashboard");
   await page.getByRole("button", { name: "Simpan pengaturan" }).click();
   await expect(page.getByText("Link ini sudah dipakai sistem")).toBeVisible();
 
   await page.getByLabel("Nama toko").fill("Dapur Demo Ceria");
-  await page.getByLabel("Link toko").fill("dapur-demo-ceria");
+  await page
+    .getByRole("textbox", { name: "Link toko (wajib)" })
+    .fill("dapur-demo-ceria");
   await page.getByText("Neo Brutalism", { exact: true }).click();
   await page.getByRole("button", { name: "Simpan pengaturan" }).click();
   await expect(page.locator("[data-toast-host]")).toContainText(

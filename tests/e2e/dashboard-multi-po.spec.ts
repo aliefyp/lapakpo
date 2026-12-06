@@ -38,11 +38,13 @@ test("dashboard lists every open Pre Order, not only one", async ({ page }) => {
     .eq("id", BROWNIES);
 
   await signIn(page);
-  const section = page.getByRole("region", { name: "Pre Order yang dibuka" });
+  const section = page.getByRole("region", {
+    name: "Pre Order yang sedang buka",
+  });
   await expect(
-    section.getByRole("heading", { name: "PO Risoles & Bolu" }),
+    section.getByRole("link", { name: /PO Risoles & Bolu/ }),
   ).toBeVisible();
   await expect(
-    section.getByRole("heading", { name: "PO Brownies & Nastar" }),
+    section.getByRole("link", { name: /PO Brownies & Nastar/ }),
   ).toBeVisible();
 });

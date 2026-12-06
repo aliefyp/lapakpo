@@ -1,20 +1,14 @@
 import { Suspense } from "react";
 import Link from "next/link";
-import { headers } from "next/headers";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import {
   CalendarPlus,
   CalendarRange,
   ChevronRight,
-  ExternalLink,
-  Link2,
-  MessageCircle,
   Pencil,
   Plus,
 } from "lucide-react";
-import { LapakPoMark } from "@/components/brand-mark";
-import { CopyButton } from "@/components/owner/copy-button";
 import { OwnerPage, addButton } from "@/components/owner/owner-page";
 import { PoDates } from "@/components/owner/po-dates";
 import {
@@ -79,9 +73,6 @@ async function PoList({ searchParams }: Pick<Props, "searchParams">) {
     typeof search.tanggal === "string" ? search.tanggal : undefined;
   const dated = legacyDate && data?.find((p) => p.delivery_date === legacyDate);
   if (dated) redirect(`/dashboard/po/${dated.id}`);
-  const h = await headers();
-  const origin = `${h.get("x-forwarded-proto") ?? "http"}://${h.get("x-forwarded-host") ?? h.get("host")}`;
-  const storeUrl = `${origin}/${store.slug}`;
   // PO yang sedang dibuka di atas, lalu tanggal kirim terbaru.
   const pos = (data ?? []).sort(
     (a, b) =>
@@ -187,110 +178,6 @@ async function PoList({ searchParams }: Pick<Props, "searchParams">) {
           })}
         </ul>
       )}
-      <StoreLinkCard
-        url={storeUrl}
-        storeName={store.name}
-        openPo={openPoLabel(pos.filter((po) => isPoOpen(po)))}
-      />
     </>
-  );
-}
-
-/** Ringkasan PO yang dibuka untuk kartu link toko: judulnya, atau jumlahnya bila lebih dari satu. */
-function openPoLabel(open: { title: string }[]): string | null {
-  if (open.length === 0) return null;
-  return open.length === 1 ? open[0].title : `${open.length} PO`;
-}
-
-/**
- * Link toko untuk bio dan chat. Kartu navy seperti panel dashboard: apa yang terbuka sekarang
- * lewat link ini, link-nya sebagai kolom alamat (nama toko yang ditonjolkan), lalu salin, bagikan
- * dan buka. Label PO dari tanda Lapak PO menjadi motif di pojok.
- */
-function StoreLinkCard({
-  url,
-  storeName,
-  openPo,
-}: {
-  url: string;
-  storeName: string;
-  openPo: string | null;
-}) {
-  const { host, pathname } = new URL(url);
-  const share = `https://wa.me/?text=${encodeURIComponent(
-    `Pesan ${storeName} lewat link ini: ${url}`,
-  )}`;
-  return (
-    <section
-      aria-labelledby="link-toko"
-      className="bg-sidebar text-sidebar-ink relative mt-6 overflow-hidden rounded-3xl p-5 sm:p-7"
-    >
-      {/* Tanda Lapak PO besar, menyembul di pojok seperti stiker di kemasan pesanan. */}
-      <LapakPoMark className="text-brand pointer-events-none absolute -right-3 -bottom-16 hidden size-52 md:block" />
-
-      <div className="relative md:max-w-[calc(100%-12rem)]">
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-          <span className="bg-brand text-brand-ink grid size-10 shrink-0 place-items-center rounded-xl">
-            <Link2 aria-hidden className="size-5" strokeWidth={2} />
-          </span>
-          <h2 id="link-toko" className="text-lg font-bold">
-            Link toko
-          </h2>
-          <span
-            className={`bg-sidebar-hover ml-auto inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-[0.8125rem] font-medium ${openPo ? "" : "text-sidebar-soft"}`}
-          >
-            <span
-              aria-hidden
-              className={`size-2 shrink-0 rounded-full ${openPo ? "bg-brand" : "bg-sidebar-soft"}`}
-            />
-            {openPo ? (
-              <span>
-                Sekarang membuka{" "}
-                <strong className="font-semibold">{openPo}</strong>
-              </span>
-            ) : (
-              "Belum ada PO dibuka, pemesan melihat info toko"
-            )}
-          </span>
-        </div>
-        <p className="text-sidebar-soft mt-3 max-w-[56ch] text-sm">
-          Pasang di bio Instagram dan status WhatsApp. Link ini selalu membuka
-          PO yang sedang dibuka, jadi tidak perlu diganti setiap PO baru.
-        </p>
-
-        <p className="bg-sidebar-hover ring-sidebar-hover mt-5 flex min-h-12 items-center rounded-2xl px-4 py-2.5 text-base [overflow-wrap:anywhere] ring-1">
-          <span className="text-sidebar-soft">{host}</span>
-          <span className="text-brand font-semibold">{pathname}</span>
-        </p>
-
-        <div className="mt-4 flex flex-wrap gap-2">
-          <CopyButton
-            text={url}
-            label="Salin link"
-            className="bg-brand text-brand-ink hover:bg-brand/90 inline-flex h-11 shrink-0 items-center justify-center gap-1.5 rounded-full px-5 text-sm font-semibold transition-[background-color,transform] active:scale-[0.98]"
-          />
-          <a
-            href={share}
-            target="_blank"
-            rel="noopener"
-            className="border-sidebar-edge hover:bg-sidebar-hover inline-flex h-11 items-center gap-1.5 rounded-full border px-4 text-sm font-semibold transition-colors"
-          >
-            <MessageCircle aria-hidden className="size-4" />
-            Bagikan ke WhatsApp
-            <span className="sr-only"> (tab baru)</span>
-          </a>
-          <a
-            href={url}
-            target="_blank"
-            rel="noopener"
-            className="text-sidebar-soft hover:text-sidebar-ink hover:bg-sidebar-hover inline-flex h-11 items-center gap-1.5 rounded-full px-4 text-sm font-medium transition-colors"
-          >
-            <ExternalLink aria-hidden className="size-4" />
-            Buka toko
-            <span className="sr-only"> (tab baru)</span>
-          </a>
-        </div>
-      </div>
-    </section>
   );
 }

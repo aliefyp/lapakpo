@@ -1,5 +1,4 @@
 import { shippingPending, type ShippingMode } from "./shipping";
-import { isPoOpen } from "./schedule";
 
 /** PO yang ikut ringkasan Dashboard. */
 export type OverviewPo = {
@@ -46,28 +45,25 @@ export function orderMoney(o: OverviewOrder) {
 
 const live = (o: OverviewOrder) => o.status !== "batal";
 
-export type AttentionKind = "baru" | "tutup" | "ongkir" | "belum-bayar";
+export type AttentionKind = "baru" | "ongkir" | "belum-bayar";
 
 export type AttentionRow = {
   kind: AttentionKind;
   poId: string;
   poTitle: string;
   count: number;
-  /** Rupiah yang belum dibayar (belum-bayar) atau jam sebelum tutup (tutup). */
+  /** Rupiah yang belum dibayar (belum-bayar). */
   amount: number;
   href: string;
 };
 
-const HOUR = 3_600_000;
-
 /**
- * Hal yang menunggu owner di semua PO: pesanan baru, PO yang segera tutup, ongkir kosong dan
- * tagihan. Urutannya mengikuti seberapa cepat owner perlu bertindak, lalu PO terbaru dulu.
+ * Hal yang menunggu owner di semua PO: pesanan baru, ongkir kosong dan tagihan. Urutannya
+ * mengikuti seberapa cepat owner perlu bertindak, lalu PO terbaru dulu.
  */
 export function attentionRows(
   pos: OverviewPo[],
   orders: OverviewOrder[],
-  now: Date = new Date(),
 ): AttentionRow[] {
   const rows: AttentionRow[] = [];
   for (const po of pos) {
@@ -83,18 +79,6 @@ export function attentionRows(
         amount: 0,
         href: `${base}?filter=baru`,
       });
-    if (isPoOpen(po, now)) {
-      const left = new Date(po.closes_at).getTime() - now.getTime();
-      if (left <= 24 * HOUR)
-        rows.push({
-          kind: "tutup",
-          poId: po.id,
-          poTitle: po.title,
-          count: mine.length,
-          amount: Math.max(Math.ceil(left / HOUR), 1),
-          href: base,
-        });
-    }
     const noFee = mine.filter((o) => shippingPending(o));
     if (noFee.length > 0)
       rows.push({
@@ -118,9 +102,8 @@ export function attentionRows(
   }
   const priority: Record<AttentionKind, number> = {
     baru: 0,
-    tutup: 1,
-    ongkir: 2,
-    "belum-bayar": 3,
+    ongkir: 1,
+    "belum-bayar": 2,
   };
   // sort stabil: urutan PO (terbaru dulu) tetap terjaga di dalam jenis yang sama.
   return rows.sort((a, b) => priority[a.kind] - priority[b.kind]);
