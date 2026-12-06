@@ -6,7 +6,8 @@ import type { ProductState } from "@/app/dashboard/menu/actions";
 import { Field, MoneyInput, inputClass } from "./fields";
 import { HppField } from "./hpp-field";
 import { FormSection } from "./form-section";
-import { Saving } from "./ui";
+import { EmptyState, Saving, secondaryButton } from "./ui";
+import { CirclePlus, Plus } from "lucide-react";
 import { useResultToast } from "./use-result-toast";
 import { PhotoInput } from "./photo-input";
 import { formatRupiah } from "@/lib/domain/format";
@@ -320,14 +321,23 @@ export function ProductForm({
           description="Tambahan yang bisa dipilih pemesan untuk menu ini, mis. mentai atau ekstra keju."
         >
           {addons.length === 0 ? (
-            <p className="text-sm">
-              <Link
-                href="/dashboard/menu/addon/baru"
-                className="font-semibold underline underline-offset-2"
-              >
-                Buat add-on
-              </Link>
-            </p>
+            <EmptyState
+              compact
+              level={3}
+              icon={CirclePlus}
+              title="Belum ada add-on"
+              action={
+                <Link
+                  href="/dashboard/menu/addon/baru"
+                  className={secondaryButton}
+                >
+                  <Plus aria-hidden className="size-4" />
+                  Buat add-on
+                </Link>
+              }
+            >
+              Mis. mentai atau ekstra keju. Setelah dibuat, pasang di sini.
+            </EmptyState>
           ) : (
             <div>
               <input type="hidden" name="addons_present" value="1" />

@@ -8,7 +8,15 @@ import {
   useState,
   useSyncExternalStore,
 } from "react";
-import { LoaderCircle, MapPin, MessageCircle, Minus, Plus } from "lucide-react";
+import {
+  LoaderCircle,
+  MapPin,
+  MessageCircle,
+  Minus,
+  Plus,
+  ShoppingBasket,
+} from "lucide-react";
+import { StoreEmpty } from "@/components/store/store-empty";
 import {
   placeOrder,
   type CheckoutState,
@@ -159,15 +167,18 @@ export function CheckoutForm(props: Props) {
 
   if (lines.length === 0) {
     return (
-      <Notice
+      <StoreEmpty
+        className="mt-4"
+        icon={ShoppingBasket}
         title="Keranjang masih kosong"
-        body="Pilih menu dulu, lalu kembali ke halaman ini."
-        actions={
+        action={
           <Link href={backHref} className={primaryButton}>
             Pilih menu
           </Link>
         }
-      />
+      >
+        Pilih menu dulu, lalu kembali ke halaman ini.
+      </StoreEmpty>
     );
   }
 

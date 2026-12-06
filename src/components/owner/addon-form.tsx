@@ -5,7 +5,8 @@ import { startTransition, useActionState, useState } from "react";
 import type { AddonState } from "@/app/dashboard/menu/actions";
 import { Field, MoneyInput, inputClass, sectionTitle } from "./fields";
 import { HppField } from "./hpp-field";
-import { Saving } from "./ui";
+import { EmptyState, Saving, secondaryButton } from "./ui";
+import { Plus, UtensilsCrossed } from "lucide-react";
 import { useResultToast } from "./use-result-toast";
 
 type Props = {
@@ -87,16 +88,22 @@ export function AddonForm({ action, products, initial, submitLabel }: Props) {
       <fieldset>
         <legend className={sectionTitle}>Bisa dipilih di menu</legend>
         {products.length === 0 ? (
-          <p className="text-ink-soft mt-2 text-sm">
-            Belum ada menu.{" "}
-            <Link
-              href="/dashboard/menu/baru"
-              className="text-ink font-semibold underline underline-offset-2"
+          <div className="mt-3">
+            <EmptyState
+              compact
+              level={3}
+              icon={UtensilsCrossed}
+              title="Belum ada menu"
+              action={
+                <Link href="/dashboard/menu/baru" className={secondaryButton}>
+                  <Plus aria-hidden className="size-4" />
+                  Tambah menu
+                </Link>
+              }
             >
-              Tambah menu
-            </Link>{" "}
-            dulu, lalu pasang add-on ini.
-          </p>
+              Buat menu dulu, lalu pasang add-on ini ke menu tersebut.
+            </EmptyState>
+          </div>
         ) : (
           <ul className="divide-line border-line mt-2 divide-y border-b">
             {products.map((p) => (

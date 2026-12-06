@@ -2,7 +2,8 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { MessageCircle, Minus, Plus, Search } from "lucide-react";
+import { MessageCircle, Minus, Plus, Search, SearchX } from "lucide-react";
+import { StoreEmpty } from "@/components/store/store-empty";
 import { AddonSheet } from "@/components/store/addon-sheet";
 import { VariantSheet } from "@/components/store/variant-sheet";
 import { CategoryMenu, CategoryNav } from "@/components/store/category-nav";
@@ -114,9 +115,23 @@ export function Menu({
         />
       </div>
       {needle && visible.length === 0 && (
-        <p className="text-ink-soft px-4 pt-5 text-center" role="status">
-          Tidak ada menu bernama “{query.trim()}”.
-        </p>
+        <div role="status" className="pt-5">
+          <StoreEmpty
+            icon={SearchX}
+            title="Menu tidak ditemukan"
+            action={
+              <button
+                type="button"
+                onClick={() => setQuery("")}
+                className="t-btn-line inline-flex min-h-11 items-center px-4"
+              >
+                Hapus pencarian
+              </button>
+            }
+          >
+            Tidak ada menu bernama “{query.trim()}”. Coba kata lain.
+          </StoreEmpty>
+        </div>
       )}
       {grouped && groups.length > 1 && (
         <CategoryNav

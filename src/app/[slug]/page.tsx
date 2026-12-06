@@ -4,6 +4,7 @@ import type { Metadata } from "next";
 import { PoBanner } from "@/components/store/po-banner";
 import { StoreShell } from "@/components/store/store-shell";
 import { StoreSkeleton } from "@/components/store/skeleton";
+import { StoreEmpty } from "@/components/store/store-empty";
 import { CalendarClock, MessageCircle } from "lucide-react";
 import { isPoOpen } from "@/lib/domain/schedule";
 import { waLink } from "@/lib/domain/whatsapp";
@@ -70,33 +71,27 @@ async function StoreContent({
         </section>
       )}
       {openPos.length === 0 && (
-        <section
-          aria-labelledby="belum-ada-po"
-          className="t-panel mx-4 mt-2 flex flex-col items-start gap-3 p-5 sm:p-6"
+        <StoreEmpty
+          id="belum-ada-po"
+          className="mt-2"
+          icon={CalendarClock}
+          title="Belum ada PO yang dibuka"
+          action={
+            <a
+              href={waLink(
+                store.wa_number,
+                `Halo ${store.name}, kapan PO berikutnya dibuka?`,
+              )}
+              className="t-btn mt-1 inline-flex min-h-12 items-center gap-2 px-5 py-2"
+            >
+              <MessageCircle aria-hidden className="size-5" />
+              Tanya jadwal PO berikutnya
+            </a>
+          }
         >
-          <span className="t-btn-line grid size-12 place-items-center">
-            <CalendarClock aria-hidden className="size-6" strokeWidth={1.75} />
-          </span>
-          <div>
-            <h2 id="belum-ada-po" className="t-heading text-2xl">
-              Belum ada PO yang dibuka
-            </h2>
-            <p className="text-ink-soft mt-1.5 max-w-[48ch]">
-              {store.name} belum membuka pre-order baru. Tanyakan jadwalnya,
-              atau buka lagi link ini nanti.
-            </p>
-          </div>
-          <a
-            href={waLink(
-              store.wa_number,
-              `Halo ${store.name}, kapan PO berikutnya dibuka?`,
-            )}
-            className="t-btn mt-1 inline-flex min-h-12 items-center gap-2 px-5 py-2"
-          >
-            <MessageCircle aria-hidden className="size-5" />
-            Tanya jadwal PO berikutnya
-          </a>
-        </section>
+          {store.name} belum membuka pre-order baru. Tanyakan jadwalnya, atau
+          buka lagi link ini nanti.
+        </StoreEmpty>
       )}
     </StoreShell>
   );

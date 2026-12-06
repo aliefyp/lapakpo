@@ -51,7 +51,7 @@ test("owner adds a manual order from a chat", async ({ page }) => {
   await summary
     .getByRole("button", { name: /^Hapus Risoles Mayo \(isi 10\)/ })
     .click();
-  await expect(summary).toContainText("Belum ada menu dipilih.");
+  await expect(summary).toContainText("Belum ada menu dipilih");
   await page
     .getByRole("button", { name: "Tambah Risoles Mayo (isi 10)" })
     .click();
