@@ -78,7 +78,7 @@ test("owner reads the summary for a month and a longer range", async ({
   await expect(debts).toContainText("Contoh Rina");
   await expect(debts).toContainText("Contoh Budi");
   await expect(
-    debts.getByRole("link", { name: /^#\w+ · Rp/ }).first(),
+    debts.getByRole("link", { name: /^#\w+$/ }).first(),
   ).toBeVisible();
 });
 
@@ -110,8 +110,10 @@ test("owner sees which menus sell and which customers to greet", async ({
   await expect(
     page
       .getByRole("region", { name: "Pelanggan terloyal" })
-      .getByRole("listitem"),
-  ).not.toHaveCount(0);
+      .locator("tr, li")
+      .filter({ hasText: "Contoh Tono" })
+      .filter({ visible: true }),
+  ).toContainText("Rp 1.290.000");
 
   const lapsed = page.getByRole("region", { name: "Perlu disapa lagi" });
   await expect(lapsed).toContainText("Contoh Lusi");

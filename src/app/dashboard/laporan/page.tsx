@@ -256,14 +256,19 @@ function Delta({ now, before }: { now: number; before: number }) {
 function Stat({
   label,
   value,
+  wide = false,
   children,
 }: {
   label: string;
   value: string;
+  /** Selebar dua kolom di HP, supaya lima kartu tersusun 1 + 2 + 2. */
+  wide?: boolean;
   children?: React.ReactNode;
 }) {
   return (
-    <div className={`${card} flex flex-col gap-1 p-4`}>
+    <div
+      className={`${card} flex flex-col gap-1 p-4 ${wide ? "col-span-2 sm:col-span-1" : ""}`}
+    >
       <p className="text-ink-soft text-[0.8125rem]">{label}</p>
       <p className="text-lg font-bold tabular-nums">{value}</p>
       {children}
@@ -337,7 +342,7 @@ function Overview({
     <>
       <section aria-label="Ringkasan periode">
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
-          <Stat label="Omzet" value={formatRupiah(now.omzet)}>
+          <Stat label="Omzet" value={formatRupiah(now.omzet)} wide>
             <Delta now={now.omzet} before={before.omzet} />
           </Stat>
           <ProfitStat now={now} before={before} />
@@ -474,50 +479,85 @@ function Overview({
       </section>
 
       <section aria-labelledby="tagihan">
-        <div className="mb-3 flex items-baseline justify-between gap-3">
-          <h2 id="tagihan" className="text-base font-semibold">
-            Belum lunas
-          </h2>
-          {debt.length > 0 && (
-            <p className="text-ink-soft text-sm tabular-nums">
-              {debt.length} pelanggan · {formatRupiah(debtTotal)}
-            </p>
-          )}
-        </div>
+        <h2 id="tagihan" className="mb-3 text-base font-semibold">
+          Belum lunas
+        </h2>
         {debt.length === 0 ? (
           <p className={`${card} text-ink-soft p-5 text-sm`}>
             Semua pesanan sudah lunas.
           </p>
         ) : (
-          <ul className={`${card} divide-rule divide-y overflow-hidden`}>
-            {debt.map((d) => (
-              <li key={d.key} className="p-4">
-                <div className="flex items-baseline justify-between gap-3">
-                  <p className="min-w-0 truncate text-sm font-semibold">
-                    {d.name}
-                    <span className="text-ink-soft ml-2 font-normal tabular-nums">
-                      {displayWa(d.wa)}
-                    </span>
-                  </p>
-                  <p className="text-danger shrink-0 text-sm font-semibold tabular-nums">
-                    {formatRupiah(d.amount)}
-                  </p>
-                </div>
-                <ul className="text-ink-soft mt-1.5 flex flex-wrap gap-x-3 gap-y-1 text-[0.8125rem]">
-                  {d.orders.map((o) => (
-                    <li key={o.id}>
-                      <Link
-                        href={`/dashboard/pesanan/${o.id}`}
-                        className="underline-offset-2 hover:underline"
-                      >
-                        #{o.code} · {formatRupiah(o.due)}
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
+          <div className={`${card} overflow-hidden`}>
+            <table className="hidden w-full text-sm md:table">
+              <thead className="text-ink-soft border-rule border-b text-left text-xs">
+                <tr>
+                  <th scope="col" className="px-4 py-3 font-medium">
+                    Pelanggan
+                  </th>
+                  <th scope="col" className="px-4 py-3 font-medium">
+                    Pesanan
+                  </th>
+                  <th scope="col" className="px-4 py-3 text-right font-medium">
+                    Sisa tagihan
+                  </th>
+                </tr>
+              </thead>
+              <tbody className="divide-rule divide-y tabular-nums">
+                {debt.map((d) => (
+                  <tr key={d.key}>
+                    <td className="px-4 py-3 align-top">
+                      <p className="font-semibold">{d.name}</p>
+                      <p className="text-ink-soft text-xs">{displayWa(d.wa)}</p>
+                    </td>
+                    <td className="px-4 py-3 align-top">
+                      <DebtOrders orders={d.orders} />
+                    </td>
+                    <td className="text-danger px-4 py-3 text-right align-top font-semibold">
+                      {formatRupiah(d.amount)}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+              <tfoot className="border-rule border-t tabular-nums">
+                <tr>
+                  <th
+                    scope="row"
+                    colSpan={2}
+                    className="px-4 py-3 text-left font-semibold"
+                  >
+                    Total
+                  </th>
+                  <td className="text-danger px-4 py-3 text-right font-bold">
+                    {formatRupiah(debtTotal)}
+                  </td>
+                </tr>
+              </tfoot>
+            </table>
+            <ul className="divide-rule divide-y md:hidden">
+              {debt.map((d) => (
+                <li key={d.key} className="p-4">
+                  <p className="text-sm font-semibold">{d.name}</p>
+                  <p className="text-ink-soft text-xs">{displayWa(d.wa)}</p>
+                  <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-2 text-sm tabular-nums">
+                    <Figure label="Sisa tagihan">
+                      <span className="text-danger">
+                        {formatRupiah(d.amount)}
+                      </span>
+                    </Figure>
+                    <Figure label="Pesanan">
+                      <DebtOrders orders={d.orders} />
+                    </Figure>
+                  </dl>
+                </li>
+              ))}
+              <li className="flex items-baseline justify-between p-4 text-sm tabular-nums">
+                <span className="font-semibold">Total</span>
+                <span className="text-danger font-bold">
+                  {formatRupiah(debtTotal)}
+                </span>
               </li>
-            ))}
-          </ul>
+            </ul>
+          </div>
         )}
       </section>
     </>
@@ -662,14 +702,19 @@ function MenuTab({
                     <Figure label="Omzet">{formatRupiah(r.revenue)}</Figure>
                     <Figure label="Laba">
                       {r.profit === null ? "–" : formatRupiah(r.profit)}
-                      {r.margin !== null && (
-                        <span className="text-ink-soft">
-                          {" "}
-                          · {pct(r.margin)}
-                        </span>
-                      )}
                     </Figure>
-                    <Figure label="Kuota terjual">
+                    <Figure label="Margin">
+                      <span
+                        className={
+                          r.flags.includes("margin-tipis")
+                            ? "text-pill-warning-ink"
+                            : ""
+                        }
+                      >
+                        {r.margin === null ? "–" : pct(r.margin)}
+                      </span>
+                    </Figure>
+                    <Figure label="Kuota terjual" className="col-span-2">
                       <Meter value={r.sellThrough} />
                     </Figure>
                   </dl>
@@ -685,24 +730,54 @@ function MenuTab({
           <h2 id="addon" className="mb-3 text-base font-semibold">
             Add-on
           </h2>
-          <ul className={`${card} divide-rule divide-y overflow-hidden`}>
-            {addons.map((a) => (
-              <li
-                key={a.name}
-                className="flex items-baseline justify-between gap-3 p-4"
-              >
-                <div className="min-w-0">
+          <div className={`${card} overflow-hidden`}>
+            <table className="hidden w-full text-sm md:table">
+              <thead className="text-ink-soft border-rule border-b text-left text-xs">
+                <tr>
+                  <th scope="col" className="px-4 py-3 font-medium">
+                    Add-on
+                  </th>
+                  <th scope="col" className="px-4 py-3 font-medium">
+                    Paling sering di
+                  </th>
+                  <th scope="col" className="px-4 py-3 text-right font-medium">
+                    Dipilih
+                  </th>
+                  <th scope="col" className="px-4 py-3 font-medium">
+                    Porsi menu itu
+                  </th>
+                </tr>
+              </thead>
+              <tbody className="divide-rule divide-y tabular-nums">
+                {addons.map((a) => (
+                  <tr key={a.name}>
+                    <td className="px-4 py-3 font-semibold">{a.name}</td>
+                    <td className="px-4 py-3">{a.menu}</td>
+                    <td className="px-4 py-3 text-right font-semibold">
+                      {a.qty}
+                    </td>
+                    <td className="px-4 py-3">
+                      <Meter value={a.share} />
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            <ul className="divide-rule divide-y md:hidden">
+              {addons.map((a) => (
+                <li key={a.name} className="p-4">
                   <p className="text-sm font-semibold">{a.name}</p>
-                  <p className="text-ink-soft text-[0.8125rem]">
-                    Dipilih di {pct(a.share)} porsi {a.menu}
-                  </p>
-                </div>
-                <p className="shrink-0 text-sm font-semibold tabular-nums">
-                  {a.qty} porsi
-                </p>
-              </li>
-            ))}
-          </ul>
+                  <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-2 text-sm tabular-nums">
+                    <Figure label="Paling sering di">{a.menu}</Figure>
+                    <Figure label="Dipilih">{a.qty} porsi</Figure>
+                    <Figure label="Porsi menu itu">
+                      <Meter value={a.share} />
+                    </Figure>
+                  </dl>
+                </li>
+              ))}
+            </ul>
+          </div>
         </section>
       )}
     </>
@@ -729,6 +804,10 @@ function CustomerTab({
       )
     : [];
   const label = rangeLabel(view.end, view.span);
+  const thanks = (name: string) =>
+    `Halo ${name}, terima kasih sudah sering pesan di ${storeName}!`;
+  const greet = (name: string) =>
+    `Halo ${name}! ${storeName} buka Pre Order lagi. Pesan di sini: ${storeUrl}`;
 
   return (
     <>
@@ -744,42 +823,78 @@ function CustomerTab({
             Belum ada pesanan di {label}.
           </p>
         ) : (
-          <ol className={`${card} divide-rule divide-y overflow-hidden`}>
-            {loyal.map((c, i) => (
-              <li key={c.wa} className="flex items-center gap-3 p-4">
-                <span className="text-ink-soft w-5 shrink-0 text-sm tabular-nums">
-                  {i + 1}
-                </span>
-                <div className="min-w-0 flex-1">
-                  <p className="text-sm font-semibold">
-                    {c.name}
-                    <span className="text-ink-soft ml-2 font-normal tabular-nums">
-                      {displayWa(c.wa)}
-                    </span>
-                  </p>
-                  <p className="text-ink-soft text-[0.8125rem] tabular-nums">
-                    {c.orders} pesanan · terakhir {formatShortDate(c.lastDate)}
-                  </p>
-                </div>
-                <p className="shrink-0 text-sm font-semibold tabular-nums">
-                  {formatRupiah(c.total)}
-                </p>
-                <a
-                  href={waLink(
-                    c.wa,
-                    `Halo ${c.name}, terima kasih sudah sering pesan di ${storeName}!`,
-                  )}
-                  target="_blank"
-                  rel="noopener"
-                  aria-label={`Chat ${c.name} di WhatsApp (tab baru)`}
-                  title="Chat di WhatsApp"
-                  className={`${textAction} min-w-11 shrink-0 justify-center`}
-                >
-                  <MessageCircle aria-hidden className="size-4" />
-                </a>
-              </li>
-            ))}
-          </ol>
+          <div className={`${card} overflow-hidden`}>
+            <table className="hidden w-full text-sm md:table">
+              <thead className="text-ink-soft border-rule border-b text-left text-xs">
+                <tr>
+                  <th scope="col" className="w-10 py-3 pl-4 font-medium">
+                    <span className="sr-only">Peringkat</span>
+                  </th>
+                  <th scope="col" className="px-4 py-3 font-medium">
+                    Pelanggan
+                  </th>
+                  <th scope="col" className="px-4 py-3 text-right font-medium">
+                    Pesanan
+                  </th>
+                  <th scope="col" className="px-4 py-3 text-right font-medium">
+                    Belanja
+                  </th>
+                  <th scope="col" className="px-4 py-3 font-medium">
+                    Terakhir pesan
+                  </th>
+                  <th scope="col" className="w-14 py-3 pr-4 font-medium">
+                    <span className="sr-only">Chat</span>
+                  </th>
+                </tr>
+              </thead>
+              <tbody className="divide-rule divide-y tabular-nums">
+                {loyal.map((c, i) => (
+                  <tr key={c.wa}>
+                    <td className="text-ink-soft py-3 pl-4">{i + 1}</td>
+                    <td className="px-4 py-3">
+                      <p className="font-semibold">{c.name}</p>
+                      <p className="text-ink-soft text-xs">{displayWa(c.wa)}</p>
+                    </td>
+                    <td className="px-4 py-3 text-right">{c.orders}</td>
+                    <td className="px-4 py-3 text-right font-semibold">
+                      {formatRupiah(c.total)}
+                    </td>
+                    <td className="text-ink-soft px-4 py-3 whitespace-nowrap">
+                      {formatShortDate(c.lastDate)}
+                    </td>
+                    <td className="py-2 pr-4 text-right">
+                      <ChatLink wa={c.wa} name={c.name} text={thanks(c.name)} />
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            <ol className="divide-rule divide-y md:hidden">
+              {loyal.map((c, i) => (
+                <li key={c.wa} className="p-4">
+                  <div className="flex items-start gap-2">
+                    <div className="min-w-0 flex-1">
+                      <p className="text-sm font-semibold">
+                        <span className="text-ink-soft font-normal tabular-nums">
+                          {i + 1}.{" "}
+                        </span>
+                        {c.name}
+                      </p>
+                      <p className="text-ink-soft text-xs">{displayWa(c.wa)}</p>
+                    </div>
+                    <ChatLink wa={c.wa} name={c.name} text={thanks(c.name)} />
+                  </div>
+                  <dl className="mt-3 grid grid-cols-3 gap-x-4 text-sm tabular-nums">
+                    <Figure label="Pesanan">{c.orders}</Figure>
+                    <Figure label="Belanja">{formatRupiah(c.total)}</Figure>
+                    <Figure label="Terakhir">
+                      {formatShortDate(c.lastDate)}
+                    </Figure>
+                  </dl>
+                </li>
+              ))}
+            </ol>
+          </div>
         )}
       </section>
 
@@ -796,55 +911,151 @@ function CustomerTab({
             Pelanggan rutin Anda masih ikut Pre Order terakhir.
           </p>
         ) : (
-          <ul className={`${card} divide-rule divide-y overflow-hidden`}>
-            {lapsed.map((c) => (
-              <li key={c.wa} className="flex items-center gap-3 p-4">
-                <div className="min-w-0 flex-1">
-                  <p className="text-sm font-semibold">
-                    {c.name}
-                    <span className="text-ink-soft ml-2 font-normal tabular-nums">
-                      {displayWa(c.wa)}
-                    </span>
-                  </p>
-                  <p className="text-ink-soft text-[0.8125rem] tabular-nums">
-                    {c.orders} pesanan · terakhir {formatShortDate(c.lastDate)}
-                  </p>
-                </div>
-                <a
-                  href={waLink(
-                    c.wa,
-                    `Halo ${c.name}! ${storeName} buka Pre Order lagi. Pesan di sini: ${storeUrl}`,
-                  )}
-                  target="_blank"
-                  rel="noopener"
-                  className={`${textAction} shrink-0`}
-                >
-                  <MessageCircle aria-hidden className="size-4" />
-                  Sapa
-                  <span className="sr-only">
-                    {" "}
-                    {c.name} di WhatsApp (tab baru)
-                  </span>
-                </a>
-              </li>
-            ))}
-          </ul>
+          <div className={`${card} overflow-hidden`}>
+            <table className="hidden w-full text-sm md:table">
+              <thead className="text-ink-soft border-rule border-b text-left text-xs">
+                <tr>
+                  <th scope="col" className="px-4 py-3 font-medium">
+                    Pelanggan
+                  </th>
+                  <th scope="col" className="px-4 py-3 text-right font-medium">
+                    Pesanan
+                  </th>
+                  <th scope="col" className="px-4 py-3 font-medium">
+                    Terakhir pesan
+                  </th>
+                  <th scope="col" className="py-3 pr-4 font-medium">
+                    <span className="sr-only">Sapa</span>
+                  </th>
+                </tr>
+              </thead>
+              <tbody className="divide-rule divide-y tabular-nums">
+                {lapsed.map((c) => (
+                  <tr key={c.wa}>
+                    <td className="px-4 py-3">
+                      <p className="font-semibold">{c.name}</p>
+                      <p className="text-ink-soft text-xs">{displayWa(c.wa)}</p>
+                    </td>
+                    <td className="px-4 py-3 text-right">{c.orders}</td>
+                    <td className="text-ink-soft px-4 py-3 whitespace-nowrap">
+                      {formatShortDate(c.lastDate)}
+                    </td>
+                    <td className="py-2 pr-4 text-right">
+                      <GreetLink wa={c.wa} name={c.name} text={greet(c.name)} />
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            <ul className="divide-rule divide-y md:hidden">
+              {lapsed.map((c) => (
+                <li key={c.wa} className="p-4">
+                  <div className="flex items-start gap-2">
+                    <div className="min-w-0 flex-1">
+                      <p className="text-sm font-semibold">{c.name}</p>
+                      <p className="text-ink-soft text-xs">{displayWa(c.wa)}</p>
+                    </div>
+                    <GreetLink wa={c.wa} name={c.name} text={greet(c.name)} />
+                  </div>
+                  <dl className="mt-3 grid grid-cols-2 gap-x-4 text-sm tabular-nums">
+                    <Figure label="Pesanan">{c.orders}</Figure>
+                    <Figure label="Terakhir pesan">
+                      {formatShortDate(c.lastDate)}
+                    </Figure>
+                  </dl>
+                </li>
+              ))}
+            </ul>
+          </div>
         )}
       </section>
     </>
   );
 }
 
+function ChatLink({
+  wa,
+  name,
+  text,
+}: {
+  wa: string;
+  name: string;
+  text: string;
+}) {
+  return (
+    <a
+      href={waLink(wa, text)}
+      target="_blank"
+      rel="noopener"
+      aria-label={`Chat ${name} di WhatsApp (tab baru)`}
+      title="Chat di WhatsApp"
+      className={`${textAction} min-w-11 shrink-0 justify-center`}
+    >
+      <MessageCircle aria-hidden className="size-4" />
+    </a>
+  );
+}
+
+function GreetLink({
+  wa,
+  name,
+  text,
+}: {
+  wa: string;
+  name: string;
+  text: string;
+}) {
+  return (
+    <a
+      href={waLink(wa, text)}
+      target="_blank"
+      rel="noopener"
+      className={`${textAction} shrink-0`}
+    >
+      <MessageCircle aria-hidden className="size-4" />
+      Sapa
+      <span className="sr-only"> {name} di WhatsApp (tab baru)</span>
+    </a>
+  );
+}
+
+/** Kode pesanan yang belum lunas beserta sisanya, sejajar dalam dua kolom. */
+function DebtOrders({
+  orders,
+}: {
+  orders: { id: string; code: string; due: number }[];
+}) {
+  return (
+    <ul className="grid w-fit grid-cols-[auto_auto] gap-x-4 gap-y-1 tabular-nums">
+      {orders.map((o) => (
+        <li key={o.id} className="contents">
+          <Link
+            href={`/dashboard/pesanan/${o.id}`}
+            className="font-medium underline underline-offset-2"
+          >
+            #{o.code}
+          </Link>
+          <span className="text-ink-soft text-right">
+            {formatRupiah(o.due)}
+          </span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 /** Satu angka berlabel di kartu mobile. */
 function Figure({
   label,
+  className = "",
   children,
 }: {
   label: string;
+  className?: string;
   children: React.ReactNode;
 }) {
   return (
-    <div className="min-w-0">
+    <div className={`min-w-0 ${className}`}>
       <dt className="text-ink-soft text-xs">{label}</dt>
       <dd className="font-semibold">{children}</dd>
     </div>
