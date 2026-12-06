@@ -149,17 +149,19 @@ async function StoreScope() {
   const h = await headers();
   const storeUrl = `${h.get("x-forwarded-proto") ?? "http"}://${h.get("x-forwarded-host") ?? h.get("host")}/${store.slug}`;
   return (
-    <div className="mx-6 mt-6 flex items-center gap-2">
-      <div className="min-w-0 flex-1">
-        <p className="text-sidebar-soft text-[0.8125rem]">Toko</p>
-        <p className="truncate text-base font-semibold">{store.name}</p>
+    <div className="mx-6 mt-6">
+      <p className="text-sidebar-soft text-[0.8125rem]">Toko</p>
+      <div className="-mr-2 flex items-center gap-1">
+        <p className="min-w-0 flex-1 truncate text-base font-semibold">
+          {store.name}
+        </p>
+        <CopyButton
+          text={storeUrl}
+          label="Salin tautan toko"
+          iconOnly
+          className="text-sidebar-soft hover:bg-sidebar-hover hover:text-sidebar-ink -my-2 grid size-11 shrink-0 place-items-center rounded-full transition-colors"
+        />
       </div>
-      <CopyButton
-        text={storeUrl}
-        label="Salin tautan toko"
-        iconOnly
-        className="text-sidebar-soft hover:bg-sidebar-hover hover:text-sidebar-ink grid size-11 shrink-0 place-items-center rounded-full transition-colors"
-      />
     </div>
   );
 }
