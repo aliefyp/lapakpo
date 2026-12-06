@@ -366,7 +366,7 @@ export async function getFinance({
     supabase
       .from("orders")
       .select(
-        "id, pre_order_id, status, payment_status, paid_amount, fulfillment, shipping_fee, subtotal, discount, customer_name, customer_wa",
+        "id, pre_order_id, status, payment_status, paid_amount, fulfillment, shipping_fee, subtotal, discount, customer_name, customer_wa, order_items(product_name, qty)",
       )
       .eq("store_id", store.id)
       .limit(5000),

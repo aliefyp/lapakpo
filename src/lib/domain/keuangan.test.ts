@@ -4,8 +4,10 @@ import {
   debtors,
   monthlyTrend,
   poRowsOfMonth,
+  recentClosedPos,
   shiftMonth,
   summarizeMonth,
+  topMenus,
   type FinanceOrder,
 } from "./keuangan";
 
@@ -161,5 +163,59 @@ describe("debtors", () => {
       ["Budi", 30_000],
     ]);
     expect(list[0].orders.map((o) => o.id)).toEqual(["a", "b"]);
+  });
+});
+
+describe("topMenus", () => {
+  it("sums quantities per menu for the month, best sellers first", () => {
+    const pos = [
+      po({ id: "p1", delivery_date: "2026-12-08" }),
+      po({ id: "p2", delivery_date: "2026-11-20" }),
+    ];
+    const orders = [
+      order({
+        id: "a",
+        pre_order_id: "p1",
+        order_items: [
+          { product_name: "Risoles", qty: 4 },
+          { product_name: "Bolu", qty: 1 },
+        ],
+      }),
+      order({
+        id: "b",
+        pre_order_id: "p1",
+        order_items: [{ product_name: "Risoles", qty: 6 }],
+      }),
+      order({
+        id: "c",
+        pre_order_id: "p2",
+        order_items: [{ product_name: "Brownies", qty: 99 }],
+      }),
+      order({
+        id: "d",
+        pre_order_id: "p1",
+        status: "batal",
+        order_items: [{ product_name: "Bolu", qty: 50 }],
+      }),
+    ];
+    expect(topMenus(pos, orders, "2026-12")).toEqual([
+      { name: "Risoles", qty: 10 },
+      { name: "Bolu", qty: 1 },
+    ]);
+  });
+});
+
+describe("recentClosedPos", () => {
+  it("lists closed POs, most recent delivery first, skipping open and draft ones", () => {
+    const pos = [
+      po({ id: "open", status: "open", delivery_date: "2026-12-20" }),
+      po({ id: "old", status: "closed", delivery_date: "2026-11-01" }),
+      po({ id: "new", status: "closed", delivery_date: "2026-11-25" }),
+      po({ id: "draft", status: "draft", delivery_date: "2026-11-27" }),
+    ];
+    const orders = [order({ id: "a", pre_order_id: "new", subtotal: 40_000 })];
+    const rows = recentClosedPos(pos, orders, (p) => p.id === "open");
+    expect(rows.map((r) => r.id)).toEqual(["new", "old"]);
+    expect(rows[0]).toMatchObject({ orders: 1, omzet: 40_000 });
   });
 });

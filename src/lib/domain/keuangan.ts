@@ -10,6 +10,7 @@ export type FinanceOrder = OverviewOrder & {
   customer_name: string;
   customer_wa: string;
   pre_order_id: string;
+  order_items?: { product_name: string; qty: number }[];
 };
 
 export function shiftMonth(month: string, delta: number): string {
@@ -137,4 +138,68 @@ export function debtors(orders: FinanceOrder[]): Debtor[] {
     map.set(key, row);
   }
   return [...map.values()].sort((a, b) => b.amount - a.amount);
+}
+
+/** Nama singkat bulan, mis. "Des". */
+export function monthShort(month: string): string {
+  return new Intl.DateTimeFormat("id-ID", {
+    month: "short",
+    timeZone: "UTC",
+  }).format(new Date(`${month}-01T00:00:00Z`));
+}
+
+export type MenuSales = { name: string; qty: number };
+
+/** Menu terlaris di bulan kirim itu, dihitung dari pesanan hidup. */
+export function topMenus(
+  pos: OverviewPo[],
+  orders: FinanceOrder[],
+  month: string,
+  limit = 5,
+): MenuSales[] {
+  const ids = new Set(
+    pos.filter((po) => po.delivery_date.startsWith(month)).map((po) => po.id),
+  );
+  const qty = new Map<string, number>();
+  for (const o of orders) {
+    if (!live(o) || !ids.has(o.pre_order_id)) continue;
+    for (const item of o.order_items ?? []) {
+      qty.set(item.product_name, (qty.get(item.product_name) ?? 0) + item.qty);
+    }
+  }
+  return [...qty]
+    .map(([name, n]) => ({ name, qty: n }))
+    .sort((a, b) => b.qty - a.qty)
+    .slice(0, limit);
+}
+
+export type ClosedPoRow = {
+  id: string;
+  title: string;
+  delivery_date: string;
+  orders: number;
+  omzet: number;
+};
+
+/** PO yang sudah tidak dibuka lagi, kirim terbaru di atas. */
+export function recentClosedPos(
+  pos: OverviewPo[],
+  orders: FinanceOrder[],
+  isOpen: (po: OverviewPo) => boolean,
+  limit = 4,
+): ClosedPoRow[] {
+  return pos
+    .filter((po) => po.status !== "draft" && !isOpen(po))
+    .sort((a, b) => b.delivery_date.localeCompare(a.delivery_date))
+    .slice(0, limit)
+    .map((po) => {
+      const mine = orders.filter((o) => o.pre_order_id === po.id && live(o));
+      return {
+        id: po.id,
+        title: po.title,
+        delivery_date: po.delivery_date,
+        orders: mine.length,
+        omzet: mine.reduce((sum, o) => sum + orderMoney(o).total, 0),
+      };
+    });
 }

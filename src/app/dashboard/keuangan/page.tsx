@@ -9,6 +9,7 @@ import { formatRupiah } from "@/lib/domain/format";
 import {
   debtors,
   monthLabel,
+  monthShort,
   monthlyTrend,
   poRowsOfMonth,
   shiftMonth,
@@ -238,13 +239,6 @@ function Stat({ label, value }: { label: string; value: string }) {
       <p className="mt-1 text-lg font-bold tabular-nums">{value}</p>
     </div>
   );
-}
-
-function monthShort(month: string): string {
-  return new Intl.DateTimeFormat("id-ID", {
-    month: "short",
-    timeZone: "UTC",
-  }).format(new Date(`${month}-01T00:00:00Z`));
 }
 
 function formatDay(date: string): string {

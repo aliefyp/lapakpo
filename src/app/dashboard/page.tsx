@@ -31,7 +31,15 @@ import {
   attentionRows,
   type AttentionRow,
 } from "@/lib/domain/overview";
-import { monthLabel, summarizeMonth } from "@/lib/domain/keuangan";
+import {
+  monthLabel,
+  monthShort,
+  monthlyTrend,
+  recentClosedPos,
+  summarizeMonth,
+  topMenus,
+} from "@/lib/domain/keuangan";
+import { isPoOpen } from "@/lib/domain/schedule";
 import { daySummary } from "@/lib/domain/kitchen";
 import { PoDates } from "@/components/owner/po-dates";
 import { formatDay, formatRupiah } from "@/lib/domain/format";
@@ -103,6 +111,11 @@ async function Home() {
   const days = agenda(pos, orders, today);
   const month = today.slice(0, 7);
   const monthSum = summarizeMonth(finance.pos, finance.orders, month);
+  const trend = monthlyTrend(finance.pos, finance.orders, month, 6);
+  const menus = topMenus(finance.pos, finance.orders, month);
+  const closed = recentClosedPos(finance.pos, finance.orders, (po) =>
+    isPoOpen(po),
+  );
 
   return (
     <div className="grid gap-8 xl:grid-cols-[minmax(0,1fr)_22rem] xl:items-start">
@@ -162,6 +175,36 @@ async function Home() {
             </EmptyState>
           )}
         </Section>
+
+        {closed.length > 0 && (
+          <Section title="Pre Order terakhir">
+            <ul className={`${card} divide-rule divide-y overflow-hidden`}>
+              {closed.map((c) => (
+                <li key={c.id}>
+                  <Link href={`/dashboard/po/${c.id}`} className={rowLink}>
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-baseline justify-between gap-3">
+                        <span className="truncate text-sm font-semibold">
+                          {c.title}
+                        </span>
+                        <span className="shrink-0 text-sm font-semibold tabular-nums">
+                          {formatRupiah(c.omzet)}
+                        </span>
+                      </div>
+                      <span className="text-ink-soft block text-[0.8125rem] tabular-nums">
+                        {formatDay(c.delivery_date, today)} · {c.orders} pesanan
+                      </span>
+                    </div>
+                    <ChevronRight
+                      aria-hidden
+                      className="text-ink-soft size-4 shrink-0"
+                    />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </Section>
+        )}
       </div>
 
       <div className="flex min-w-0 flex-col gap-8">
@@ -211,7 +254,7 @@ async function Home() {
         </Section>
 
         <Section title={`Keuangan · ${monthLabel(month)}`}>
-          <FinanceCard summary={monthSum} />
+          <FinanceCard summary={monthSum} trend={trend} menus={menus} />
         </Section>
       </div>
     </div>
@@ -350,9 +393,14 @@ function StoreLinkRow({ url }: { url: string }) {
 /** Ringkasan keuangan untuk dashboard. Seluruh card mengarah ke halaman Keuangan. */
 function FinanceCard({
   summary,
+  trend,
+  menus,
 }: {
   summary: ReturnType<typeof summarizeMonth>;
+  trend: ReturnType<typeof monthlyTrend>;
+  menus: ReturnType<typeof topMenus>;
 }) {
+  const peak = Math.max(...trend.map((t) => t.omzet), 1);
   return (
     <Link
       href="/dashboard/keuangan"
@@ -365,6 +413,42 @@ function FinanceCard({
       <p className="text-ink-soft mt-1 text-sm tabular-nums">
         {summary.orders} pesanan dari {summary.pos} Pre Order
       </p>
+
+      <div className="mt-4 flex h-16 items-end gap-1.5">
+        {trend.map((t) => (
+          <div
+            key={t.month}
+            className="flex h-full min-w-0 flex-1 flex-col justify-end"
+            title={`${monthShort(t.month)}: ${formatRupiah(t.omzet)}`}
+          >
+            <div
+              className={`w-full rounded-t ${t.month === summary.month ? "bg-ink" : "bg-field"}`}
+              style={{
+                height: `${Math.max((t.omzet / peak) * 100, t.omzet > 0 ? 6 : 0)}%`,
+              }}
+            />
+            <span className="text-ink-soft mt-1 truncate text-center text-[0.625rem]">
+              {monthShort(t.month)}
+            </span>
+          </div>
+        ))}
+      </div>
+
+      {menus.length > 0 && (
+        <div className="border-rule mt-4 border-t pt-3">
+          <p className="text-ink-soft text-xs font-semibold">Menu terlaris</p>
+          <ul className="mt-2 space-y-1.5 text-sm">
+            {menus.map((m) => (
+              <li key={m.name} className="flex justify-between gap-3">
+                <span className="min-w-0 truncate">{m.name}</span>
+                <span className="shrink-0 font-semibold tabular-nums">
+                  {m.qty}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
     </Link>
   );
 }
