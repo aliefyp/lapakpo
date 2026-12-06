@@ -399,7 +399,7 @@ function OpenPo({
           <Plus aria-hidden className="size-4" />
           Tambah pesanan
         </Link>
-        <CopyButton text={storeUrl} label="Salin link toko" />
+        <CopyButton text={`${storeUrl}/${po.id}`} label="Salin link PO" />
       </div>
     </div>
   );

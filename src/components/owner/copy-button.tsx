@@ -8,10 +8,13 @@ export function CopyButton({
   text,
   label,
   className = secondaryButton,
+  iconOnly = false,
 }: {
   text: string;
   label: string;
   className?: string;
+  /** Hanya ikon; teks label jadi sr-only dan dipakai sebagai aria-label. */
+  iconOnly?: boolean;
 }) {
   const [state, setState] = useState<"idle" | "copied" | "failed">("idle");
   return (
@@ -33,6 +36,8 @@ export function CopyButton({
         setTimeout(() => setState("idle"), ok ? 2000 : 4000);
       }}
       className={className}
+      aria-label={iconOnly ? label : undefined}
+      title={iconOnly ? label : undefined}
     >
       {state === "copied" ? (
         <Check aria-hidden className="size-4" />
@@ -41,7 +46,7 @@ export function CopyButton({
       ) : (
         <Copy aria-hidden className="size-4" />
       )}
-      <span aria-live="polite">
+      <span aria-live="polite" className={iconOnly ? "sr-only" : undefined}>
         {state === "copied"
           ? "Tersalin"
           : state === "failed"

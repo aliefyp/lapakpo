@@ -1,9 +1,11 @@
 import { Suspense } from "react";
+import { headers } from "next/headers";
 import Link from "next/link";
 import { ArrowRight, ExternalLink, LogOut } from "lucide-react";
 import { signOut } from "@/app/masuk/actions";
 import { LapakPoMark, LapakPoWordmark } from "@/components/brand-mark";
 import { ConfirmButton } from "@/components/owner/confirm-button";
+import { CopyButton } from "@/components/owner/copy-button";
 import { OrderLive } from "@/components/owner/order-live";
 import { NewBadge, OwnerNav, OwnerSideNav } from "@/components/owner/owner-nav";
 import { FlashToast } from "@/components/owner/flash-toast";
@@ -144,10 +146,20 @@ export function Wordmark({
 async function StoreScope() {
   const { store } = await requireOwner();
   if (!store) return null;
+  const h = await headers();
+  const storeUrl = `${h.get("x-forwarded-proto") ?? "http"}://${h.get("x-forwarded-host") ?? h.get("host")}/${store.slug}`;
   return (
-    <div className="mx-6 mt-6">
-      <p className="text-sidebar-soft text-[0.8125rem]">Toko</p>
-      <p className="truncate text-sm font-semibold">{store.name}</p>
+    <div className="mx-6 mt-6 flex items-center gap-2">
+      <div className="min-w-0 flex-1">
+        <p className="text-sidebar-soft text-[0.8125rem]">Toko</p>
+        <p className="truncate text-base font-semibold">{store.name}</p>
+      </div>
+      <CopyButton
+        text={storeUrl}
+        label="Salin tautan toko"
+        iconOnly
+        className="text-sidebar-soft hover:bg-sidebar-hover hover:text-sidebar-ink grid size-11 shrink-0 place-items-center rounded-full transition-colors"
+      />
     </div>
   );
 }
