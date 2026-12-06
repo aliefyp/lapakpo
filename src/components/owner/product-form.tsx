@@ -264,7 +264,7 @@ export function ProductForm({
         <FormSection
           id="varian"
           title="Varian"
-          description="Pemesan wajib memilih satu varian. Harga dasar jadi harga awal di PO; kuota diisi di tiap PO."
+          description="Pemesan wajib memilih satu varian. Harga jual jadi harga awal di PO; kuota diisi di tiap PO."
         >
           <Field
             label="Dibedakan menurut"
@@ -297,7 +297,7 @@ export function ProductForm({
           description="Harga awal saat menu dimasukkan ke PO. Harga dan kuota bisa diubah lagi di tiap PO."
         >
           <Field
-            label="Harga dasar"
+            label="Harga jual"
             required
             htmlFor="base_price"
             error={err.price}

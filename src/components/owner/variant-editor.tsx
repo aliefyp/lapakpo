@@ -96,7 +96,7 @@ export function VariantEditor({
                     />
                   </Field>
                   <Field
-                    label="Harga dasar"
+                    label="Harga jual"
                     required
                     htmlFor={`varian-harga-${row.key}`}
                     error={err.price}
