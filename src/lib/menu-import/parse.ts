@@ -46,7 +46,7 @@ export type ImportPlan = {
   /** Dilewati tanpa galat: sudah ada di menu toko. */
   skipped: { name: string; reason: string }[];
   /** Baris atau menu yang tidak bisa diimpor, dengan alasannya. */
-  errors: { row: number; message: string }[];
+  errors: { row: number; name: string; message: string }[];
 };
 
 const NAME_MAX = 80;
@@ -74,7 +74,11 @@ export function parseMenuRows(
   rows: ImportRow[],
   existing: { names: string[] },
 ): ImportPlan {
-  const plan: ImportPlan = { items: [], skipped: [], errors: [] };
+  const plan = {
+    items: [] as ImportItem[],
+    skipped: [] as ImportPlan["skipped"],
+  };
+  const errors: { row: number; message: string }[] = [];
   const taken = new Set(existing.names.map(key));
 
   // Baris kosong (tidak ada isian sama sekali) diabaikan, seperti baris kosong di bawah tabel.
@@ -89,7 +93,7 @@ export function parseMenuRows(
   for (const r of filled) {
     const k = key(r.name);
     if (!k) {
-      plan.errors.push({ row: r.row, message: "Isi nama menu." });
+      errors.push({ row: r.row, message: "Isi nama menu." });
       continue;
     }
     groups.set(k, [...(groups.get(k) ?? []), r]);
@@ -103,13 +107,13 @@ export function parseMenuRows(
       continue;
     }
 
-    const before = plan.errors.length;
+    const before = errors.length;
     const hasVariant = members.some((r) => r.variant.trim() !== "");
     const allVariant = members.every((r) => r.variant.trim() !== "");
 
     if (hasVariant && !allVariant) {
       for (const r of members.filter((m) => !m.variant.trim()))
-        plan.errors.push({
+        errors.push({
           row: r.row,
           message: "Kolom varian harus diisi di semua baris menu ini.",
         });
@@ -122,20 +126,20 @@ export function parseMenuRows(
     if (categories.size > 1) {
       for (const r of members.slice(1))
         if (key(r.category) !== key(first.category))
-          plan.errors.push({
+          errors.push({
             row: r.row,
             message: "Kategori harus sama di semua baris menu ini.",
           });
     }
     const category = first.category.trim() || null;
     if (category && category.length > CATEGORY_MAX)
-      plan.errors.push({
+      errors.push({
         row: first.row,
         message: `Nama kategori maksimal ${CATEGORY_MAX} huruf.`,
       });
     const description = first.description.trim() || null;
     if (description && description.length > DESCRIPTION_MAX)
-      plan.errors.push({
+      errors.push({
         row: first.row,
         message: `Deskripsi maksimal ${DESCRIPTION_MAX} huruf.`,
       });
@@ -143,7 +147,7 @@ export function parseMenuRows(
     if (!hasVariant) {
       if (members.length > 1) {
         for (const r of members.slice(1))
-          plan.errors.push({
+          errors.push({
             row: r.row,
             message:
               "Nama menu ini kembar. Untuk menu bervarian, isi kolom varian.",
@@ -151,7 +155,7 @@ export function parseMenuRows(
         continue;
       }
       if (name.length > NAME_MAX) {
-        plan.errors.push({
+        errors.push({
           row: first.row,
           message: `Nama menu maksimal ${NAME_MAX} huruf.`,
         });
@@ -159,10 +163,10 @@ export function parseMenuRows(
       }
       const price = parsePrice(first.price);
       if (price === null) {
-        plan.errors.push({ row: first.row, message: "Isi harga angka." });
+        errors.push({ row: first.row, message: "Isi harga angka." });
         continue;
       }
-      if (plan.errors.length > before) continue;
+      if (errors.length > before) continue;
       plan.items.push({
         kind: "single",
         name,
@@ -178,22 +182,22 @@ export function parseMenuRows(
     const label = first.label.trim();
     const labels = new Set(members.map((r) => key(r.label)));
     if (labels.size > 1)
-      plan.errors.push({
+      errors.push({
         row: first.row,
         message: "Label varian harus sama di semua baris menu ini.",
       });
     if (!label)
-      plan.errors.push({
+      errors.push({
         row: first.row,
         message: "Isi label varian, mis. Ukuran.",
       });
     else if (label.length > VARIANT_LABEL_MAX)
-      plan.errors.push({
+      errors.push({
         row: first.row,
         message: `Label varian maksimal ${VARIANT_LABEL_MAX} huruf.`,
       });
     if (name.length > GROUP_NAME_MAX)
-      plan.errors.push({
+      errors.push({
         row: first.row,
         message: `Nama menu bervarian maksimal ${GROUP_NAME_MAX} huruf.`,
       });
@@ -214,11 +218,11 @@ export function parseMenuRows(
     });
     if (invalid) {
       if (invalid.variants)
-        plan.errors.push({ row: first.row, message: invalid.variants });
+        errors.push({ row: first.row, message: invalid.variants });
       for (const [index, rowError] of Object.entries(invalid.rows)) {
         const r = members[Number(index)];
         const message = rowError.name ?? rowError.price;
-        if (r && message) plan.errors.push({ row: r.row, message });
+        if (r && message) errors.push({ row: r.row, message });
       }
       continue;
     }
@@ -227,11 +231,11 @@ export function parseMenuRows(
     if (priced.some((p) => p === null)) {
       members.forEach((r, i) => {
         if (priced[i] === null)
-          plan.errors.push({ row: r.row, message: "Isi harga angka." });
+          errors.push({ row: r.row, message: "Isi harga angka." });
       });
       continue;
     }
-    if (plan.errors.length > before) continue;
+    if (errors.length > before) continue;
 
     plan.items.push({
       kind: "group",
@@ -248,5 +252,10 @@ export function parseMenuRows(
     });
   }
 
-  return plan;
+  // Setiap galat membawa nama menu di baris itu, supaya owner tahu baris mana yang dimaksud.
+  const nameByRow = new Map(rows.map((r) => [r.row, r.name.trim()]));
+  return {
+    ...plan,
+    errors: errors.map((e) => ({ ...e, name: nameByRow.get(e.row) ?? "" })),
+  };
 }

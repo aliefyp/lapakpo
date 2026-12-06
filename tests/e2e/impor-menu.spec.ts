@@ -83,7 +83,9 @@ test("owner imports menus from Excel: preview, skip existing, then save", async 
   await expect(
     page.getByRole("heading", { name: "1 menu dilewati (sudah ada di toko)" }),
   ).toBeVisible();
-  await expect(page.getByText("Baris 6: Isi harga angka.")).toBeVisible();
+  await expect(
+    page.getByText(/Salah.*baris 6.*Isi harga angka\./),
+  ).toBeVisible();
   await expect(
     page.getByText("Kategori baru yang akan dibuat: Tes Impor."),
   ).toBeVisible();
@@ -98,7 +100,9 @@ test("owner imports menus from Excel: preview, skip existing, then save", async 
     .eq("name", "Donat Tes Impor")
     .single();
   expect(donat?.base_price).toBe(5000);
-  expect(donat?.categories?.name).toBe("Tes Impor");
+  expect(donat?.categories).toEqual(
+    expect.objectContaining({ name: "Tes Impor" }),
+  );
 
   const { data: kaos } = await admin
     .from("products")

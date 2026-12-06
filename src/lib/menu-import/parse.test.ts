@@ -117,8 +117,8 @@ describe("parseMenuRows", () => {
     );
     expect(plan.items).toEqual([]);
     expect(plan.errors).toEqual([
-      { row: 2, message: "Isi harga angka." },
-      { row: 3, message: "Isi harga angka." },
+      { row: 2, name: "Bolu", message: "Isi harga angka." },
+      { row: 3, name: "Kue", message: "Isi harga angka." },
     ]);
   });
 
@@ -144,7 +144,11 @@ describe("parseMenuRows", () => {
     );
     expect(plan.items).toEqual([]);
     expect(plan.errors).toEqual([
-      { row: 3, message: "Kolom varian harus diisi di semua baris menu ini." },
+      {
+        row: 3,
+        name: "Kaos",
+        message: "Kolom varian harus diisi di semua baris menu ini.",
+      },
     ]);
   });
 
@@ -182,7 +186,11 @@ describe("parseMenuRows", () => {
     );
     expect(plan.items).toEqual([]);
     expect(plan.errors).toEqual([
-      { row: 2, message: "Label varian harus sama di semua baris menu ini." },
+      {
+        row: 2,
+        name: "Kaos",
+        message: "Label varian harus sama di semua baris menu ini.",
+      },
     ]);
   });
 
@@ -249,7 +257,11 @@ describe("parseMenuRows", () => {
     );
     expect(plan.items).toEqual([]);
     expect(plan.errors).toEqual([
-      { row: 3, message: "Kategori harus sama di semua baris menu ini." },
+      {
+        row: 3,
+        name: "Kaos",
+        message: "Kategori harus sama di semua baris menu ini.",
+      },
     ]);
   });
 });
