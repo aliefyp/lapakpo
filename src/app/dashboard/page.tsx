@@ -272,7 +272,7 @@ function Section({
 
 /** Sudut hover mengikuti kartu (overflow-hidden); cincin fokus masuk ke dalam supaya tidak terpotong. */
 const rowLink =
-  "hover:bg-ink/2 flex items-center gap-3 p-4 transition-colors focus-visible:[outline-offset:-2px]";
+  "hover:bg-field/60 flex items-center gap-3 p-4 transition-colors focus-visible:[outline-offset:-2px]";
 
 const KIND: Record<AttentionRow["kind"], { icon: LucideIcon; index: number }> =
   {
