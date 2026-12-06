@@ -297,7 +297,10 @@ function OpenPoRow({
           <Pill tone="positive">Buka</Pill>
         </span>
         <span className="text-ink-soft mt-0.5 block text-[0.8125rem] tabular-nums">
-          {summary.count} pesanan · {formatRupiah(summary.total)}
+          <span className="text-ink font-semibold">
+            {summary.count} pesanan
+          </span>
+          {` · ${formatRupiah(summary.total)}`}
         </span>
       </span>
       <ChevronRight aria-hidden className="text-ink-soft size-4 shrink-0" />

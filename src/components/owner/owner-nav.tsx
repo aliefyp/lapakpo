@@ -8,6 +8,7 @@ import {
   Package,
   Store,
   Users,
+  Wallet,
 } from "lucide-react";
 import { countBadge } from "@/lib/domain/format";
 
@@ -37,6 +38,12 @@ const ITEMS = [
     label: "Pelanggan",
     icon: Users,
     match: (p: string) => p.startsWith("/dashboard/pelanggan"),
+  },
+  {
+    href: "/dashboard/keuangan",
+    label: "Keuangan",
+    icon: Wallet,
+    match: (p: string) => p.startsWith("/dashboard/keuangan"),
   },
   {
     href: "/dashboard/toko",
