@@ -7,6 +7,7 @@ import {
   type PreviewResult,
 } from "@/app/dashboard/menu/impor/actions";
 import { formatRupiah } from "@/lib/domain/format";
+import type { ImportItem } from "@/lib/menu-import/parse";
 
 /**
  * Impor menu dalam satu form. Kiri: menyiapkan dan mengunggah berkas. Kanan: pratinjau (menu yang
@@ -33,6 +34,13 @@ export function MenuImportForm() {
   const ready = result?.ok ? result : null;
   const plan = ready?.plan ?? null;
   const count = plan?.items.length ?? 0;
+
+  // Pratinjau dikelompokkan: kategori, lalu menu, lalu varian. Urut kemunculan pertama.
+  const groups = new Map<string, ImportItem[]>();
+  for (const item of plan?.items ?? []) {
+    const key = item.category ?? "Tanpa kategori";
+    groups.set(key, [...(groups.get(key) ?? []), item]);
+  }
 
   return (
     <form
@@ -77,7 +85,7 @@ export function MenuImportForm() {
                 onChange={(e) => onPick(e.currentTarget.files?.[0])}
                 className="peer sr-only"
               />
-              <span className="inline-flex h-11 items-center rounded-full bg-[#1f2030] px-5 font-semibold text-white peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-[#1f2030]">
+              <span className="inline-flex h-11 items-center rounded-full border border-[#e6e6e0] bg-white px-5 font-semibold peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-[#1f2030]">
                 Pilih berkas
               </span>
             </label>
@@ -115,27 +123,58 @@ export function MenuImportForm() {
 
         {plan && (
           <>
-            <div className="space-y-3">
-              <h3 className="font-bold">
+            <div className="space-y-6">
+              <p className="font-bold">
                 {count > 0
                   ? `${count} menu akan diimpor`
                   : "Tidak ada menu yang bisa diimpor"}
-              </h3>
-              {plan.items.length > 0 && (
-                <ul className="divide-y divide-[#efefea] rounded-xl border border-[#e6e6e0] bg-white">
-                  {plan.items.map((item) => (
-                    <li key={item.name} className="px-4 py-3">
-                      <p className="font-semibold">{item.name}</p>
-                      <p className="text-ink-soft text-sm">
-                        {item.kind === "single"
-                          ? formatRupiah(item.price)
-                          : `${item.label}: ${item.variants.map((v) => `${v.name} ${formatRupiah(v.price)}`).join(", ")}`}
-                        {item.category ? ` · ${item.category}` : ""}
-                      </p>
-                    </li>
-                  ))}
-                </ul>
-              )}
+              </p>
+
+              {[...groups].map(([category, items]) => (
+                <div key={category} className="space-y-3">
+                  <h3 className="flex items-baseline gap-2 font-bold">
+                    {category}
+                    <span className="text-ink-soft text-sm font-normal">
+                      {items.length} menu
+                    </span>
+                  </h3>
+                  <ul className="divide-y divide-[#efefea] rounded-xl border border-[#e6e6e0] bg-white">
+                    {items.map((item) => (
+                      <li key={item.name} className="px-4 py-3">
+                        {item.kind === "single" ? (
+                          <div className="flex items-baseline justify-between gap-3">
+                            <p className="font-semibold">{item.name}</p>
+                            <p className="text-ink-soft text-sm tabular-nums">
+                              {formatRupiah(item.price)}
+                            </p>
+                          </div>
+                        ) : (
+                          <>
+                            <p className="font-semibold">{item.name}</p>
+                            <p className="text-ink-soft text-xs">
+                              Varian {item.label.toLowerCase()}
+                            </p>
+                            <ul className="mt-2 space-y-1 text-sm">
+                              {item.variants.map((v) => (
+                                <li
+                                  key={v.name}
+                                  className="flex items-baseline justify-between gap-3 pl-3"
+                                >
+                                  <span>{v.name}</span>
+                                  <span className="text-ink-soft tabular-nums">
+                                    {formatRupiah(v.price)}
+                                  </span>
+                                </li>
+                              ))}
+                            </ul>
+                          </>
+                        )}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+
               {ready && ready.newCategories.length > 0 && (
                 <p className="text-ink-soft text-sm">
                   Kategori baru yang akan dibuat:{" "}
