@@ -6,7 +6,6 @@ import {
   BellRing,
   Bike,
   CalendarCheck,
-  CalendarPlus,
   ChevronRight,
   Clock,
   HandCoins,
@@ -147,7 +146,7 @@ async function Home() {
             />
           ) : (
             <EmptyState
-              icon={CalendarPlus}
+              illustration="/empty/calendar-open.svg"
               title="Belum ada Pre Order yang dibuka"
               action={
                 <Link href="/dashboard/po" className={primaryButton}>
