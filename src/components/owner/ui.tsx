@@ -87,7 +87,10 @@ export function Saving({ children = "Menyimpan…" }: { children?: string }) {
 
 /**
  * Daftar atau bagian yang kosong: satu kalimat apa yang akan tampil di sini, mengapa belum ada,
- * dan satu langkah pertama. `compact` untuk bagian kecil di dalam halaman (hasil saringan).
+ * dan satu langkah pertama bila ada. Satu-satunya bentuk empty state di dashboard owner.
+ * - bawaan: bagian utama halaman, kotak bergaris putus-putus;
+ * - `compact`: bagian kecil di dalam halaman (hasil saringan, kolom samping), satu baris;
+ * - `plain`: di dalam kartu yang sudah ada, tanpa kotak sendiri (tidak ada kartu di dalam kartu).
  */
 export function EmptyState({
   icon: Icon,
@@ -95,29 +98,53 @@ export function EmptyState({
   children,
   action,
   compact = false,
+  plain = false,
+  level = 2,
+  tone = 0,
 }: {
   icon: LucideIcon;
   title: string;
   children?: React.ReactNode;
   action?: React.ReactNode;
   compact?: boolean;
+  plain?: boolean;
+  /** Tingkat judul menurut letaknya di halaman. */
+  level?: 2 | 3;
+  /** Warna petak ikon (lihat Tile). */
+  tone?: number;
 }) {
+  const Heading = level === 3 ? "h3" : "h2";
+  const small = compact || plain;
+  const box = plain
+    ? "items-start py-3"
+    : compact
+      ? "border-control bg-ground items-start rounded-2xl border border-dashed p-4"
+      : "border-control bg-ground flex-col items-start rounded-2xl border border-dashed p-6 sm:flex-row sm:p-7";
   return (
-    <section
-      aria-label={title}
-      className={`border-control bg-ground flex gap-4 rounded-2xl border border-dashed ${compact ? "items-center px-4 py-4" : "flex-col items-start p-6 sm:flex-row sm:p-7"}`}
-    >
-      <Tile className={compact ? "size-10" : "size-12"}>
+    <section aria-label={title} className={`flex gap-4 ${box}`}>
+      <Tile index={tone} className={small ? "size-10" : "size-12"}>
         <Icon className="size-5" strokeWidth={1.75} />
       </Tile>
-      <div className="min-w-0 flex-1">
-        <h2 className="text-base font-semibold">{title}</h2>
+      <div className={`min-w-0 flex-1 ${small ? "pt-0.5" : ""}`}>
+        <Heading
+          className={
+            small ? "text-sm font-semibold" : "text-base font-semibold"
+          }
+        >
+          {title}
+        </Heading>
         {children && (
-          <div className="text-ink-soft mt-1 max-w-[60ch] text-sm">
+          <div
+            className={`text-ink-soft max-w-[60ch] ${small ? "mt-0.5 text-[0.8125rem]" : "mt-1 text-sm"}`}
+          >
             {children}
           </div>
         )}
-        {action && <div className="mt-4 flex flex-wrap gap-2">{action}</div>}
+        {action && (
+          <div className={`flex flex-wrap gap-2 ${small ? "mt-3" : "mt-4"}`}>
+            {action}
+          </div>
+        )}
       </div>
     </section>
   );

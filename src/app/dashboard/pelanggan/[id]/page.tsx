@@ -2,12 +2,17 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
-import { ChevronRight, Plus, Trash2 } from "lucide-react";
+import { ChevronRight, Plus, ShoppingBag, Trash2 } from "lucide-react";
 import { ConfirmButton } from "@/components/owner/confirm-button";
 import { CustomerForm } from "@/components/owner/customer-form";
 import { OwnerPage } from "@/components/owner/owner-page";
 import { FormSkeleton } from "@/components/owner/skeleton";
-import { Pill, dangerAction, primaryButton } from "@/components/owner/ui";
+import {
+  EmptyState,
+  Pill,
+  dangerAction,
+  primaryButton,
+} from "@/components/owner/ui";
 import { formatOrderDate, formatRupiah } from "@/lib/domain/format";
 import { ORDER_STATUS_LABEL, type OrderStatus } from "@/lib/domain/status";
 import { displayWa } from "@/lib/domain/whatsapp";
@@ -93,7 +98,17 @@ async function Customer({ params }: Pick<Props, "params">) {
           Riwayat pesanan
         </h2>
         {!orders || orders.length === 0 ? (
-          <p className="text-ink-soft mt-2 text-sm">Belum ada pesanan.</p>
+          <div className="mt-3">
+            <EmptyState
+              compact
+              level={3}
+              icon={ShoppingBag}
+              title="Belum ada pesanan"
+            >
+              Pesanan dari pelanggan ini tercatat di sini, termasuk pesanan
+              manual.
+            </EmptyState>
+          </div>
         ) : (
           <ul className="divide-line mt-2 divide-y">
             {orders.map((o) => (

@@ -4,7 +4,8 @@ import Link from "next/link";
 import { startTransition, useActionState, useState } from "react";
 import type { PoState } from "@/app/dashboard/po/actions";
 import { Field, MoneyInput, inputClass, sectionTitle } from "./fields";
-import { Pill, Saving, textAction } from "./ui";
+import { EmptyState, Pill, Saving, secondaryButton, textAction } from "./ui";
+import { Plus, UtensilsCrossed } from "lucide-react";
 import { useResultToast } from "./use-result-toast";
 
 export type PoFormProduct = {
@@ -450,16 +451,22 @@ export function PoForm({
           Centang menu yang dijual. Kuota boleh dikosongkan bila tanpa batas.
         </p>
         {visibleProducts.length === 0 && (
-          <p className="mt-3">
-            Belum ada menu.{" "}
-            <Link
-              href="/dashboard/menu/baru"
-              className="text-accent font-semibold underline"
+          <div className="mt-3">
+            <EmptyState
+              compact
+              level={3}
+              icon={UtensilsCrossed}
+              title="Belum ada menu"
+              action={
+                <Link href="/dashboard/menu/baru" className={secondaryButton}>
+                  <Plus aria-hidden className="size-4" />
+                  Tambah menu
+                </Link>
+              }
             >
-              Tambah menu dulu
-            </Link>
-            .
-          </p>
+              Buat menu di katalog dulu, lalu pilih yang dijual di PO ini.
+            </EmptyState>
+          </div>
         )}
         <ul className="divide-line border-line mt-2 divide-y border-b">
           {visibleProducts

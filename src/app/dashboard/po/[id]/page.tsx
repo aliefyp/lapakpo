@@ -7,6 +7,7 @@ import {
   ArrowLeft,
   BellRing,
   Bike,
+  Calculator,
   Check,
   ChevronRight,
   ClipboardList,
@@ -796,7 +797,15 @@ function QuotaList({
   const rows = orderedOnly ? all.filter((r) => r.qty > 0) : all;
   if (rows.length === 0)
     return (
-      <p className="text-ink-soft py-3 text-sm">Belum ada yang dipesan.</p>
+      <EmptyState
+        plain
+        level={3}
+        tone={3}
+        icon={ClipboardList}
+        title="Belum ada yang dipesan"
+      >
+        Jumlah yang harus dibuat terisi sendiri begitu pesanan masuk.
+      </EmptyState>
     );
   return (
     <ul className="divide-rule divide-y">
@@ -971,20 +980,31 @@ async function ProfitCard({
       </div>
 
       {p.orders === 0 ? (
-        <p className="text-ink-soft mt-2 text-sm">
-          Belum ada pesanan. Laba muncul begitu pesanan masuk.
-        </p>
+        <EmptyState
+          plain
+          level={3}
+          tone={1}
+          icon={Wallet}
+          title="Belum ada pesanan"
+        >
+          Laba muncul begitu pesanan masuk.
+        </EmptyState>
       ) : p.noCost ? (
-        <div className="mt-2 space-y-3">
-          <p className="text-sm">
-            Isi <span className="font-semibold">modal per porsi (HPP)</span>{" "}
-            tiap menu untuk melihat laba PO ini.
-          </p>
-          <Link href="/dashboard/menu" className={secondaryButton}>
-            Isi modal di Menu
-            <ChevronRight aria-hidden className="size-4" />
-          </Link>
-        </div>
+        <EmptyState
+          plain
+          level={3}
+          tone={1}
+          icon={Calculator}
+          title="Modal per porsi belum diisi"
+          action={
+            <Link href="/dashboard/menu" className={secondaryButton}>
+              Isi modal di Menu
+              <ChevronRight aria-hidden className="size-4" />
+            </Link>
+          }
+        >
+          Isi modal (HPP) tiap menu untuk melihat laba PO ini.
+        </EmptyState>
       ) : (
         <>
           <p
@@ -1088,7 +1108,15 @@ function Deliveries({
             </span>
           </h2>
           {deliveries.length === 0 ? (
-            <EmptyBox>Tidak ada pesanan antar.</EmptyBox>
+            <EmptyState
+              compact
+              level={3}
+              tone={2}
+              icon={Bike}
+              title="Tidak ada pesanan antar"
+            >
+              Pesanan yang diantar muncul di sini dengan alamat dan link Maps.
+            </EmptyState>
           ) : (
             <ol className={`${card} divide-rule divide-y`}>
               {deliveries.map((o) => (
@@ -1149,7 +1177,15 @@ function Deliveries({
             </span>
           </h2>
           {pickups.length === 0 ? (
-            <EmptyBox>Tidak ada pesanan ambil sendiri.</EmptyBox>
+            <EmptyState
+              compact
+              level={3}
+              tone={0}
+              icon={Store}
+              title="Tidak ada pesanan ambil sendiri"
+            >
+              Pesanan yang diambil sendiri muncul di sini.
+            </EmptyState>
           ) : (
             <ol className={`${card} divide-rule divide-y`}>
               {pickups.map((o) => (
@@ -1187,15 +1223,6 @@ function Deliveries({
         </section>
       </div>
     </div>
-  );
-}
-
-/** Pratinjau teks yang disalin, ditampilkan seperti pesan yang akan dikirim ke tim dapur. */
-function EmptyBox({ children }: { children: React.ReactNode }) {
-  return (
-    <p className="border-control text-ink-soft rounded-2xl border border-dashed px-4 py-3 text-sm">
-      {children}
-    </p>
   );
 }
 

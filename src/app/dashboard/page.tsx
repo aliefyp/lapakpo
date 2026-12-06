@@ -5,6 +5,7 @@ import type { Metadata } from "next";
 import {
   BellRing,
   Bike,
+  CalendarCheck,
   CalendarPlus,
   ChevronRight,
   CircleCheck,
@@ -12,6 +13,7 @@ import {
   HandCoins,
   Plus,
   Store,
+  Wallet,
   type LucideIcon,
 } from "lucide-react";
 import { CopyButton } from "@/components/owner/copy-button";
@@ -161,9 +163,14 @@ async function Home() {
       <div className="flex min-w-0 flex-col gap-8">
         <Section title="Agenda kirim">
           {days.length === 0 ? (
-            <p className="text-ink-soft text-sm">
-              Tidak ada pesanan yang harus keluar hari ini atau besok.
-            </p>
+            <EmptyState
+              compact
+              tone={2}
+              icon={CalendarCheck}
+              title="Tidak ada kiriman dekat"
+            >
+              Pesanan yang harus keluar hari ini atau besok muncul di sini.
+            </EmptyState>
           ) : (
             <ul className={`${card} divide-rule divide-y overflow-hidden`}>
               {days.map((row) => (
@@ -198,28 +205,40 @@ async function Home() {
         </Section>
 
         <Section title={`Uang · ${monthLabel(month)}`}>
-          <div className={`${card} p-4`}>
-            <dl className="space-y-2.5 text-sm tabular-nums">
-              <MoneyRow label="Sudah diterima" value={money.collected} />
-              <MoneyRow
-                label="Belum dibayar"
-                value={money.outstanding}
-                warn={money.outstanding > 0}
-              />
-            </dl>
-            <p className="text-ink-soft mt-3 text-[0.8125rem]">
-              Dari {money.orders} pesanan yang tanggal kirimnya bulan ini.
-              Pesanan batal tidak dihitung.
-            </p>
-            {trend.some((row) => row.value > 0) && (
-              <div className="border-rule mt-4 border-t pt-4">
-                <h3 className="text-ink-soft text-xs font-semibold">
-                  Nilai pesanan per Pre Order
-                </h3>
-                <TrendBars rows={trend} />
-              </div>
-            )}
-          </div>
+          {money.orders === 0 ? (
+            <EmptyState
+              compact
+              tone={1}
+              icon={Wallet}
+              title="Belum ada pesanan bulan ini"
+            >
+              Uang masuk dan tagihan tampil di sini untuk pesanan yang dikirim
+              bulan ini.
+            </EmptyState>
+          ) : (
+            <div className={`${card} p-4`}>
+              <dl className="space-y-2.5 text-sm tabular-nums">
+                <MoneyRow label="Sudah diterima" value={money.collected} />
+                <MoneyRow
+                  label="Belum dibayar"
+                  value={money.outstanding}
+                  warn={money.outstanding > 0}
+                />
+              </dl>
+              <p className="text-ink-soft mt-3 text-[0.8125rem]">
+                Dari {money.orders} pesanan yang tanggal kirimnya bulan ini.
+                Pesanan batal tidak dihitung.
+              </p>
+              {trend.some((row) => row.value > 0) && (
+                <div className="border-rule mt-4 border-t pt-4">
+                  <h3 className="text-ink-soft text-xs font-semibold">
+                    Nilai pesanan per Pre Order
+                  </h3>
+                  <TrendBars rows={trend} />
+                </div>
+              )}
+            </div>
+          )}
         </Section>
       </div>
     </div>
