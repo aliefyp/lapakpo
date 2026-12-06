@@ -38,7 +38,9 @@ test("dashboard lists every open Pre Order, not only one", async ({ page }) => {
     .eq("id", BROWNIES);
 
   await signIn(page);
-  const section = page.getByRole("region", { name: "Pre Order yang dibuka" });
+  const section = page.getByRole("region", {
+    name: "Pre Order yang sedang buka",
+  });
   await expect(
     section.getByRole("link", { name: /PO Risoles & Bolu/ }),
   ).toBeVisible();

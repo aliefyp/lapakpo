@@ -217,7 +217,7 @@ async function Home() {
           )}
         </Section>
 
-        <Section title="Pre Order yang dibuka">
+        <Section title="Pre Order yang sedang buka">
           {opens.length > 0 ? (
             <ul className={`${card} divide-rule divide-y overflow-hidden`}>
               {opens.map(({ po, board }) =>
@@ -231,7 +231,7 @@ async function Home() {
           ) : (
             <EmptyState
               icon={CalendarPlus}
-              title="Belum ada Pre Order yang dibuka"
+              title="Belum ada Pre Order yang sedang buka"
               action={
                 <Link href="/dashboard/po" className={primaryButton}>
                   Lihat semua Pre Order
