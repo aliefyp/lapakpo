@@ -159,7 +159,7 @@ export function Done() {
         href="/dashboard/menu/baru"
         className={`${primaryButton} h-12 w-full text-base`}
       >
-        Tambah menu pertama
+        Tambah produk pertama
       </Link>
       <Link href="/dashboard" className={`${textAction} w-full justify-center`}>
         Ke Dashboard

@@ -619,6 +619,33 @@ export type Database = {
           },
         ];
       };
+      store_signups: {
+        Row: {
+          created_at: string;
+          source: NonNullable<Json>;
+          store_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          source?: NonNullable<Json>;
+          store_id: string;
+        };
+        Update: {
+          created_at?: string;
+          source?: NonNullable<Json>;
+          store_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "store_signups_store_id_fkey";
+            columns: ["store_id"];
+            isOneToOne: true;
+            referencedRelation: "stores";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       stores: {
         Row: {
           created_at: string;

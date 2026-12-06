@@ -46,6 +46,7 @@ async function newOwner(page: Page) {
     .from("stores")
     .insert({ owner_id: id, name: "Toko Siti", slug: `toko-${suffix}` });
   await page.goto("/masuk");
+  await page.getByText("Sudah punya akun dengan kata sandi?").click();
   await page.getByLabel("Email").fill(email);
   await page.getByLabel("Kata sandi").fill("sementara1");
   await page.getByRole("button", { name: "Masuk", exact: true }).click();
@@ -65,7 +66,36 @@ test("halaman masuk menawarkan Google dan email", async ({ page }) => {
   await expect(
     page.getByRole("button", { name: "Lanjut dengan Google" }),
   ).toBeVisible();
+  await expect(page.getByLabel("Email")).toBeHidden();
+  await page.getByText("Sudah punya akun dengan kata sandi?").click();
   await expect(page.getByLabel("Email")).toBeVisible();
+  await expect(
+    page.getByRole("link", { name: "Kebijakan Privasi" }),
+  ).toHaveAttribute("href", "/privasi");
+});
+
+test.describe("di browser dalam aplikasi", () => {
+  test.use({
+    userAgent:
+      "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 Instagram 350.0.0.0",
+  });
+
+  test("tombol daftar menjelaskan cara membuka browser luar", async ({
+    page,
+  }) => {
+    await page.goto("/daftar?dari=hero");
+    await expect(page).toHaveURL(/\/masuk$/);
+    await expect(
+      page.getByRole("heading", { name: "Buka di Chrome atau Safari dulu" }),
+    ).toBeVisible();
+    await expect(page.getByText(/\/daftar$/)).toBeVisible();
+    await expect(
+      page.getByRole("button", { name: "Salin link" }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("button", { name: "Lanjut dengan Google" }),
+    ).toHaveCount(0);
+  });
 });
 
 test("onboarding diisi sampai selesai", async ({ page, browser }) => {
@@ -90,7 +120,7 @@ test("onboarding diisi sampai selesai", async ({ page, browser }) => {
   await page.getByLabel("Nomor WhatsApp toko").fill("0812 3456 7890");
   await page.getByRole("button", { name: "Simpan dan selesai" }).click();
   await expect(
-    page.getByRole("heading", { name: "Toko Anda siap" }),
+    page.getByRole("heading", { name: "Tokomu siap" }),
   ).toBeVisible();
 
   const { data } = await admin

@@ -7,9 +7,12 @@ import type { Store } from "@/lib/storefront";
 export function StoreShell({
   store,
   children,
+  showChat = true,
 }: {
   store: Store;
   children: React.ReactNode;
+  /** Dimatikan di toko contoh, yang tidak punya nomor sungguhan. */
+  showChat?: boolean;
 }) {
   return (
     <div
@@ -36,13 +39,15 @@ export function StoreShell({
           <p className="t-title min-w-0 flex-1 truncate text-lg">
             {store.name}
           </p>
-          <a
-            href={waLink(store.wa_number)}
-            className="text-ink-soft hover:bg-field inline-flex h-10 items-center gap-1.5 rounded-full px-3 text-sm font-semibold print:hidden"
-          >
-            <MessageCircle aria-hidden className="size-4" />
-            Chat
-          </a>
+          {showChat && (
+            <a
+              href={waLink(store.wa_number)}
+              className="text-ink-soft hover:bg-field inline-flex h-10 items-center gap-1.5 rounded-full px-3 text-sm font-semibold print:hidden"
+            >
+              <MessageCircle aria-hidden className="size-4" />
+              Chat
+            </a>
+          )}
         </header>
         {children}
       </div>

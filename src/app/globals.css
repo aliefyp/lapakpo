@@ -1192,6 +1192,12 @@ body:has([data-app="owner"]) {
   outline-offset: 2px;
 }
 
+/* Cincin navy tidak terlihat di atas permukaan navy. */
+.bg-sidebar:focus-visible,
+.bg-sidebar :focus-visible {
+  outline-color: var(--brand);
+}
+
 a {
   text-underline-offset: 0.2em;
 }

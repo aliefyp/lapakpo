@@ -35,7 +35,7 @@ export async function proxy(request: NextRequest) {
     url.search = "";
     return NextResponse.redirect(url);
   }
-  if (signedIn && path === "/masuk") {
+  if (signedIn && (path === "/masuk" || path === "/daftar")) {
     const url = request.nextUrl.clone();
     url.pathname = "/dashboard";
     url.search = "";
@@ -45,5 +45,5 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/dashboard/:path*", "/mulai/:path*", "/masuk"],
+  matcher: ["/dashboard/:path*", "/mulai/:path*", "/masuk", "/daftar"],
 };

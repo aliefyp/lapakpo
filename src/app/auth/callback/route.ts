@@ -1,7 +1,17 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { FIRST_TOUCH_COOKIE, parseFirstTouch } from "@/lib/domain/first-touch";
 import { draftStoreName } from "@/lib/domain/store-setup";
 import { requestOrigin } from "@/lib/request-origin";
+import { recordSignup } from "@/lib/signup-tracking";
 import { createSessionClient } from "@/lib/supabase/server";
+
+function safeDecode(value: string): string | undefined {
+  try {
+    return decodeURIComponent(value);
+  } catch {
+    return undefined;
+  }
+}
 
 /**
  * Tujuan balik dari Google: menukar kode menjadi sesi, memastikan pengguna punya toko (draf bila
@@ -34,7 +44,15 @@ export async function GET(request: NextRequest) {
     .select("onboarded_at")
     .eq("id", storeId)
     .single();
-  return NextResponse.redirect(
-    `${origin}${store?.onboarded_at ? "/dashboard" : "/mulai"}`,
+  if (store?.onboarded_at) return NextResponse.redirect(`${origin}/dashboard`);
+
+  const firstTouch = request.cookies.get(FIRST_TOUCH_COOKIE)?.value;
+  await recordSignup(
+    storeId,
+    parseFirstTouch(firstTouch ? safeDecode(firstTouch) : undefined),
+    request.headers,
   );
+  const response = NextResponse.redirect(`${origin}/mulai`);
+  response.cookies.delete(FIRST_TOUCH_COOKIE);
+  return response;
 }

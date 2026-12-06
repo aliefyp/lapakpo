@@ -57,6 +57,7 @@ async function fakePush(page: Page, permission = "default") {
 
 async function signIn(page: Page) {
   await page.goto("/masuk");
+  await page.getByText("Sudah punya akun dengan kata sandi?").click();
   await page.getByLabel("Email").fill("owner@demo.larisin.id");
   await page.getByLabel("Kata sandi").fill("demo12345");
   await page.getByRole("button", { name: "Masuk" }).click();
