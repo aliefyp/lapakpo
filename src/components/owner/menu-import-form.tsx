@@ -7,6 +7,7 @@ import {
   type PreviewResult,
 } from "@/app/dashboard/menu/impor/actions";
 import { formatRupiah } from "@/lib/domain/format";
+import { Download, FileSpreadsheet, Upload } from "lucide-react";
 import type { ImportItem } from "@/lib/menu-import/parse";
 
 /**
@@ -64,8 +65,9 @@ export function MenuImportForm() {
           <a
             href="/dashboard/menu/impor/template"
             download
-            className="inline-flex h-11 items-center rounded-full border border-[#e6e6e0] bg-white px-5 font-semibold"
+            className="inline-flex h-11 items-center gap-2 rounded-full border border-[#e6e6e0] bg-white px-5 font-semibold"
           >
+            <Download aria-hidden className="size-4" />
             Unduh template Excel
           </a>
         </div>
@@ -85,7 +87,8 @@ export function MenuImportForm() {
                 onChange={(e) => onPick(e.currentTarget.files?.[0])}
                 className="peer sr-only"
               />
-              <span className="inline-flex h-11 items-center rounded-full border border-[#e6e6e0] bg-white px-5 font-semibold peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-[#1f2030]">
+              <span className="inline-flex h-11 items-center gap-2 rounded-full border border-[#e6e6e0] bg-white px-5 font-semibold peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-[#1f2030]">
+                <FileSpreadsheet aria-hidden className="size-4" />
                 Pilih berkas
               </span>
             </label>
@@ -225,8 +228,9 @@ export function MenuImportForm() {
               <button
                 type="submit"
                 disabled={count === 0}
-                className="h-12 w-full rounded-full bg-[#1f2030] px-6 font-semibold text-white disabled:bg-[#c9c9c2] sm:w-auto"
+                className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-full bg-[#1f2030] px-6 font-semibold text-white disabled:bg-[#c9c9c2] sm:w-auto"
               >
+                <Upload aria-hidden className="size-4" />
                 Impor {count} menu
               </button>
             </div>
