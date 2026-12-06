@@ -241,7 +241,7 @@ async function AddonList() {
         return (
           <li
             key={a.id}
-            className={`${card} hover:bg-ground/60 flex items-center gap-3 p-3 transition-colors sm:gap-4`}
+            className={`${card} hover:bg-gray-50 flex items-center gap-3 p-3 transition-colors sm:gap-4`}
           >
             <Tile
               index={index + 1}
