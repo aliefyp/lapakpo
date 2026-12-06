@@ -1,7 +1,14 @@
 "use client";
 
-import { useState } from "react";
-import Link from "next/link";
+import { saveMenuLayout } from "@/app/dashboard/menu/actions";
+import {
+  DragHandle,
+  announcements,
+  screenReaderInstructions,
+  useDragSensors,
+} from "@/components/owner/drag";
+import { useToast } from "@/components/owner/toast";
+import { card } from "@/components/owner/ui";
 import {
   DndContext,
   DragOverlay,
@@ -14,19 +21,12 @@ import {
 import {
   SortableContext,
   arrayMove,
-  verticalListSortingStrategy,
   useSortable,
+  verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import { useToast } from "@/components/owner/toast";
-import { card } from "@/components/owner/ui";
-import {
-  DragHandle,
-  announcements,
-  screenReaderInstructions,
-  useDragSensors,
-} from "@/components/owner/drag";
-import { saveMenuLayout } from "@/app/dashboard/menu/actions";
+import Link from "next/link";
+import { useState } from "react";
 
 /** Kunci kelompok "Tanpa kategori" di papan. */
 const NONE = "none";
@@ -40,7 +40,7 @@ type Item = {
 };
 type Layout = Record<string, string[]>;
 
-const cardClass = `${card} hover:bg-field/60 flex items-center gap-1 p-3 pl-2 transition-colors sm:gap-2`;
+const cardClass = `${card} hover:bg-ground/60 flex items-center gap-1 p-3 pl-2 transition-colors sm:gap-2`;
 
 /**
  * Daftar menu per kategori. Kartu digeser lewat pegangannya: di dalam kategori untuk mengubah
