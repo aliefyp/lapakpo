@@ -1,7 +1,7 @@
 export const BITBAKI_URL = "https://bitbaki.com";
 export const LAPAKPO_URL = "https://lapakpo.com";
 
-const LINK_CLASS = "underline underline-offset-2";
+const LINK_CLASS = "inline-block py-2 underline underline-offset-2";
 
 export function Attribution() {
   return (

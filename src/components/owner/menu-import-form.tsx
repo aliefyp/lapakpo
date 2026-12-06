@@ -65,7 +65,7 @@ export function MenuImportForm() {
           <a
             href="/dashboard/menu/impor/template"
             download
-            className="inline-flex h-11 items-center gap-2 rounded-full border border-[#e6e6e0] bg-white px-5 font-semibold"
+            className="border-line bg-ground inline-flex h-11 items-center gap-2 rounded-full border px-5 font-semibold"
           >
             <Download aria-hidden className="size-4" />
             Unduh template Excel
@@ -87,7 +87,7 @@ export function MenuImportForm() {
                 onChange={(e) => onPick(e.currentTarget.files?.[0])}
                 className="peer sr-only"
               />
-              <span className="inline-flex h-11 items-center gap-2 rounded-full border border-[#e6e6e0] bg-white px-5 font-semibold peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-[#1f2030]">
+              <span className="border-line bg-ground peer-focus-visible:outline-ink inline-flex h-11 items-center gap-2 rounded-full border px-5 font-semibold peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2">
                 <FileSpreadsheet aria-hidden className="size-4" />
                 Pilih berkas
               </span>
@@ -111,7 +111,7 @@ export function MenuImportForm() {
       <section
         aria-labelledby={`${inputId}-pratinjau`}
         aria-live="polite"
-        className="min-w-0 space-y-8 rounded-2xl border border-[#e6e6e0] bg-white p-5 sm:p-6"
+        className="border-line bg-ground min-w-0 space-y-8 rounded-2xl border p-5 sm:p-6"
       >
         <h2 id={`${inputId}-pratinjau`} className="text-lg font-bold">
           Pratinjau
@@ -141,7 +141,7 @@ export function MenuImportForm() {
                       {items.length} menu
                     </span>
                   </h3>
-                  <ul className="bg-frame divide-y divide-[#efefea] rounded-xl border border-[#e6e6e0]">
+                  <ul className="bg-frame divide-rule border-line divide-y rounded-xl border">
                     {items.map((item) => (
                       <li key={item.name} className="px-4 py-3">
                         {item.kind === "single" ? (
@@ -224,11 +224,11 @@ export function MenuImportForm() {
             )}
 
             {/* Di mobile bar ini lengket di atas navigasi bawah (4rem); di desktop ikut kolom. */}
-            <div className="border-line sticky bottom-[calc(4rem+env(safe-area-inset-bottom))] border-t bg-white pt-3 pb-3 lg:static lg:border-0 lg:p-0">
+            <div className="border-line bg-ground sticky bottom-[calc(4rem+env(safe-area-inset-bottom))] border-t pt-3 pb-3 lg:static lg:border-0 lg:p-0">
               <button
                 type="submit"
                 disabled={count === 0}
-                className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-full bg-[#1f2030] px-6 font-semibold text-white disabled:bg-[#c9c9c2] sm:w-auto"
+                className="bg-ink disabled:bg-field disabled:text-ink-soft inline-flex h-12 w-full items-center justify-center gap-2 rounded-full px-6 font-semibold text-white sm:w-auto"
               >
                 <Upload aria-hidden className="size-4" />
                 Impor {count} menu
