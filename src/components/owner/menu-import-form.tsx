@@ -127,7 +127,9 @@ export function MenuImportForm() {
         {plan && (
           <>
             <div className="space-y-6">
-              <p className="font-bold">
+              <p
+                className={`inline-flex w-fit items-center rounded-full px-3 py-1 text-sm font-semibold ${count > 0 ? "bg-pill-positive text-pill-positive-ink" : "bg-pill-neutral text-pill-neutral-ink"}`}
+              >
                 {count > 0
                   ? `${count} menu akan diimpor`
                   : "Tidak ada menu yang bisa diimpor"}
@@ -135,9 +137,9 @@ export function MenuImportForm() {
 
               {[...groups].map(([category, items]) => (
                 <div key={category} className="space-y-3">
-                  <h3 className="flex items-baseline gap-2 font-bold">
+                  <h3 className="text-ink-soft flex items-baseline gap-2 text-sm font-semibold">
                     {category}
-                    <span className="text-ink-soft text-sm font-normal">
+                    <span className="text-ink-soft text-xs font-normal">
                       {items.length} menu
                     </span>
                   </h3>
