@@ -107,3 +107,57 @@ select o.id, i.po_item_id, i.name, i.price, i.qty
     ('55555555-0000-0000-0000-000000000004'::uuid, (select id from risoles), 'Risoles Mayo (isi 10)', 45000, 1)
   ) as i(order_id, po_item_id, name, price, qty)
   join new_orders o on o.id = i.order_id;
+
+-- Riwayat 3 bulan terakhir untuk grafik Keuangan: PO yang sudah tutup dengan pesanan selesai dan
+-- lunas, jadi tidak menambah "Perlu ditangani" atau tagihan. Pelanggannya sengaja berbeda dari
+-- Contoh Rina/Budi/Sari/Dewi supaya tes pelanggan dan pesanan tidak terpengaruh.
+do $$
+declare
+  store constant uuid := '22222222-2222-2222-2222-222222222222';
+  names constant text[] := array['Contoh Ayu', 'Contoh Tono', 'Contoh Wati', 'Contoh Joko', 'Contoh Mega'];
+  was constant text[] := array['6281500000001', '6281500000002', '6281500000003', '6281500000004', '6281500000005'];
+  po record;
+  kirim date;
+  order_id uuid;
+  i int;
+begin
+  for po in
+    select * from (values
+      ('44444444-0000-0000-0000-000000000011'::uuid, 'PO Brownies Awal Musim', 3, 14, 4),
+      ('44444444-0000-0000-0000-000000000012'::uuid, 'PO Risoles Gajian', 2, 8, 3),
+      ('44444444-0000-0000-0000-000000000013'::uuid, 'PO Bolu Akhir Bulan', 2, 24, 5),
+      ('44444444-0000-0000-0000-000000000014'::uuid, 'PO Nastar Lebih Awal', 1, 10, 6),
+      ('44444444-0000-0000-0000-000000000015'::uuid, 'PO Brownies & Bolu', 1, 25, 5)
+    ) as t(id, title, months_ago, day, orders)
+  loop
+    kirim := (date_trunc('month', current_date) - make_interval(months => po.months_ago))::date + (po.day - 1);
+    insert into public.pre_orders (id, store_id, title, description, status, closes_at, delivery_date)
+    values (po.id, store, po.title, 'PO yang sudah selesai.', 'closed',
+            (kirim - 2)::timestamptz + interval '20 hours', kirim);
+    insert into public.po_items (pre_order_id, product_id, price, quota, sort) values
+      (po.id, '33333333-0000-0000-0000-000000000001', 85000, null, 1),
+      (po.id, '33333333-0000-0000-0000-000000000002', 115000, null, 2),
+      (po.id, '33333333-0000-0000-0000-000000000003', 45000, null, 3),
+      (po.id, '33333333-0000-0000-0000-000000000004', 70000, null, 4);
+    for i in 1..po.orders loop
+      insert into public.orders (
+        store_id, pre_order_id, customer_name, customer_wa, fulfillment, delivery_date,
+        status, payment_status, paid_amount, shipping_fee, source, created_at
+      ) values (
+        store, po.id, names[1 + (i - 1) % 5], was[1 + (i - 1) % 5], 'pickup', kirim,
+        'selesai', 'lunas', 0, 0, 'link', (kirim - 4)::timestamptz + make_interval(hours => 9 + i)
+      ) returning id into order_id;
+      -- Setiap pesanan: satu menu utama (bergilir) dan, untuk pesanan genap, Risoles tambahan.
+      insert into public.order_items (order_id, po_item_id, product_name, price, qty)
+      select order_id, pi.id, p.name, pi.price, 1 + (i % 3)
+        from public.po_items pi join public.products p on p.id = pi.product_id
+       where pi.pre_order_id = po.id and pi.sort = 1 + ((i + po.months_ago) % 4);
+      if i % 2 = 0 then
+        insert into public.order_items (order_id, po_item_id, product_name, price, qty)
+        select order_id, pi.id, p.name, pi.price, 2
+          from public.po_items pi join public.products p on p.id = pi.product_id
+         where pi.pre_order_id = po.id and pi.sort = 3;
+      end if;
+    end loop;
+  end loop;
+end $$;
