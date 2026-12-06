@@ -18,7 +18,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { CopyButton } from "@/components/owner/copy-button";
-import { OwnerPage, addButton } from "@/components/owner/owner-page";
+import { OwnerPage } from "@/components/owner/owner-page";
 import { PoDates } from "@/components/owner/po-dates";
 import { PushCard } from "@/components/owner/push-card";
 import { OverviewSkeleton } from "@/components/owner/skeleton";
@@ -54,7 +54,7 @@ export default function DashboardPage() {
       description="Yang perlu Anda tangani, dan ringkasan semua Pre Order."
       wide
       action={
-        <Link href="/dashboard/po/baru" className={addButton}>
+        <Link href="/dashboard/po/baru" className={secondaryButton}>
           <Plus aria-hidden className="size-5" />
           Buat Pre Order
         </Link>
@@ -475,26 +475,24 @@ function StoreLinkRow({ url }: { url: string }) {
   return (
     <section
       aria-label="Tautan toko"
-      className="bg-sidebar text-sidebar-ink flex flex-wrap items-center gap-x-4 gap-y-3 rounded-3xl p-4 sm:flex-nowrap sm:p-5"
+      className="bg-sidebar text-sidebar-ink flex flex-col gap-4 rounded-3xl p-5"
     >
-      <span className="bg-brand text-brand-ink grid size-11 shrink-0 place-items-center rounded-xl">
-        <Link2 aria-hidden className="size-5" strokeWidth={2} />
-      </span>
-      <div className="min-w-0 flex-1">
-        <p className="text-sidebar-soft text-[0.8125rem] font-medium">
-          Link toko
-        </p>
-        <p className="mt-0.5 truncate text-base [overflow-wrap:anywhere]">
-          <span className="text-sidebar-soft">{host}</span>
-          <span className="text-brand font-semibold">
-            {pathname === "/" ? "" : pathname}
-          </span>
-        </p>
+      <div className="flex items-center gap-3">
+        <span className="bg-brand text-brand-ink grid size-10 shrink-0 place-items-center rounded-xl">
+          <Link2 aria-hidden className="size-5" strokeWidth={2} />
+        </span>
+        <p className="text-base font-semibold">Link toko</p>
       </div>
+      <p className="bg-sidebar-hover ring-sidebar-edge rounded-2xl px-4 py-3 text-sm [overflow-wrap:anywhere] ring-1">
+        <span className="text-sidebar-ink">{host}</span>
+        <span className="text-brand font-semibold">
+          {pathname === "/" ? "" : pathname}
+        </span>
+      </p>
       <CopyButton
         text={url}
         label="Salin link"
-        className="bg-brand text-brand-ink hover:bg-brand/90 inline-flex h-11 w-full shrink-0 items-center justify-center gap-1.5 rounded-full px-5 text-sm font-semibold transition-[background-color,transform] active:scale-[0.98] sm:w-auto"
+        className="bg-brand text-brand-ink hover:bg-brand/90 inline-flex h-11 w-full items-center justify-center gap-1.5 rounded-full px-5 text-sm font-semibold transition-[background-color,transform] active:scale-[0.98]"
       />
     </section>
   );
