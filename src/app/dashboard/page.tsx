@@ -6,7 +6,9 @@ import {
   BellRing,
   Bike,
   CalendarCheck,
+  CalendarPlus,
   ChevronRight,
+  CircleCheck,
   Clock,
   HandCoins,
   Plus,
@@ -117,11 +119,7 @@ async function Home() {
         )}
         <Section title="Perlu ditangani">
           {attention.length === 0 ? (
-            <EmptyState
-              compact
-              illustration="/empty/order-ticket-checkmark.svg"
-              title="Semua beres"
-            >
+            <EmptyState compact icon={CircleCheck} title="Semua beres">
               Tidak ada pesanan yang menunggu konfirmasi, ongkir, atau
               pembayaran.
             </EmptyState>
@@ -146,7 +144,7 @@ async function Home() {
             />
           ) : (
             <EmptyState
-              illustration="/empty/calendar-open.svg"
+              icon={CalendarPlus}
               title="Belum ada Pre Order yang dibuka"
               action={
                 <Link href="/dashboard/po" className={primaryButton}>
