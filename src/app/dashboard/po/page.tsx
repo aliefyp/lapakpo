@@ -111,12 +111,12 @@ async function PoList({ searchParams }: Pick<Props, "searchParams">) {
             const open = isPoOpen(po);
             const label =
               po.status === "draft"
-                ? "Draf"
+                ? "Draft"
                 : open
-                  ? "Dibuka"
+                  ? "Buka"
                   : po.status === "open"
                     ? "Lewat batas"
-                    : "Ditutup";
+                    : "Tutup";
             const count = po.orders?.[0]?.count ?? 0;
             // Yang dibuka disorot (garis lime tebal); yang sudah tutup diredam supaya daftar
             // pertama-tama menunjukkan PO yang masih berjalan. Draf tampil biasa.
@@ -151,8 +151,8 @@ async function PoList({ searchParams }: Pick<Props, "searchParams">) {
                             aria-hidden
                             className="relative inline-flex size-2.5"
                           >
-                            <span className="bg-pill-positive-ink absolute inline-flex size-full rounded-full opacity-50 motion-safe:animate-ping" />
-                            <span className="bg-pill-positive-ink relative inline-flex size-2.5 rounded-full" />
+                            <span className="bg-brand absolute inline-flex size-full rounded-full opacity-75 motion-safe:animate-ping" />
+                            <span className="bg-brand ring-pill-positive-ink/40 relative inline-flex size-2.5 rounded-full ring-1" />
                           </span>
                         )}
                         <Pill tone={open ? "positive" : "neutral"}>

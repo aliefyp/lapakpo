@@ -53,16 +53,16 @@ type Props = {
   submitLabel: string;
   /** PO lain yang sedang menerima pesanan; selama ada, PO ini tidak bisa dibuka. */
   openPo: { id: string; title: string } | null;
-  /** Toko ber-izin banyak PO (fitur PRO). Selain itu, opsi "Dibuka" diberi label PRO. */
+  /** Toko ber-izin banyak PO (fitur PRO). Selain itu, opsi "Buka" diberi label PRO. */
   multiPo: boolean;
 };
 
 const STATUS_OPTIONS = [
-  ["draft", "Draf", "Belum terlihat oleh pemesan."],
-  ["open", "Dibuka", "Pemesan bisa memesan sampai batas tutup."],
+  ["draft", "Draft", "Belum terlihat oleh pemesan."],
+  ["open", "Buka", "Pemesan bisa memesan sampai batas tutup."],
   [
     "closed",
-    "Ditutup",
+    "Tutup",
     "Terlihat sebagai PO tutup; pemesan diarahkan ke PO yang sedang dibuka atau ke WhatsApp.",
   ],
 ] as const;

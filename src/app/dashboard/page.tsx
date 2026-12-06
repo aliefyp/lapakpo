@@ -341,7 +341,7 @@ function OpenPo({
     <div className={`${card} p-4 sm:p-5`}>
       <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
         <h3 className="text-lg font-bold">{po.title}</h3>
-        <Pill tone="positive">Dibuka</Pill>
+        <Pill tone="positive">Buka</Pill>
       </div>
       <div className="mt-3">
         <PoDates po={po} timezone={timezone} />
