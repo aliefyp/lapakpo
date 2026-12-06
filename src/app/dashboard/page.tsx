@@ -345,12 +345,14 @@ function OpenPo({
           </span>
         </p>
       </div>
-      <div className="text-ink-soft mt-2 text-sm">
-        <PoDates po={po} timezone={timezone} />
-      </div>
-
-      <div className="mt-4">
-        <Link href={`/dashboard/po/${po.id}`} className={primaryButton}>
+      <div className="mt-2 flex flex-wrap items-end justify-between gap-x-4 gap-y-3">
+        <div className="text-ink-soft min-w-0 flex-1 text-sm">
+          <PoDates po={po} timezone={timezone} />
+        </div>
+        <Link
+          href={`/dashboard/po/${po.id}`}
+          className={`${primaryButton} shrink-0`}
+        >
           Lihat pesanan
         </Link>
       </div>
