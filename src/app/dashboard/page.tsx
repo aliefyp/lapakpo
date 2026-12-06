@@ -145,7 +145,7 @@ async function Home() {
           )}
         </Section>
 
-        <Section title={`Keuangan · ${monthLabel(month)}`}>
+        <Section title={`Laporan · ${monthLabel(month)}`}>
           <FinanceCard summary={monthSum} trend={trend} menus={menus} />
         </Section>
       </div>
@@ -359,7 +359,7 @@ function StoreLinkRow({ url, storeName }: { url: string; storeName: string }) {
   );
 }
 
-/** Ringkasan keuangan untuk dashboard. Seluruh card mengarah ke halaman Keuangan. */
+/** Ringkasan keuangan untuk dashboard. Seluruh card mengarah ke halaman Laporan. */
 function FinanceCard({
   summary,
   trend,
@@ -372,7 +372,7 @@ function FinanceCard({
   const peak = Math.max(...trend.map((t) => t.omzet), 1);
   return (
     <Link
-      href="/dashboard/keuangan"
+      href="/dashboard/laporan"
       className={`${card} block p-4 transition-colors hover:bg-gray-50`}
     >
       <p className="text-ink-soft text-[0.8125rem]">Omzet bulan ini</p>

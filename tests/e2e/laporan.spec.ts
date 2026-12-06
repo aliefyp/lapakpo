@@ -30,9 +30,9 @@ test("owner reads monthly finance and who still owes money", async ({
   await page
     .getByRole("navigation", { name: "Menu owner" })
     .first()
-    .getByRole("link", { name: "Keuangan" })
+    .getByRole("link", { name: "Laporan" })
     .click();
-  await expect(page.getByRole("heading", { name: "Keuangan" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Laporan" })).toBeVisible();
 
   const chart = page
     .getByRole("region", { name: "6 bulan terakhir" })
@@ -53,7 +53,7 @@ test("owner reads monthly finance and who still owes money", async ({
   await expect(page).toHaveURL(new RegExp(`bulan=${prevMonth}`));
   await expect(chart.locator('a[aria-current="date"]')).toHaveAttribute(
     "href",
-    `/dashboard/keuangan?bulan=${prevMonth}`,
+    `/dashboard/laporan?bulan=${prevMonth}`,
   );
   await expect.poll(labels).toEqual(window);
   await expect(
@@ -74,4 +74,11 @@ test("owner reads monthly finance and who still owes money", async ({
   await expect(
     debts.getByRole("link", { name: /^#\w+ · Rp/ }).first(),
   ).toBeVisible();
+});
+
+test("the old Keuangan link still opens the report", async ({ page }) => {
+  await signIn(page);
+  await page.goto("/dashboard/keuangan?bulan=2026-11");
+  await expect(page).toHaveURL(/\/dashboard\/laporan\?bulan=2026-11$/);
+  await expect(page.getByRole("heading", { name: "Laporan" })).toBeVisible();
 });

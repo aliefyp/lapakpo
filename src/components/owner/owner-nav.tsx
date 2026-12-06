@@ -4,11 +4,11 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   CalendarRange,
+  ChartColumn,
   LayoutDashboard,
   Package,
   Store,
   Users,
-  Wallet,
 } from "lucide-react";
 import { countBadge } from "@/lib/domain/format";
 
@@ -40,10 +40,10 @@ const ITEMS = [
     match: (p: string) => p.startsWith("/dashboard/pelanggan"),
   },
   {
-    href: "/dashboard/keuangan",
-    label: "Keuangan",
-    icon: Wallet,
-    match: (p: string) => p.startsWith("/dashboard/keuangan"),
+    href: "/dashboard/laporan",
+    label: "Laporan",
+    icon: ChartColumn,
+    match: (p: string) => p.startsWith("/dashboard/laporan"),
   },
   {
     href: "/dashboard/toko",

@@ -93,7 +93,7 @@ export function FinanceTrend({
               {/* Batang hanya mengisi area ini, supaya label di atas dan di bawahnya tetap di tempat. */}
               <div className="flex min-h-0 flex-1 items-end">
                 <Link
-                  href={`/dashboard/keuangan?bulan=${p.month}`}
+                  href={`/dashboard/laporan?bulan=${p.month}`}
                   aria-current={current ? "date" : undefined}
                   className={`block w-full rounded-t-md transition-colors ${current ? "bg-ink" : "bg-gray-300 hover:bg-gray-400"}`}
                   style={{

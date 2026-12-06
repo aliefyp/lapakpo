@@ -22,7 +22,7 @@ import { getFinance, requireOwner } from "@/lib/owner";
 import { FinanceTrend } from "@/components/owner/finance-trend";
 
 export const metadata: Metadata = {
-  title: "Keuangan · Lapak PO",
+  title: "Laporan · Lapak PO",
   robots: { index: false },
 };
 
@@ -30,10 +30,10 @@ type Props = {
   searchParams: Promise<{ bulan?: string | string[] }>;
 };
 
-export default function KeuanganPage({ searchParams }: Props) {
+export default function LaporanPage({ searchParams }: Props) {
   return (
     <OwnerPage
-      title="Keuangan"
+      title="Laporan"
       description="Omzet per bulan kirim, per Pre Order, dan pelanggan yang masih harus membayar."
       wide
     >
@@ -92,7 +92,7 @@ async function Report({ searchParams }: Pick<Props, "searchParams">) {
 
       <nav aria-label="Pilih bulan" className="flex items-center gap-2">
         <Link
-          href={`/dashboard/keuangan?bulan=${shiftMonth(month, -1)}`}
+          href={`/dashboard/laporan?bulan=${shiftMonth(month, -1)}`}
           className={`${textAction} min-w-11 justify-center`}
           aria-label="Bulan sebelumnya"
         >
@@ -108,7 +108,7 @@ async function Report({ searchParams }: Pick<Props, "searchParams">) {
         </h2>
         {month < current ? (
           <Link
-            href={`/dashboard/keuangan?bulan=${shiftMonth(month, 1)}`}
+            href={`/dashboard/laporan?bulan=${shiftMonth(month, 1)}`}
             className={`${textAction} min-w-11 justify-center`}
             aria-label="Bulan berikutnya"
           >
