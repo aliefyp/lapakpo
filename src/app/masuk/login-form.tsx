@@ -2,6 +2,7 @@
 
 import { useActionState } from "react";
 import { inputClass } from "@/components/owner/fields";
+import { PasswordInput } from "@/components/password-input";
 import { RequiredMark } from "@/components/required-mark";
 import { primaryButton } from "@/components/owner/ui";
 import { signIn, type LoginState } from "./actions";
@@ -30,13 +31,11 @@ export function LoginForm() {
           Kata sandi
           <RequiredMark />
         </label>
-        <input
+        <PasswordInput
           id="password"
           name="password"
-          type="password"
           autoComplete="current-password"
           required
-          className={inputClass}
         />
       </div>
       {state.error && (
