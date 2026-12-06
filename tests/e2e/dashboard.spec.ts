@@ -86,7 +86,7 @@ test("owner opens a PO from the Pre Order list and advances an order", async ({
   ).toBeVisible();
   // Daftar Pre Order yang baru ditinggalkan masih tersimpan tersembunyi di DOM.
   await expect(
-    page.getByText("Dibuka", { exact: true }).filter({ visible: true }),
+    page.getByText("Buka", { exact: true }).filter({ visible: true }),
   ).toBeVisible();
   await expect(
     page.getByText("Tutup pesanan", { exact: true }).filter({ visible: true }),

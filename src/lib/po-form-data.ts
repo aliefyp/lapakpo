@@ -62,7 +62,7 @@ export function poFormInitial(
 
 /**
  * PO lain di toko ini yang masih menerima pesanan. Toko ber-izin banyak PO tidak punya batasan
- * ini, jadi tidak ada yang memblokir status "Dibuka".
+ * ini, jadi tidak ada yang memblokir status "Buka".
  */
 export async function getOtherOpenPo(
   supabase: OwnerClient,

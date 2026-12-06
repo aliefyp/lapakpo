@@ -30,7 +30,7 @@ export function PoDates({
     <dl className="grid grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] gap-x-4 text-sm sm:grid-cols-[13rem_10rem]">
       <div>
         <dt className="text-ink-soft text-xs">
-          {closed ? "Ditutup" : "Tutup pesanan"}
+          {closed ? "Tutup" : "Tutup pesanan"}
         </dt>
         <dd className="font-medium tabular-nums">
           {date},{" "}

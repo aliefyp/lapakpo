@@ -680,8 +680,8 @@ function Kpi({
 
 function PoStatePill({ po }: { po: DashboardPo }) {
   if (po.status === "draft") return <Pill tone="neutral">Draf</Pill>;
-  if (isPoOpen(po)) return <Pill tone="positive">Dibuka</Pill>;
-  return <Pill tone="neutral">Ditutup</Pill>;
+  if (isPoOpen(po)) return <Pill tone="positive">Buka</Pill>;
+  return <Pill tone="neutral">Tutup</Pill>;
 }
 
 function StatusBoard({
