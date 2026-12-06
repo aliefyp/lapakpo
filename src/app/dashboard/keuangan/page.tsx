@@ -66,6 +66,63 @@ async function Report({ searchParams }: Pick<Props, "searchParams">) {
 
   return (
     <div className="flex flex-col gap-8">
+      <section aria-labelledby="tren-omzet">
+        <h2 id="tren-omzet" className="mb-3 text-base font-semibold">
+          Omzet 6 bulan terakhir
+        </h2>
+        <div className={`${card} p-4 sm:p-5`}>
+          <ol className="flex h-40 items-end gap-2">
+            {trend.map((t) => {
+              const active = t.month === month;
+              return (
+                <li
+                  key={t.month}
+                  className="flex h-full min-w-0 flex-1 flex-col justify-end gap-1.5"
+                >
+                  <span className="text-ink-soft truncate text-center text-[0.6875rem] tabular-nums">
+                    {t.omzet > 0 ? formatCompact(t.omzet) : ""}
+                  </span>
+                  <Link
+                    href={`/dashboard/keuangan?bulan=${t.month}`}
+                    aria-current={active ? "date" : undefined}
+                    className={`block w-full rounded-t-md transition-colors ${active ? "bg-ink" : "bg-field hover:bg-gray-50"}`}
+                    style={{
+                      height: `${Math.max((t.omzet / peak) * 100, t.omzet > 0 ? 4 : 0)}%`,
+                    }}
+                    title={`${monthLabel(t.month)}: ${formatRupiah(t.omzet)}`}
+                  >
+                    <span className="sr-only">
+                      {monthLabel(t.month)}, {formatRupiah(t.omzet)}, {t.orders}{" "}
+                      pesanan, {t.pos} Pre Order
+                    </span>
+                  </Link>
+                  <span
+                    className={`text-center text-xs ${active ? "font-semibold" : "text-ink-soft"}`}
+                  >
+                    {monthShort(t.month)}
+                  </span>
+                </li>
+              );
+            })}
+          </ol>
+          <div
+            className="border-rule text-ink-soft mt-3 grid gap-2 border-t pt-3 text-center text-[0.6875rem] tabular-nums"
+            style={{
+              gridTemplateColumns: `repeat(${trend.length}, minmax(0, 1fr))`,
+            }}
+          >
+            {trend.map((t) => (
+              <div key={`info-${t.month}`} className="min-w-0">
+                <p className="text-ink font-semibold">{t.orders}</p>
+                <p className="truncate">pesanan</p>
+                <p className="text-ink mt-1 font-semibold">{t.pos}</p>
+                <p className="truncate">PO</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
       <nav aria-label="Pilih bulan" className="flex items-center gap-2">
         <Link
           href={`/dashboard/keuangan?bulan=${shiftMonth(month, -1)}`}
@@ -99,47 +156,6 @@ async function Report({ searchParams }: Pick<Props, "searchParams">) {
         <Stat label="Omzet" value={formatRupiah(summary.omzet)} />
         <Stat label="Pesanan" value={String(summary.orders)} />
         <Stat label="Pre Order" value={String(summary.pos)} />
-      </section>
-
-      <section aria-labelledby="tren-omzet">
-        <h2 id="tren-omzet" className="mb-3 text-base font-semibold">
-          Omzet 6 bulan terakhir
-        </h2>
-        <div className={`${card} p-4 sm:p-5`}>
-          <ol className="flex h-40 items-end gap-2">
-            {trend.map((t) => {
-              const active = t.month === month;
-              return (
-                <li
-                  key={t.month}
-                  className="flex h-full min-w-0 flex-1 flex-col justify-end gap-1.5"
-                >
-                  <span className="text-ink-soft truncate text-center text-[0.6875rem] tabular-nums">
-                    {t.omzet > 0 ? formatCompact(t.omzet) : ""}
-                  </span>
-                  <Link
-                    href={`/dashboard/keuangan?bulan=${t.month}`}
-                    aria-current={active ? "date" : undefined}
-                    className={`block w-full rounded-t-md transition-colors ${active ? "bg-ink" : "bg-field hover:bg-gray-50"}`}
-                    style={{
-                      height: `${Math.max((t.omzet / peak) * 100, t.omzet > 0 ? 4 : 0)}%`,
-                    }}
-                    title={`${monthLabel(t.month)}: ${formatRupiah(t.omzet)}`}
-                  >
-                    <span className="sr-only">
-                      {monthLabel(t.month)}, {formatRupiah(t.omzet)}
-                    </span>
-                  </Link>
-                  <span
-                    className={`text-center text-xs ${active ? "font-semibold" : "text-ink-soft"}`}
-                  >
-                    {monthShort(t.month)}
-                  </span>
-                </li>
-              );
-            })}
-          </ol>
-        </div>
       </section>
 
       <section aria-labelledby="po-bulan">
