@@ -31,7 +31,7 @@ import {
   attentionRows,
   type AttentionRow,
 } from "@/lib/domain/overview";
-import { debtors, monthLabel, summarizeMonth } from "@/lib/domain/keuangan";
+import { monthLabel, summarizeMonth } from "@/lib/domain/keuangan";
 import { daySummary } from "@/lib/domain/kitchen";
 import { formatDay, formatRupiah } from "@/lib/domain/format";
 import { getFinance, getOverview, requireOwner } from "@/lib/owner";
@@ -102,8 +102,6 @@ async function Home() {
   const days = agenda(pos, orders, today);
   const month = today.slice(0, 7);
   const monthSum = summarizeMonth(finance.pos, finance.orders, month);
-  const debt = debtors(finance.orders);
-  const debtTotal = debt.reduce((sum, d) => sum + d.amount, 0);
 
   return (
     <div className="grid gap-8 xl:grid-cols-[minmax(0,1fr)_22rem] xl:items-start">
@@ -132,12 +130,32 @@ async function Home() {
           )}
         </Section>
 
-        <Section title={`Keuangan · ${monthLabel(month)}`}>
-          <FinanceCard
-            summary={monthSum}
-            debtCount={debt.length}
-            debtTotal={debtTotal}
-          />
+        <Section title="Pre Order yang sedang buka">
+          {opens.length > 0 ? (
+            <ul className={`${card} divide-rule divide-y overflow-hidden`}>
+              {opens.map(({ po, board }) =>
+                board ? (
+                  <li key={po.id}>
+                    <OpenPoRow po={po} board={board} />
+                  </li>
+                ) : null,
+              )}
+            </ul>
+          ) : (
+            <EmptyState
+              icon={CalendarPlus}
+              title="Belum ada Pre Order yang sedang buka"
+              action={
+                <Link href="/dashboard/po" className={primaryButton}>
+                  Lihat semua Pre Order
+                </Link>
+              }
+            >
+              Pemesan hanya melihat info toko sampai ada yang dibuka. Buka salah
+              satu Pre Order yang ada, atau buat yang baru dengan tombol di
+              atas.
+            </EmptyState>
+          )}
         </Section>
       </div>
 
@@ -187,32 +205,8 @@ async function Home() {
           )}
         </Section>
 
-        <Section title="Pre Order yang sedang buka">
-          {opens.length > 0 ? (
-            <ul className={`${card} divide-rule divide-y overflow-hidden`}>
-              {opens.map(({ po, board }) =>
-                board ? (
-                  <li key={po.id}>
-                    <OpenPoRow po={po} board={board} />
-                  </li>
-                ) : null,
-              )}
-            </ul>
-          ) : (
-            <EmptyState
-              icon={CalendarPlus}
-              title="Belum ada Pre Order yang sedang buka"
-              action={
-                <Link href="/dashboard/po" className={primaryButton}>
-                  Lihat semua Pre Order
-                </Link>
-              }
-            >
-              Pemesan hanya melihat info toko sampai ada yang dibuka. Buka salah
-              satu Pre Order yang ada, atau buat yang baru dengan tombol di
-              atas.
-            </EmptyState>
-          )}
+        <Section title={`Keuangan · ${monthLabel(month)}`}>
+          <FinanceCard summary={monthSum} />
         </Section>
       </div>
     </div>
@@ -344,12 +338,8 @@ function StoreLinkRow({ url }: { url: string }) {
 /** Ringkasan keuangan untuk dashboard. Seluruh card mengarah ke halaman Keuangan. */
 function FinanceCard({
   summary,
-  debtCount,
-  debtTotal,
 }: {
   summary: ReturnType<typeof summarizeMonth>;
-  debtCount: number;
-  debtTotal: number;
 }) {
   return (
     <Link
@@ -363,14 +353,6 @@ function FinanceCard({
       <p className="text-ink-soft mt-1 text-sm tabular-nums">
         {summary.orders} pesanan dari {summary.pos} Pre Order
       </p>
-      <div className="border-rule mt-4 flex items-baseline justify-between gap-3 border-t pt-3 text-sm">
-        <span className="text-ink-soft">Belum lunas (semua bulan)</span>
-        <span className="font-semibold tabular-nums">
-          {debtCount > 0
-            ? `${debtCount} pelanggan · ${formatRupiah(debtTotal)}`
-            : "Tidak ada"}
-        </span>
-      </div>
     </Link>
   );
 }
