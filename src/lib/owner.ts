@@ -347,32 +347,74 @@ export const getNewOrderCount = cache(async function getNewOrderCount() {
   return count ?? 0;
 });
 
+/** Ambil semua baris per halaman: API Supabase memotong satu permintaan di `max_rows` (1000). */
+async function fetchAll(
+  page: (
+    from: number,
+    to: number,
+  ) => PromiseLike<{
+    data: unknown[] | null;
+    error: { message: string } | null;
+  }>,
+): Promise<unknown[]> {
+  const size = 1000;
+  const rows: unknown[] = [];
+  for (let from = 0; ; from += size) {
+    const { data, error } = await page(from, from + size - 1);
+    // Angka keuangan yang diam-diam kurang lebih berbahaya daripada halaman error.
+    if (error) throw new Error(error.message);
+    rows.push(...(data ?? []));
+    if (!data || data.length < size) return rows;
+  }
+}
+
+const FINANCE_ORDER =
+  "id, code, pre_order_id, status, payment_status, paid_amount, fulfillment, shipping_fee, subtotal, discount, delivery_date, customer_name, customer_wa";
+
 /**
- * Data keuangan: semua PO dan semua pesanan toko, termasuk nama dan WA pelanggan untuk daftar
- * tagihan. Dibatasi 5000 pesanan; toko kecil jauh di bawah itu.
+ * Data keuangan sejak `since` (YYYY-MM-DD, tanggal kirim): PO dan pesanannya beserta item untuk
+ * menu terlaris. `unpaid` berisi pesanan belum lunas dari semua bulan, untuk daftar tagihan.
+ * Tanggal kirim pesanan selalu sama dengan PO-nya (trigger orders_delivery_date_from_po).
  */
 export async function getFinance({
   supabase,
   store,
+  since,
 }: {
   supabase: Owner["supabase"];
   store: OwnerStore;
+  since: string;
 }) {
-  const [{ data: poRows }, { data: orderRows }] = await Promise.all([
+  const [{ data: poRows, error: poError }, orders, unpaid] = await Promise.all([
     supabase
       .from("pre_orders")
       .select("id, title, status, closes_at, delivery_date, shipping_mode")
-      .eq("store_id", store.id),
-    supabase
-      .from("orders")
-      .select(
-        "id, pre_order_id, status, payment_status, paid_amount, fulfillment, shipping_fee, subtotal, discount, customer_name, customer_wa, order_items(product_name, qty)",
-      )
       .eq("store_id", store.id)
-      .limit(5000),
+      .gte("delivery_date", since),
+    fetchAll((from, to) =>
+      supabase
+        .from("orders")
+        .select(`${FINANCE_ORDER}, order_items(product_name, qty)`)
+        .eq("store_id", store.id)
+        .gte("delivery_date", since)
+        .order("id")
+        .range(from, to),
+    ),
+    fetchAll((from, to) =>
+      supabase
+        .from("orders")
+        .select(FINANCE_ORDER)
+        .eq("store_id", store.id)
+        .neq("status", "batal")
+        .neq("payment_status", "lunas")
+        .order("id")
+        .range(from, to),
+    ),
   ]);
+  if (poError) throw new Error(poError.message);
   return {
     pos: (poRows ?? []) as OverviewPo[],
-    orders: (orderRows ?? []) as FinanceOrder[],
+    orders: orders as FinanceOrder[],
+    unpaid: unpaid as FinanceOrder[],
   };
 }

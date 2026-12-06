@@ -7,6 +7,7 @@ import { orderMoney, type OverviewOrder, type OverviewPo } from "./overview";
 
 /** Pesanan dengan data pelanggan, untuk daftar tagihan. */
 export type FinanceOrder = OverviewOrder & {
+  code: string;
   customer_name: string;
   customer_wa: string;
   pre_order_id: string;
@@ -122,7 +123,7 @@ export type Debtor = {
   name: string;
   wa: string;
   amount: number;
-  orders: { id: string; poId: string; due: number }[];
+  orders: { id: string; code: string; poId: string; due: number }[];
 };
 
 /**
@@ -144,7 +145,7 @@ export function debtors(orders: FinanceOrder[]): Debtor[] {
       orders: [],
     };
     row.amount += due;
-    row.orders.push({ id: o.id, poId: o.pre_order_id, due });
+    row.orders.push({ id: o.id, code: o.code, poId: o.pre_order_id, due });
     map.set(key, row);
   }
   return [...map.values()].sort((a, b) => b.amount - a.amount);

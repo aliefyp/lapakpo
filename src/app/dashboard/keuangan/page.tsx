@@ -5,7 +5,8 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import { OwnerPage } from "@/components/owner/owner-page";
 import { card, textAction } from "@/components/owner/ui";
 import { ListSkeleton } from "@/components/owner/skeleton";
-import { formatRupiah } from "@/lib/domain/format";
+import { formatRupiah, formatShortDate } from "@/lib/domain/format";
+import { displayWa } from "@/lib/domain/whatsapp";
 import {
   debtors,
   monthLabel,
@@ -55,14 +56,17 @@ async function Report({ searchParams }: Pick<Props, "searchParams">) {
   // Bulan masa depan tidak ada datanya; kembali ke bulan berjalan.
   const month = requested > current ? current : requested;
 
-  const { pos, orders } = await getFinance({
+  // Grafik selalu memuat bulan yang dilihat, jadi cukup ambil data sejak awal grafik.
+  const end = trendEnd(month, current);
+  const { pos, orders, unpaid } = await getFinance({
     supabase: owner.supabase,
     store,
+    since: `${shiftMonth(end, -5)}-01`,
   });
   const summary = summarizeMonth(pos, orders, month);
-  const trend = monthlyTrend(pos, orders, trendEnd(month, current), 6);
+  const trend = monthlyTrend(pos, orders, end, 6);
   const rows = poRowsOfMonth(pos, orders, month);
-  const debt = debtors(orders);
+  const debt = debtors(unpaid);
   const debtTotal = debt.reduce((sum, d) => sum + d.amount, 0);
 
   return (
@@ -123,11 +127,11 @@ async function Report({ searchParams }: Pick<Props, "searchParams">) {
 
       <section aria-labelledby="po-bulan">
         <h2 id="po-bulan" className="mb-3 text-base font-semibold">
-          Pre Order bulan ini
+          Pre Order dikirim {monthLabel(month)}
         </h2>
         {rows.length === 0 ? (
           <p className={`${card} text-ink-soft p-5 text-sm`}>
-            Tidak ada Pre Order dengan tanggal kirim di bulan ini.
+            Tidak ada Pre Order yang dikirim di {monthLabel(month)}.
           </p>
         ) : (
           <ul className={`${card} divide-rule divide-y overflow-hidden`}>
@@ -138,7 +142,7 @@ async function Report({ searchParams }: Pick<Props, "searchParams">) {
                   className="flex items-center gap-4 p-4 transition-colors hover:bg-gray-50"
                 >
                   <span className="text-ink-soft w-20 shrink-0 text-[0.8125rem] tabular-nums">
-                    {formatDay(r.delivery_date)}
+                    {formatShortDate(r.delivery_date)}
                   </span>
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-sm font-semibold">
@@ -183,7 +187,7 @@ async function Report({ searchParams }: Pick<Props, "searchParams">) {
                   <p className="min-w-0 truncate text-sm font-semibold">
                     {d.name}
                     <span className="text-ink-soft ml-2 font-normal tabular-nums">
-                      {d.wa}
+                      {displayWa(d.wa)}
                     </span>
                   </p>
                   <p className="text-danger shrink-0 text-sm font-semibold tabular-nums">
@@ -197,7 +201,7 @@ async function Report({ searchParams }: Pick<Props, "searchParams">) {
                         href={`/dashboard/pesanan/${o.id}`}
                         className="underline-offset-2 hover:underline"
                       >
-                        Pesanan {formatRupiah(o.due)}
+                        #{o.code} · {formatRupiah(o.due)}
                       </Link>
                     </li>
                   ))}
@@ -218,13 +222,4 @@ function Stat({ label, value }: { label: string; value: string }) {
       <p className="mt-1 text-lg font-bold tabular-nums">{value}</p>
     </div>
   );
-}
-
-function formatDay(date: string): string {
-  return new Intl.DateTimeFormat("id-ID", {
-    weekday: "short",
-    day: "numeric",
-    month: "short",
-    timeZone: "UTC",
-  }).format(new Date(`${date}T00:00:00Z`));
 }

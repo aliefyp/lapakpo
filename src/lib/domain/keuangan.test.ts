@@ -30,6 +30,7 @@ const order = (
   shipping_fee: 0,
   subtotal: 100_000,
   discount: 0,
+  code: "ABC123",
   customer_name: "Rina",
   customer_wa: "0811",
   delivery_date: "2026-12-06",
