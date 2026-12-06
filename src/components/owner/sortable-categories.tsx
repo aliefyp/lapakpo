@@ -86,7 +86,7 @@ function Row({ item }: { item: Item }) {
     <li
       ref={setNodeRef}
       style={{ transform: CSS.Translate.toString(transform), transition }}
-      className={`${card} flex items-center gap-1 pl-2 ${isDragging ? "shadow-float relative z-10 opacity-90" : ""}`}
+      className={`${card} flex items-center gap-1 pl-2 transition-colors hover:bg-gray-50 ${isDragging ? "shadow-float relative z-10 opacity-90" : ""}`}
     >
       <DragHandle
         label={item.name}
