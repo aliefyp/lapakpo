@@ -124,10 +124,8 @@ async function PoList({ searchParams }: Pick<Props, "searchParams">) {
             return (
               <li
                 key={po.id}
-                className={`flex items-center gap-1 pr-2 transition-colors ${
-                  open
-                    ? "bg-brand-soft rounded-2xl"
-                    : `hover:bg-gray-50 ${ended ? "border-line bg-ground rounded-2xl border" : card}`
+                className={`flex items-center gap-1 pr-2 transition-colors hover:bg-gray-50 ${
+                  ended ? "border-line bg-ground rounded-2xl border" : card
                 }`}
               >
                 <Link
@@ -148,6 +146,12 @@ async function PoList({ searchParams }: Pick<Props, "searchParams">) {
                         >
                           {po.title}
                         </span>
+                        {open && (
+                          <span
+                            aria-hidden
+                            className="bg-brand ring-ink/15 inline-block size-2.5 rounded-full ring-1 motion-safe:animate-pulse"
+                          />
+                        )}
                         <Pill tone={open ? "positive" : "neutral"}>
                           {label}
                         </Pill>
