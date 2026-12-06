@@ -35,11 +35,9 @@ import {
   monthLabel,
   monthShort,
   monthlyTrend,
-  recentClosedPos,
   summarizeMonth,
   topMenus,
 } from "@/lib/domain/keuangan";
-import { isPoOpen } from "@/lib/domain/schedule";
 import { daySummary } from "@/lib/domain/kitchen";
 import { PoDates } from "@/components/owner/po-dates";
 import { formatDay, formatRupiah } from "@/lib/domain/format";
@@ -113,9 +111,6 @@ async function Home() {
   const monthSum = summarizeMonth(finance.pos, finance.orders, month);
   const trend = monthlyTrend(finance.pos, finance.orders, month, 6);
   const menus = topMenus(finance.pos, finance.orders, month);
-  const closed = recentClosedPos(finance.pos, finance.orders, (po) =>
-    isPoOpen(po),
-  );
 
   return (
     <div className="grid gap-8 xl:grid-cols-[minmax(0,1fr)_22rem] xl:items-start">
@@ -144,67 +139,9 @@ async function Home() {
           )}
         </Section>
 
-        <Section title="Pre Order yang sedang buka">
-          {opens.length > 0 ? (
-            <ul className={`${card} divide-rule divide-y overflow-hidden`}>
-              {opens.map(({ po, board }) =>
-                board ? (
-                  <li key={po.id}>
-                    <OpenPoRow
-                      po={po}
-                      board={board}
-                      timezone={store.timezone}
-                    />
-                  </li>
-                ) : null,
-              )}
-            </ul>
-          ) : (
-            <EmptyState
-              icon={CalendarPlus}
-              title="Belum ada Pre Order yang sedang buka"
-              action={
-                <Link href="/dashboard/po" className={primaryButton}>
-                  Lihat semua Pre Order
-                </Link>
-              }
-            >
-              Pemesan hanya melihat info toko sampai ada yang dibuka. Buka salah
-              satu Pre Order yang ada, atau buat yang baru dengan tombol di
-              atas.
-            </EmptyState>
-          )}
+        <Section title={`Keuangan · ${monthLabel(month)}`}>
+          <FinanceCard summary={monthSum} trend={trend} menus={menus} />
         </Section>
-
-        {closed.length > 0 && (
-          <Section title="Pre Order terakhir">
-            <ul className={`${card} divide-rule divide-y overflow-hidden`}>
-              {closed.map((c) => (
-                <li key={c.id}>
-                  <Link href={`/dashboard/po/${c.id}`} className={rowLink}>
-                    <div className="min-w-0 flex-1">
-                      <div className="flex items-baseline justify-between gap-3">
-                        <span className="truncate text-sm font-semibold">
-                          {c.title}
-                        </span>
-                        <span className="shrink-0 text-sm font-semibold tabular-nums">
-                          {formatRupiah(c.omzet)}
-                        </span>
-                      </div>
-                      <span className="text-ink-soft block text-[0.8125rem] tabular-nums">
-                        {formatDay(c.delivery_date, today)} · {c.orders} pesanan
-                      </span>
-                    </div>
-                    <ChevronRight
-                      aria-hidden
-                      className="text-ink-soft size-4 shrink-0"
-                    />
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </Section>
-        )}
       </div>
 
       <div className="flex min-w-0 flex-col gap-8">
@@ -253,8 +190,36 @@ async function Home() {
           )}
         </Section>
 
-        <Section title={`Keuangan · ${monthLabel(month)}`}>
-          <FinanceCard summary={monthSum} trend={trend} menus={menus} />
+        <Section title="Pre Order yang sedang buka">
+          {opens.length > 0 ? (
+            <ul className={`${card} divide-rule divide-y overflow-hidden`}>
+              {opens.map(({ po, board }) =>
+                board ? (
+                  <li key={po.id}>
+                    <OpenPoRow
+                      po={po}
+                      board={board}
+                      timezone={store.timezone}
+                    />
+                  </li>
+                ) : null,
+              )}
+            </ul>
+          ) : (
+            <EmptyState
+              icon={CalendarPlus}
+              title="Belum ada Pre Order yang sedang buka"
+              action={
+                <Link href="/dashboard/po" className={primaryButton}>
+                  Lihat semua Pre Order
+                </Link>
+              }
+            >
+              Pemesan hanya melihat info toko sampai ada yang dibuka. Buka salah
+              satu Pre Order yang ada, atau buat yang baru dengan tombol di
+              atas.
+            </EmptyState>
+          )}
         </Section>
       </div>
     </div>

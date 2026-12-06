@@ -172,34 +172,3 @@ export function topMenus(
     .sort((a, b) => b.qty - a.qty)
     .slice(0, limit);
 }
-
-export type ClosedPoRow = {
-  id: string;
-  title: string;
-  delivery_date: string;
-  orders: number;
-  omzet: number;
-};
-
-/** PO yang sudah tidak dibuka lagi, kirim terbaru di atas. */
-export function recentClosedPos(
-  pos: OverviewPo[],
-  orders: FinanceOrder[],
-  isOpen: (po: OverviewPo) => boolean,
-  limit = 4,
-): ClosedPoRow[] {
-  return pos
-    .filter((po) => po.status !== "draft" && !isOpen(po))
-    .sort((a, b) => b.delivery_date.localeCompare(a.delivery_date))
-    .slice(0, limit)
-    .map((po) => {
-      const mine = orders.filter((o) => o.pre_order_id === po.id && live(o));
-      return {
-        id: po.id,
-        title: po.title,
-        delivery_date: po.delivery_date,
-        orders: mine.length,
-        omzet: mine.reduce((sum, o) => sum + orderMoney(o).total, 0),
-      };
-    });
-}
