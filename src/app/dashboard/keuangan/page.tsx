@@ -14,9 +14,11 @@ import {
   poRowsOfMonth,
   shiftMonth,
   summarizeMonth,
+  trendEnd,
 } from "@/lib/domain/keuangan";
 import { localToday } from "@/lib/domain/schedule";
 import { getFinance, requireOwner } from "@/lib/owner";
+import { FinanceTrend } from "@/components/owner/finance-trend";
 
 export const metadata: Metadata = {
   title: "Keuangan · Lapak PO",
@@ -58,68 +60,29 @@ async function Report({ searchParams }: Pick<Props, "searchParams">) {
     store,
   });
   const summary = summarizeMonth(pos, orders, month);
-  const trend = monthlyTrend(pos, orders, month, 6);
+  const trend = monthlyTrend(pos, orders, trendEnd(month, current), 6);
   const rows = poRowsOfMonth(pos, orders, month);
   const debt = debtors(orders);
-  const peak = Math.max(...trend.map((t) => t.omzet), 1);
   const debtTotal = debt.reduce((sum, d) => sum + d.amount, 0);
 
   return (
     <div className="flex flex-col gap-8">
       <section aria-labelledby="tren-omzet">
         <h2 id="tren-omzet" className="mb-3 text-base font-semibold">
-          Omzet 6 bulan terakhir
+          6 bulan terakhir
         </h2>
         <div className={`${card} p-4 sm:p-5`}>
-          <ol className="flex h-40 items-end gap-2">
-            {trend.map((t) => {
-              const active = t.month === month;
-              return (
-                <li
-                  key={t.month}
-                  className="flex h-full min-w-0 flex-1 flex-col justify-end gap-1.5"
-                >
-                  <span className="text-ink-soft truncate text-center text-[0.6875rem] tabular-nums">
-                    {t.omzet > 0 ? formatCompact(t.omzet) : ""}
-                  </span>
-                  <Link
-                    href={`/dashboard/keuangan?bulan=${t.month}`}
-                    aria-current={active ? "date" : undefined}
-                    className={`block w-full rounded-t-md transition-colors ${active ? "bg-ink" : "bg-field hover:bg-gray-50"}`}
-                    style={{
-                      height: `${Math.max((t.omzet / peak) * 100, t.omzet > 0 ? 4 : 0)}%`,
-                    }}
-                    title={`${monthLabel(t.month)}: ${formatRupiah(t.omzet)}`}
-                  >
-                    <span className="sr-only">
-                      {monthLabel(t.month)}, {formatRupiah(t.omzet)}, {t.orders}{" "}
-                      pesanan, {t.pos} Pre Order
-                    </span>
-                  </Link>
-                  <span
-                    className={`text-center text-xs ${active ? "font-semibold" : "text-ink-soft"}`}
-                  >
-                    {monthShort(t.month)}
-                  </span>
-                </li>
-              );
-            })}
-          </ol>
-          <div
-            className="border-rule text-ink-soft mt-3 grid gap-2 border-t pt-3 text-center text-[0.6875rem] tabular-nums"
-            style={{
-              gridTemplateColumns: `repeat(${trend.length}, minmax(0, 1fr))`,
-            }}
-          >
-            {trend.map((t) => (
-              <div key={`info-${t.month}`} className="min-w-0">
-                <p className="text-ink font-semibold">{t.orders}</p>
-                <p className="truncate">pesanan</p>
-                <p className="text-ink mt-1 font-semibold">{t.pos}</p>
-                <p className="truncate">PO</p>
-              </div>
-            ))}
-          </div>
+          <FinanceTrend
+            active={month}
+            points={trend.map((t) => ({
+              month: t.month,
+              short: monthShort(t.month),
+              label: monthLabel(t.month),
+              omzet: t.omzet,
+              orders: t.orders,
+              pos: t.pos,
+            }))}
+          />
         </div>
       </section>
 
@@ -264,12 +227,4 @@ function formatDay(date: string): string {
     month: "short",
     timeZone: "UTC",
   }).format(new Date(`${date}T00:00:00Z`));
-}
-
-/** 1.250.000 → "1,3 jt"; 450.000 → "450 rb". Untuk label batang tren saja. */
-function formatCompact(n: number): string {
-  if (n >= 1_000_000)
-    return `${(n / 1_000_000).toFixed(1).replace(".", ",")} jt`;
-  if (n >= 1_000) return `${Math.round(n / 1_000)} rb`;
-  return String(n);
 }

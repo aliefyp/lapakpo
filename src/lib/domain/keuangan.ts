@@ -19,6 +19,16 @@ export function shiftMonth(month: string, delta: number): string {
   return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, "0")}`;
 }
 
+/**
+ * Bulan terakhir di grafik 6 bulan. Grafik tetap berakhir di bulan berjalan; baru bergeser bila
+ * bulan yang dilihat lebih lama dari jendela itu, supaya bulan itu tetap terlihat.
+ */
+export function trendEnd(selected: string, current: string, count = 6): string {
+  return selected >= shiftMonth(current, -(count - 1))
+    ? current
+    : shiftMonth(selected, count - 1);
+}
+
 export function monthLabel(month: string): string {
   return new Intl.DateTimeFormat("id-ID", {
     month: "long",

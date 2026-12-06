@@ -5,6 +5,7 @@ import {
   monthlyTrend,
   poRowsOfMonth,
   shiftMonth,
+  trendEnd,
   summarizeMonth,
   topMenus,
   type FinanceOrder,
@@ -201,5 +202,16 @@ describe("topMenus", () => {
       { name: "Risoles", qty: 10 },
       { name: "Bolu", qty: 1 },
     ]);
+  });
+});
+
+describe("trendEnd", () => {
+  it("keeps the window on the current month while the selected month is inside it", () => {
+    expect(trendEnd("2026-11", "2026-12")).toBe("2026-12");
+    expect(trendEnd("2026-07", "2026-12")).toBe("2026-12");
+  });
+  it("shifts only when the selected month falls before the window", () => {
+    expect(trendEnd("2026-06", "2026-12")).toBe("2026-11");
+    expect(trendEnd("2025-12", "2026-12")).toBe("2026-05");
   });
 });
