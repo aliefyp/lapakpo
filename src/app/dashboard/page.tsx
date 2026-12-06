@@ -18,7 +18,6 @@ import {
 } from "lucide-react";
 import { CopyButton } from "@/components/owner/copy-button";
 import { OwnerPage } from "@/components/owner/owner-page";
-import { PoDates } from "@/components/owner/po-dates";
 import { PushCard } from "@/components/owner/push-card";
 import { OverviewSkeleton } from "@/components/owner/skeleton";
 import {
@@ -134,40 +133,47 @@ async function Home() {
           )}
         </Section>
 
-        <Section title="Pre Order yang dibuka">
-          {opens.length > 0 ? (
-            <div className="flex flex-col gap-4">
-              {opens.map(({ po, board }) =>
-                board ? (
-                  <OpenPo
-                    key={po.id}
-                    po={po}
-                    timezone={store.timezone}
-                    board={board}
-                  />
-                ) : null,
+        <Section title={`Uang · ${monthLabel(month)}`}>
+          {money.orders === 0 ? (
+            <EmptyState
+              compact
+              tone={1}
+              icon={Wallet}
+              title="Belum ada pesanan bulan ini"
+            >
+              Uang masuk dan tagihan tampil di sini untuk pesanan yang dikirim
+              bulan ini.
+            </EmptyState>
+          ) : (
+            <div className={`${card} p-4`}>
+              <dl className="space-y-2.5 text-sm tabular-nums">
+                <MoneyRow label="Sudah diterima" value={money.collected} />
+                <MoneyRow
+                  label="Belum dibayar"
+                  value={money.outstanding}
+                  warn={money.outstanding > 0}
+                />
+              </dl>
+              <p className="text-ink-soft mt-3 text-[0.8125rem]">
+                Dari {money.orders} pesanan yang tanggal kirimnya bulan ini.
+                Pesanan batal tidak dihitung.
+              </p>
+              {trend.some((row) => row.value > 0) && (
+                <div className="border-rule mt-4 border-t pt-4">
+                  <h3 className="text-ink-soft text-xs font-semibold">
+                    Nilai pesanan per Pre Order
+                  </h3>
+                  <TrendBars rows={trend} />
+                </div>
               )}
             </div>
-          ) : (
-            <EmptyState
-              icon={CalendarPlus}
-              title="Belum ada Pre Order yang dibuka"
-              action={
-                <Link href="/dashboard/po" className={primaryButton}>
-                  Lihat semua Pre Order
-                </Link>
-              }
-            >
-              Pemesan hanya melihat info toko sampai ada yang dibuka. Buka salah
-              satu Pre Order yang ada, atau buat yang baru dengan tombol di
-              atas.
-            </EmptyState>
           )}
         </Section>
       </div>
 
       <div className="flex min-w-0 flex-col gap-8">
         <StoreLinkRow url={storeUrl} />
+
         <Section title="Agenda kirim">
           {days.length === 0 ? (
             <EmptyState
@@ -211,40 +217,31 @@ async function Home() {
           )}
         </Section>
 
-        <Section title={`Uang · ${monthLabel(month)}`}>
-          {money.orders === 0 ? (
-            <EmptyState
-              compact
-              tone={1}
-              icon={Wallet}
-              title="Belum ada pesanan bulan ini"
-            >
-              Uang masuk dan tagihan tampil di sini untuk pesanan yang dikirim
-              bulan ini.
-            </EmptyState>
-          ) : (
-            <div className={`${card} p-4`}>
-              <dl className="space-y-2.5 text-sm tabular-nums">
-                <MoneyRow label="Sudah diterima" value={money.collected} />
-                <MoneyRow
-                  label="Belum dibayar"
-                  value={money.outstanding}
-                  warn={money.outstanding > 0}
-                />
-              </dl>
-              <p className="text-ink-soft mt-3 text-[0.8125rem]">
-                Dari {money.orders} pesanan yang tanggal kirimnya bulan ini.
-                Pesanan batal tidak dihitung.
-              </p>
-              {trend.some((row) => row.value > 0) && (
-                <div className="border-rule mt-4 border-t pt-4">
-                  <h3 className="text-ink-soft text-xs font-semibold">
-                    Nilai pesanan per Pre Order
-                  </h3>
-                  <TrendBars rows={trend} />
-                </div>
+        <Section title="Pre Order yang dibuka">
+          {opens.length > 0 ? (
+            <ul className={`${card} divide-rule divide-y overflow-hidden`}>
+              {opens.map(({ po, board }) =>
+                board ? (
+                  <li key={po.id}>
+                    <OpenPoRow po={po} board={board} />
+                  </li>
+                ) : null,
               )}
-            </div>
+            </ul>
+          ) : (
+            <EmptyState
+              icon={CalendarPlus}
+              title="Belum ada Pre Order yang dibuka"
+              action={
+                <Link href="/dashboard/po" className={primaryButton}>
+                  Lihat semua Pre Order
+                </Link>
+              }
+            >
+              Pemesan hanya melihat info toko sampai ada yang dibuka. Buka salah
+              satu Pre Order yang ada, atau buat yang baru dengan tombol di
+              atas.
+            </EmptyState>
           )}
         </Section>
       </div>
@@ -318,45 +315,29 @@ function AttentionItem({ row }: { row: AttentionRow }) {
   );
 }
 
-function OpenPo({
+function OpenPoRow({
   po,
-  timezone,
   board,
 }: {
   po: Awaited<ReturnType<typeof getOverview>>["opens"][number]["po"];
-  timezone: string;
   board: NonNullable<
     Awaited<ReturnType<typeof getOverview>>["opens"][number]["board"]
   >;
 }) {
   const summary = daySummary(board.orders);
   return (
-    <div className={`${card} p-4 sm:p-5`}>
-      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
-        <div className="flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-1">
-          <h3 className="truncate text-base font-bold">{po.title}</h3>
+    <Link href={`/dashboard/po/${po.id}`} className={rowLink}>
+      <span className="min-w-0 flex-1">
+        <span className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
+          <span className="truncate text-sm font-semibold">{po.title}</span>
           <Pill tone="positive">Buka</Pill>
-        </div>
-        <p className="text-sm whitespace-nowrap">
-          <span className="font-semibold">{summary.count} pesanan</span>
-          <span className="text-ink-soft tabular-nums">
-            {" "}
-            · {formatRupiah(summary.total)}
-          </span>
-        </p>
-      </div>
-      <div className="mt-2 flex flex-wrap items-end justify-between gap-x-4 gap-y-3">
-        <div className="text-ink-soft min-w-0 flex-1 text-sm">
-          <PoDates po={po} timezone={timezone} />
-        </div>
-        <Link
-          href={`/dashboard/po/${po.id}`}
-          className={`${primaryButton} shrink-0`}
-        >
-          Lihat pesanan
-        </Link>
-      </div>
-    </div>
+        </span>
+        <span className="text-ink-soft mt-0.5 block text-[0.8125rem] tabular-nums">
+          {summary.count} pesanan · {formatRupiah(summary.total)}
+        </span>
+      </span>
+      <ChevronRight aria-hidden className="text-ink-soft size-4 shrink-0" />
+    </Link>
   );
 }
 
