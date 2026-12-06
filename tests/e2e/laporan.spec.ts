@@ -90,11 +90,13 @@ test("owner sees which menus sell and which customers to greet", async ({
   await page.goto(`/dashboard/laporan?bulan=${end}&rentang=3&tab=menu`);
 
   const menus = page.getByRole("region", { name: "Menu terlaris" });
-  const risoles = menus.getByRole("listitem").filter({
-    hasText: "Risoles Mayo (isi 10)",
-  });
+  // Tabel di layar lebar, kartu di HP: ambil baris yang sedang terlihat.
+  const risoles = menus
+    .locator("tr, li")
+    .filter({ hasText: "Risoles Mayo (isi 10)" })
+    .filter({ visible: true });
   await expect(risoles).toContainText("Margin tipis");
-  await expect(risoles).toContainText("kuota terjual");
+  await expect(risoles).toContainText("24%");
   await expect(page.getByRole("region", { name: "Add-on" })).toContainText(
     "Taburan keju",
   );

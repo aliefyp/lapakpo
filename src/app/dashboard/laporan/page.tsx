@@ -376,34 +376,100 @@ function Overview({
             Tidak ada Pre Order yang dikirim di {label}.
           </p>
         ) : (
-          <ul className={`${card} divide-rule divide-y overflow-hidden`}>
-            {rows.map((r) => (
-              <li key={r.id}>
-                <Link
-                  href={`/dashboard/po/${r.id}`}
-                  className="flex items-center gap-4 p-4 transition-colors hover:bg-gray-50"
-                >
-                  <span className="text-ink-soft w-20 shrink-0 text-[0.8125rem] tabular-nums">
-                    {formatShortDate(r.delivery_date)}
-                  </span>
-                  <span className="min-w-0 flex-1">
-                    <span className="block text-sm font-semibold">
-                      {r.title}
-                    </span>
-                    <span className="text-ink-soft block text-[0.8125rem] tabular-nums">
-                      {r.orders} pesanan
-                      {r.profit !== null && ` · laba ${formatRupiah(r.profit)}`}
-                      {r.unpaid > 0 &&
-                        ` · belum lunas ${formatRupiah(r.unpaid)}`}
-                    </span>
-                  </span>
-                  <span className="text-sm font-semibold tabular-nums">
-                    {formatRupiah(r.omzet)}
-                  </span>
-                </Link>
-              </li>
-            ))}
-          </ul>
+          <div className={`${card} overflow-hidden`}>
+            <table className="hidden w-full text-sm md:table">
+              <thead className="text-ink-soft border-rule border-b text-left text-xs">
+                <tr>
+                  <th scope="col" className="px-4 py-3 font-medium">
+                    Kirim
+                  </th>
+                  <th scope="col" className="px-4 py-3 font-medium">
+                    Pre Order
+                  </th>
+                  <th scope="col" className="px-4 py-3 text-right font-medium">
+                    Pesanan
+                  </th>
+                  <th scope="col" className="px-4 py-3 text-right font-medium">
+                    Omzet
+                  </th>
+                  <th scope="col" className="px-4 py-3 text-right font-medium">
+                    Laba
+                  </th>
+                  <th scope="col" className="px-4 py-3 text-right font-medium">
+                    Belum lunas
+                  </th>
+                </tr>
+              </thead>
+              <tbody className="divide-rule divide-y tabular-nums">
+                {rows.map((r) => (
+                  <tr
+                    key={r.id}
+                    className="relative transition-colors hover:bg-gray-50"
+                  >
+                    <td className="text-ink-soft px-4 py-3 whitespace-nowrap">
+                      {formatShortDate(r.delivery_date)}
+                    </td>
+                    <td className="px-4 py-3 font-semibold">
+                      {/* Seluruh baris bisa diklik lewat tautan ini. */}
+                      <Link
+                        href={`/dashboard/po/${r.id}`}
+                        className="focus-visible:after:outline-ink after:absolute after:inset-0 focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-offset-[-2px]"
+                      >
+                        {r.title}
+                      </Link>
+                    </td>
+                    <td className="px-4 py-3 text-right">{r.orders}</td>
+                    <td className="px-4 py-3 text-right font-semibold">
+                      {formatRupiah(r.omzet)}
+                    </td>
+                    <td className="px-4 py-3 text-right">
+                      {r.profit === null ? (
+                        <span className="text-ink-soft">–</span>
+                      ) : (
+                        formatRupiah(r.profit)
+                      )}
+                    </td>
+                    <td
+                      className={`px-4 py-3 text-right ${r.unpaid > 0 ? "text-danger" : "text-ink-soft"}`}
+                    >
+                      {r.unpaid > 0 ? formatRupiah(r.unpaid) : "–"}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            <ul className="divide-rule divide-y md:hidden">
+              {rows.map((r) => (
+                <li key={r.id}>
+                  <Link
+                    href={`/dashboard/po/${r.id}`}
+                    className="block p-4 transition-colors hover:bg-gray-50"
+                  >
+                    <p className="text-sm font-semibold">{r.title}</p>
+                    <p className="text-ink-soft text-[0.8125rem]">
+                      Kirim {formatShortDate(r.delivery_date)}
+                    </p>
+                    <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-2 text-sm tabular-nums">
+                      <Figure label="Pesanan">{r.orders}</Figure>
+                      <Figure label="Omzet">{formatRupiah(r.omzet)}</Figure>
+                      <Figure label="Laba">
+                        {r.profit === null ? "–" : formatRupiah(r.profit)}
+                      </Figure>
+                      <Figure label="Belum lunas">
+                        <span
+                          className={
+                            r.unpaid > 0 ? "text-danger" : "text-ink-soft"
+                          }
+                        >
+                          {r.unpaid > 0 ? formatRupiah(r.unpaid) : "–"}
+                        </span>
+                      </Figure>
+                    </dl>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
         )}
       </section>
 
@@ -500,14 +566,88 @@ function MenuTab({
             Belum ada pesanan di {label}.
           </p>
         ) : (
-          <ol className={`${card} divide-rule divide-y overflow-hidden`}>
-            {rows.map((r, i) => (
-              <li key={r.name} className="flex gap-3 p-4">
-                <span className="text-ink-soft w-5 shrink-0 text-sm tabular-nums">
-                  {i + 1}
-                </span>
-                <div className="min-w-0 flex-1">
+          <div className={`${card} overflow-hidden`}>
+            <table className="hidden w-full text-sm md:table">
+              <thead className="text-ink-soft border-rule border-b text-left text-xs">
+                <tr>
+                  <th scope="col" className="w-10 py-3 pl-4 font-medium">
+                    <span className="sr-only">Peringkat</span>
+                  </th>
+                  <th scope="col" className="px-4 py-3 font-medium">
+                    Menu
+                  </th>
+                  <th scope="col" className="px-4 py-3 text-right font-medium">
+                    Terjual
+                  </th>
+                  <th scope="col" className="px-4 py-3 text-right font-medium">
+                    Omzet
+                  </th>
+                  <th scope="col" className="px-4 py-3 text-right font-medium">
+                    Laba
+                  </th>
+                  <th scope="col" className="px-4 py-3 text-right font-medium">
+                    Margin
+                  </th>
+                  <th scope="col" className="px-4 py-3 font-medium">
+                    Kuota terjual
+                  </th>
+                </tr>
+              </thead>
+              <tbody className="divide-rule divide-y tabular-nums">
+                {rows.map((r, i) => (
+                  <tr key={r.name}>
+                    <td className="text-ink-soft py-3 pl-4 align-top">
+                      {i + 1}
+                    </td>
+                    <td className="px-4 py-3 align-top">
+                      <p className="font-semibold">{r.name}</p>
+                      {r.flags.length > 0 && (
+                        <p className="mt-1 flex flex-wrap gap-1">
+                          {r.flags.map((f) => (
+                            <Pill key={f} tone={FLAG[f].tone}>
+                              {FLAG[f].label}
+                            </Pill>
+                          ))}
+                        </p>
+                      )}
+                    </td>
+                    <td className="px-4 py-3 text-right align-top">
+                      <p className="font-semibold">{r.qty}</p>
+                      <Delta now={r.qty} before={r.previousQty} />
+                    </td>
+                    <td className="px-4 py-3 text-right align-top">
+                      {formatRupiah(r.revenue)}
+                    </td>
+                    <td className="px-4 py-3 text-right align-top">
+                      {r.profit === null ? (
+                        <span className="text-ink-soft">–</span>
+                      ) : (
+                        formatRupiah(r.profit)
+                      )}
+                    </td>
+                    <td
+                      className={`px-4 py-3 text-right align-top ${r.flags.includes("margin-tipis") ? "text-pill-warning-ink font-semibold" : ""}`}
+                    >
+                      {r.margin === null ? (
+                        <span className="text-ink-soft">–</span>
+                      ) : (
+                        pct(r.margin)
+                      )}
+                    </td>
+                    <td className="px-4 py-3 align-top">
+                      <Meter value={r.sellThrough} />
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            <ol className="divide-rule divide-y md:hidden">
+              {rows.map((r, i) => (
+                <li key={r.name} className="p-4">
                   <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                    <span className="text-ink-soft text-sm tabular-nums">
+                      {i + 1}.
+                    </span>
                     <span className="text-sm font-semibold">{r.name}</span>
                     {r.flags.map((f) => (
                       <Pill key={f} tone={FLAG[f].tone}>
@@ -515,23 +655,28 @@ function MenuTab({
                       </Pill>
                     ))}
                   </div>
-                  <p className="text-ink-soft mt-1 text-[0.8125rem] tabular-nums">
-                    Omzet {formatRupiah(r.revenue)}
-                    {r.profit !== null &&
-                      ` · laba ${formatRupiah(r.profit)}${r.margin !== null ? ` (${pct(r.margin)})` : ""}`}
-                    {r.sellThrough !== null &&
-                      ` · kuota terjual ${pct(r.sellThrough)}`}
-                  </p>
-                </div>
-                <div className="shrink-0 text-right">
-                  <p className="text-sm font-semibold tabular-nums">
-                    {r.qty} porsi
-                  </p>
-                  <Delta now={r.qty} before={r.previousQty} />
-                </div>
-              </li>
-            ))}
-          </ol>
+                  <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-3 text-sm tabular-nums">
+                    <Figure label="Terjual">
+                      {r.qty} porsi <Delta now={r.qty} before={r.previousQty} />
+                    </Figure>
+                    <Figure label="Omzet">{formatRupiah(r.revenue)}</Figure>
+                    <Figure label="Laba">
+                      {r.profit === null ? "–" : formatRupiah(r.profit)}
+                      {r.margin !== null && (
+                        <span className="text-ink-soft">
+                          {" "}
+                          · {pct(r.margin)}
+                        </span>
+                      )}
+                    </Figure>
+                    <Figure label="Kuota terjual">
+                      <Meter value={r.sellThrough} />
+                    </Figure>
+                  </dl>
+                </li>
+              ))}
+            </ol>
+          </div>
         )}
       </section>
 
@@ -687,5 +832,46 @@ function CustomerTab({
         )}
       </section>
     </>
+  );
+}
+
+/** Satu angka berlabel di kartu mobile. */
+function Figure({
+  label,
+  children,
+}: {
+  label: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <div className="min-w-0">
+      <dt className="text-ink-soft text-xs">{label}</dt>
+      <dd className="font-semibold">{children}</dd>
+    </div>
+  );
+}
+
+/** Persentase kuota terjual sebagai batang kecil; "–" bila PO tidak memberi kuota. */
+function Meter({ value }: { value: number | null }) {
+  if (value === null)
+    return (
+      <span className="text-ink-soft" title="Tidak ada kuota">
+        –
+      </span>
+    );
+  const pct = Math.round(value * 100);
+  return (
+    <span className="flex items-center gap-2">
+      <span
+        aria-hidden
+        className="bg-field h-1.5 w-16 overflow-hidden rounded-full"
+      >
+        <span
+          className={`block h-full rounded-full ${value >= 0.9 ? "bg-ink" : value < 0.5 ? "bg-gray-400" : "bg-ink-soft"}`}
+          style={{ width: `${pct}%` }}
+        />
+      </span>
+      <span className="tabular-nums">{pct}%</span>
+    </span>
   );
 }
