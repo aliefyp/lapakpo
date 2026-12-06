@@ -44,8 +44,22 @@ membuat pemesan percaya pada toko (QRIS, info bayar, status pesanan) tidak masuk
    menggantikan alur WhatsApp. Mulai bila pilot kerepotan mencocokkan transfer. Tahap 2 (gateway
    platform dengan komisi) hanya bila diminta.
 4. Kode promo dan diskon otomatis; akun staf; batas per pemesan dan daftar tunggu; DP otomatis dan
-   bukti transfer; laporan penjualan.
+   bukti transfer.
 5. Lepas atribusi dan tema tambahan; pengingat WhatsApp berkredit.
+
+## Laporan (diputuskan 7 Des 2026)
+
+Halaman Laporan dibagi dua. Bagian dasar menopang arus kas toko, jadi gratis; analisis untuk
+keputusan nilainya naik seiring besarnya usaha, jadi calon Pro.
+
+- **Gratis:** kartu Laporan di dashboard; tab Ringkasan untuk rentang 1 bulan (omzet, pesanan,
+  pelanggan, grafik); daftar Belum lunas.
+- **Pro:** rentang 3, 6, dan 12 bulan beserta pembanding periode sebelumnya; laba kotor dan margin;
+  tab Menu (laba per menu, kuota terjual, penanda Laris / Margin tipis / Kurang laku, add-on); tab
+  Pelanggan (terloyal, perlu disapa lagi).
+- **Selama masa awal:** semua bagian tetap bisa dipakai, tapi bagian Pro diberi label **PRO** dengan
+  keterangan "gratis selama masa awal" (pola yang sama dengan beberapa PO bersamaan), supaya tidak
+  terasa dicabut saat penagihan dimulai.
 
 ## Ready stock
 
