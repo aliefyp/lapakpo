@@ -113,7 +113,10 @@ export function MenuImportForm() {
         aria-live="polite"
         className="border-line bg-ground min-w-0 space-y-8 rounded-2xl border p-5 sm:p-6"
       >
-        <h2 id={`${inputId}-pratinjau`} className="text-lg font-bold">
+        <h2
+          id={`${inputId}-pratinjau`}
+          className="border-rule -mx-5 border-b px-5 pb-3 text-lg font-bold sm:-mx-6 sm:px-6"
+        >
           Pratinjau
         </h2>
 
