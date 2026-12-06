@@ -81,7 +81,7 @@ test("owner imports menus from Excel: preview, skip existing, then save", async 
     page.getByRole("heading", { name: "2 menu akan diimpor" }),
   ).toBeVisible();
   await expect(
-    page.getByRole("heading", { name: "1 menu dilewati (sudah ada di toko)" }),
+    page.getByRole("heading", { name: "1 menu dilewati, sudah ada di toko" }),
   ).toBeVisible();
   await expect(
     page.getByText(/Salah.*baris 6.*Isi harga angka\./),
