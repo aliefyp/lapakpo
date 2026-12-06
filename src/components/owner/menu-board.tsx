@@ -40,7 +40,7 @@ type Item = {
 };
 type Layout = Record<string, string[]>;
 
-const cardClass = `${card} flex items-center gap-1 p-3 pl-2 sm:gap-2`;
+const cardClass = `${card} hover:bg-field/60 flex items-center gap-1 p-3 pl-2 transition-colors sm:gap-2`;
 
 /**
  * Daftar menu per kategori. Kartu digeser lewat pegangannya: di dalam kategori untuk mengubah

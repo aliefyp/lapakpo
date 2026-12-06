@@ -48,7 +48,7 @@ export function OrderCard({ order }: { order: DashboardOrder }) {
       className={cancelled ? "text-ink-soft" : ""}
       aria-label={`Pesanan ${order.code} dari ${order.customer_name}`}
     >
-      <div className="hover:bg-field/50 relative grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2.5 p-4 transition-colors @2xl:grid-cols-[minmax(0,1fr)_auto_auto] @2xl:gap-x-5 @2xl:px-5">
+      <div className="hover:bg-field/60 relative grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2.5 p-4 transition-colors @2xl:grid-cols-[minmax(0,1fr)_auto_auto] @2xl:gap-x-5 @2xl:px-5">
         <button
           type="button"
           aria-expanded={open}
@@ -58,7 +58,7 @@ export function OrderCard({ order }: { order: DashboardOrder }) {
         >
           <span className="min-w-0 flex-1">
             <span className="flex min-w-0 items-center gap-1.5">
-              <span className="truncate font-semibold group-hover:underline group-hover:underline-offset-2">
+              <span className="truncate font-semibold">
                 {order.customer_name}
               </span>
               {order.notes && (

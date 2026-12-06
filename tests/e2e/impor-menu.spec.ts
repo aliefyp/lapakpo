@@ -69,6 +69,8 @@ test("owner imports menus from Excel: preview, skip existing, then save", async 
 }) => {
   await signIn(page);
   await page.goto("/dashboard/menu/impor");
+  // Tunggu halaman siap (hydrated) sebelum memilih berkas, supaya handler perubahan terpasang.
+  await page.waitForLoadState("networkidle");
 
   await page.locator('input[type="file"]').setInputFiles({
     name: "menu.xlsx",

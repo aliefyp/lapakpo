@@ -172,15 +172,13 @@ async function CategoryList() {
         node: (
           <Link
             href={`/dashboard/menu/kategori/${c.id}`}
-            className="group flex items-center gap-3 rounded-2xl p-3 pl-1 sm:gap-4"
+            className="group hover:bg-field/60 flex items-center gap-3 rounded-2xl p-3 pl-1 transition-colors sm:gap-4"
           >
             <Tile index={index + 2} className="size-14">
               <FolderOpen className="size-6" strokeWidth={1.75} />
             </Tile>
             <span className="min-w-0 flex-1">
-              <span className="block font-semibold group-hover:underline">
-                {c.name}
-              </span>
+              <span className="block font-semibold">{c.name}</span>
               <span
                 className={`mt-0.5 block text-[0.8125rem] ${c.products.length ? "text-ink-soft" : "text-pill-warning-ink"}`}
               >
@@ -243,7 +241,7 @@ async function AddonList() {
         return (
           <li
             key={a.id}
-            className={`${card} flex items-center gap-3 p-3 sm:gap-4`}
+            className={`${card} hover:bg-field/60 flex items-center gap-3 p-3 transition-colors sm:gap-4`}
           >
             <Tile
               index={index + 1}
@@ -256,7 +254,7 @@ async function AddonList() {
               className="group min-w-0 flex-1"
             >
               <span
-                className={`flex flex-wrap items-center gap-x-2 gap-y-1 font-semibold group-hover:underline ${a.is_active ? "" : "text-ink-soft"}`}
+                className={`flex flex-wrap items-center gap-x-2 gap-y-1 font-semibold ${a.is_active ? "" : "text-ink-soft"}`}
               >
                 {a.name}
                 {!a.is_active && <Pill tone="neutral">Nonaktif</Pill>}
@@ -398,7 +396,7 @@ async function ProductList() {
                   className="group min-w-0 flex-1"
                 >
                   <span
-                    className={`flex flex-wrap items-center gap-x-2 gap-y-1 font-semibold group-hover:underline ${p.is_active ? "" : "text-ink-soft"}`}
+                    className={`flex flex-wrap items-center gap-x-2 gap-y-1 font-semibold ${p.is_active ? "" : "text-ink-soft"}`}
                   >
                     {p.name}
                     {!p.is_active && <Pill tone="neutral">Nonaktif</Pill>}
