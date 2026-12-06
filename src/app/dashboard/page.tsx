@@ -12,7 +12,6 @@ import {
   HandCoins,
   Plus,
   Store,
-  Wallet,
   type LucideIcon,
 } from "lucide-react";
 import { CopyButton } from "@/components/owner/copy-button";
@@ -30,13 +29,12 @@ import {
 import {
   agenda,
   attentionRows,
-  monthMoney,
-  poTrend,
   type AttentionRow,
 } from "@/lib/domain/overview";
+import { debtors, monthLabel, summarizeMonth } from "@/lib/domain/keuangan";
 import { daySummary } from "@/lib/domain/kitchen";
-import { formatDay, formatRupiah, formatShortDate } from "@/lib/domain/format";
-import { getOverview, requireOwner } from "@/lib/owner";
+import { formatDay, formatRupiah } from "@/lib/domain/format";
+import { getFinance, getOverview, requireOwner } from "@/lib/owner";
 import { pushConfigured } from "@/lib/push";
 
 export const metadata: Metadata = {
@@ -89,12 +87,13 @@ async function Home() {
   if (!owner.store) return <p>Toko belum terhubung.</p>;
   const { store } = owner;
   const pushOn = pushConfigured();
-  const [overview, h, subscriptions] = await Promise.all([
+  const [overview, h, subscriptions, finance] = await Promise.all([
     getOverview({ supabase: owner.supabase, store }),
     headers(),
     pushOn
       ? owner.supabase.from("push_subscriptions").select("endpoint")
       : null,
+    getFinance({ supabase: owner.supabase, store }),
   ]);
   const { pos, opens, orders, today } = overview;
   const storeUrl = `${h.get("x-forwarded-proto") ?? "http"}://${h.get("x-forwarded-host") ?? h.get("host")}/${store.slug}`;
@@ -102,8 +101,9 @@ async function Home() {
   const attention = attentionRows(pos, orders);
   const days = agenda(pos, orders, today);
   const month = today.slice(0, 7);
-  const money = monthMoney(orders, month);
-  const trend = poTrend(pos, orders);
+  const monthSum = summarizeMonth(finance.pos, finance.orders, month);
+  const debt = debtors(finance.orders);
+  const debtTotal = debt.reduce((sum, d) => sum + d.amount, 0);
 
   return (
     <div className="grid gap-8 xl:grid-cols-[minmax(0,1fr)_22rem] xl:items-start">
@@ -132,41 +132,12 @@ async function Home() {
           )}
         </Section>
 
-        <Section title={`Uang · ${monthLabel(month)}`}>
-          {money.orders === 0 ? (
-            <EmptyState
-              compact
-              tone={1}
-              icon={Wallet}
-              title="Belum ada pesanan bulan ini"
-            >
-              Uang masuk dan tagihan tampil di sini untuk pesanan yang dikirim
-              bulan ini.
-            </EmptyState>
-          ) : (
-            <div className={`${card} p-4`}>
-              <dl className="space-y-2.5 text-sm tabular-nums">
-                <MoneyRow label="Sudah diterima" value={money.collected} />
-                <MoneyRow
-                  label="Belum dibayar"
-                  value={money.outstanding}
-                  warn={money.outstanding > 0}
-                />
-              </dl>
-              <p className="text-ink-soft mt-3 text-[0.8125rem]">
-                Dari {money.orders} pesanan yang tanggal kirimnya bulan ini.
-                Pesanan batal tidak dihitung.
-              </p>
-              {trend.some((row) => row.value > 0) && (
-                <div className="border-rule mt-4 border-t pt-4">
-                  <h3 className="text-ink-soft text-xs font-semibold">
-                    Nilai pesanan per Pre Order
-                  </h3>
-                  <TrendBars rows={trend} />
-                </div>
-              )}
-            </div>
-          )}
+        <Section title={`Keuangan · ${monthLabel(month)}`}>
+          <FinanceCard
+            summary={monthSum}
+            debtCount={debt.length}
+            debtTotal={debtTotal}
+          />
         </Section>
       </div>
 
@@ -334,68 +305,6 @@ function OpenPoRow({
   );
 }
 
-function MoneyRow({
-  label,
-  value,
-  warn = false,
-}: {
-  label: string;
-  value: number;
-  warn?: boolean;
-}) {
-  return (
-    <div className="flex items-baseline gap-3">
-      <dt className="text-ink-soft flex-1">{label}</dt>
-      <dd
-        className={`text-base font-semibold ${warn ? "text-pill-warning-ink" : ""}`}
-      >
-        {formatRupiah(value)}
-      </dd>
-    </div>
-  );
-}
-
-function TrendBars({ rows }: { rows: ReturnType<typeof poTrend> }) {
-  const max = Math.max(...rows.map((row) => row.value), 1);
-  return (
-    <ul className="mt-3 space-y-3">
-      {rows.map((row) => (
-        <li key={row.id}>
-          <div className="flex items-baseline gap-3 text-sm">
-            <span className="min-w-0 flex-1 truncate">
-              {row.title}
-              <span className="text-ink-soft">
-                {" "}
-                · {formatShortDate(row.delivery_date)}
-              </span>
-            </span>
-            <span className="font-medium tabular-nums">
-              {formatRupiah(row.value)}
-            </span>
-          </div>
-          <div
-            aria-hidden
-            className="bg-field mt-1.5 h-2 overflow-hidden rounded-full"
-          >
-            <div
-              className="bg-ink h-full rounded-full"
-              style={{ width: `${(row.value / max) * 100}%` }}
-            />
-          </div>
-        </li>
-      ))}
-    </ul>
-  );
-}
-
-function monthLabel(month: string): string {
-  return new Intl.DateTimeFormat("id-ID", {
-    month: "long",
-    year: "numeric",
-    timeZone: "UTC",
-  }).format(new Date(`${month}-01T00:00:00Z`));
-}
-
 /** Link toko ringkas di dashboard: alamat dan tombol salin. Link ini selalu membuka PO yang dibuka. */
 function StoreLinkRow({ url }: { url: string }) {
   const { host, pathname } = new URL(url);
@@ -426,5 +335,39 @@ function StoreLinkRow({ url }: { url: string }) {
         </div>
       </div>
     </Section>
+  );
+}
+
+/** Ringkasan keuangan untuk dashboard. Seluruh card mengarah ke halaman Keuangan. */
+function FinanceCard({
+  summary,
+  debtCount,
+  debtTotal,
+}: {
+  summary: ReturnType<typeof summarizeMonth>;
+  debtCount: number;
+  debtTotal: number;
+}) {
+  return (
+    <Link
+      href="/dashboard/keuangan"
+      className={`${card} block p-4 transition-colors hover:bg-gray-50`}
+    >
+      <p className="text-ink-soft text-[0.8125rem]">Omzet bulan ini</p>
+      <p className="mt-1 text-2xl font-bold tabular-nums">
+        {formatRupiah(summary.omzet)}
+      </p>
+      <p className="text-ink-soft mt-1 text-sm tabular-nums">
+        {summary.orders} pesanan dari {summary.pos} Pre Order
+      </p>
+      <div className="border-rule mt-4 flex items-baseline justify-between gap-3 border-t pt-3 text-sm">
+        <span className="text-ink-soft">Belum lunas (semua bulan)</span>
+        <span className="font-semibold tabular-nums">
+          {debtCount > 0
+            ? `${debtCount} pelanggan · ${formatRupiah(debtTotal)}`
+            : "Tidak ada"}
+        </span>
+      </div>
+    </Link>
   );
 }

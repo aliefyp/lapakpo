@@ -57,7 +57,9 @@ test("the dashboard summarises what needs attention across POs", async ({
   await expect(
     page.getByRole("region", { name: "Perlu ditangani" }),
   ).toBeVisible();
-  await expect(page.getByRole("region", { name: /^Uang/ })).toBeVisible();
+  await expect(
+    page.getByRole("link", { name: /^Omzet bulan ini/ }),
+  ).toBeVisible();
 
   // Baris "pesanan baru" membuka papan PO yang sudah difilter.
   await page
