@@ -124,12 +124,10 @@ async function PoList({ searchParams }: Pick<Props, "searchParams">) {
             return (
               <li
                 key={po.id}
-                className={`flex items-center gap-1 pr-2 transition-colors hover:bg-gray-50 ${
+                className={`flex items-center gap-1 pr-2 transition-colors ${
                   open
-                    ? `${card} ring-brand ring-2`
-                    : ended
-                      ? "border-line bg-ground rounded-2xl border"
-                      : card
+                    ? "bg-brand-soft rounded-2xl"
+                    : `hover:bg-gray-50 ${ended ? "border-line bg-ground rounded-2xl border" : card}`
                 }`}
               >
                 <Link
