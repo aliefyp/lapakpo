@@ -301,18 +301,16 @@ function OpenPoRow({
   return (
     <Link href={`/dashboard/po/${po.id}`} className={rowLink}>
       <div className="min-w-0 flex-1">
-        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
-          <div className="flex min-w-0 items-center gap-x-2.5">
-            <span className="truncate text-sm font-semibold">{po.title}</span>
-            <Pill tone="positive">Buka</Pill>
-          </div>
-          <span className="text-ink-soft text-[0.8125rem] whitespace-nowrap tabular-nums">
-            <span className="text-ink font-semibold">
-              {summary.count} pesanan
-            </span>
-            {` · ${formatRupiah(summary.total)}`}
-          </span>
+        <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
+          <span className="text-sm font-semibold">{po.title}</span>
+          <Pill tone="positive">Buka</Pill>
         </div>
+        <p className="text-ink-soft mt-0.5 text-[0.8125rem] tabular-nums">
+          <span className="text-ink font-semibold">
+            {summary.count} pesanan
+          </span>
+          {` · ${formatRupiah(summary.total)}`}
+        </p>
         <div className="mt-2.5">
           <PoDates po={po} timezone={timezone} />
         </div>
