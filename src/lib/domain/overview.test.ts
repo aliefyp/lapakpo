@@ -10,8 +10,6 @@ import {
   type OverviewPo,
 } from "./overview";
 
-const NOW = new Date("2026-10-29T03:00:00Z");
-
 const po = (over: Partial<OverviewPo>): OverviewPo => ({
   id: "po1",
   title: "PO Week 2",
@@ -63,7 +61,6 @@ describe("attentionRows", () => {
     const rows = attentionRows(
       [po({ closes_at: "2026-11-30T00:00:00Z" })],
       [order({ status: "selesai", payment_status: "lunas" })],
-      NOW,
     );
     expect(rows).toEqual([]);
   });
@@ -80,17 +77,10 @@ describe("attentionRows", () => {
           shipping_fee: null,
         }),
       ],
-      NOW,
     );
-    expect(rows.map((r) => r.kind)).toEqual([
-      "baru",
-      "tutup",
-      "ongkir",
-      "belum-bayar",
-    ]);
+    expect(rows.map((r) => r.kind)).toEqual(["baru", "ongkir", "belum-bayar"]);
     expect(rows[0].href).toBe("/dashboard/po/po1?filter=baru");
-    expect(rows[1].amount).toBe(10);
-    expect(rows[3]).toMatchObject({ count: 2, amount: 200000 });
+    expect(rows[2]).toMatchObject({ count: 2, amount: 200000 });
   });
 
   it("ignores cancelled orders and flat-shipping POs", () => {
@@ -105,7 +95,6 @@ describe("attentionRows", () => {
           payment_status: "lunas",
         }),
       ],
-      NOW,
     );
     expect(rows).toEqual([]);
   });
@@ -114,9 +103,8 @@ describe("attentionRows", () => {
     const rows = attentionRows(
       [po({ status: "closed", closes_at: "2026-10-29T01:00:00Z" })],
       [order({ status: "selesai", payment_status: "lunas" })],
-      NOW,
     );
-    expect(rows.find((r) => r.kind === "tutup")).toBeUndefined();
+    expect(rows).toEqual([]);
   });
 });
 

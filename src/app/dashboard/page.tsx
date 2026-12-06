@@ -9,7 +9,6 @@ import {
   CalendarPlus,
   ChevronRight,
   CircleCheck,
-  Clock,
   HandCoins,
   Plus,
   Store,
@@ -274,7 +273,6 @@ const rowLink =
 const KIND: Record<AttentionRow["kind"], { icon: LucideIcon; index: number }> =
   {
     baru: { icon: BellRing, index: 3 },
-    tutup: { icon: Clock, index: 0 },
     ongkir: { icon: Bike, index: 2 },
     "belum-bayar": { icon: HandCoins, index: 1 },
   };
@@ -283,10 +281,6 @@ function attentionText(row: AttentionRow) {
   switch (row.kind) {
     case "baru":
       return `${row.count} pesanan baru menunggu konfirmasi`;
-    case "tutup":
-      return row.amount <= 1
-        ? "Pre Order tutup kurang dari 1 jam lagi"
-        : `Pre Order tutup ${row.amount} jam lagi`;
     case "ongkir":
       return `${row.count} pesanan antar belum ada ongkir`;
     case "belum-bayar":
@@ -307,7 +301,6 @@ function AttentionItem({ row }: { row: AttentionRow }) {
         </span>
         <span className="text-ink-soft block truncate text-[0.8125rem]">
           {row.poTitle}
-          {row.kind === "tutup" && ` · ${row.count} pesanan sejauh ini`}
         </span>
       </span>
       <ChevronRight aria-hidden className="text-ink-soft size-4 shrink-0" />
