@@ -103,7 +103,6 @@ export function EmptyState({
   compact = false,
   plain = false,
   level = 2,
-  tone = 0,
 }: {
   icon: LucideIcon;
   title: string;
