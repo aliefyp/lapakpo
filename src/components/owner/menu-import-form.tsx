@@ -108,7 +108,7 @@ export function MenuImportForm() {
       <section
         aria-labelledby={`${inputId}-pratinjau`}
         aria-live="polite"
-        className="min-w-0 space-y-8"
+        className="min-w-0 space-y-8 rounded-2xl border border-[#e6e6e0] bg-white p-5 sm:p-6"
       >
         <h2 id={`${inputId}-pratinjau`} className="text-lg font-bold">
           Pratinjau
@@ -138,7 +138,7 @@ export function MenuImportForm() {
                       {items.length} menu
                     </span>
                   </h3>
-                  <ul className="divide-y divide-[#efefea] rounded-xl border border-[#e6e6e0] bg-white">
+                  <ul className="bg-frame divide-y divide-[#efefea] rounded-xl border border-[#e6e6e0]">
                     {items.map((item) => (
                       <li key={item.name} className="px-4 py-3">
                         {item.kind === "single" ? (
@@ -221,7 +221,7 @@ export function MenuImportForm() {
             )}
 
             {/* Di mobile bar ini lengket di atas navigasi bawah (4rem); di desktop ikut kolom. */}
-            <div className="border-line bg-frame sticky bottom-[calc(4rem+env(safe-area-inset-bottom))] -mx-4 border-t px-4 pt-3 pb-3 lg:static lg:mx-0 lg:border-0 lg:p-0">
+            <div className="border-line sticky bottom-[calc(4rem+env(safe-area-inset-bottom))] border-t bg-white pt-3 pb-3 lg:static lg:border-0 lg:p-0">
               <button
                 type="submit"
                 disabled={count === 0}
