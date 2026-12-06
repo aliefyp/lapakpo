@@ -520,7 +520,8 @@ export function PoForm({
         <div className="space-y-2">
           {STATUS_OPTIONS.map(([value, label, hint]) => {
             const blocked = value === "open" && openPo !== null;
-            const pro = value === "open" && !multiPo;
+            // Label PRO hanya untuk toko non-PRO yang sudah punya PO lain yang sedang dibuka.
+            const pro = value === "open" && !multiPo && openPo !== null;
             return (
               <label
                 key={value}
