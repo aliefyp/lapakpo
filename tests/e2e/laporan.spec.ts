@@ -1,7 +1,8 @@
 import { expect, test, type Page } from "@playwright/test";
 
 // Butuh Supabase lokal dengan seed demo (`npm run db -- db reset`): riwayat 3 bulan sebelum bulan
-// ini, dan dua pesanan belum lunas (Contoh Rina, Contoh Budi) di PO Risoles & Bolu.
+// ini dengan HPP dan kuota, Contoh Lusi yang berhenti memesan, dan dua pesanan belum lunas
+// (Contoh Rina, Contoh Budi) di PO Risoles & Bolu.
 
 async function signIn(page: Page) {
   await page.goto("/masuk");
@@ -11,18 +12,21 @@ async function signIn(page: Page) {
   await expect(page).toHaveURL(/\/dashboard/);
 }
 
-const monthShort = (offset: number) => {
+function monthOffset(offset: number) {
   const now = new Date();
   const d = new Date(
     Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + offset, 1),
   );
-  return new Intl.DateTimeFormat("id-ID", {
-    month: "short",
-    timeZone: "UTC",
-  }).format(d);
-};
+  return {
+    key: `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, "0")}`,
+    short: new Intl.DateTimeFormat("id-ID", {
+      month: "short",
+      timeZone: "UTC",
+    }).format(d),
+  };
+}
 
-test("owner reads monthly finance and who still owes money", async ({
+test("owner reads the summary for a month and a longer range", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
@@ -35,37 +39,39 @@ test("owner reads monthly finance and who still owes money", async ({
   await expect(page.getByRole("heading", { name: "Laporan" })).toBeVisible();
 
   const chart = page
-    .getByRole("region", { name: "6 bulan terakhir" })
+    .getByRole("region", { name: "Tren 6 bulan" })
     .locator("ol");
   await expect(chart.locator("li")).toHaveCount(6);
   const labels = () => chart.locator("li > span:last-child").allInnerTexts();
-  const window = [-5, -4, -3, -2, -1, 0].map(monthShort);
+  const window = [-5, -4, -3, -2, -1, 0].map((o) => monthOffset(o).short);
   await expect.poll(labels).toEqual(window);
 
-  // Bulan sebelumnya disorot, grafik tidak bergeser.
-  await page.getByRole("link", { name: "Bulan sebelumnya" }).click();
-  await expect(page).toHaveURL(/bulan=\d{4}-\d{2}/);
-  const now = new Date();
-  const prev = new Date(
-    Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - 1, 1),
-  );
-  const prevMonth = `${prev.getUTCFullYear()}-${String(prev.getUTCMonth() + 1).padStart(2, "0")}`;
-  await expect(page).toHaveURL(new RegExp(`bulan=${prevMonth}`));
+  // Bulan sebelumnya disorot tanpa menggeser grafik.
+  const prev = monthOffset(-1).key;
+  await page.getByRole("link", { name: "Periode sebelumnya" }).click();
+  await expect(page).toHaveURL(new RegExp(`bulan=${prev}$`));
+  await expect(chart.locator('a[aria-current="date"]')).toHaveCount(1);
   await expect(chart.locator('a[aria-current="date"]')).toHaveAttribute(
     "href",
-    `/dashboard/laporan?bulan=${prevMonth}`,
+    `/dashboard/laporan?bulan=${prev}`,
   );
   await expect.poll(labels).toEqual(window);
   await expect(
     page.getByRole("heading", { name: /^Pre Order dikirim / }),
   ).not.toContainText("bulan ini");
 
-  // Tiga grafik lewat toggle.
-  await page.getByRole("button", { name: "Pesanan" }).click();
-  await expect(page.getByRole("button", { name: "Pesanan" })).toHaveAttribute(
+  // Laba tersedia karena seed mengisi HPP.
+  await page.getByRole("button", { name: "Laba" }).click();
+  await expect(page.getByRole("button", { name: "Laba" })).toHaveAttribute(
     "aria-pressed",
     "true",
   );
+
+  // Rentang 3 bulan menyorot tiga batang dan memakai pembanding 3 bulan sebelumnya.
+  await page.getByRole("link", { name: "3 bulan" }).click();
+  await expect(page).toHaveURL(/rentang=3/);
+  await expect(chart.locator('a[aria-current="date"]')).toHaveCount(3);
+  await expect(page.getByText(/^Dibandingkan dengan /)).toBeVisible();
 
   // Tagihan dari semua bulan, dengan kode pesanan.
   const debts = page.getByRole("region", { name: "Belum lunas" });
@@ -74,6 +80,42 @@ test("owner reads monthly finance and who still owes money", async ({
   await expect(
     debts.getByRole("link", { name: /^#\w+ · Rp/ }).first(),
   ).toBeVisible();
+});
+
+test("owner sees which menus sell and which customers to greet", async ({
+  page,
+}) => {
+  await signIn(page);
+  const end = monthOffset(0).key;
+  await page.goto(`/dashboard/laporan?bulan=${end}&rentang=3&tab=menu`);
+
+  const menus = page.getByRole("region", { name: "Menu terlaris" });
+  const risoles = menus.getByRole("listitem").filter({
+    hasText: "Risoles Mayo (isi 10)",
+  });
+  await expect(risoles).toContainText("Margin tipis");
+  await expect(risoles).toContainText("kuota terjual");
+  await expect(page.getByRole("region", { name: "Add-on" })).toContainText(
+    "Taburan keju",
+  );
+
+  // Rentang ikut saat pindah tab.
+  await page
+    .getByRole("navigation", { name: "Bagian laporan" })
+    .getByRole("link", { name: "Pelanggan" })
+    .click();
+  await expect(page).toHaveURL(/rentang=3&tab=pelanggan/);
+  await expect(
+    page
+      .getByRole("region", { name: "Pelanggan terloyal" })
+      .getByRole("listitem"),
+  ).not.toHaveCount(0);
+
+  const lapsed = page.getByRole("region", { name: "Perlu disapa lagi" });
+  await expect(lapsed).toContainText("Contoh Lusi");
+  await expect(
+    lapsed.getByRole("link", { name: /Sapa Contoh Lusi/ }),
+  ).toHaveAttribute("href", /wa\.me\/6281500000006/);
 });
 
 test("the old Keuangan link still opens the report", async ({ page }) => {

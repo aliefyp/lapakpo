@@ -1,40 +1,65 @@
 import { Suspense } from "react";
 import Link from "next/link";
+import { headers } from "next/headers";
 import type { Metadata } from "next";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronLeft, ChevronRight, MessageCircle } from "lucide-react";
 import { OwnerPage } from "@/components/owner/owner-page";
-import { card, textAction } from "@/components/owner/ui";
+import { Pill, card, textAction } from "@/components/owner/ui";
 import { ListSkeleton } from "@/components/owner/skeleton";
+import { FinanceTrend } from "@/components/owner/finance-trend";
 import { formatRupiah, formatShortDate } from "@/lib/domain/format";
-import { displayWa } from "@/lib/domain/whatsapp";
 import {
   debtors,
   monthLabel,
   monthShort,
-  monthlyTrend,
-  poRowsOfMonth,
   shiftMonth,
-  summarizeMonth,
-  trendEnd,
 } from "@/lib/domain/keuangan";
-import { localToday } from "@/lib/domain/schedule";
-import { getFinance, requireOwner } from "@/lib/owner";
-import { FinanceTrend } from "@/components/owner/finance-trend";
+import {
+  MARGIN_THIN,
+  RANGES,
+  addonReport,
+  change,
+  chartEnd,
+  lapsedCustomers,
+  loyalCustomers,
+  menuReport,
+  poRows,
+  rangeMonths,
+  summarize,
+  trend,
+  type MenuFlag,
+  type Range,
+  type Summary,
+} from "@/lib/domain/laporan";
+import { isPoOpen, localToday } from "@/lib/domain/schedule";
+import { displayWa, waLink } from "@/lib/domain/whatsapp";
+import { getReport, requireOwner } from "@/lib/owner";
 
 export const metadata: Metadata = {
   title: "Laporan · Lapak PO",
   robots: { index: false },
 };
 
+const TABS = [
+  { key: "ringkasan", label: "Ringkasan" },
+  { key: "menu", label: "Menu" },
+  { key: "pelanggan", label: "Pelanggan" },
+] as const;
+type Tab = (typeof TABS)[number]["key"];
+
 type Props = {
-  searchParams: Promise<{ bulan?: string | string[] }>;
+  searchParams: Promise<{
+    bulan?: string | string[];
+    rentang?: string | string[];
+    tab?: string | string[];
+  }>;
 };
 
 export default function LaporanPage({ searchParams }: Props) {
   return (
     <OwnerPage
       title="Laporan"
-      description="Omzet per bulan kirim, per Pre Order, dan pelanggan yang masih harus membayar."
+      description="Penjualan, menu, dan pelanggan per bulan kirim, untuk memutuskan PO berikutnya."
       wide
     >
       <Suspense fallback={<ListSkeleton />}>
@@ -44,73 +69,159 @@ export default function LaporanPage({ searchParams }: Props) {
   );
 }
 
+type View = { end: string; span: Range; tab: Tab };
+
+/** Alamat halaman dengan tampilan tertentu; nilai bawaan tidak ditulis supaya URL pendek. */
+function viewHref({ end, span, tab }: View): string {
+  const q = new URLSearchParams({ bulan: end });
+  if (span !== 1) q.set("rentang", String(span));
+  if (tab !== "ringkasan") q.set("tab", tab);
+  return `/dashboard/laporan?${q}`;
+}
+
+function rangeLabel(end: string, span: number): string {
+  if (span === 1) return monthLabel(end);
+  const start = shiftMonth(end, -(span - 1));
+  return start.slice(0, 4) === end.slice(0, 4)
+    ? `${monthShort(start)} – ${monthLabel(end)}`
+    : `${monthLabel(start)} – ${monthLabel(end)}`;
+}
+
 async function Report({ searchParams }: Pick<Props, "searchParams">) {
-  const [owner, search] = await Promise.all([requireOwner(), searchParams]);
+  const [owner, search, h] = await Promise.all([
+    requireOwner(),
+    searchParams,
+    headers(),
+  ]);
   if (!owner.store) return <p>Toko belum terhubung.</p>;
   const { store } = owner;
+  const storeUrl = `${h.get("x-forwarded-proto") ?? "http"}://${h.get("x-forwarded-host") ?? h.get("host")}/${store.slug}`;
+
   const current = localToday(store.timezone).slice(0, 7);
-  const requested =
+  const asked =
     typeof search.bulan === "string" && /^\d{4}-\d{2}$/.test(search.bulan)
       ? search.bulan
       : current;
   // Bulan masa depan tidak ada datanya; kembali ke bulan berjalan.
-  const month = requested > current ? current : requested;
+  const end = asked > current ? current : asked;
+  const span = (RANGES as readonly number[]).includes(Number(search.rentang))
+    ? (Number(search.rentang) as Range)
+    : 1;
+  const tab: Tab = TABS.some((t) => t.key === search.tab)
+    ? (search.tab as Tab)
+    : "ringkasan";
+  const view: View = { end, span, tab };
 
-  // Grafik selalu memuat bulan yang dilihat, jadi cukup ambil data sejak awal grafik.
-  const end = trendEnd(month, current);
-  const { pos, orders, unpaid } = await getFinance({
+  const months = rangeMonths(end, span);
+  const previous = rangeMonths(shiftMonth(end, -span), span);
+  const count = span === 12 ? 12 : 6;
+  const chartLast = chartEnd(end, span, current, count);
+  const chartFirst = shiftMonth(chartLast, -(count - 1));
+  const since = `${chartFirst < previous[0] ? chartFirst : previous[0]}-01`;
+
+  const data = await getReport({
     supabase: owner.supabase,
     store,
-    since: `${shiftMonth(end, -5)}-01`,
+    since,
+    history: tab === "pelanggan",
   });
-  const summary = summarizeMonth(pos, orders, month);
-  const trend = monthlyTrend(pos, orders, end, 6);
-  const rows = poRowsOfMonth(pos, orders, month);
-  const debt = debtors(unpaid);
-  const debtTotal = debt.reduce((sum, d) => sum + d.amount, 0);
 
   return (
-    <div className="flex flex-col gap-8">
-      <section aria-labelledby="tren-omzet">
-        <h2 id="tren-omzet" className="mb-3 text-base font-semibold">
-          6 bulan terakhir
-        </h2>
-        <div className={`${card} p-4 sm:p-5`}>
-          <FinanceTrend
-            active={month}
-            points={trend.map((t) => ({
-              month: t.month,
-              short: monthShort(t.month),
-              label: monthLabel(t.month),
-              omzet: t.omzet,
-              orders: t.orders,
-              pos: t.pos,
-            }))}
-          />
-        </div>
-      </section>
+    <div className="flex flex-col gap-6">
+      <nav
+        aria-label="Bagian laporan"
+        className="border-line flex gap-1 border-b"
+      >
+        {TABS.map((t) => (
+          <Link
+            key={t.key}
+            href={viewHref({ ...view, tab: t.key })}
+            aria-current={t.key === tab ? "page" : undefined}
+            className={`-mb-px inline-flex h-11 items-center border-b-2 px-3 text-sm font-semibold transition-colors ${
+              t.key === tab
+                ? "border-ink text-ink"
+                : "text-ink-soft hover:text-ink border-transparent"
+            }`}
+          >
+            {t.label}
+          </Link>
+        ))}
+      </nav>
 
-      <nav aria-label="Pilih bulan" className="flex items-center gap-2">
+      <PeriodControls view={view} current={current} />
+
+      {tab === "ringkasan" && (
+        <Overview
+          view={view}
+          data={data}
+          months={months}
+          previous={previous}
+          chartLast={chartLast}
+          count={count}
+        />
+      )}
+      {tab === "menu" && (
+        <MenuTab view={view} data={data} months={months} previous={previous} />
+      )}
+      {tab === "pelanggan" && (
+        <CustomerTab
+          view={view}
+          data={data}
+          months={months}
+          storeName={store.name}
+          storeUrl={storeUrl}
+        />
+      )}
+    </div>
+  );
+}
+
+type ReportData = Awaited<ReturnType<typeof getReport>>;
+
+function PeriodControls({ view, current }: { view: View; current: string }) {
+  const { end, span } = view;
+  return (
+    <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <div
+        role="group"
+        aria-label="Rentang waktu"
+        className="bg-field inline-flex w-fit rounded-full p-1"
+      >
+        {RANGES.map((r) => (
+          <Link
+            key={r}
+            href={viewHref({ ...view, span: r })}
+            aria-current={r === span ? "true" : undefined}
+            className={`inline-flex h-9 items-center rounded-full px-3.5 text-sm font-semibold transition-colors ${
+              r === span ? "bg-ground text-ink" : "text-ink-soft hover:text-ink"
+            }`}
+          >
+            {r} bulan
+          </Link>
+        ))}
+      </div>
+      <nav aria-label="Pilih periode" className="flex items-center gap-1">
         <Link
-          href={`/dashboard/laporan?bulan=${shiftMonth(month, -1)}`}
+          href={viewHref({ ...view, end: shiftMonth(end, -span) })}
           className={`${textAction} min-w-11 justify-center`}
-          aria-label="Bulan sebelumnya"
+          aria-label="Periode sebelumnya"
         >
           <ChevronLeft aria-hidden className="size-4" />
         </Link>
-        <h2 className="min-w-0 flex-1 text-center text-lg font-bold">
-          {monthLabel(month)}
-          {month === current && (
-            <span className="text-ink-soft ml-2 text-sm font-medium">
-              bulan ini
-            </span>
-          )}
+        <h2 className="min-w-0 flex-1 text-center text-base font-bold sm:min-w-48">
+          {rangeLabel(end, span)}
         </h2>
-        {month < current ? (
+        {end < current ? (
           <Link
-            href={`/dashboard/laporan?bulan=${shiftMonth(month, 1)}`}
+            href={viewHref({
+              ...view,
+              end:
+                shiftMonth(end, span) > current
+                  ? current
+                  : shiftMonth(end, span),
+            })}
             className={`${textAction} min-w-11 justify-center`}
-            aria-label="Bulan berikutnya"
+            aria-label="Periode berikutnya"
           >
             <ChevronRight aria-hidden className="size-4" />
           </Link>
@@ -118,20 +229,151 @@ async function Report({ searchParams }: Pick<Props, "searchParams">) {
           <span className="min-w-11" aria-hidden />
         )}
       </nav>
+    </div>
+  );
+}
 
-      <section aria-label="Ringkasan bulan" className="grid grid-cols-3 gap-3">
-        <Stat label="Omzet" value={formatRupiah(summary.omzet)} />
-        <Stat label="Pesanan" value={String(summary.orders)} />
-        <Stat label="Pre Order" value={String(summary.pos)} />
+function Delta({ now, before }: { now: number; before: number }) {
+  const c = change(now, before);
+  if (c === null) return null;
+  const pct = Math.round(c * 100);
+  if (pct === 0)
+    return (
+      <span className="text-ink-soft text-xs">sama seperti sebelumnya</span>
+    );
+  const up = pct > 0;
+  return (
+    <span
+      className={`text-xs font-semibold tabular-nums ${up ? "text-pill-positive-ink" : "text-danger"}`}
+    >
+      <span aria-hidden>{up ? "▲" : "▼"} </span>
+      <span className="sr-only">{up ? "naik" : "turun"} </span>
+      {Math.abs(pct)}%<span className="sr-only"> dari periode sebelumnya</span>
+    </span>
+  );
+}
+
+function Stat({
+  label,
+  value,
+  children,
+}: {
+  label: string;
+  value: string;
+  children?: React.ReactNode;
+}) {
+  return (
+    <div className={`${card} flex flex-col gap-1 p-4`}>
+      <p className="text-ink-soft text-[0.8125rem]">{label}</p>
+      <p className="text-lg font-bold tabular-nums">{value}</p>
+      {children}
+    </div>
+  );
+}
+
+function ProfitStat({ now, before }: { now: Summary; before: Summary }) {
+  if (now.noCost)
+    return (
+      <Stat label="Laba kotor" value="–">
+        <Link
+          href="/dashboard/menu"
+          className="text-ink text-xs font-semibold underline underline-offset-2"
+        >
+          Isi HPP di Menu
+        </Link>
+      </Stat>
+    );
+  return (
+    <Stat label="Laba kotor" value={formatRupiah(now.profit)}>
+      <span className="text-ink-soft text-xs tabular-nums">
+        {now.margin !== null && `Margin ${Math.round(now.margin * 100)}%`}
+      </span>
+      {!before.noCost && <Delta now={now.profit} before={before.profit} />}
+      {!now.complete && (
+        <span className="text-ink-soft text-xs">
+          Perkiraan: HPP {now.missing.join(", ")} belum diisi.
+        </span>
+      )}
+    </Stat>
+  );
+}
+
+function Overview({
+  view,
+  data,
+  months,
+  previous,
+  chartLast,
+  count,
+}: {
+  view: View;
+  data: ReportData;
+  months: string[];
+  previous: string[];
+  chartLast: string;
+  count: number;
+}) {
+  const { pos, orders, costs } = data;
+  const now = summarize(pos, orders, costs, months);
+  const before = summarize(pos, orders, costs, previous);
+  const inRange = new Set(months);
+  const points = trend(pos, orders, costs, chartLast, count).map((t) => ({
+    month: t.month,
+    short: monthShort(t.month),
+    label: monthLabel(t.month),
+    href: viewHref({ ...view, end: t.month, span: 1 }),
+    active: inRange.has(t.month),
+    omzet: t.omzet,
+    profit: t.profit,
+    orders: t.orders,
+    pos: t.pos,
+  }));
+  const rows = poRows(pos, orders, costs, months);
+  const debt = debtors(data.unpaid);
+  const debtTotal = debt.reduce((sum, d) => sum + d.amount, 0);
+  const label = rangeLabel(view.end, view.span);
+
+  return (
+    <>
+      <section aria-label="Ringkasan periode">
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+          <Stat label="Omzet" value={formatRupiah(now.omzet)}>
+            <Delta now={now.omzet} before={before.omzet} />
+          </Stat>
+          <ProfitStat now={now} before={before} />
+          <Stat label="Pesanan" value={String(now.orders)}>
+            <Delta now={now.orders} before={before.orders} />
+          </Stat>
+          <Stat label="Rata-rata pesanan" value={formatRupiah(now.average)}>
+            <Delta now={now.average} before={before.average} />
+          </Stat>
+          <Stat label="Pelanggan" value={String(now.customers)}>
+            <Delta now={now.customers} before={before.customers} />
+          </Stat>
+        </div>
+        <p className="text-ink-soft mt-2 text-xs">
+          Dibandingkan dengan{" "}
+          {rangeLabel(previous[previous.length - 1], view.span)}. Pesanan batal
+          tidak dihitung.
+        </p>
       </section>
 
-      <section aria-labelledby="po-bulan">
-        <h2 id="po-bulan" className="mb-3 text-base font-semibold">
-          Pre Order dikirim {monthLabel(month)}
+      <section aria-labelledby="tren">
+        <h2 id="tren" className="mb-3 text-base font-semibold">
+          Tren {count} bulan
+        </h2>
+        <div className={`${card} p-4 sm:p-5`}>
+          <FinanceTrend points={points} />
+        </div>
+      </section>
+
+      <section aria-labelledby="po-periode">
+        <h2 id="po-periode" className="mb-3 text-base font-semibold">
+          Pre Order dikirim {label}
         </h2>
         {rows.length === 0 ? (
           <p className={`${card} text-ink-soft p-5 text-sm`}>
-            Tidak ada Pre Order yang dikirim di {monthLabel(month)}.
+            Tidak ada Pre Order yang dikirim di {label}.
           </p>
         ) : (
           <ul className={`${card} divide-rule divide-y overflow-hidden`}>
@@ -145,13 +387,14 @@ async function Report({ searchParams }: Pick<Props, "searchParams">) {
                     {formatShortDate(r.delivery_date)}
                   </span>
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate text-sm font-semibold">
+                    <span className="block text-sm font-semibold">
                       {r.title}
                     </span>
                     <span className="text-ink-soft block text-[0.8125rem] tabular-nums">
                       {r.orders} pesanan
-                      {r.belumLunas > 0 &&
-                        ` · belum lunas ${formatRupiah(r.belumLunas)}`}
+                      {r.profit !== null && ` · laba ${formatRupiah(r.profit)}`}
+                      {r.unpaid > 0 &&
+                        ` · belum lunas ${formatRupiah(r.unpaid)}`}
                     </span>
                   </span>
                   <span className="text-sm font-semibold tabular-nums">
@@ -211,15 +454,238 @@ async function Report({ searchParams }: Pick<Props, "searchParams">) {
           </ul>
         )}
       </section>
-    </div>
+    </>
   );
 }
 
-function Stat({ label, value }: { label: string; value: string }) {
+const FLAG: Record<
+  MenuFlag,
+  { label: string; tone: "positive" | "warning" | "negative" }
+> = {
+  laris: { label: "Laris", tone: "positive" },
+  "margin-tipis": { label: "Margin tipis", tone: "warning" },
+  "kurang-laku": { label: "Kurang laku", tone: "negative" },
+};
+
+function MenuTab({
+  view,
+  data,
+  months,
+  previous,
+}: {
+  view: View;
+  data: ReportData;
+  months: string[];
+  previous: string[];
+}) {
+  const { pos, orders, poItems, costs } = data;
+  const rows = menuReport(pos, orders, poItems, costs, months, previous);
+  const addons = addonReport(pos, orders, months);
+  const label = rangeLabel(view.end, view.span);
+  const pct = (n: number) => `${Math.round(n * 100)}%`;
+
   return (
-    <div className={`${card} p-4`}>
-      <p className="text-ink-soft text-[0.8125rem]">{label}</p>
-      <p className="mt-1 text-lg font-bold tabular-nums">{value}</p>
-    </div>
+    <>
+      <section aria-labelledby="menu-terlaris">
+        <h2 id="menu-terlaris" className="text-base font-semibold">
+          Menu terlaris
+        </h2>
+        <p className="text-ink-soft mt-1 mb-3 text-xs">
+          Laris: kuota terjual minimal 90%. Margin tipis: laba di bawah{" "}
+          {pct(MARGIN_THIN)} dari harga. Kurang laku: kuota terjual di bawah
+          50%. Kuota hanya dihitung dari Pre Order yang memberi kuota.
+        </p>
+        {rows.length === 0 ? (
+          <p className={`${card} text-ink-soft p-5 text-sm`}>
+            Belum ada pesanan di {label}.
+          </p>
+        ) : (
+          <ol className={`${card} divide-rule divide-y overflow-hidden`}>
+            {rows.map((r, i) => (
+              <li key={r.name} className="flex gap-3 p-4">
+                <span className="text-ink-soft w-5 shrink-0 text-sm tabular-nums">
+                  {i + 1}
+                </span>
+                <div className="min-w-0 flex-1">
+                  <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                    <span className="text-sm font-semibold">{r.name}</span>
+                    {r.flags.map((f) => (
+                      <Pill key={f} tone={FLAG[f].tone}>
+                        {FLAG[f].label}
+                      </Pill>
+                    ))}
+                  </div>
+                  <p className="text-ink-soft mt-1 text-[0.8125rem] tabular-nums">
+                    Omzet {formatRupiah(r.revenue)}
+                    {r.profit !== null &&
+                      ` · laba ${formatRupiah(r.profit)}${r.margin !== null ? ` (${pct(r.margin)})` : ""}`}
+                    {r.sellThrough !== null &&
+                      ` · kuota terjual ${pct(r.sellThrough)}`}
+                  </p>
+                </div>
+                <div className="shrink-0 text-right">
+                  <p className="text-sm font-semibold tabular-nums">
+                    {r.qty} porsi
+                  </p>
+                  <Delta now={r.qty} before={r.previousQty} />
+                </div>
+              </li>
+            ))}
+          </ol>
+        )}
+      </section>
+
+      {addons.length > 0 && (
+        <section aria-labelledby="addon">
+          <h2 id="addon" className="mb-3 text-base font-semibold">
+            Add-on
+          </h2>
+          <ul className={`${card} divide-rule divide-y overflow-hidden`}>
+            {addons.map((a) => (
+              <li
+                key={a.name}
+                className="flex items-baseline justify-between gap-3 p-4"
+              >
+                <div className="min-w-0">
+                  <p className="text-sm font-semibold">{a.name}</p>
+                  <p className="text-ink-soft text-[0.8125rem]">
+                    Dipilih di {pct(a.share)} porsi {a.menu}
+                  </p>
+                </div>
+                <p className="shrink-0 text-sm font-semibold tabular-nums">
+                  {a.qty} porsi
+                </p>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+    </>
+  );
+}
+
+function CustomerTab({
+  view,
+  data,
+  months,
+  storeName,
+  storeUrl,
+}: {
+  view: View;
+  data: ReportData;
+  months: string[];
+  storeName: string;
+  storeUrl: string;
+}) {
+  const loyal = loyalCustomers(data.pos, data.orders, months);
+  const lapsed = data.history
+    ? lapsedCustomers(data.history.pos, data.history.orders, (po) =>
+        isPoOpen(po),
+      )
+    : [];
+  const label = rangeLabel(view.end, view.span);
+
+  return (
+    <>
+      <section aria-labelledby="terloyal">
+        <h2 id="terloyal" className="text-base font-semibold">
+          Pelanggan terloyal
+        </h2>
+        <p className="text-ink-soft mt-1 mb-3 text-xs">
+          Belanja terbesar di {label}.
+        </p>
+        {loyal.length === 0 ? (
+          <p className={`${card} text-ink-soft p-5 text-sm`}>
+            Belum ada pesanan di {label}.
+          </p>
+        ) : (
+          <ol className={`${card} divide-rule divide-y overflow-hidden`}>
+            {loyal.map((c, i) => (
+              <li key={c.wa} className="flex items-center gap-3 p-4">
+                <span className="text-ink-soft w-5 shrink-0 text-sm tabular-nums">
+                  {i + 1}
+                </span>
+                <div className="min-w-0 flex-1">
+                  <p className="text-sm font-semibold">
+                    {c.name}
+                    <span className="text-ink-soft ml-2 font-normal tabular-nums">
+                      {displayWa(c.wa)}
+                    </span>
+                  </p>
+                  <p className="text-ink-soft text-[0.8125rem] tabular-nums">
+                    {c.orders} pesanan · terakhir {formatShortDate(c.lastDate)}
+                  </p>
+                </div>
+                <p className="shrink-0 text-sm font-semibold tabular-nums">
+                  {formatRupiah(c.total)}
+                </p>
+                <a
+                  href={waLink(
+                    c.wa,
+                    `Halo ${c.name}, terima kasih sudah sering pesan di ${storeName}!`,
+                  )}
+                  target="_blank"
+                  rel="noopener"
+                  aria-label={`Chat ${c.name} di WhatsApp (tab baru)`}
+                  title="Chat di WhatsApp"
+                  className={`${textAction} min-w-11 shrink-0 justify-center`}
+                >
+                  <MessageCircle aria-hidden className="size-4" />
+                </a>
+              </li>
+            ))}
+          </ol>
+        )}
+      </section>
+
+      <section aria-labelledby="disapa">
+        <h2 id="disapa" className="text-base font-semibold">
+          Perlu disapa lagi
+        </h2>
+        <p className="text-ink-soft mt-1 mb-3 text-xs">
+          Pernah pesan minimal 2 kali, tapi tidak ikut 2 Pre Order terakhir yang
+          sudah selesai. Dihitung dari semua bulan.
+        </p>
+        {lapsed.length === 0 ? (
+          <p className={`${card} text-ink-soft p-5 text-sm`}>
+            Pelanggan rutin Anda masih ikut Pre Order terakhir.
+          </p>
+        ) : (
+          <ul className={`${card} divide-rule divide-y overflow-hidden`}>
+            {lapsed.map((c) => (
+              <li key={c.wa} className="flex items-center gap-3 p-4">
+                <div className="min-w-0 flex-1">
+                  <p className="text-sm font-semibold">
+                    {c.name}
+                    <span className="text-ink-soft ml-2 font-normal tabular-nums">
+                      {displayWa(c.wa)}
+                    </span>
+                  </p>
+                  <p className="text-ink-soft text-[0.8125rem] tabular-nums">
+                    {c.orders} pesanan · terakhir {formatShortDate(c.lastDate)}
+                  </p>
+                </div>
+                <a
+                  href={waLink(
+                    c.wa,
+                    `Halo ${c.name}! ${storeName} buka Pre Order lagi. Pesan di sini: ${storeUrl}`,
+                  )}
+                  target="_blank"
+                  rel="noopener"
+                  className={`${textAction} shrink-0`}
+                >
+                  <MessageCircle aria-hidden className="size-4" />
+                  Sapa
+                  <span className="sr-only">
+                    {" "}
+                    {c.name} di WhatsApp (tab baru)
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+    </>
   );
 }

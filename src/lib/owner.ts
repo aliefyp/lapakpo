@@ -6,6 +6,11 @@ import { createSessionClient } from "@/lib/supabase/server";
 import { isPoOpen, localToday } from "@/lib/domain/schedule";
 import type { OverviewOrder, OverviewPo } from "@/lib/domain/overview";
 import type { FinanceOrder } from "@/lib/domain/keuangan";
+import type {
+  HistoryOrder,
+  ReportOrder,
+  ReportPoItem,
+} from "@/lib/domain/laporan";
 import type { KitchenOrder } from "@/lib/domain/kitchen";
 import { parseAddons, type AddonSnap } from "@/lib/domain/addons";
 import { poProfit, type ProfitAddon } from "@/lib/domain/profit";
@@ -416,5 +421,153 @@ export async function getFinance({
     pos: (poRows ?? []) as OverviewPo[],
     orders: orders as FinanceOrder[],
     unpaid: unpaid as FinanceOrder[],
+  };
+}
+
+type ReportOrderRow = Omit<ReportOrder, "lines"> & {
+  order_items: {
+    po_item_id: string;
+    product_name: string;
+    price: number;
+    qty: number;
+    hpp: number | null;
+    addons: unknown;
+  }[];
+};
+
+/**
+ * Data halaman Laporan sejak `since` (YYYY-MM-DD, tanggal kirim): PO, pesanan dengan baris menu
+ * dan HPP, kuota per baris PO, HPP katalog saat ini (cadangan bila salinan kosong, sama seperti
+ * getPoProfit), dan tagihan dari semua bulan. `history` (riwayat pelanggan semua bulan) hanya
+ * dimuat bila diminta, untuk tab Pelanggan.
+ */
+export async function getReport({
+  supabase,
+  store,
+  since,
+  history = false,
+}: {
+  supabase: Owner["supabase"];
+  store: OwnerStore;
+  since: string;
+  history?: boolean;
+}) {
+  const PO = "id, title, status, closes_at, delivery_date, shipping_mode";
+  const [{ data: poRows, error: poError }, orderRows, unpaid, past] =
+    await Promise.all([
+      supabase
+        .from("pre_orders")
+        .select(PO)
+        .eq("store_id", store.id)
+        .gte("delivery_date", since),
+      fetchAll((from, to) =>
+        supabase
+          .from("orders")
+          .select(
+            `${FINANCE_ORDER}, order_items(po_item_id, product_name, price, qty, hpp, addons)`,
+          )
+          .eq("store_id", store.id)
+          .gte("delivery_date", since)
+          .order("id")
+          .range(from, to),
+      ),
+      fetchAll((from, to) =>
+        supabase
+          .from("orders")
+          .select(FINANCE_ORDER)
+          .eq("store_id", store.id)
+          .neq("status", "batal")
+          .neq("payment_status", "lunas")
+          .order("id")
+          .range(from, to),
+      ),
+      history
+        ? Promise.all([
+            fetchAll((from, to) =>
+              supabase
+                .from("pre_orders")
+                .select(PO)
+                .eq("store_id", store.id)
+                .neq("status", "draft")
+                .order("id")
+                .range(from, to),
+            ),
+            fetchAll((from, to) =>
+              supabase
+                .from("orders")
+                .select("pre_order_id, status, customer_name, customer_wa")
+                .eq("store_id", store.id)
+                .neq("status", "batal")
+                .order("id")
+                .range(from, to),
+            ),
+          ])
+        : null,
+    ]);
+  if (poError) throw new Error(poError.message);
+  const pos = (poRows ?? []) as OverviewPo[];
+
+  const poIds = pos.map((po) => po.id);
+  const { data: itemRows, error: itemError } = poIds.length
+    ? await supabase
+        .from("po_items")
+        .select("id, pre_order_id, product_id, quota")
+        .in("pre_order_id", poIds)
+    : { data: [], error: null };
+  if (itemError) throw new Error(itemError.message);
+  const productOf = new Map((itemRows ?? []).map((i) => [i.id, i.product_id]));
+
+  const orders: ReportOrder[] = (orderRows as ReportOrderRow[]).map(
+    ({ order_items, ...o }) => ({
+      ...o,
+      lines: order_items.map((i) => ({
+        poItemId: i.po_item_id,
+        productId: productOf.get(i.po_item_id) ?? null,
+        productName: i.product_name,
+        qty: i.qty,
+        price: i.price,
+        hpp: i.hpp,
+        addons: parseCostedAddons(i.addons),
+      })),
+    }),
+  );
+
+  const productIds = [...new Set(productOf.values())];
+  const addonIds = [
+    ...new Set(
+      orders.flatMap((o) => o.lines.flatMap((l) => l.addons.map((a) => a.id))),
+    ),
+  ];
+  const [{ data: productCosts }, { data: addonCosts }] = await Promise.all([
+    productIds.length
+      ? supabase
+          .from("product_costs")
+          .select("product_id, hpp")
+          .in("product_id", productIds)
+      : Promise.resolve({ data: [] }),
+    addonIds.length
+      ? supabase
+          .from("addon_costs")
+          .select("addon_id, hpp")
+          .in("addon_id", addonIds)
+      : Promise.resolve({ data: [] }),
+  ]);
+
+  return {
+    pos,
+    orders,
+    poItems: (itemRows ?? []).map(({ id, pre_order_id, quota }) => ({
+      id,
+      pre_order_id,
+      quota,
+    })) as ReportPoItem[],
+    costs: {
+      products: new Map((productCosts ?? []).map((c) => [c.product_id, c.hpp])),
+      addons: new Map((addonCosts ?? []).map((c) => [c.addon_id, c.hpp])),
+    },
+    unpaid: unpaid as FinanceOrder[],
+    history: past
+      ? { pos: past[0] as OverviewPo[], orders: past[1] as HistoryOrder[] }
+      : null,
   };
 }

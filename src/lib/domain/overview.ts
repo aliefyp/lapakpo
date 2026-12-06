@@ -32,7 +32,12 @@ export type OverviewOrder = {
 };
 
 /** Tagihan satu pesanan, dengan aturan yang sama seperti orderTotals. */
-export function orderMoney(o: OverviewOrder) {
+export function orderMoney(
+  o: Pick<
+    OverviewOrder,
+    "subtotal" | "shipping_fee" | "discount" | "payment_status" | "paid_amount"
+  >,
+) {
   const total = o.subtotal + (o.shipping_fee ?? 0) - o.discount;
   const paid =
     o.payment_status === "lunas"
