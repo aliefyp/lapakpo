@@ -1,0 +1,83 @@
+# Monetisasi (freemium)
+
+Disepakati lewat brainstorming 31 Okt 2026. Tahap awal **semua fitur gratis**; tujuan akhirnya
+pendapatan. Dokumen ini mencatat arah supaya fitur baru dibangun dengan batas paket sejak awal,
+bukan dicabut dari pengguna gratis kemudian.
+
+## Tahap
+
+- **Tahap sekarang: rilis, semua fitur gratis.** Tidak ada kolom `plan`, pencatatan pemakaian, atau
+  batas paket di kode. Pengguna nyata baru satu, jadi tidak ada yang perlu dilindungi dari
+  pencabutan fitur.
+- **Setelah rilis:** fitur berbayar dibangun pelan-pelan. Kolom `plan` dan penegakan batas baru
+  dibuat bersama fitur berbayar pertama.
+
+## Keputusan
+
+- **Model:** langganan **Gratis / Pro** per toko per bulan. Komisi per transaksi ditunda: pembayaran
+  terjadi di luar aplikasi, jadi Lapak PO tidak melihat uangnya. Pengingat WhatsApp (ada biaya API
+  per pesan) bisa jadi tambahan berbayar sesuai pakai, nanti.
+- **Janji ke pengguna:** bila perlu menyebut harga, tulis "gratis selama masa awal", bukan "gratis
+  selamanya".
+- **Ukur pemakaian** (pesanan per toko per bulan, PO, fitur yang dipakai) sebelum menentukan batas
+  paket; mulai saat fitur berbayar pertama dikerjakan.
+- **Tidak ada batas jumlah pesanan** di awal: batas itu memotong toko di saat paling ramai.
+- Atribusi bitbaki.com tetap wajib di semua paket sampai diputuskan lain. Melepasnya sebagai fitur
+  Pro adalah keputusan terpisah.
+
+## Gratis (tidak dicabut)
+
+Katalog (menu, varian, add-on, kategori), PO, checkout pemesan, pesanan, daftar pelanggan, rekap
+produksi, daftar antar, notifikasi push dan Realtime, info bayar dan QRIS, tema bawaan. Apa pun yang
+membuat pemesan percaya pada toko (QRIS, info bayar, status pesanan) tidak masuk Pro.
+
+## Calon Pro, urut pembangunan
+
+1. **Beberapa PO dibuka bersamaan.** Gratis tetap satu PO dibuka (aturan itu sudah ada di database),
+   jadi tidak ada yang dicabut. Batas gratis tentatif: **dua PO dibuka**, Pro tanpa batas; angka
+   ditetapkan setelah ada data pemakaian.
+2. **Ekspor Excel untuk pembukuan** (backlog 7). Daftar pelanggan sudah dibangun dan gratis
+   (halaman Pelanggan, [pelanggan.md](./pelanggan.md)); hanya ekspornya yang calon Pro.
+3. **Pembayaran lewat payment gateway, tahap 1:** owner menyambungkan akun gateway miliknya
+   (Midtrans atau Xendit). Lapak PO membuat tagihan dan menerima webhook yang menandai pesanan
+   Lunas; dana langsung ke owner, jadi Lapak PO tidak memegang uang. Opsional per toko, tidak
+   menggantikan alur WhatsApp. Mulai bila pilot kerepotan mencocokkan transfer. Tahap 2 (gateway
+   platform dengan komisi) hanya bila diminta.
+4. Kode promo dan diskon otomatis; akun staf; batas per pemesan dan daftar tunggu; DP otomatis dan
+   bukti transfer.
+5. Lepas atribusi dan tema tambahan; pengingat WhatsApp berkredit.
+
+## Laporan (diputuskan 7 Des 2026)
+
+Halaman Laporan dibagi dua. Bagian dasar menopang arus kas toko, jadi gratis; analisis untuk
+keputusan nilainya naik seiring besarnya usaha, jadi calon Pro.
+
+- **Gratis:** kartu Laporan di dashboard; tab Ringkasan untuk rentang 1 bulan (omzet, pesanan,
+  pelanggan, grafik); daftar Belum lunas.
+- **Pro:** rentang 3, 6, dan 12 bulan beserta pembanding periode sebelumnya; laba kotor dan margin;
+  tab Menu (laba per menu, kuota terjual, penanda Laris / Margin tipis / Kurang laku, add-on); tab
+  Pelanggan (terloyal, perlu disapa lagi).
+- **Selama masa awal:** semua bagian tetap bisa dipakai, tapi bagian Pro diberi label **PRO** dengan
+  keterangan "gratis selama masa awal" (pola yang sama dengan beberapa PO bersamaan), supaya tidak
+  terasa dicabut saat penagihan dimulai.
+
+## Ready stock
+
+**Prioritas paling bawah.** Dipandang sebagai jenis PO yang lebih longgar (tanpa tanggal tutup,
+tanggal kirim "dikonfirmasi lewat chat", kuota sebagai stok), bukan lini produk baru. Sebagian besar
+kasusnya sudah tertutup oleh beberapa PO bersamaan (butir 1). Tambahkan tipe "stok siap" hanya bila
+pilot meminta. Bukan alasan membayar, jadi tidak dijadikan fitur Pro.
+
+## Yang dibutuhkan saat mulai menagih
+
+Kolom `plan`, tabel langganan, penagihan (Midtrans atau Xendit, QRIS), penegakan batas di server,
+halaman paket di Pengaturan Toko. Ini proyek tersendiri, dikerjakan setelah rilis.
+
+## Urutan
+
+1. Rilis dengan semua fitur gratis (tahap sekarang).
+2. Setelah rilis: beberapa PO bersamaan, ekspor Excel, bersama kolom `plan`
+   dan pencatatan pemakaian.
+3. Pembayaran tahap 1, bila ada sinyal dari pilot.
+4. Fitur Pro lain dan penagihan.
+5. Ready stock, bila diminta.
