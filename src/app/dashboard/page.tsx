@@ -33,6 +33,7 @@ import {
 } from "@/lib/domain/overview";
 import { monthLabel, summarizeMonth } from "@/lib/domain/keuangan";
 import { daySummary } from "@/lib/domain/kitchen";
+import { PoDates } from "@/components/owner/po-dates";
 import { formatDay, formatRupiah } from "@/lib/domain/format";
 import { getFinance, getOverview, requireOwner } from "@/lib/owner";
 import { pushConfigured } from "@/lib/push";
@@ -136,7 +137,11 @@ async function Home() {
               {opens.map(({ po, board }) =>
                 board ? (
                   <li key={po.id}>
-                    <OpenPoRow po={po} board={board} />
+                    <OpenPoRow
+                      po={po}
+                      board={board}
+                      timezone={store.timezone}
+                    />
                   </li>
                 ) : null,
               )}
@@ -276,27 +281,34 @@ function AttentionItem({ row }: { row: AttentionRow }) {
 function OpenPoRow({
   po,
   board,
+  timezone,
 }: {
   po: Awaited<ReturnType<typeof getOverview>>["opens"][number]["po"];
   board: NonNullable<
     Awaited<ReturnType<typeof getOverview>>["opens"][number]["board"]
   >;
+  timezone: string;
 }) {
   const summary = daySummary(board.orders);
   return (
     <Link href={`/dashboard/po/${po.id}`} className={rowLink}>
-      <span className="min-w-0 flex-1">
-        <span className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
-          <span className="truncate text-sm font-semibold">{po.title}</span>
-          <Pill tone="positive">Buka</Pill>
-        </span>
-        <span className="text-ink-soft mt-0.5 block text-[0.8125rem] tabular-nums">
-          <span className="text-ink font-semibold">
-            {summary.count} pesanan
+      <div className="min-w-0 flex-1">
+        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+          <div className="flex min-w-0 items-center gap-x-2.5">
+            <span className="truncate text-sm font-semibold">{po.title}</span>
+            <Pill tone="positive">Buka</Pill>
+          </div>
+          <span className="text-ink-soft text-[0.8125rem] whitespace-nowrap tabular-nums">
+            <span className="text-ink font-semibold">
+              {summary.count} pesanan
+            </span>
+            {` · ${formatRupiah(summary.total)}`}
           </span>
-          {` · ${formatRupiah(summary.total)}`}
-        </span>
-      </span>
+        </div>
+        <div className="mt-2.5">
+          <PoDates po={po} timezone={timezone} />
+        </div>
+      </div>
       <ChevronRight aria-hidden className="text-ink-soft size-4 shrink-0" />
     </Link>
   );
