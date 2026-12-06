@@ -337,59 +337,55 @@ function OpenPo({
     .filter((row) => row.quota !== null)
     .map((row) => ({ ...row, left: Math.max(row.quota! - row.qty, 0) }))
     .sort((a, b) => a.left - b.left)
-    .slice(0, 5);
+    .slice(0, 3);
   return (
     <div className={`${card} p-4 sm:p-5`}>
-      <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
-        <h3 className="text-lg font-bold">{po.title}</h3>
-        <Pill tone="positive">Buka</Pill>
+      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+        <div className="flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-1">
+          <h3 className="truncate text-base font-bold">{po.title}</h3>
+          <Pill tone="positive">Buka</Pill>
+        </div>
+        <p className="text-sm whitespace-nowrap">
+          <span className="font-semibold">{summary.count} pesanan</span>
+          <span className="text-ink-soft tabular-nums">
+            {" "}
+            · {formatRupiah(summary.total)}
+          </span>
+        </p>
       </div>
-      <div className="mt-3">
+      <div className="text-ink-soft mt-2 text-sm">
         <PoDates po={po} timezone={timezone} />
       </div>
-      <p className="mt-3 text-sm">
-        <span className="font-semibold">{summary.count} pesanan</span>
-        <span className="text-ink-soft tabular-nums">
-          {" "}
-          · {formatRupiah(summary.total)}
-        </span>
-      </p>
 
       {quotas.length > 0 && (
-        <div className="border-rule mt-4 border-t pt-4">
-          <h4 className="text-ink-soft text-xs font-semibold">Sisa kuota</h4>
-          <ul className="mt-2 space-y-3">
-            {quotas.map((row) => (
-              <li key={row.name}>
-                <div className="flex items-baseline gap-3 text-sm">
-                  <span className="min-w-0 flex-1 truncate font-medium">
-                    {row.name}
-                  </span>
-                  <span
-                    className={`tabular-nums ${row.left === 0 ? "text-danger font-semibold" : "text-ink-soft"}`}
-                  >
-                    {row.left === 0 ? "Habis" : `Sisa ${row.left}`} dari{" "}
-                    {row.quota}
-                  </span>
-                </div>
-                <div
-                  aria-hidden
-                  className="bg-field mt-1.5 h-2 overflow-hidden rounded-full"
+        <ul className="border-rule mt-3 space-y-2.5 border-t pt-3">
+          {quotas.map((row) => (
+            <li key={row.name}>
+              <div className="flex items-baseline gap-3 text-sm">
+                <span className="min-w-0 flex-1 truncate">{row.name}</span>
+                <span
+                  className={`tabular-nums ${row.left === 0 ? "text-danger font-semibold" : "text-ink-soft"}`}
                 >
-                  <div
-                    className={`h-full rounded-full ${row.left === 0 ? "bg-danger" : "bg-ink"}`}
-                    style={{
-                      width: `${Math.min((row.qty / row.quota!) * 100, 100)}%`,
-                    }}
-                  />
-                </div>
-              </li>
-            ))}
-          </ul>
-        </div>
+                  {row.left === 0 ? "Habis" : `Sisa ${row.left}`} / {row.quota}
+                </span>
+              </div>
+              <div
+                aria-hidden
+                className="bg-field mt-1 h-1.5 overflow-hidden rounded-full"
+              >
+                <div
+                  className={`h-full rounded-full ${row.left === 0 ? "bg-danger" : "bg-ink"}`}
+                  style={{
+                    width: `${Math.min((row.qty / row.quota!) * 100, 100)}%`,
+                  }}
+                />
+              </div>
+            </li>
+          ))}
+        </ul>
       )}
 
-      <div className="mt-5 flex flex-wrap gap-2">
+      <div className="mt-4 flex flex-wrap gap-2">
         <Link href={`/dashboard/po/${po.id}`} className={primaryButton}>
           Lihat pesanan
         </Link>
