@@ -6,6 +6,7 @@ import { MessageCircle, Minus, Plus, Search } from "lucide-react";
 import { AddonSheet } from "@/components/store/addon-sheet";
 import { VariantSheet } from "@/components/store/variant-sheet";
 import { CategoryMenu, CategoryNav } from "@/components/store/category-nav";
+import { PhotoZoom } from "@/components/store/photo-zoom";
 import { addLine, itemQty, resolveLines } from "@/lib/cart/lines";
 import { setQty, updateCart, useCart, usePrunedCart } from "@/lib/cart/store";
 import { lineName, unitPrice } from "@/lib/domain/addons";
@@ -327,14 +328,7 @@ function GroupRow({
       </div>
       <div className="t-item-media">
         {photo ? (
-          // eslint-disable-next-line @next/next/no-img-element -- foto menu dari Supabase Storage
-          <img
-            src={photo}
-            alt=""
-            loading="lazy"
-            decoding="async"
-            className="t-photo"
-          />
+          <PhotoZoom src={photo} name={info.groupName} />
         ) : (
           // Hanya tampil di tema yang menu-nya berupa galeri foto.
           <span aria-hidden className="t-placeholder">
@@ -468,14 +462,7 @@ function MenuRow({
       </div>
       <div className="t-item-media">
         {item.photoUrl ? (
-          // eslint-disable-next-line @next/next/no-img-element -- foto menu dari Supabase Storage
-          <img
-            src={item.photoUrl}
-            alt=""
-            loading="lazy"
-            decoding="async"
-            className="t-photo"
-          />
+          <PhotoZoom src={item.photoUrl} name={item.name} />
         ) : (
           // Hanya tampil di tema yang menu-nya berupa galeri foto.
           <span aria-hidden className="t-placeholder">
