@@ -111,13 +111,17 @@ export function MenuImportForm() {
       <section
         aria-labelledby={`${inputId}-pratinjau`}
         aria-live="polite"
-        className="border-line bg-ground min-w-0 space-y-8 rounded-2xl border p-5 sm:p-6"
+        className="border-line bg-ground min-w-0 space-y-6 rounded-2xl border p-6"
       >
         <h2
           id={`${inputId}-pratinjau`}
-          className="border-rule -mx-5 border-b px-5 pb-3 text-lg font-bold sm:-mx-6 sm:px-6"
+          className="border-rule -mx-6 border-b px-6 pb-4 text-lg font-bold"
         >
-          Pratinjau
+          {plan
+            ? count > 0
+              ? `${count} menu akan diimpor`
+              : "Tidak ada menu yang bisa diimpor"
+            : "Pratinjau"}
         </h2>
 
         {!plan && (
@@ -130,14 +134,6 @@ export function MenuImportForm() {
         {plan && (
           <>
             <div className="space-y-6">
-              <p
-                className={`inline-flex w-fit items-center rounded-full px-3 py-1 text-sm font-semibold ${count > 0 ? "bg-pill-positive text-pill-positive-ink" : "bg-pill-neutral text-pill-neutral-ink"}`}
-              >
-                {count > 0
-                  ? `${count} menu akan diimpor`
-                  : "Tidak ada menu yang bisa diimpor"}
-              </p>
-
               {[...groups].map(([category, items]) => (
                 <div key={category} className="space-y-3">
                   <h3 className="text-ink-soft flex items-baseline gap-2 text-sm font-semibold">
@@ -182,13 +178,6 @@ export function MenuImportForm() {
                   </ul>
                 </div>
               ))}
-
-              {ready && ready.newCategories.length > 0 && (
-                <p className="text-ink-soft text-sm">
-                  Kategori baru yang akan dibuat:{" "}
-                  {ready.newCategories.join(", ")}.
-                </p>
-              )}
             </div>
 
             {plan.skipped.length > 0 && (
@@ -229,7 +218,7 @@ export function MenuImportForm() {
             )}
 
             {/* Di mobile bar ini lengket di atas navigasi bawah (4rem); di desktop ikut kolom. */}
-            <div className="border-line bg-ground sticky bottom-[calc(4rem+env(safe-area-inset-bottom))] border-t pt-3 pb-3 lg:static lg:border-0 lg:p-0">
+            <div className="border-line bg-ground sticky bottom-[calc(4rem+env(safe-area-inset-bottom))] flex justify-end border-t pt-3 pb-3 lg:static lg:border-0 lg:p-0">
               <button
                 type="submit"
                 disabled={count === 0}

@@ -86,9 +86,6 @@ test("owner imports menus from Excel: preview, skip existing, then save", async 
   await expect(
     page.getByText(/Salah.*baris 6.*Isi harga angka\./),
   ).toBeVisible();
-  await expect(
-    page.getByText("Kategori baru yang akan dibuat: Tes Impor."),
-  ).toBeVisible();
 
   await page.getByRole("button", { name: "Impor 2 menu" }).click();
   await expect(page).toHaveURL(/\/dashboard\/menu$/);
