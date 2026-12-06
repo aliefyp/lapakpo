@@ -70,10 +70,20 @@ async function AddAction({ searchParams }: Pick<Props, "searchParams">) {
     addon: ["/dashboard/menu/addon/baru", "Tambah add-on"],
   }[tab];
   return (
-    <Link href={href} className={addButton}>
-      <Plus aria-hidden className="size-5" />
-      {label}
-    </Link>
+    <div className="flex flex-wrap items-center gap-2">
+      {tab === "menu" && (
+        <Link
+          href="/dashboard/menu/impor"
+          className="inline-flex h-11 items-center rounded-full border border-[#e6e6e0] bg-white px-5 font-semibold"
+        >
+          Impor dari Excel
+        </Link>
+      )}
+      <Link href={href} className={addButton}>
+        <Plus aria-hidden className="size-5" />
+        {label}
+      </Link>
+    </div>
   );
 }
 
@@ -312,10 +322,18 @@ async function ProductList() {
         icon={Package}
         title="Belum ada menu"
         action={
-          <Link href="/dashboard/menu/baru" className={addButton}>
-            <Plus aria-hidden className="size-4" />
-            Tambah menu pertama
-          </Link>
+          <div className="flex flex-wrap gap-2">
+            <Link href="/dashboard/menu/baru" className={addButton}>
+              <Plus aria-hidden className="size-4" />
+              Tambah menu pertama
+            </Link>
+            <Link
+              href="/dashboard/menu/impor"
+              className="inline-flex h-11 items-center rounded-full border border-[#e6e6e0] bg-white px-5 font-semibold"
+            >
+              Impor dari Excel
+            </Link>
+          </div>
         }
       >
         Tambahkan menu yang biasa Anda jual. Nanti tinggal dipilih, dengan harga

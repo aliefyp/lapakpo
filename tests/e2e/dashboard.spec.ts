@@ -168,7 +168,8 @@ test("production recap and delivery list can be copied", async ({
   await expect(page.getByText("Jl. Mawar 2, RT 03/RW 04")).toBeVisible();
   await page.getByRole("button", { name: "Salin daftar antar" }).click();
   const text = await page.evaluate(() => navigator.clipboard.readText());
-  expect(text).toContain("1. Contoh Rina (0813-0000-0001)");
+  // Nomor urut bergantung pada pesanan lain yang dibuat tes sebelumnya; cukup pastikan barisnya ada.
+  expect(text).toMatch(/\d+\. Contoh Rina \(0813-0000-0001\)/);
   expect(text).toContain("*Ambil sendiri*");
   expect(text).not.toContain("Contoh Dewi");
 });
