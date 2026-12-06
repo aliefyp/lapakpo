@@ -94,6 +94,7 @@ export function Saving({ children = "Menyimpan…" }: { children?: string }) {
  */
 export function EmptyState({
   icon: Icon,
+  illustration,
   title,
   children,
   action,
@@ -102,7 +103,9 @@ export function EmptyState({
   level = 2,
   tone = 0,
 }: {
-  icon: LucideIcon;
+  icon?: LucideIcon;
+  /** Ilustrasi (SVG) menggantikan petak ikon, mis. "/empty/order-ticket-checkmark.svg". */
+  illustration?: string;
   title: string;
   children?: React.ReactNode;
   action?: React.ReactNode;
@@ -115,16 +118,31 @@ export function EmptyState({
 }) {
   const Heading = level === 3 ? "h3" : "h2";
   const small = compact || plain;
-  const box = plain
-    ? "items-start py-3"
-    : compact
-      ? "border-control bg-ground items-start rounded-2xl border border-dashed p-4"
-      : "border-control bg-ground flex-col items-start rounded-2xl border border-dashed p-6 sm:flex-row sm:p-7";
+  const box = illustration
+    ? "flex-col items-start rounded-2xl border border-dashed p-6 sm:p-7 border-control bg-ground"
+    : plain
+      ? "items-start py-3"
+      : compact
+        ? "border-control bg-ground items-start rounded-2xl border border-dashed p-4"
+        : "border-control bg-ground flex-col items-start rounded-2xl border border-dashed p-6 sm:flex-row sm:p-7";
   return (
     <section aria-label={title} className={`flex gap-4 ${box}`}>
-      <Tile index={tone} className={small ? "size-10" : "size-12"}>
-        <Icon className="size-5" strokeWidth={1.75} />
-      </Tile>
+      {illustration ? (
+        // eslint-disable-next-line @next/next/no-img-element -- ilustrasi statis dari public/
+        <img
+          src={illustration}
+          alt=""
+          width={140}
+          height={140}
+          className="size-[140px] max-w-full shrink-0"
+        />
+      ) : (
+        Icon && (
+          <Tile index={tone} className={small ? "size-10" : "size-12"}>
+            <Icon className="size-5" strokeWidth={1.75} />
+          </Tile>
+        )
+      )}
       <div className={`min-w-0 flex-1 ${small ? "pt-0.5" : ""}`}>
         <Heading
           className={

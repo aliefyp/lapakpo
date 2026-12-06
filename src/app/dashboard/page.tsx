@@ -8,7 +8,6 @@ import {
   CalendarCheck,
   CalendarPlus,
   ChevronRight,
-  CircleCheck,
   Clock,
   HandCoins,
   Plus,
@@ -119,7 +118,11 @@ async function Home() {
         )}
         <Section title="Perlu ditangani">
           {attention.length === 0 ? (
-            <EmptyState compact icon={CircleCheck} title="Semua beres">
+            <EmptyState
+              compact
+              illustration="/empty/order-ticket-checkmark.svg"
+              title="Semua beres"
+            >
               Tidak ada pesanan yang menunggu konfirmasi, ongkir, atau
               pembayaran.
             </EmptyState>

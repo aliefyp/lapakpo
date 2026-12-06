@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="480" viewBox="0 0 480 480">
+  <title>Paper order ticket with checkmark</title>
+  <g transform="rotate(5 240 240)" fill="none" stroke="#1f2030" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="165" y="130" width="150" height="220" rx="12"/>
+    <path d="M190 177 H285 M190 207 H252"/>
+    <path d="M205 273 L228 296 L278 246" stroke="#1f2030" stroke-width="18"/>
+    <path d="M205 273 L228 296 L278 246" stroke="#d4ef6a" stroke-width="14"/>
+  </g>
+</svg>
