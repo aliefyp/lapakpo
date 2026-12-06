@@ -172,7 +172,7 @@ async function CategoryList() {
         node: (
           <Link
             href={`/dashboard/menu/kategori/${c.id}`}
-            className="group hover:bg-field/60 flex items-center gap-3 rounded-2xl p-3 pl-1 transition-colors sm:gap-4"
+            className={`group ${card} hover:bg-field/60 flex items-center gap-3 p-3 pl-1 transition-colors sm:gap-4`}
           >
             <Tile index={index + 2} className="size-14">
               <FolderOpen className="size-6" strokeWidth={1.75} />
