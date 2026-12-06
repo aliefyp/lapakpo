@@ -25,17 +25,20 @@ const TILES = ["bg-tile-1", "bg-tile-2", "bg-tile-3", "bg-tile-4"] as const;
 /** Petak ikon pastel; `index` menggilir warnanya supaya baris berdekatan tidak sama. */
 export function Tile({
   index = 0,
+  neutral = false,
   children,
   className = "size-10",
 }: {
   index?: number;
+  /** Abu-abu netral, tanpa warna pastel (dipakai empty state). */
+  neutral?: boolean;
   children: React.ReactNode;
   className?: string;
 }) {
   return (
     <span
       aria-hidden
-      className={`text-ink inline-flex shrink-0 items-center justify-center rounded-xl ${TILES[index % TILES.length]} ${className}`}
+      className={`text-ink inline-flex shrink-0 items-center justify-center rounded-xl ${neutral ? "bg-field" : TILES[index % TILES.length]} ${className}`}
     >
       {children}
     </span>
@@ -122,7 +125,7 @@ export function EmptyState({
       : "border-control bg-ground flex-col items-start rounded-2xl border border-dashed p-6 sm:flex-row sm:p-7";
   return (
     <section aria-label={title} className={`flex gap-4 ${box}`}>
-      <Tile index={tone} className={small ? "size-10" : "size-12"}>
+      <Tile neutral className={small ? "size-10" : "size-12"}>
         <Icon className="size-5" strokeWidth={1.75} />
       </Tile>
       <div className={`min-w-0 flex-1 ${small ? "pt-0.5" : ""}`}>
