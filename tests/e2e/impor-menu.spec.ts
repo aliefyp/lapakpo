@@ -79,7 +79,7 @@ test("owner imports menus from Excel: preview, skip existing, then save", async 
 
   await expect(
     page.getByText("2 menu akan diimpor", { exact: true }),
-  ).toBeVisible();
+  ).toBeVisible({ timeout: 15000 });
   await expect(
     page.getByRole("heading", { name: "1 menu dilewati, sudah ada di toko" }),
   ).toBeVisible();

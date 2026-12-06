@@ -119,7 +119,7 @@ export function EmptyState({
   const Heading = level === 3 ? "h3" : "h2";
   const small = compact || plain;
   const box = illustration
-    ? "flex-col items-start rounded-2xl border border-dashed p-6 sm:p-7 border-control bg-ground"
+    ? "flex-col items-start rounded-2xl border border-dashed p-4 sm:flex-row sm:items-center sm:p-5 border-control bg-ground"
     : plain
       ? "items-start py-3"
       : compact
