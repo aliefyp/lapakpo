@@ -2,7 +2,8 @@
 
 import { useActionState } from "react";
 import type { PasswordState } from "@/app/dashboard/toko/actions";
-import { Field, inputClass, sectionTitle } from "./fields";
+import { Field, sectionTitle } from "./fields";
+import { PasswordInput } from "@/components/password-input";
 import { Saving } from "./ui";
 import { useResultToast } from "./use-result-toast";
 
@@ -28,21 +29,17 @@ export function PasswordForm({
         htmlFor="new_password"
         hint="Minimal 8 karakter."
       >
-        <input
+        <PasswordInput
           id="new_password"
           name="password"
-          type="password"
           autoComplete="new-password"
-          className={inputClass}
         />
       </Field>
       <Field label="Ulangi kata sandi baru" required htmlFor="confirm_password">
-        <input
+        <PasswordInput
           id="confirm_password"
           name="confirm"
-          type="password"
           autoComplete="new-password"
-          className={inputClass}
         />
       </Field>
       {state.error && (

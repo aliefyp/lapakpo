@@ -103,7 +103,6 @@ export function EmptyState({
   compact = false,
   plain = false,
   level = 2,
-  tone = 0,
 }: {
   icon: LucideIcon;
   title: string;
@@ -113,7 +112,7 @@ export function EmptyState({
   plain?: boolean;
   /** Tingkat judul menurut letaknya di halaman. */
   level?: 2 | 3;
-  /** Warna petak ikon (lihat Tile). */
+  /** Diabaikan: petak ikon kini selalu netral. Dipertahankan agar pemanggil lama tetap valid. */
   tone?: number;
 }) {
   const Heading = level === 3 ? "h3" : "h2";
