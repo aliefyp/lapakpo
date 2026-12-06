@@ -127,7 +127,7 @@ export function PushSettings({
                 </span>
                 <ActionButton
                   action={() => removeDevice(device.id)}
-                  className="text-ink-soft hover:bg-ink/5 hover:text-ink inline-flex h-10 items-center rounded-full px-3 text-sm font-medium transition-colors"
+                  className="text-ink-soft hover:bg-active hover:text-ink inline-flex h-10 items-center rounded-full px-3 text-sm font-medium transition-colors"
                 >
                   Hapus
                 </ActionButton>

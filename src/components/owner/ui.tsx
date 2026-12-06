@@ -11,11 +11,11 @@ export const secondaryButton =
 
 /** Aksi teks tenang: Ubah, Kembalikan, Kembali. */
 export const textAction =
-  "inline-flex h-11 items-center gap-1.5 rounded-full px-3 text-sm font-medium text-ink-soft transition-colors hover:bg-ink/5 hover:text-ink";
+  "inline-flex h-11 items-center gap-1.5 rounded-full px-3 text-sm font-medium text-ink-soft transition-colors hover:bg-active hover:text-ink";
 
 /** Aksi teks yang menyembunyikan atau menghapus: Nonaktifkan. Merah supaya beda dari aksi tenang. */
 export const dangerAction =
-  "inline-flex h-11 items-center gap-1.5 rounded-full px-3 text-sm font-medium text-danger transition-colors hover:bg-danger/10";
+  "inline-flex h-11 items-center gap-1.5 rounded-full px-3 text-sm font-medium text-danger transition-colors hover:bg-pill-negative";
 
 /** Wadah kerja: kartu putih membulat tanpa garis di atas kanvas abu. */
 export const card = "rounded-2xl bg-ground";
