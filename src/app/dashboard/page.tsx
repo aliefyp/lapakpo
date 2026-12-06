@@ -110,6 +110,7 @@ async function Home() {
   return (
     <div className="grid gap-8 xl:grid-cols-[minmax(0,1fr)_22rem] xl:items-start">
       <div className="flex min-w-0 flex-col gap-8">
+        <StoreLinkRow url={storeUrl} />
         {!store.wa_number && <CompleteStoreCard />}
         {pushOn && (
           <PushCard
@@ -465,4 +466,22 @@ function monthLabel(month: string): string {
     year: "numeric",
     timeZone: "UTC",
   }).format(new Date(`${month}-01T00:00:00Z`));
+}
+
+/** Link toko ringkas di dashboard: alamat dan tombol salin. Link ini selalu membuka PO yang dibuka. */
+function StoreLinkRow({ url }: { url: string }) {
+  return (
+    <section
+      aria-label="Tautan toko"
+      className={`${card} flex flex-wrap items-center gap-x-4 gap-y-3 p-4`}
+    >
+      <div className="min-w-0 flex-1">
+        <p className="text-ink-soft text-[0.8125rem]">Link toko</p>
+        <p className="truncate font-semibold">
+          {url.replace(/^https?:\/\//, "")}
+        </p>
+      </div>
+      <CopyButton text={url} label="Salin link" />
+    </section>
+  );
 }
