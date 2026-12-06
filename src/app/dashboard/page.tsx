@@ -36,7 +36,7 @@ import {
   poTrend,
   type AttentionRow,
 } from "@/lib/domain/overview";
-import { daySummary, quotaRecap } from "@/lib/domain/kitchen";
+import { daySummary } from "@/lib/domain/kitchen";
 import { formatDay, formatRupiah, formatShortDate } from "@/lib/domain/format";
 import { getOverview, requireOwner } from "@/lib/owner";
 import { pushConfigured } from "@/lib/push";
@@ -143,7 +143,6 @@ async function Home() {
                     key={po.id}
                     po={po}
                     timezone={store.timezone}
-                    storeUrl={storeUrl}
                     board={board}
                   />
                 ) : null,
@@ -322,22 +321,15 @@ function AttentionItem({ row }: { row: AttentionRow }) {
 function OpenPo({
   po,
   timezone,
-  storeUrl,
   board,
 }: {
   po: Awaited<ReturnType<typeof getOverview>>["opens"][number]["po"];
   timezone: string;
-  storeUrl: string;
   board: NonNullable<
     Awaited<ReturnType<typeof getOverview>>["opens"][number]["board"]
   >;
 }) {
   const summary = daySummary(board.orders);
-  const quotas = quotaRecap(board.orders, board.menu)
-    .filter((row) => row.quota !== null)
-    .map((row) => ({ ...row, left: Math.max(row.quota! - row.qty, 0) }))
-    .sort((a, b) => a.left - b.left)
-    .slice(0, 3);
   return (
     <div className={`${card} p-4 sm:p-5`}>
       <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
@@ -357,46 +349,10 @@ function OpenPo({
         <PoDates po={po} timezone={timezone} />
       </div>
 
-      {quotas.length > 0 && (
-        <ul className="border-rule mt-3 space-y-2.5 border-t pt-3">
-          {quotas.map((row) => (
-            <li key={row.name}>
-              <div className="flex items-baseline gap-3 text-sm">
-                <span className="min-w-0 flex-1 truncate">{row.name}</span>
-                <span
-                  className={`tabular-nums ${row.left === 0 ? "text-danger font-semibold" : "text-ink-soft"}`}
-                >
-                  {row.left === 0 ? "Habis" : `Sisa ${row.left}`} / {row.quota}
-                </span>
-              </div>
-              <div
-                aria-hidden
-                className="bg-field mt-1 h-1.5 overflow-hidden rounded-full"
-              >
-                <div
-                  className={`h-full rounded-full ${row.left === 0 ? "bg-danger" : "bg-ink"}`}
-                  style={{
-                    width: `${Math.min((row.qty / row.quota!) * 100, 100)}%`,
-                  }}
-                />
-              </div>
-            </li>
-          ))}
-        </ul>
-      )}
-
-      <div className="mt-4 flex flex-wrap gap-2">
+      <div className="mt-4">
         <Link href={`/dashboard/po/${po.id}`} className={primaryButton}>
           Lihat pesanan
         </Link>
-        <Link
-          href={`/dashboard/pesanan/baru?po=${po.id}`}
-          className={secondaryButton}
-        >
-          <Plus aria-hidden className="size-4" />
-          Tambah pesanan
-        </Link>
-        <CopyButton text={`${storeUrl}/${po.id}`} label="Salin link PO" />
       </div>
     </div>
   );
