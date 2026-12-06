@@ -301,29 +301,36 @@ export async function getOverview({
     .order("delivery_date", { ascending: false })
     .limit(8);
   const pos = (poRows ?? []) as OverviewPo[];
-  const open = pos.find((po) => isPoOpen(po)) ?? null;
-  const [{ data: orderRows }, board] = await Promise.all([
-    pos.length > 0
+  // Semua PO yang sedang dibuka, tidak dibatasi ke 8 PO terbaru.
+  const { data: openRows } = await supabase
+    .from("pre_orders")
+    .select("id, title, status, closes_at, delivery_date, shipping_mode")
+    .eq("store_id", store.id)
+    .eq("status", "open")
+    .gt("closes_at", new Date().toISOString())
+    .order("closes_at");
+  const opened = ((openRows ?? []) as OverviewPo[]).filter((po) =>
+    isPoOpen(po),
+  );
+  const orderPoIds = [...new Set([...pos, ...opened].map((po) => po.id))];
+  const [{ data: orderRows }, boards] = await Promise.all([
+    orderPoIds.length > 0
       ? supabase
           .from("orders")
           .select(
             "id, pre_order_id, status, payment_status, paid_amount, fulfillment, shipping_fee, subtotal, discount, delivery_date",
           )
           .eq("store_id", store.id)
-          .in(
-            "pre_order_id",
-            pos.map((po) => po.id),
-          )
+          .in("pre_order_id", orderPoIds)
           .limit(2000)
       : Promise.resolve({ data: [] }),
-    open ? getDashboard({ supabase, store }, open.id) : Promise.resolve(null),
+    Promise.all(opened.map((po) => getDashboard({ supabase, store }, po.id))),
   ]);
   return {
     today: localToday(store.timezone),
     pos,
-    open,
+    opens: opened.map((po, i) => ({ po, board: boards[i] })),
     orders: (orderRows ?? []) as OverviewOrder[],
-    board,
   };
 }
 

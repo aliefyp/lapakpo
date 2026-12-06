@@ -98,7 +98,7 @@ async function Home() {
       ? owner.supabase.from("push_subscriptions").select("endpoint")
       : null,
   ]);
-  const { pos, open, orders, board, today } = overview;
+  const { pos, opens, orders, today } = overview;
   const storeUrl = `${h.get("x-forwarded-proto") ?? "http"}://${h.get("x-forwarded-host") ?? h.get("host")}/${store.slug}`;
 
   const attention = attentionRows(pos, orders);
@@ -135,13 +135,20 @@ async function Home() {
         </Section>
 
         <Section title="Pre Order yang dibuka">
-          {open && board ? (
-            <OpenPo
-              po={open}
-              timezone={store.timezone}
-              storeUrl={storeUrl}
-              board={board}
-            />
+          {opens.length > 0 ? (
+            <div className="flex flex-col gap-4">
+              {opens.map(({ po, board }) =>
+                board ? (
+                  <OpenPo
+                    key={po.id}
+                    po={po}
+                    timezone={store.timezone}
+                    storeUrl={storeUrl}
+                    board={board}
+                  />
+                ) : null,
+              )}
+            </div>
           ) : (
             <EmptyState
               icon={CalendarPlus}
@@ -317,10 +324,12 @@ function OpenPo({
   storeUrl,
   board,
 }: {
-  po: NonNullable<Awaited<ReturnType<typeof getOverview>>["open"]>;
+  po: Awaited<ReturnType<typeof getOverview>>["opens"][number]["po"];
   timezone: string;
   storeUrl: string;
-  board: NonNullable<Awaited<ReturnType<typeof getOverview>>["board"]>;
+  board: NonNullable<
+    Awaited<ReturnType<typeof getOverview>>["opens"][number]["board"]
+  >;
 }) {
   const summary = daySummary(board.orders);
   const quotas = quotaRecap(board.orders, board.menu)
