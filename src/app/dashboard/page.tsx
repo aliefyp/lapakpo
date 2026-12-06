@@ -35,6 +35,7 @@ import {
   monthLabel,
   monthShort,
   monthlyTrend,
+  shiftMonth,
   summarizeMonth,
   topMenus,
 } from "@/lib/domain/keuangan";
@@ -43,6 +44,7 @@ import { PoDates } from "@/components/owner/po-dates";
 import { formatDay, formatRupiah } from "@/lib/domain/format";
 import { getFinance, getOverview, requireOwner } from "@/lib/owner";
 import { pushConfigured } from "@/lib/push";
+import { localToday } from "@/lib/domain/schedule";
 
 export const metadata: Metadata = {
   title: "Dashboard · Lapak PO",
@@ -94,20 +96,24 @@ async function Home() {
   if (!owner.store) return <p>Toko belum terhubung.</p>;
   const { store } = owner;
   const pushOn = pushConfigured();
+  const month = localToday(store.timezone).slice(0, 7);
   const [overview, h, subscriptions, finance] = await Promise.all([
     getOverview({ supabase: owner.supabase, store }),
     headers(),
     pushOn
       ? owner.supabase.from("push_subscriptions").select("endpoint")
       : null,
-    getFinance({ supabase: owner.supabase, store }),
+    getFinance({
+      supabase: owner.supabase,
+      store,
+      since: `${shiftMonth(month, -5)}-01`,
+    }),
   ]);
   const { pos, opens, orders, today } = overview;
   const storeUrl = `${h.get("x-forwarded-proto") ?? "http"}://${h.get("x-forwarded-host") ?? h.get("host")}/${store.slug}`;
 
   const attention = attentionRows(pos, orders);
   const days = agenda(pos, orders, today);
-  const month = today.slice(0, 7);
   const monthSum = summarizeMonth(finance.pos, finance.orders, month);
   const trend = monthlyTrend(finance.pos, finance.orders, month, 6);
   const menus = topMenus(finance.pos, finance.orders, month);
@@ -139,13 +145,13 @@ async function Home() {
           )}
         </Section>
 
-        <Section title={`Keuangan · ${monthLabel(month)}`}>
+        <Section title={`Laporan · ${monthLabel(month)}`}>
           <FinanceCard summary={monthSum} trend={trend} menus={menus} />
         </Section>
       </div>
 
       <div className="flex min-w-0 flex-col gap-8">
-        <StoreLinkRow url={storeUrl} />
+        <StoreLinkRow url={storeUrl} storeName={store.name} />
 
         <Section title="Agenda kirim">
           {days.length === 0 ? (
@@ -321,7 +327,7 @@ function OpenPoRow({
 }
 
 /** Link toko ringkas di dashboard: alamat dan tombol salin. Link ini selalu membuka PO yang dibuka. */
-function StoreLinkRow({ url }: { url: string }) {
+function StoreLinkRow({ url, storeName }: { url: string; storeName: string }) {
   const { host, pathname } = new URL(url);
   return (
     <Section title="Link toko">
@@ -339,7 +345,7 @@ function StoreLinkRow({ url }: { url: string }) {
             className="bg-brand text-brand-ink hover:bg-brand/90 inline-flex h-11 items-center justify-center gap-1.5 rounded-full px-4 text-sm font-semibold transition-[background-color,transform] active:scale-[0.98]"
           />
           <a
-            href={`https://wa.me/?text=${encodeURIComponent(`Pesan lewat link ini: ${url}`)}`}
+            href={`https://wa.me/?text=${encodeURIComponent(`Pesan ${storeName} lewat link ini: ${url}`)}`}
             target="_blank"
             rel="noopener"
             className="border-sidebar-edge hover:bg-sidebar-hover inline-flex h-11 items-center justify-center gap-1.5 rounded-full border px-4 text-sm font-semibold transition-colors"
@@ -353,7 +359,7 @@ function StoreLinkRow({ url }: { url: string }) {
   );
 }
 
-/** Ringkasan keuangan untuk dashboard. Seluruh card mengarah ke halaman Keuangan. */
+/** Ringkasan keuangan untuk dashboard. Seluruh card mengarah ke halaman Laporan. */
 function FinanceCard({
   summary,
   trend,
@@ -366,7 +372,7 @@ function FinanceCard({
   const peak = Math.max(...trend.map((t) => t.omzet), 1);
   return (
     <Link
-      href="/dashboard/keuangan"
+      href="/dashboard/laporan"
       className={`${card} block p-4 transition-colors hover:bg-gray-50`}
     >
       <p className="text-ink-soft text-[0.8125rem]">Omzet bulan ini</p>
@@ -377,22 +383,24 @@ function FinanceCard({
         {summary.orders} pesanan dari {summary.pos} Pre Order
       </p>
 
-      <div className="mt-4 flex h-16 items-end gap-1.5">
+      <div className="mt-4 flex gap-1.5">
         {trend.map((t) => (
           <div
             key={t.month}
-            className="flex h-full min-w-0 flex-1 flex-col justify-end"
+            className="min-w-0 flex-1"
             title={`${monthShort(t.month)}: ${formatRupiah(t.omzet)}`}
           >
-            <div
-              className={`w-full rounded-t ${t.month === summary.month ? "bg-ink" : "bg-field"}`}
-              style={{
-                height: `${Math.max((t.omzet / peak) * 100, t.omzet > 0 ? 6 : 0)}%`,
-              }}
-            />
-            <span className="text-ink-soft mt-1 truncate text-center text-[0.625rem]">
+            <div className="flex h-14 items-end">
+              <div
+                className={`w-full rounded-t ${t.month === summary.month ? "bg-ink" : "bg-gray-300"}`}
+                style={{
+                  height: `${Math.max((t.omzet / peak) * 100, t.omzet > 0 ? 6 : 0)}%`,
+                }}
+              />
+            </div>
+            <p className="text-ink-soft mt-1 truncate text-center text-[0.625rem]">
               {monthShort(t.month)}
-            </span>
+            </p>
           </div>
         ))}
       </div>

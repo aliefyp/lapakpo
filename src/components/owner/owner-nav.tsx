@@ -4,11 +4,11 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   CalendarRange,
+  ChartColumn,
   LayoutDashboard,
   Package,
   Store,
   Users,
-  Wallet,
 } from "lucide-react";
 import { countBadge } from "@/lib/domain/format";
 
@@ -40,10 +40,10 @@ const ITEMS = [
     match: (p: string) => p.startsWith("/dashboard/pelanggan"),
   },
   {
-    href: "/dashboard/keuangan",
-    label: "Keuangan",
-    icon: Wallet,
-    match: (p: string) => p.startsWith("/dashboard/keuangan"),
+    href: "/dashboard/laporan",
+    label: "Laporan",
+    icon: ChartColumn,
+    match: (p: string) => p.startsWith("/dashboard/laporan"),
   },
   {
     href: "/dashboard/toko",
@@ -129,7 +129,13 @@ export function OwnerNav({ badge }: { badge?: React.ReactNode }) {
       aria-label="Menu owner"
       className="border-line bg-ground fixed inset-x-0 bottom-0 z-30 border-t pb-[env(safe-area-inset-bottom)] lg:hidden"
     >
-      <ul className="mx-auto grid max-w-lg grid-cols-6">
+      <ul
+        className="mx-auto grid max-w-lg"
+        // Satu kolom per item, supaya item baru tidak turun ke baris kedua (dan menutupi konten).
+        style={{
+          gridTemplateColumns: `repeat(${ITEMS.length}, minmax(0, 1fr))`,
+        }}
+      >
         {ITEMS.map(({ href, label, icon: Icon, match }) => {
           const active = match(pathname);
           return (

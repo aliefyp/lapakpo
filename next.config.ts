@@ -7,6 +7,16 @@ const nextConfig: NextConfig = {
   // Badge dev Next menimpa tab kanan bawah di navigasi HP, jadi dimatikan untuk server tes E2E.
   devIndicators: process.env.E2E ? false : undefined,
   cacheComponents: true,
+  // Halaman Keuangan berganti nama menjadi Laporan; tautan lama (dan ?bulan=) tetap jalan.
+  redirects() {
+    return [
+      {
+        source: "/dashboard/keuangan",
+        destination: "/dashboard/laporan",
+        permanent: true,
+      },
+    ];
+  },
   partialPrefetching: true,
   turbopack: {
     rules: {

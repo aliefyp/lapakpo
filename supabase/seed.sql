@@ -45,6 +45,15 @@ insert into public.addons (id, store_id, name, price, sort) values
 insert into public.product_addons (product_id, addon_id) values
   ('33333333-0000-0000-0000-000000000004', '66666666-0000-0000-0000-000000000001');
 
+-- HPP demo untuk Laporan. Risoles sengaja bermargin tipis (≈24%) supaya penandanya terlihat.
+insert into public.product_costs (product_id, hpp) values
+  ('33333333-0000-0000-0000-000000000001', 52000),
+  ('33333333-0000-0000-0000-000000000002', 70000),
+  ('33333333-0000-0000-0000-000000000003', 34000),
+  ('33333333-0000-0000-0000-000000000004', 38000);
+insert into public.addon_costs (addon_id, hpp) values
+  ('66666666-0000-0000-0000-000000000001', 2000);
+
 -- PO 1: draf PO berikutnya (satu toko hanya boleh membuka satu PO), kirim 5 hari lagi.
 insert into public.pre_orders (id, store_id, title, description, status, closes_at, delivery_date)
 values (
@@ -107,3 +116,76 @@ select o.id, i.po_item_id, i.name, i.price, i.qty
     ('55555555-0000-0000-0000-000000000004'::uuid, (select id from risoles), 'Risoles Mayo (isi 10)', 45000, 1)
   ) as i(order_id, po_item_id, name, price, qty)
   join new_orders o on o.id = i.order_id;
+
+-- Riwayat 3 bulan terakhir untuk grafik Keuangan: PO yang sudah tutup dengan pesanan selesai dan
+-- lunas, jadi tidak menambah "Perlu ditangani" atau tagihan. Pelanggannya sengaja berbeda dari
+-- Contoh Rina/Budi/Sari/Dewi supaya tes pelanggan dan pesanan tidak terpengaruh.
+do $$
+declare
+  store constant uuid := '22222222-2222-2222-2222-222222222222';
+  names constant text[] := array['Contoh Ayu', 'Contoh Tono', 'Contoh Wati', 'Contoh Joko', 'Contoh Mega'];
+  was constant text[] := array['6281500000001', '6281500000002', '6281500000003', '6281500000004', '6281500000005'];
+  po record;
+  kirim date;
+  order_id uuid;
+  i int;
+begin
+  for po in
+    select * from (values
+      ('44444444-0000-0000-0000-000000000011'::uuid, 'PO Brownies Awal Musim', 3, 14, 4),
+      ('44444444-0000-0000-0000-000000000012'::uuid, 'PO Risoles Gajian', 2, 8, 3),
+      ('44444444-0000-0000-0000-000000000013'::uuid, 'PO Bolu Akhir Bulan', 2, 24, 5),
+      ('44444444-0000-0000-0000-000000000014'::uuid, 'PO Nastar Lebih Awal', 1, 10, 6),
+      ('44444444-0000-0000-0000-000000000015'::uuid, 'PO Brownies & Bolu', 1, 25, 5)
+    ) as t(id, title, months_ago, day, orders)
+  loop
+    kirim := (date_trunc('month', current_date) - make_interval(months => po.months_ago))::date + (po.day - 1);
+    insert into public.pre_orders (id, store_id, title, description, status, closes_at, delivery_date)
+    values (po.id, store, po.title, 'PO yang sudah selesai.', 'closed',
+            (kirim - 2)::timestamptz + interval '20 hours', kirim);
+    -- Kuota berbeda per menu supaya Laporan menunjukkan menu yang laris dan yang kurang laku.
+    insert into public.po_items (pre_order_id, product_id, price, quota, sort) values
+      (po.id, '33333333-0000-0000-0000-000000000001', 85000, 4, 1),
+      (po.id, '33333333-0000-0000-0000-000000000002', 115000, 4, 2),
+      (po.id, '33333333-0000-0000-0000-000000000003', 45000, 30, 3),
+      (po.id, '33333333-0000-0000-0000-000000000004', 70000, 6, 4);
+    for i in 1..po.orders loop
+      insert into public.orders (
+        store_id, pre_order_id, customer_name, customer_wa, fulfillment, delivery_date,
+        status, payment_status, paid_amount, shipping_fee, source, created_at
+      ) values (
+        store, po.id, names[1 + (i - 1) % 5], was[1 + (i - 1) % 5], 'pickup', kirim,
+        'selesai', 'lunas', 0, 0, 'link', (kirim - 4)::timestamptz + make_interval(hours => 9 + i)
+      ) returning id into order_id;
+      -- Setiap pesanan: satu menu utama (bergilir) dan, untuk pesanan genap, Risoles tambahan.
+      -- Bolu pada pesanan ganjil memakai taburan keju.
+      insert into public.order_items (order_id, po_item_id, product_name, price, qty, addons)
+      select order_id, pi.id, p.name, pi.price, 1 + (i % 3),
+             case when pi.sort = 4 and i % 2 = 1
+                  then '[{"id": "66666666-0000-0000-0000-000000000001", "name": "Taburan keju", "price": 5000}]'::jsonb
+                  else '[]'::jsonb end
+        from public.po_items pi join public.products p on p.id = pi.product_id
+       where pi.pre_order_id = po.id and pi.sort = 1 + ((i + po.months_ago) % 4);
+      if i % 2 = 0 then
+        insert into public.order_items (order_id, po_item_id, product_name, price, qty)
+        select order_id, pi.id, p.name, pi.price, 2
+          from public.po_items pi join public.products p on p.id = pi.product_id
+         where pi.pre_order_id = po.id and pi.sort = 3;
+      end if;
+    end loop;
+    -- Pelanggan rutin yang berhenti memesan: ikut PO September dan Oktober, tidak di November.
+    if po.months_ago >= 2 and po.day < 20 then
+      insert into public.orders (
+        store_id, pre_order_id, customer_name, customer_wa, fulfillment, delivery_date,
+        status, payment_status, paid_amount, shipping_fee, source, created_at
+      ) values (
+        store, po.id, 'Contoh Lusi', '6281500000006', 'pickup', kirim,
+        'selesai', 'lunas', 0, 0, 'link', (kirim - 3)::timestamptz + interval '8 hours'
+      ) returning id into order_id;
+      insert into public.order_items (order_id, po_item_id, product_name, price, qty)
+      select order_id, pi.id, p.name, pi.price, 1
+        from public.po_items pi join public.products p on p.id = pi.product_id
+       where pi.pre_order_id = po.id and pi.sort = 1;
+    end if;
+  end loop;
+end $$;

@@ -7,6 +7,7 @@ import { orderMoney, type OverviewOrder, type OverviewPo } from "./overview";
 
 /** Pesanan dengan data pelanggan, untuk daftar tagihan. */
 export type FinanceOrder = OverviewOrder & {
+  code: string;
   customer_name: string;
   customer_wa: string;
   pre_order_id: string;
@@ -17,6 +18,16 @@ export function shiftMonth(month: string, delta: number): string {
   const [y, m] = month.split("-").map(Number);
   const d = new Date(Date.UTC(y, m - 1 + delta, 1));
   return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, "0")}`;
+}
+
+/**
+ * Bulan terakhir di grafik 6 bulan. Grafik tetap berakhir di bulan berjalan; baru bergeser bila
+ * bulan yang dilihat lebih lama dari jendela itu, supaya bulan itu tetap terlihat.
+ */
+export function trendEnd(selected: string, current: string, count = 6): string {
+  return selected >= shiftMonth(current, -(count - 1))
+    ? current
+    : shiftMonth(selected, count - 1);
 }
 
 export function monthLabel(month: string): string {
@@ -112,7 +123,7 @@ export type Debtor = {
   name: string;
   wa: string;
   amount: number;
-  orders: { id: string; poId: string; due: number }[];
+  orders: { id: string; code: string; poId: string; due: number }[];
 };
 
 /**
@@ -134,7 +145,7 @@ export function debtors(orders: FinanceOrder[]): Debtor[] {
       orders: [],
     };
     row.amount += due;
-    row.orders.push({ id: o.id, poId: o.pre_order_id, due });
+    row.orders.push({ id: o.id, code: o.code, poId: o.pre_order_id, due });
     map.set(key, row);
   }
   return [...map.values()].sort((a, b) => b.amount - a.amount);
