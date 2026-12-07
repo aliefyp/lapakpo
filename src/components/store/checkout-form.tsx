@@ -403,7 +403,7 @@ export function CheckoutForm(props: Props) {
                 return (
                   <label
                     key={d}
-                    className="t-choice t-choice-box flex w-[4.5rem] shrink-0 cursor-pointer snap-start flex-col items-center py-2.5 leading-tight"
+                    className="t-choice t-choice-box flex w-20 shrink-0 cursor-pointer snap-start flex-col items-center gap-0.5 px-3 py-3.5 leading-tight"
                   >
                     <input
                       type="radio"
