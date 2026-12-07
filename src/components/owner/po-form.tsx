@@ -5,8 +5,9 @@ import { startTransition, useActionState, useState } from "react";
 import type { PoState } from "@/app/dashboard/po/actions";
 import { Field, MoneyInput, inputClass, sectionTitle } from "./fields";
 import { EmptyState, Pill, Saving, secondaryButton, textAction } from "./ui";
-import { Plus, UtensilsCrossed } from "lucide-react";
+import { Plus, UtensilsCrossed, X } from "lucide-react";
 import { useResultToast } from "./use-result-toast";
+import { addDays } from "@/lib/domain/schedule";
 
 export type PoFormProduct = {
   id: string;
@@ -31,7 +32,8 @@ export type PoFormInitial = {
   title: string;
   description: string;
   status: "draft" | "open" | "closed";
-  delivery_date: string;
+  /** Tanggal antar/ambil, urut. Lebih dari satu: pemesan memilih salah satunya. */
+  delivery_dates: string[];
   closes_at: string; // datetime-local di zona toko
   allow_pickup: boolean;
   allow_delivery: boolean;
@@ -99,6 +101,7 @@ export function PoForm({
   const [customPickup, setCustomPickup] = useState(
     Boolean(initial.pickup_address),
   );
+  const [dates, setDates] = useState(initial.delivery_dates);
   const [delivery, setDelivery] = useState(initial.allow_delivery);
   const [shippingMode, setShippingMode] = useState(initial.shipping_mode);
   const [flatFee, setFlatFee] = useState(
@@ -276,19 +279,64 @@ export function PoForm({
           Jadwal
         </h2>
         <Field
-          label="Tanggal kirim"
+          label="Tanggal antar/ambil"
           required
-          htmlFor="delivery_date"
+          htmlFor="delivery_date_0"
           error={err.dates}
-          hint="Semua pesanan PO ini dikirim di tanggal ini. Bila diubah, pesanan yang sudah masuk ikut pindah."
+          hint={
+            dates.length > 1
+              ? "Pemesan memilih salah satu tanggal ini saat checkout. Kuota menu berlaku untuk semua tanggal; tanggal yang sudah dipilih pemesan tidak bisa dihapus."
+              : "Semua pesanan dikirim di tanggal ini; bila diubah, pesanan yang sudah masuk ikut pindah. Tambah tanggal agar pemesan bisa memilih."
+          }
         >
-          <input
-            id="delivery_date"
-            name="delivery_date"
-            type="date"
-            defaultValue={initial.delivery_date}
-            className={inputClass}
-          />
+          <ul className="space-y-2">
+            {dates.map((date, index) => (
+              <li key={index} className="flex items-center gap-2">
+                <input
+                  id={`delivery_date_${index}`}
+                  name="delivery_dates"
+                  type="date"
+                  value={date}
+                  aria-label={
+                    index === 0 ? undefined : `Tanggal pilihan ${index + 1}`
+                  }
+                  onChange={(e) =>
+                    setDates(
+                      dates.map((d, i) => (i === index ? e.target.value : d)),
+                    )
+                  }
+                  className={`${inputClass} min-w-0 flex-1`}
+                />
+                {dates.length > 1 && (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setDates(dates.filter((_, i) => i !== index))
+                    }
+                    aria-label={`Hapus tanggal ${index + 1}`}
+                    className={`${textAction} w-11 shrink-0 justify-center px-0`}
+                  >
+                    <X aria-hidden className="size-4" />
+                  </button>
+                )}
+              </li>
+            ))}
+          </ul>
+          {dates.length < 14 && (
+            <button
+              type="button"
+              onClick={() =>
+                setDates([
+                  ...dates,
+                  dates.at(-1) ? addDays(dates.at(-1)!, 1) : "",
+                ])
+              }
+              className={`${textAction} mt-1 -ml-3`}
+            >
+              <Plus aria-hidden className="size-4" />
+              Tambah tanggal
+            </button>
+          )}
         </Field>
 
         <Field

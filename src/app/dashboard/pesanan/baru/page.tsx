@@ -6,7 +6,8 @@ import { ArrowLeft } from "lucide-react";
 import { Attribution } from "@/components/attribution";
 import { textAction } from "@/components/owner/ui";
 import { OrderEditor } from "@/components/owner/order-editor";
-import { formatShortDate } from "@/lib/domain/format";
+import { formatDateChoices } from "@/lib/domain/format";
+import { localToday } from "@/lib/domain/schedule";
 import { displayWa } from "@/lib/domain/whatsapp";
 import { getEditorMenu, requireOwner } from "@/lib/owner";
 import { createManualOrder } from "../actions";
@@ -45,7 +46,7 @@ async function NewOrder({ searchParams }: Pick<Props, "searchParams">) {
 
   const { data: preOrders } = await supabase
     .from("pre_orders")
-    .select("id, title, status, delivery_date")
+    .select("id, title, status, delivery_date, delivery_dates")
     .eq("store_id", store.id)
     .order("created_at", { ascending: false });
   const pos = preOrders ?? [];
@@ -88,10 +89,11 @@ async function NewOrder({ searchParams }: Pick<Props, "searchParams">) {
           submitLabel="Simpan pesanan"
           suggestCustomers
           cancelHref={back}
+          dates={po.delivery_dates}
           poPicker={{
             options: pos.map((p) => ({
               id: p.id,
-              title: `${p.title} · Kirim ${formatShortDate(p.delivery_date)}`,
+              title: `${p.title} · Kirim ${formatDateChoices(p.delivery_dates)}`,
             })),
             value: po.id,
           }}
@@ -101,7 +103,10 @@ async function NewOrder({ searchParams }: Pick<Props, "searchParams">) {
             fulfillment: customer?.fulfillment ?? null,
             address: customer?.address ?? "",
             address_note: customer?.address_note ?? "",
-            delivery_date: po.delivery_date,
+            // Tanggal terdekat yang belum lewat; owner bisa menggantinya.
+            delivery_date:
+              po.delivery_dates.find((d) => d >= localToday(store.timezone)) ??
+              po.delivery_date,
             time_note: "",
             notes: "",
             internal_note: "",

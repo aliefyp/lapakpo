@@ -8,6 +8,7 @@ import {
   BellRing,
   Bike,
   Calculator,
+  CalendarX,
   Check,
   ChevronRight,
   ClipboardList,
@@ -50,7 +51,11 @@ import {
   textAction,
 } from "@/components/owner/ui";
 import { lineName } from "@/lib/domain/addons";
-import { formatRupiah, formatShortDate } from "@/lib/domain/format";
+import {
+  formatDateChoices,
+  formatRupiah,
+  formatShortDate,
+} from "@/lib/domain/format";
 import {
   ORDER_FILTERS,
   customerChatText,
@@ -173,19 +178,33 @@ async function Dashboard({ params, searchParams }: Props) {
   const filter = ORDER_FILTERS.find((f) => f === pick("filter")) ?? null;
   const query = (pick("q") ?? "").trim().slice(0, 60);
   const table = pick("tampil") === "tabel";
+  // PO beberapa tanggal: saring semua tab per tanggal antar/ambil.
+  const days = po.delivery_dates;
+  const day =
+    days.length > 1 ? (days.find((d) => d === pick("tanggal")) ?? null) : null;
+  const orders = day
+    ? data.orders.filter((o) => o.delivery_date === day)
+    : data.orders;
+  // Teks rekap dan daftar antar menyebut tanggal yang sedang dilihat.
+  const scope = { ...po, delivery_dates: day ? [day] : days };
   const base = `/dashboard/po/${po.id}`;
   // Tab selalu dibawa; filter dan pencarian hanya bila diminta.
   const href = (patch: Record<string, string | undefined>) => {
     const next = new URLSearchParams();
-    const merged = { tab, tampil: table ? "tabel" : undefined, ...patch };
+    const merged = {
+      tab,
+      tampil: table ? "tabel" : undefined,
+      tanggal: day ?? undefined,
+      ...patch,
+    };
     for (const [k, v] of Object.entries(merged))
       if (v && !(k === "tab" && v === "pesanan")) next.set(k, v);
     const query = next.toString();
     return query ? `${base}?${query}` : base;
   };
 
-  const summary = daySummary(data.orders);
-  const todo = attention(data.orders);
+  const summary = daySummary(orders);
+  const todo = attention(orders);
   const counts: Record<OrderFilter, number> = {
     baru: todo.waiting,
     "belum-bayar": todo.unpaidCount,
@@ -199,10 +218,10 @@ async function Dashboard({ params, searchParams }: Props) {
     deliveryDate: po.delivery_date,
     paymentInfo: store.payment_info,
   };
-  const cancelled = data.orders.filter((o) => o.status === "batal").length;
-  const live = data.orders.filter((o) => o.status !== "batal");
+  const cancelled = orders.filter((o) => o.status === "batal").length;
+  const live = orders.filter((o) => o.status !== "batal");
   const allDone = live.length > 0 && live.every((o) => o.status === "selesai");
-  const shown = data.orders.filter(
+  const shown = orders.filter(
     (o) => matchesFilter(o, filter) && matchesSearch(o, query),
   );
   const narrowed = Boolean(filter || query);
@@ -330,6 +349,21 @@ async function Dashboard({ params, searchParams }: Props) {
         )}
       </div>
 
+      {days.length > 1 && (
+        <DayFilter
+          days={days}
+          day={day}
+          counts={Object.fromEntries(
+            days.map((d) => [
+              d,
+              data.orders.filter(
+                (o) => o.delivery_date === d && o.status !== "batal",
+              ).length,
+            ]),
+          )}
+          href={href}
+        />
+      )}
       <ViewTabs
         label="Tampilan"
         className={`mt-5 ${pad}`}
@@ -351,6 +385,22 @@ async function Dashboard({ params, searchParams }: Props) {
       <div className={`${pad} flex-1 pt-5 pb-10`}>
         {data.orders.length === 0 ? (
           <EmptyPo storeUrl={storeUrl} open={open} poId={po.id} />
+        ) : orders.length === 0 ? (
+          <EmptyState
+            compact
+            icon={CalendarX}
+            title={`Belum ada pesanan untuk ${formatShortDate(day!)}`}
+            action={
+              <Link
+                href={href({ tanggal: undefined })}
+                className={secondaryButton}
+              >
+                Semua tanggal
+              </Link>
+            }
+          >
+            Pesanan untuk tanggal ini muncul di sini begitu pemesan memilihnya.
+          </EmptyState>
         ) : tab === "pesanan" ? (
           <ChatProvider value={chat}>
             <div
@@ -375,7 +425,7 @@ async function Dashboard({ params, searchParams }: Props) {
                 />
                 {narrowed && shown.length > 0 && (
                   <p className="text-ink-soft -mt-2 text-sm">
-                    {shown.length} dari {data.orders.length} pesanan
+                    {shown.length} dari {orders.length} pesanan
                     {filter && ` · ${FILTER_LABEL[filter]}`}
                     {query && ` · “${query}”`} ·{" "}
                     <Link
@@ -402,7 +452,11 @@ async function Dashboard({ params, searchParams }: Props) {
                 ) : (
                   <>
                     <div className={table ? "md:hidden" : ""}>
-                      <StatusBoard orders={shown} foldFinished={!narrowed} />
+                      <StatusBoard
+                        orders={shown}
+                        foldFinished={!narrowed}
+                        showDate={days.length > 1 && !day}
+                      />
                     </div>
                     {table && (
                       <div className="hidden md:block">
@@ -417,8 +471,9 @@ async function Dashboard({ params, searchParams }: Props) {
                 className={table ? "" : "xl:sticky xl:top-16"}
               >
                 <QuotaPanel
-                  orders={data.orders}
+                  orders={orders}
                   menu={data.menu}
+                  showQuota={!day}
                   more={href({ tab: "rekap" })}
                 />
               </aside>
@@ -426,9 +481,10 @@ async function Dashboard({ params, searchParams }: Props) {
           </ChatProvider>
         ) : tab === "rekap" ? (
           <Recap
-            po={po}
-            orders={data.orders}
+            po={scope}
+            orders={orders}
             menu={data.menu}
+            showQuota={!day}
             profit={
               <Suspense
                 fallback={<div className={`${card} h-56 animate-pulse`} />}
@@ -441,7 +497,7 @@ async function Dashboard({ params, searchParams }: Props) {
             }
           />
         ) : (
-          <Deliveries po={po} orders={data.orders} chat={chat} />
+          <Deliveries po={scope} orders={orders} chat={chat} />
         )}
         {/* Di HP aksi utama melayang di jangkauan jempol, di atas navigasi bawah. Selama PO masih
             draf, aksi utamanya membuka PO. */}
@@ -467,6 +523,71 @@ async function Dashboard({ params, searchParams }: Props) {
   );
 }
 
+// Filter = menyaring daftar di bawahnya: pil kecil, yang terpilih bercentang.
+const chip = (selected: boolean) =>
+  `hit-44 inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border px-3.5 text-[0.8125rem] whitespace-nowrap transition-colors ${insetFocus} ${
+    selected
+      ? "border-ink bg-brand text-brand-ink font-semibold"
+      : "border-line bg-ground text-ink hover:border-control"
+  }`;
+const count = (n: number, selected: boolean) => (
+  <span
+    className={`grid h-5 min-w-5 place-items-center rounded-full px-1.5 text-[0.6875rem] font-semibold tabular-nums ${selected ? "bg-ink text-ground" : "bg-field text-ink-soft"}`}
+  >
+    {n}
+  </span>
+);
+
+/** PO beberapa tanggal: pilih tanggal antar/ambil yang dilihat, untuk semua tab. */
+function DayFilter({
+  days,
+  day,
+  counts,
+  href,
+}: {
+  days: string[];
+  day: string | null;
+  /** Pesanan aktif per tanggal. */
+  counts: Record<string, number>;
+  href: (patch: Record<string, string | undefined>) => string;
+}) {
+  return (
+    <nav
+      aria-label="Tanggal antar/ambil"
+      className={`${pad} mt-5 flex min-w-0 items-center gap-2.5`}
+    >
+      <span aria-hidden className="text-ink-soft shrink-0 text-sm">
+        Tanggal
+      </span>
+      <ChipRow className="-mr-4 flex [scrollbar-width:none] gap-2 overflow-x-auto py-1.5 pr-4 md:mr-0 md:flex-wrap md:pr-0">
+        <li>
+          <Link
+            href={href({ tanggal: undefined })}
+            aria-current={!day ? "page" : undefined}
+            className={chip(!day)}
+          >
+            {!day && <Check aria-hidden className="size-3.5" />}
+            Semua
+          </Link>
+        </li>
+        {days.map((d) => (
+          <li key={d}>
+            <Link
+              href={href({ tanggal: d })}
+              aria-current={day === d ? "page" : undefined}
+              className={chip(day === d)}
+            >
+              {day === d && <Check aria-hidden className="size-3.5" />}
+              {formatShortDate(d)}
+              {count(counts[d] ?? 0, day === d)}
+            </Link>
+          </li>
+        ))}
+      </ChipRow>
+    </nav>
+  );
+}
+
 function Toolbar({
   base,
   filter,
@@ -484,20 +605,6 @@ function Toolbar({
   table: boolean;
   tampil: string | undefined;
 }) {
-  // Filter = menyaring daftar di bawahnya: pil kecil berlabel "Saring", yang terpilih bercentang.
-  const chip = (selected: boolean) =>
-    `hit-44 inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border px-3.5 text-[0.8125rem] whitespace-nowrap transition-colors ${insetFocus} ${
-      selected
-        ? "border-ink bg-brand text-brand-ink font-semibold"
-        : "border-line bg-ground text-ink hover:border-control"
-    }`;
-  const count = (n: number, selected: boolean) => (
-    <span
-      className={`grid h-5 min-w-5 place-items-center rounded-full px-1.5 text-[0.6875rem] font-semibold tabular-nums ${selected ? "bg-ink text-ground" : "bg-field text-ink-soft"}`}
-    >
-      {n}
-    </span>
-  );
   return (
     // Kolom cari di samping chip hanya bila kolomnya lebar (tanpa panel kuota di kanan, atau
     // layar sangat lebar); selain itu di barisnya sendiri supaya tidak sesak.
@@ -669,7 +776,7 @@ function Kpi({
       href={href}
       scroll={false}
       aria-current={selected ? "page" : undefined}
-      className={`${cell} hover:bg-gray-50 transition-colors`}
+      className={`${cell} transition-colors hover:bg-gray-50`}
     >
       {body}
     </Link>
@@ -687,9 +794,11 @@ function PoStatePill({ po }: { po: DashboardPo }) {
 function StatusBoard({
   orders,
   foldFinished,
+  showDate,
 }: {
   orders: DashboardOrder[];
   foldFinished: boolean;
+  showDate: boolean;
 }) {
   const groups = STATUS_ORDER.map((status) => ({
     status,
@@ -723,7 +832,7 @@ function StatusBoard({
           <ul className="@container flex flex-col gap-2">
             {group.orders.map((order) => (
               <li key={order.id} className={card}>
-                <OrderCard order={order} />
+                <OrderCard order={order} showDate={showDate} />
               </li>
             ))}
           </ul>
@@ -786,10 +895,13 @@ function QuotaList({
   menu,
   large = false,
   orderedOnly = false,
+  showQuota = true,
 }: {
   orders: DashboardOrder[];
   menu: QuotaLine[];
   large?: boolean;
+  /** Kuota berlaku untuk seluruh PO; saat disaring per tanggal, angka kuota tidak ditampilkan. */
+  showQuota?: boolean;
   /** Ringkasan hanya memuat menu yang sudah dipesan; rekap produksi memuat semuanya. */
   orderedOnly?: boolean;
 }) {
@@ -825,7 +937,7 @@ function QuotaList({
                 {r.qty}
               </span>
             </div>
-            {r.quota !== null ? (
+            {!showQuota ? null : r.quota !== null ? (
               <>
                 <div
                   aria-hidden
@@ -875,10 +987,12 @@ function QuotaPanel({
   orders,
   menu,
   more,
+  showQuota,
 }: {
   orders: DashboardOrder[];
   menu: QuotaLine[];
   more: string;
+  showQuota: boolean;
 }) {
   return (
     <section aria-labelledby="produksi" className={`${card} px-5 pt-4 pb-1`}>
@@ -894,7 +1008,12 @@ function QuotaPanel({
           Rekap lengkap
         </Link>
       </div>
-      <QuotaList orders={orders} menu={menu} orderedOnly />
+      <QuotaList
+        orders={orders}
+        menu={menu}
+        orderedOnly
+        showQuota={showQuota}
+      />
     </section>
   );
 }
@@ -903,11 +1022,13 @@ function Recap({
   po,
   orders,
   menu,
+  showQuota,
   profit,
 }: {
   po: DashboardPo;
   orders: DashboardOrder[];
   menu: QuotaLine[];
+  showQuota: boolean;
   /** Kartu laba kotor; dimuat terpisah karena butuh tabel biaya. */
   profit: React.ReactNode;
 }) {
@@ -922,13 +1043,14 @@ function Recap({
             </h2>
             <p className="text-ink-soft text-sm">
               Jumlah yang harus dibuat untuk kirim{" "}
-              {formatShortDate(po.delivery_date)}. Pesanan batal tidak dihitung.
+              {formatDateChoices(po.delivery_dates)}. Pesanan batal tidak
+              dihitung.
             </p>
           </div>
           <CopyButton text={text} label="Salin rekap" />
         </div>
         <div className={`${card} mt-4 px-5`}>
-          <QuotaList orders={orders} menu={menu} large />
+          <QuotaList orders={orders} menu={menu} large showQuota={showQuota} />
         </div>
       </section>
       <div className="lg:mt-[3.75rem]">{profit}</div>
@@ -1088,7 +1210,7 @@ function Deliveries({
       <div className="flex flex-wrap items-center gap-3">
         <p className="text-ink-soft min-w-0 flex-1 text-sm">
           Daftar untuk kurir dan pesanan yang diambil, kirim{" "}
-          {formatShortDate(po.delivery_date)}.
+          {formatDateChoices(po.delivery_dates)}.
         </p>
         <CopyButton
           text={deliveryText(po, orders)}

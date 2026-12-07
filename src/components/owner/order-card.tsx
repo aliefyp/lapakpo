@@ -17,7 +17,7 @@ import { ShippingButton } from "@/components/owner/shipping-button";
 import { AdvanceButton } from "@/components/owner/status-button";
 import { secondaryButton, textAction } from "@/components/owner/ui";
 import { lineName } from "@/lib/domain/addons";
-import { formatRupiah } from "@/lib/domain/format";
+import { formatRupiah, formatShortDate } from "@/lib/domain/format";
 import { shippingFree, shippingPending } from "@/lib/domain/shipping";
 import { nextStatus, totalOf } from "@/lib/domain/kitchen";
 import { PAYMENT_METHOD_LABEL } from "@/lib/domain/status";
@@ -29,7 +29,14 @@ import type { DashboardOrder } from "@/lib/owner";
  * bayar (bisa diketuk untuk mencatat pembayaran) dan langkah berikutnya. Ketuk di mana saja pada
  * kartu untuk membuka detail di tempat: kode, cara terima, alamat, catatan, Chat, Ubah, Invoice.
  */
-export function OrderCard({ order }: { order: DashboardOrder }) {
+export function OrderCard({
+  order,
+  showDate = false,
+}: {
+  order: DashboardOrder;
+  /** PO beberapa tanggal tanpa saringan tanggal: sebut tanggal pilihan pemesan. */
+  showDate?: boolean;
+}) {
   const [open, setOpen] = useState(false);
   const chatHref = useChatHref();
   const detailId = useId();
@@ -48,7 +55,7 @@ export function OrderCard({ order }: { order: DashboardOrder }) {
       className={cancelled ? "text-ink-soft" : ""}
       aria-label={`Pesanan ${order.code} dari ${order.customer_name}`}
     >
-      <div className="hover:bg-gray-50 relative grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2.5 p-4 transition-colors @2xl:grid-cols-[minmax(0,1fr)_auto_auto] @2xl:gap-x-5 @2xl:px-5">
+      <div className="relative grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2.5 p-4 transition-colors hover:bg-gray-50 @2xl:grid-cols-[minmax(0,1fr)_auto_auto] @2xl:gap-x-5 @2xl:px-5">
         <button
           type="button"
           aria-expanded={open}
@@ -70,6 +77,11 @@ export function OrderCard({ order }: { order: DashboardOrder }) {
               )}
             </span>
             <span className="text-ink-soft mt-0.5 block truncate text-sm">
+              {showDate && order.delivery_date && (
+                <span className="text-ink font-medium">
+                  {formatShortDate(order.delivery_date)} ·{" "}
+                </span>
+              )}
               {items}
             </span>
           </span>

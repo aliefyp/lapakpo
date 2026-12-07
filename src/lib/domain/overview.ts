@@ -7,6 +7,8 @@ export type OverviewPo = {
   status: "draft" | "open" | "closed";
   closes_at: string;
   delivery_date: string;
+  /** Pilihan tanggal antar/ambil (bila dimuat). */
+  delivery_dates?: string[];
   shipping_mode: ShippingMode;
 };
 

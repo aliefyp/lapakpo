@@ -32,7 +32,7 @@ import { RequiredMark } from "@/components/required-mark";
 import { setQty, updateCart, useCart, usePrunedCart } from "@/lib/cart/store";
 import { lineName, unitPrice } from "@/lib/domain/addons";
 import { maxSelectable } from "@/lib/domain/quota";
-import { formatRupiah } from "@/lib/domain/format";
+import { dateParts, formatRupiah, formatShortDate } from "@/lib/domain/format";
 import { askOwnerMessage, waLink } from "@/lib/domain/whatsapp";
 import type { MenuItem } from "@/lib/storefront";
 
@@ -41,7 +41,8 @@ type Props = {
   poId: string;
   poTitle: string;
   open: boolean;
-  date: string;
+  /** Tanggal antar/ambil yang masih bisa dipilih. Satu tanggal: tidak perlu memilih. */
+  dates: string[];
   items: MenuItem[];
   store: { name: string; wa_number: string };
   allowPickup: boolean;
@@ -81,7 +82,7 @@ export function CheckoutForm(props: Props) {
     poId,
     poTitle,
     open,
-    date,
+    dates,
     items,
     store,
     allowPickup,
@@ -120,6 +121,9 @@ export function CheckoutForm(props: Props) {
   const [fulfillment, setFulfillment] = useState<"pickup" | "delivery" | null>(
     onlyOption,
   );
+  const [date, setDate] = useState<string | null>(
+    dates.length === 1 ? dates[0] : null,
+  );
   const idempotencyKey = useRef<string | null>(null);
   const [edited, setEdited] = useState<Set<string>>(() => new Set());
 
@@ -145,7 +149,7 @@ export function CheckoutForm(props: Props) {
       }),
     );
 
-  if (!open) {
+  if (!open || dates.length === 0) {
     return (
       <Notice
         title="PO ini sudah ditutup"
@@ -385,6 +389,49 @@ export function CheckoutForm(props: Props) {
             className={inputClass}
           />
         </Field>
+
+        {dates.length > 1 ? (
+          <fieldset>
+            <legend className="mb-2 font-semibold">
+              Tanggal antar/ambil
+              <RequiredMark />
+            </legend>
+            {/* Satu baris yang bisa digeser; padding vertikal memberi ruang untuk garis fokus. */}
+            <div className="-mx-1 flex snap-x [scrollbar-width:none] gap-2 overflow-x-auto px-1 py-1">
+              {dates.map((d) => {
+                const p = dateParts(d);
+                return (
+                  <label
+                    key={d}
+                    className="t-choice t-choice-box flex w-20 shrink-0 cursor-pointer snap-start flex-col items-center gap-0.5 px-3 py-3.5 leading-tight"
+                  >
+                    <input
+                      type="radio"
+                      name="delivery_date"
+                      value={d}
+                      checked={date === d}
+                      onChange={() => setDate(d)}
+                      aria-label={formatShortDate(d)}
+                      className="sr-only"
+                    />
+                    <span className="text-xs font-medium">{p.weekday}</span>
+                    <span className="text-2xl font-bold tabular-nums">
+                      {p.day}
+                    </span>
+                    <span className="text-xs font-medium">{p.month}</span>
+                  </label>
+                );
+              })}
+            </div>
+            {fieldError.delivery_date && (
+              <p className="text-danger mt-1.5 text-sm font-medium">
+                {fieldError.delivery_date}
+              </p>
+            )}
+          </fieldset>
+        ) : (
+          <input type="hidden" name="delivery_date" value={dates[0]} />
+        )}
 
         <fieldset>
           <legend className="mb-2 font-semibold">Cara terima</legend>
@@ -711,11 +758,13 @@ function Field({
 }
 
 function Choice({
+  name = "fulfillment",
   value,
   label,
   checked,
   onChange,
 }: {
+  name?: string;
   value: string;
   label: string;
   checked: boolean;
@@ -725,7 +774,7 @@ function Choice({
     <label className="t-choice flex h-12 cursor-pointer items-center justify-center">
       <input
         type="radio"
-        name="fulfillment"
+        name={name}
         value={value}
         checked={checked}
         onChange={onChange}

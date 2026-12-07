@@ -54,12 +54,15 @@ insert into public.product_costs (product_id, hpp) values
 insert into public.addon_costs (addon_id, hpp) values
   ('66666666-0000-0000-0000-000000000001', 2000);
 
--- PO 1: draf PO berikutnya (satu toko hanya boleh membuka satu PO), kirim 5 hari lagi.
-insert into public.pre_orders (id, store_id, title, description, status, closes_at, delivery_date)
+-- PO 1: draf PO berikutnya (satu toko hanya boleh membuka satu PO). Pemesan memilih antar/ambil
+-- 5 atau 6 hari lagi.
+insert into public.pre_orders (
+  id, store_id, title, description, status, closes_at, delivery_date, delivery_dates
+)
 values (
   '44444444-0000-0000-0000-000000000001', '22222222-2222-2222-2222-222222222222',
-  'PO Brownies & Nastar', 'Produksi sekali, kirim serentak.', 'draft',
-  now() + interval '3 days', current_date + 5
+  'PO Brownies & Nastar', 'Produksi sekali, pilih tanggal antar/ambil.', 'draft',
+  now() + interval '3 days', current_date + 5, array[current_date + 5, current_date + 6]
 );
 insert into public.po_items (pre_order_id, product_id, price, quota, sort) values
   ('44444444-0000-0000-0000-000000000001', '33333333-0000-0000-0000-000000000001', 85000, 30, 1),

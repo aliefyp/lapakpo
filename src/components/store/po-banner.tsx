@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ChevronRight, MessageCircle } from "lucide-react";
-import { formatShortDate, formatShortDateTime } from "@/lib/domain/format";
+import { formatDateChoices, formatShortDateTime } from "@/lib/domain/format";
 import {
   TIMEZONE_LABEL,
   isPoOpen,
@@ -10,7 +10,7 @@ import { askOwnerMessage, waLink } from "@/lib/domain/whatsapp";
 import type { PreOrder, Store } from "@/lib/storefront";
 
 /**
- * Pita PO: nama PO, lalu batas tutup dan tanggal kirim sebagai dua baris label-nilai. Saat tutup, berganti menjadi
+ * Pita PO: nama PO, lalu batas tutup dan tanggal kirim (atau pilihannya) sebagai dua baris label-nilai. Saat tutup, berganti menjadi
  * pita "PO tutup" dengan jalan keluar ke WhatsApp owner.
  */
 export function PoBanner({
@@ -46,7 +46,7 @@ export function PoBanner({
       <dt className="opacity-80">{open ? "Tutup" : "Sudah tutup"}</dt>
       <dd className="font-semibold">{deadline}</dd>
       <dt className="opacity-80">Kirim</dt>
-      <dd className="font-semibold">{formatShortDate(po.delivery_date)}</dd>
+      <dd className="font-semibold">{formatDateChoices(po.delivery_dates)}</dd>
     </dl>
   );
   const Heading = size === "large" ? "h1" : "h2";

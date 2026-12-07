@@ -9,7 +9,8 @@ import { notifyNewOrder } from "@/lib/push";
 import { createRateLimiter } from "@/lib/rate-limit";
 import { getPreOrder, getStore } from "@/lib/storefront";
 
-export type CheckoutField = "name" | "wa" | "fulfillment" | "address";
+export type CheckoutField =
+  "name" | "wa" | "delivery_date" | "fulfillment" | "address";
 
 export type CheckoutState =
   | { status: "idle" }
@@ -55,12 +56,15 @@ export async function placeOrder(
   const wa = normalizeWa(text(form, "wa", 30));
   const fulfillment = text(form, "fulfillment");
   const address = text(form, "address", 500);
+  const deliveryDate = text(form, "delivery_date", 10);
   const fields: Partial<Record<CheckoutField, string>> = {};
   if (!name) fields.name = "Isi nama pemesan.";
   if (!wa) fields.wa = "Nomor WhatsApp belum benar. Contoh: 0812 3456 7890.";
   if (fulfillment !== "pickup" && fulfillment !== "delivery") {
     fields.fulfillment = "Pilih ambil sendiri atau diantar.";
   }
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(deliveryDate))
+    fields.delivery_date = "Pilih tanggal antar/ambil.";
   if (fulfillment === "delivery" && !address)
     fields.address = "Isi alamat pengantaran.";
   if (Object.keys(fields).length > 0) return { status: "invalid", fields };
@@ -108,6 +112,7 @@ export async function placeOrder(
     p_idempotency_key: /^[0-9a-f-]{36}$/i.test(idempotencyKey)
       ? idempotencyKey
       : crypto.randomUUID(),
+    p_delivery_date: deliveryDate,
   });
   if (error) {
     console.error("create_order failed", error);
@@ -132,6 +137,16 @@ export async function placeOrder(
       return {
         status: "invalid",
         fields: { address: "Isi alamat pengantaran." },
+      };
+    if (result.error === "date_required" || result.error === "date_unavailable")
+      return {
+        status: "invalid",
+        fields: {
+          delivery_date:
+            result.error === "date_required"
+              ? "Pilih tanggal antar/ambil."
+              : "Tanggal ini sudah tidak tersedia. Pilih tanggal lain.",
+        },
       };
     if (result.error === "fulfillment_not_allowed") {
       return {

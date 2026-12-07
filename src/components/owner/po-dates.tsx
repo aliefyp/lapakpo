@@ -15,7 +15,8 @@ export function PoDates({
   po,
   timezone,
 }: {
-  po: PoSchedule & { delivery_date: string };
+  /** `delivery_dates` lebih dari satu: tanggal pertama, lalu jumlah pilihan lainnya. */
+  po: PoSchedule & { delivery_date: string; delivery_dates?: string[] };
   timezone: string;
 }) {
   const today = localToday(timezone);
@@ -43,6 +44,11 @@ export function PoDates({
         <dt className="text-ink-soft text-xs">Dikirim</dt>
         <dd className="font-medium tabular-nums">
           {formatDay(po.delivery_date, today)}
+          {(po.delivery_dates?.length ?? 1) > 1 && (
+            <span className="text-ink-soft block text-xs font-normal">
+              +{po.delivery_dates!.length - 1} tanggal lain
+            </span>
+          )}
         </dd>
       </div>
     </dl>
