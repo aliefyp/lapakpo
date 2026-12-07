@@ -575,11 +575,7 @@
     :is(.t-btn, .t-btn-line, .t-btn-off, .t-btn-ground, .t-choice, .t-chip) {
     border-radius: 9999px;
   }
-  /* Kotak tanggal di checkout: sudut seperti kolom isian, bukan pil, di semua tema (beberapa tema
-     memaksa .t-choice berbentuk pil). Larisin memakai radius input sendiri. */
-  [data-theme] .t-choice.t-choice-box {
-    border-radius: var(--t-radius);
-  }
+  /* Kotak tanggal di checkout: sudut membulat seperti kolom isian, bukan pil. */
   [data-theme="larisin"] .t-choice.t-choice-box {
     border-radius: 0.875rem;
   }
