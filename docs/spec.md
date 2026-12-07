@@ -149,5 +149,12 @@ Coklat Bakery, Minimal Hitam-Putih, Ceria. Dashboard owner satu gaya.
   toko ber-izin, link toko menampilkan daftar PO yang dibuka (langsung ke menu bila hanya satu), dan
   halaman PO menampilkan PO terbuka lainnya. Form PO tidak lagi memblokir "Dibuka". Toko lain tetap
   satu PO.
+- **Pemesan memilih tanggal antar/ambil** (migrasi `20261207000000_pilih_tanggal.sql`, kolom
+  `pre_orders.delivery_dates`): owner mengisi satu atau beberapa tanggal di PO (maks. 14). Satu tanggal
+  berjalan seperti sebelumnya. Beberapa tanggal: pemesan wajib memilih salah satu yang belum lewat
+  saat checkout; tanggal antar dan ambil sama; kuota tetap total per PO. `delivery_date` PO tetap
+  tanggal paling awal (urutan, Laporan). Tanggal yang sudah dipilih pesanan aktif tidak bisa dihapus
+  dari PO; pesanan manual dan ubah pesanan memilih tanggalnya sendiri. Halaman PO menyaring pesanan,
+  rekap produksi, dan daftar antar per tanggal (`?tanggal=`).
 - **Dashboard per PO**: chip tanggal + pilihan PO diganti chip PO; rekap produksi dan daftar antar yang
   disalin menyebut nama PO dan tanggal kirimnya.

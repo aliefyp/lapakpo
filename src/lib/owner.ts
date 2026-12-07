@@ -60,12 +60,14 @@ export type DashboardPo = {
   status: "draft" | "open" | "closed";
   closes_at: string;
   delivery_date: string;
+  /** Pilihan tanggal antar/ambil; lebih dari satu berarti pemesan memilih. */
+  delivery_dates: string[];
   shipping_mode: "flat" | "dinamis";
 };
 
 /**
- * Papan pesanan satu Pre Order: setiap PO punya satu tanggal kirim, jadi rekap produksi dan
- * daftar antar dihitung per PO. `po` null bila PO tidak ada atau bukan milik toko ini.
+ * Papan pesanan satu Pre Order. PO beberapa tanggal: halaman menyaring pesanan per tanggal
+ * (`delivery_date` pesanan) untuk rekap produksi dan daftar antar; kuota tetap total per PO. `po` null bila PO tidak ada atau bukan milik toko ini.
  */
 export async function getDashboard(
   { supabase, store }: { supabase: Owner["supabase"]; store: OwnerStore },
@@ -77,14 +79,16 @@ export async function getDashboard(
   const [{ data: po }, { data: rows }, { data: items }] = await Promise.all([
     supabase
       .from("pre_orders")
-      .select("id, title, status, closes_at, delivery_date, shipping_mode")
+      .select(
+        "id, title, status, closes_at, delivery_date, delivery_dates, shipping_mode",
+      )
       .eq("store_id", store.id)
       .eq("id", poId)
       .maybeSingle(),
     supabase
       .from("orders")
       .select(
-        "id, pre_order_id, access_token, code, customer_name, customer_wa, fulfillment, address, address_note, time_note, notes, status, payment_status, paid_amount, payment_method, shipping_fee, discount, created_at, order_items(product_name, price, qty, addons)",
+        "id, pre_order_id, access_token, code, customer_name, customer_wa, fulfillment, address, address_note, delivery_date, time_note, notes, status, payment_status, paid_amount, payment_method, shipping_fee, discount, created_at, order_items(product_name, price, qty, addons)",
       )
       .eq("store_id", store.id)
       .eq("pre_order_id", poId)
@@ -245,7 +249,7 @@ export async function getOrderForEdit(
   const { data } = await supabase
     .from("orders")
     .select(
-      "*, order_items(po_item_id, product_name, price, qty, addons), pre_orders(title, shipping_mode)",
+      "*, order_items(po_item_id, product_name, price, qty, addons), pre_orders(title, shipping_mode, delivery_dates)",
     )
     .eq("id", orderId)
     .eq("store_id", storeId)
@@ -310,7 +314,9 @@ export async function getOverview({
   // Semua PO yang sedang dibuka, tidak dibatasi ke 8 PO terbaru.
   const { data: openRows } = await supabase
     .from("pre_orders")
-    .select("id, title, status, closes_at, delivery_date, shipping_mode")
+    .select(
+      "id, title, status, closes_at, delivery_date, delivery_dates, shipping_mode",
+    )
     .eq("store_id", store.id)
     .eq("status", "open")
     .gt("closes_at", new Date().toISOString())

@@ -84,6 +84,7 @@ async function EditOrder({
         knownAddons={order.order_items.flatMap((i) => i.addons)}
         submitLabel="Simpan perubahan"
         cancelHref={back}
+        dates={order.pre_orders?.delivery_dates ?? [order.delivery_date]}
         initial={{
           customer_name: order.customer_name,
           customer_wa: displayWa(order.customer_wa),

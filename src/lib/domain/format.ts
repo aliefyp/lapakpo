@@ -47,6 +47,15 @@ export function formatShortDate(date: string): string {
   }).format(new Date(`${date}T00:00:00Z`));
 }
 
+/**
+ * Pilihan tanggal antar/ambil PO: "Min, 25 Okt", "Sab, 13 Des · Min, 14 Des", atau untuk lebih
+ * dari tiga tanggal "Sab, 13 Des – Sab, 20 Des · 4 pilihan".
+ */
+export function formatDateChoices(dates: string[]): string {
+  if (dates.length <= 3) return dates.map(formatShortDate).join(" · ");
+  return `${formatShortDate(dates[0])} – ${formatShortDate(dates[dates.length - 1])} · ${dates.length} pilihan`;
+}
+
 /** Waktu ISO → "9 Nov 2026" menurut zona waktu toko; untuk tanggal pesan di daftar pelanggan. */
 export function formatOrderDate(iso: string, timezone: string): string {
   return new Intl.DateTimeFormat("id-ID", {

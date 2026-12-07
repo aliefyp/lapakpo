@@ -60,6 +60,8 @@ type Props = {
   knownAddons?: AddonSnap[];
   submitLabel: string;
   cancelHref: string;
+  /** Tanggal antar/ambil PO. Lebih dari satu: owner memilih tanggal pesanan ini. */
+  dates: string[];
   /** Hanya untuk pesanan manual: pilihan PO, mengganti PO memuat ulang menu. */
   poPicker?: { options: { id: string; title: string }[]; value: string };
   /** Hanya untuk pesanan baru: saran pelanggan saat mengetik nama atau nomor. */
@@ -74,6 +76,7 @@ export function OrderEditor({
   knownAddons = [],
   submitLabel,
   cancelHref,
+  dates,
   poPicker,
   suggestCustomers = false,
 }: Props) {
@@ -379,14 +382,36 @@ export function OrderEditor({
               {suggestCustomers && suggest.list("wa")}
             </div>
           </Field>
-          <p className="bg-ground rounded-xl px-3 py-2 text-sm">
-            Tanggal kirim{" "}
-            <span className="font-semibold">
-              {formatDate(initial.delivery_date)}
-            </span>
-            , mengikuti PO. Ubah tanggal di halaman PO bila semua pesanan pindah
-            hari.
-          </p>
+          {dates.length > 1 ? (
+            <Field
+              label="Tanggal antar/ambil"
+              required
+              htmlFor="delivery_date"
+              error={err.delivery_date}
+            >
+              <select
+                id="delivery_date"
+                name="delivery_date"
+                defaultValue={initial.delivery_date}
+                className={inputClass}
+              >
+                {dates.map((d) => (
+                  <option key={d} value={d}>
+                    {formatDate(d)}
+                  </option>
+                ))}
+              </select>
+            </Field>
+          ) : (
+            <p className="bg-ground rounded-xl px-3 py-2 text-sm">
+              Tanggal kirim{" "}
+              <span className="font-semibold">
+                {formatDate(initial.delivery_date)}
+              </span>
+              , mengikuti PO. Ubah tanggal di halaman PO bila semua pesanan
+              pindah hari.
+            </p>
+          )}
           <fieldset>
             <legend className="mb-2 font-semibold">Cara terima</legend>
             <div className="grid grid-cols-2 gap-2">

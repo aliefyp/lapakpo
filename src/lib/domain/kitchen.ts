@@ -1,5 +1,10 @@
 import { lineName, type AddonSnap } from "./addons";
-import { formatDate, formatRupiah, formatShortDate } from "./format";
+import {
+  formatDate,
+  formatDateChoices,
+  formatRupiah,
+  formatShortDate,
+} from "./format";
 import { shippingPending, type ShippingMode } from "./shipping";
 import { orderTotals } from "./pricing";
 import {
@@ -18,6 +23,8 @@ export type KitchenOrder = {
   fulfillment: "pickup" | "delivery";
   address: string | null;
   address_note: string | null;
+  /** Tanggal antar/ambil pesanan (yyyy-mm-dd); PO beberapa tanggal: pilihan pemesan. */
+  delivery_date?: string;
   time_note: string | null;
   notes: string | null;
   status: OrderStatus;
@@ -146,14 +153,23 @@ export function productionRecap(orders: KitchenOrder[]): RecapRow[] {
     .sort(byQty);
 }
 
-/** PO yang direkap: setiap PO punya satu tanggal kirim. */
-export type KitchenPo = { title: string; delivery_date: string };
+/**
+ * PO yang direkap. `delivery_dates`: tanggal yang dicakup teks (satu tanggal yang disaring, atau
+ * semua pilihan PO); tanpa nilai berarti hanya `delivery_date`.
+ */
+export type KitchenPo = {
+  title: string;
+  delivery_date: string;
+  delivery_dates?: string[];
+};
+
+const poDates = (po: KitchenPo) => po.delivery_dates ?? [po.delivery_date];
 
 export function recapText(po: KitchenPo, orders: KitchenOrder[]): string {
   const recap = productionRecap(orders);
   return [
     `*Rekap produksi ${po.title}*`,
-    `Kirim ${formatShortDate(po.delivery_date)} · ${orders.filter(active).length} pesanan`,
+    `Kirim ${formatDateChoices(poDates(po))} · ${orders.filter(active).length} pesanan`,
     "",
     ...recap.flatMap((r) => [
       `• ${r.name}: ${r.qty}`,
@@ -182,13 +198,23 @@ export function deliveryText(po: KitchenPo, orders: KitchenOrder[]): string {
   const pickups = live.filter((o) => o.fulfillment === "pickup");
   const lines = [
     `*Daftar antar ${po.title}*`,
-    `Kirim ${formatShortDate(po.delivery_date)}`,
+    `Kirim ${formatDateChoices(poDates(po))}`,
   ];
+  // Mencakup beberapa tanggal: setiap pesanan menyebut tanggalnya, diurutkan per tanggal.
+  const several = poDates(po).length > 1;
+  const when = (o: KitchenOrder) =>
+    several && o.delivery_date ? ` · ${formatShortDate(o.delivery_date)}` : "";
+  if (several) {
+    const byDate = (a: KitchenOrder, b: KitchenOrder) =>
+      (a.delivery_date ?? "").localeCompare(b.delivery_date ?? "");
+    deliveries.sort(byDate);
+    pickups.sort(byDate);
+  }
   if (deliveries.length === 0) lines.push("Tidak ada pesanan antar.");
   deliveries.forEach((o, i) => {
     lines.push(
       "",
-      `${i + 1}. ${o.customer_name} (${displayWa(o.customer_wa)}) #${o.code}`,
+      `${i + 1}. ${o.customer_name} (${displayWa(o.customer_wa)}) #${o.code}${when(o)}`,
       `   ${o.address}${o.address_note ? ` (${o.address_note})` : ""}`,
       `   ${itemsLine(o)}`,
       `   ${dueLine(o)}${o.time_note ? ` · ${o.time_note}` : ""}`,
@@ -198,7 +224,7 @@ export function deliveryText(po: KitchenPo, orders: KitchenOrder[]): string {
     lines.push("", `*Ambil sendiri*`);
     pickups.forEach((o, i) => {
       lines.push(
-        `${i + 1}. ${o.customer_name} #${o.code}: ${itemsLine(o)} · ${dueLine(o)}`,
+        `${i + 1}. ${o.customer_name} #${o.code}${when(o)}: ${itemsLine(o)} · ${dueLine(o)}`,
       );
     });
   }
@@ -297,6 +323,8 @@ export function customerChatText(
   const hello = `Halo Kak ${order.customer_name}`;
   const { total, due } = totalOf(order);
   const delivery = order.fulfillment === "delivery";
+  // Tanggal pesanan itu sendiri; PO beberapa tanggal bisa berbeda dari tanggal pertama PO.
+  const date = order.delivery_date ?? ctx.deliveryDate;
 
   const itemLines = order.items.flatMap((i) => [
     `• ${lineName(i.product_name, i.addons)} × ${i.qty}`,
@@ -307,7 +335,7 @@ export function customerChatText(
       ...itemLines,
     ],
     dikonfirmasi: [
-      `${hello}, pesanan ${code} sudah kami konfirmasi${ctx.deliveryDate ? ` untuk ${formatDate(ctx.deliveryDate)}` : ""}.`,
+      `${hello}, pesanan ${code} sudah kami konfirmasi${date ? ` untuk ${formatDate(date)}` : ""}.`,
     ],
     diproses: [`${hello}, pesanan ${code} sedang kami siapkan.`],
     siap: [

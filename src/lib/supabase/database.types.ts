@@ -386,6 +386,7 @@ export type Database = {
           closes_at: string;
           created_at: string;
           delivery_date: string;
+          delivery_dates: string[];
           description: string | null;
           id: string;
           pickup_address: string | null;
@@ -405,6 +406,7 @@ export type Database = {
           closes_at: string;
           created_at?: string;
           delivery_date: string;
+          delivery_dates?: string[];
           description?: string | null;
           id?: string;
           pickup_address?: string | null;
@@ -423,6 +425,7 @@ export type Database = {
           closes_at?: string;
           created_at?: string;
           delivery_date?: string;
+          delivery_dates?: string[];
           description?: string | null;
           id?: string;
           pickup_address?: string | null;
@@ -721,6 +724,7 @@ export type Database = {
           p_address_note: string;
           p_customer_name: string;
           p_customer_wa: string;
+          p_delivery_date?: string;
           p_fulfillment: Database["public"]["Enums"]["fulfillment"];
           p_idempotency_key: string;
           p_items: Json;

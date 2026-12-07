@@ -18,6 +18,19 @@ const text = (form: FormData, key: string, max = 300) =>
     .trim()
     .slice(0, max);
 const isDate = (v: string) => /^\d{4}-\d{2}-\d{2}$/.test(v);
+/** Sama dengan batas pre_orders_delivery_dates_count di database. */
+const MAX_DATES = 14;
+
+/** Trigger pre_order_move_orders menolak menghapus tanggal yang sudah dipilih pesanan aktif. */
+const dateInUse = (error: { message?: string } | null): PoState | null =>
+  error?.message?.includes("delivery_date_in_use")
+    ? {
+        fields: {
+          dates:
+            "Ada pesanan yang sudah memilih tanggal yang dihapus. Biarkan tanggal itu, atau pindahkan pesanannya ke tanggal lain dulu.",
+        },
+      }
+    : null;
 
 type ItemInput = {
   product_id: string;
@@ -36,7 +49,15 @@ export async function savePo(
 
   const fields: PoState["fields"] = {};
   const title = text(form, "title", 80);
-  const deliveryDate = text(form, "delivery_date", 10);
+  // Satu tanggal: semua pesanan di tanggal itu. Beberapa: pemesan memilih salah satunya.
+  const deliveryDates = [
+    ...new Set(
+      form
+        .getAll("delivery_dates")
+        .map((v) => String(v).trim().slice(0, 10))
+        .filter(isDate),
+    ),
+  ].sort();
   const closesAt = localDateTimeToUtc(
     text(form, "closes_at", 16),
     store.timezone,
@@ -53,7 +74,9 @@ export async function savePo(
     ) ?? "draft";
 
   if (!title) fields.title = "Isi nama PO.";
-  if (!isDate(deliveryDate)) fields.dates = "Pilih tanggal kirim.";
+  if (deliveryDates.length === 0) fields.dates = "Pilih tanggal kirim.";
+  else if (deliveryDates.length > MAX_DATES)
+    fields.dates = `Maksimal ${MAX_DATES} tanggal kirim per PO.`;
   if (!closesAt) fields.closes_at = "Isi batas tutup pesanan.";
   if (!allowPickup && !allowDelivery)
     fields.fulfillment = "Pilih minimal satu: ambil sendiri atau diantar.";
@@ -78,7 +101,8 @@ export async function savePo(
     description: text(form, "description", 500) || null,
     status,
     closes_at: closesAt!,
-    delivery_date: deliveryDate,
+    delivery_date: deliveryDates[0],
+    delivery_dates: deliveryDates,
     allow_pickup: allowPickup,
     allow_delivery: allowDelivery,
     shipping_mode: shippingMode,
@@ -121,7 +145,7 @@ export async function savePo(
       .eq("store_id", store.id)
       .select("id")
       .maybeSingle();
-    const conflict = await openConflict(error);
+    const conflict = (await openConflict(error)) ?? dateInUse(error);
     if (conflict) return conflict;
     if (error || !data) return { error: "PO belum tersimpan. Coba lagi." };
   } else {

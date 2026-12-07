@@ -32,7 +32,7 @@ import { RequiredMark } from "@/components/required-mark";
 import { setQty, updateCart, useCart, usePrunedCart } from "@/lib/cart/store";
 import { lineName, unitPrice } from "@/lib/domain/addons";
 import { maxSelectable } from "@/lib/domain/quota";
-import { formatRupiah } from "@/lib/domain/format";
+import { formatRupiah, formatShortDate } from "@/lib/domain/format";
 import { askOwnerMessage, waLink } from "@/lib/domain/whatsapp";
 import type { MenuItem } from "@/lib/storefront";
 
@@ -41,7 +41,8 @@ type Props = {
   poId: string;
   poTitle: string;
   open: boolean;
-  date: string;
+  /** Tanggal antar/ambil yang masih bisa dipilih. Satu tanggal: tidak perlu memilih. */
+  dates: string[];
   items: MenuItem[];
   store: { name: string; wa_number: string };
   allowPickup: boolean;
@@ -81,7 +82,7 @@ export function CheckoutForm(props: Props) {
     poId,
     poTitle,
     open,
-    date,
+    dates,
     items,
     store,
     allowPickup,
@@ -120,6 +121,9 @@ export function CheckoutForm(props: Props) {
   const [fulfillment, setFulfillment] = useState<"pickup" | "delivery" | null>(
     onlyOption,
   );
+  const [date, setDate] = useState<string | null>(
+    dates.length === 1 ? dates[0] : null,
+  );
   const idempotencyKey = useRef<string | null>(null);
   const [edited, setEdited] = useState<Set<string>>(() => new Set());
 
@@ -145,7 +149,7 @@ export function CheckoutForm(props: Props) {
       }),
     );
 
-  if (!open) {
+  if (!open || dates.length === 0) {
     return (
       <Notice
         title="PO ini sudah ditutup"
@@ -385,6 +389,34 @@ export function CheckoutForm(props: Props) {
             className={inputClass}
           />
         </Field>
+
+        {dates.length > 1 ? (
+          <fieldset>
+            <legend className="mb-2 font-semibold">
+              Tanggal antar/ambil
+              <RequiredMark />
+            </legend>
+            <div className="grid grid-cols-2 gap-2">
+              {dates.map((d) => (
+                <Choice
+                  key={d}
+                  name="delivery_date"
+                  value={d}
+                  label={formatShortDate(d)}
+                  checked={date === d}
+                  onChange={() => setDate(d)}
+                />
+              ))}
+            </div>
+            {fieldError.delivery_date && (
+              <p className="text-danger mt-1.5 text-sm font-medium">
+                {fieldError.delivery_date}
+              </p>
+            )}
+          </fieldset>
+        ) : (
+          <input type="hidden" name="delivery_date" value={dates[0]} />
+        )}
 
         <fieldset>
           <legend className="mb-2 font-semibold">Cara terima</legend>
@@ -711,11 +743,13 @@ function Field({
 }
 
 function Choice({
+  name = "fulfillment",
   value,
   label,
   checked,
   onChange,
 }: {
+  name?: string;
   value: string;
   label: string;
   checked: boolean;
@@ -725,7 +759,7 @@ function Choice({
     <label className="t-choice flex h-12 cursor-pointer items-center justify-center">
       <input
         type="radio"
-        name="fulfillment"
+        name={name}
         value={value}
         checked={checked}
         onChange={onChange}

@@ -51,7 +51,10 @@ async function PoContent({ params }: Pick<Props, "params">) {
           checkoutHref={`${base}/pesan`}
           store={{ name: store.name, wa_number: store.wa_number }}
           poTitle={po.title}
-          deliveryDate={po.delivery_date}
+          // PO beberapa tanggal: pemesan belum memilih, jadi pesan WA tidak menyebut tanggal.
+          deliveryDate={
+            po.delivery_dates.length === 1 ? po.delivery_date : null
+          }
         />
       </section>
     </StoreShell>

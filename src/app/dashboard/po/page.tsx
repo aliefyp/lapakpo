@@ -64,7 +64,9 @@ async function PoList({ searchParams }: Pick<Props, "searchParams">) {
     redirect(`/dashboard/po/${legacyPo}`);
   const { data } = await supabase
     .from("pre_orders")
-    .select("id, title, status, closes_at, delivery_date, orders(count)")
+    .select(
+      "id, title, status, closes_at, delivery_date, delivery_dates, orders(count)",
+    )
     .eq("store_id", store.id)
     // Hitungan sama dengan dashboard: pesanan batal tidak dihitung.
     .neq("orders.status", "batal")

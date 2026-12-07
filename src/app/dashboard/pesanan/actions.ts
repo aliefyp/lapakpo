@@ -13,7 +13,7 @@ import {
 } from "@/lib/domain/status";
 
 export type EditorField =
-  "name" | "wa" | "fulfillment" | "address" | "items" | "po";
+  "name" | "wa" | "delivery_date" | "fulfillment" | "address" | "items" | "po";
 export type EditorState = {
   fields?: Partial<Record<EditorField, string>>;
   error?: string;
@@ -23,6 +23,18 @@ const text = (form: FormData, key: string, max = 300) =>
   String(form.get(key) ?? "")
     .trim()
     .slice(0, max);
+
+/** Trigger orders_delivery_date_from_po menolak tanggal yang bukan milik PO. */
+const dateUnavailable = (
+  error: { message?: string } | null,
+): EditorState | null =>
+  error?.message?.includes("delivery_date_unavailable")
+    ? {
+        fields: {
+          delivery_date: "Tanggal ini tidak ada di PO. Pilih tanggal lain.",
+        },
+      }
+    : null;
 
 /** "10.000" atau "Rp 10.000" → 10000. Kosong → 0. */
 const money = (form: FormData, key: string) => {
@@ -36,6 +48,8 @@ function parse(form: FormData) {
   const wa = normalizeWa(text(form, "wa", 30));
   const fulfillment = text(form, "fulfillment");
   const address = text(form, "address", 500);
+  // Hanya dikirim bila PO punya beberapa tanggal; database memastikan tanggalnya milik PO.
+  const deliveryDate = text(form, "delivery_date", 10);
   if (!name) fields.name = "Isi nama pemesan.";
   if (!wa) fields.wa = "Nomor WhatsApp belum benar. Contoh: 0812 3456 7890.";
   if (fulfillment !== "pickup" && fulfillment !== "delivery")
@@ -75,6 +89,9 @@ function parse(form: FormData) {
       fulfillment === "delivery"
         ? text(form, "address_note", 200) || null
         : null,
+    ...(/^\d{4}-\d{2}-\d{2}$/.test(deliveryDate)
+      ? { delivery_date: deliveryDate }
+      : {}),
     time_note: text(form, "time_note", 100) || null,
     notes: text(form, "notes", 500) || null,
     internal_note: text(form, "internal_note", 1000) || null,
@@ -115,6 +132,7 @@ export async function updateOrder(
     .eq("store_id", store.id)
     .select("id, pre_order_id")
     .maybeSingle();
+  if (dateUnavailable(error)) return dateUnavailable(error)!;
   if (error || !updated)
     return { error: "Perubahan belum tersimpan. Coba lagi." };
 
@@ -155,10 +173,11 @@ export async function createManualOrder(
   if (Object.keys(fields!).length > 0) return { fields };
 
   const { error } = await supabase.rpc("create_manual_order", {
-    // Tanggal kirim diisi database dari PO.
+    // Tanpa tanggal: database memakai tanggal pertama PO.
     p_order: { ...order, store_id: store.id, pre_order_id: po!.id },
     p_items: items,
   });
+  if (dateUnavailable(error)) return dateUnavailable(error)!;
   if (error) return { error: "Pesanan belum tersimpan. Coba lagi." };
 
   await flash("Pesanan dibuat.");

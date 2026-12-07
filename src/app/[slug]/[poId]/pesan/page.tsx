@@ -4,8 +4,8 @@ import type { Metadata } from "next";
 import { StoreShell } from "@/components/store/store-shell";
 import { StoreSkeleton } from "@/components/store/skeleton";
 import { CheckoutForm } from "@/components/store/checkout-form";
-import { formatDate } from "@/lib/domain/format";
-import { isPoOpen } from "@/lib/domain/schedule";
+import { formatDate, formatDateChoices } from "@/lib/domain/format";
+import { isPoOpen, localToday } from "@/lib/domain/schedule";
 import { getMenu, getPreOrder, getStore } from "@/lib/storefront";
 
 type Props = PageProps<"/[slug]/[poId]/pesan">;
@@ -31,6 +31,9 @@ async function CheckoutContent({ params }: Pick<Props, "params">) {
   if (!po) notFound();
 
   const items = await getMenu(po.id);
+  // Tanggal yang sudah lewat tidak bisa dipilih lagi (create_order juga menolaknya).
+  const today = localToday(store.timezone);
+  const dates = po.delivery_dates.filter((d) => d >= today);
   const pickupAddress = po.pickup_address ?? store.pickup_address;
   const pickupMapsUrl = po.pickup_address
     ? po.pickup_maps_url
@@ -41,7 +44,10 @@ async function CheckoutContent({ params }: Pick<Props, "params">) {
       <div className="px-4 pt-2 pb-4">
         <h1 className="t-heading text-3xl">Data pemesan</h1>
         <p className="text-ink-soft mt-2">
-          {po.title} · kirim {formatDate(po.delivery_date)}
+          {po.title} · kirim{" "}
+          {po.delivery_dates.length === 1
+            ? formatDate(po.delivery_date)
+            : formatDateChoices(po.delivery_dates)}
         </p>
       </div>
       <CheckoutForm
@@ -49,7 +55,7 @@ async function CheckoutContent({ params }: Pick<Props, "params">) {
         poId={po.id}
         poTitle={po.title}
         open={isPoOpen(po)}
-        date={po.delivery_date}
+        dates={po.delivery_dates.length === 1 ? po.delivery_dates : dates}
         items={items}
         store={{ name: store.name, wa_number: store.wa_number }}
         allowPickup={po.allow_pickup}
