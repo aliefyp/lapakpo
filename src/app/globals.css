@@ -575,6 +575,10 @@
     :is(.t-btn, .t-btn-line, .t-btn-off, .t-btn-ground, .t-choice, .t-chip) {
     border-radius: 9999px;
   }
+  /* Kotak tanggal di checkout: sudut membulat seperti kolom isian, bukan pil. */
+  [data-theme="larisin"] .t-choice.t-choice-box {
+    border-radius: 0.875rem;
+  }
   /* "Tambah" dan stepper lime dengan teks navy, seperti tombol "Tandai …" di dashboard. */
   [data-theme="larisin"] .t-btn-line {
     border-color: transparent;

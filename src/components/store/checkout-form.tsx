@@ -32,7 +32,7 @@ import { RequiredMark } from "@/components/required-mark";
 import { setQty, updateCart, useCart, usePrunedCart } from "@/lib/cart/store";
 import { lineName, unitPrice } from "@/lib/domain/addons";
 import { maxSelectable } from "@/lib/domain/quota";
-import { formatRupiah, formatShortDate } from "@/lib/domain/format";
+import { dateParts, formatRupiah, formatShortDate } from "@/lib/domain/format";
 import { askOwnerMessage, waLink } from "@/lib/domain/whatsapp";
 import type { MenuItem } from "@/lib/storefront";
 
@@ -396,17 +396,32 @@ export function CheckoutForm(props: Props) {
               Tanggal antar/ambil
               <RequiredMark />
             </legend>
-            <div className="grid grid-cols-2 gap-2">
-              {dates.map((d) => (
-                <Choice
-                  key={d}
-                  name="delivery_date"
-                  value={d}
-                  label={formatShortDate(d)}
-                  checked={date === d}
-                  onChange={() => setDate(d)}
-                />
-              ))}
+            {/* Satu baris yang bisa digeser; padding vertikal memberi ruang untuk garis fokus. */}
+            <div className="-mx-1 flex snap-x [scrollbar-width:none] gap-2 overflow-x-auto px-1 py-1">
+              {dates.map((d) => {
+                const p = dateParts(d);
+                return (
+                  <label
+                    key={d}
+                    className="t-choice t-choice-box flex w-[4.5rem] shrink-0 cursor-pointer snap-start flex-col items-center py-2.5 leading-tight"
+                  >
+                    <input
+                      type="radio"
+                      name="delivery_date"
+                      value={d}
+                      checked={date === d}
+                      onChange={() => setDate(d)}
+                      aria-label={formatShortDate(d)}
+                      className="sr-only"
+                    />
+                    <span className="text-xs font-medium">{p.weekday}</span>
+                    <span className="text-2xl font-bold tabular-nums">
+                      {p.day}
+                    </span>
+                    <span className="text-xs font-medium">{p.month}</span>
+                  </label>
+                );
+              })}
             </div>
             {fieldError.delivery_date && (
               <p className="text-danger mt-1.5 text-sm font-medium">

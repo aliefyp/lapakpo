@@ -83,8 +83,8 @@ test("customer picks one of the delivery dates", async ({ page }) => {
 
   await page
     .getByRole("group", { name: "Tanggal antar/ambil" })
-    .getByText(shortDate(6))
-    .click();
+    .getByRole("radio", { name: shortDate(6) })
+    .check({ force: true });
   await page.getByRole("button", { name: /^Pesan/ }).click();
   await expect(page.getByText("Pesanan tercatat")).toBeVisible();
 
