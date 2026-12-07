@@ -36,7 +36,8 @@ export function OwnerPage({
         <div
           className={`mb-6 flex flex-wrap items-start gap-3 ${back ? "mt-2" : "mt-1"}`}
         >
-          <div className="min-w-0 flex-1">
+          {/* Basis 16rem: di layar sempit tombol aksi turun ke baris sendiri, bukan memeras judul. */}
+          <div className="min-w-0 flex-[1_1_16rem]">
             <h1 className="text-2xl leading-tight font-bold tracking-[-0.01em]">
               {title}
             </h1>

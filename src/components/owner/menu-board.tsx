@@ -220,7 +220,7 @@ function Section({
       <SortableContext items={ids} strategy={verticalListSortingStrategy}>
         <ul
           ref={setNodeRef}
-          className={`grid gap-3 rounded-2xl ${ids.length === 0 ? "min-h-16" : ""} ${isOver && ids.length === 0 ? "bg-ink/5" : ""}`}
+          className={`grid grid-cols-1 gap-3 rounded-2xl ${ids.length === 0 ? "min-h-16" : ""} ${isOver && ids.length === 0 ? "bg-ink/5" : ""}`}
         >
           {ids.length === 0 && (
             <li className="text-ink-soft border-control grid place-items-center rounded-2xl border border-dashed p-4 text-sm">

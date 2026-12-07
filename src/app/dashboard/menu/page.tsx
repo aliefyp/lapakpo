@@ -16,6 +16,7 @@ import {
   Tile,
   card,
   dangerAction,
+  secondaryButton,
   textAction,
 } from "@/components/owner/ui";
 import { ViewTabs } from "@/components/owner/view-tabs";
@@ -74,7 +75,7 @@ async function AddAction({ searchParams }: Pick<Props, "searchParams">) {
       {tab === "menu" && (
         <Link
           href="/dashboard/menu/impor"
-          className="inline-flex h-11 items-center rounded-full border border-[#e6e6e0] bg-white px-5 font-semibold"
+          className={secondaryButton}
         >
           Impor dari Excel
         </Link>
