@@ -32,7 +32,7 @@ async function NewPo() {
     supabase
       .from("products")
       .select(
-        "id, name, base_price, is_active, sort, parent_id, variant_label, variant_name, product_addons(addons(name, is_active))",
+        "id, name, base_price, is_active, sort, parent_id, variant_label, variant_name, product_addons(addons(name, is_active)), product_costs(hpp)",
       )
       .eq("store_id", store.id)
       .order("sort")
@@ -43,12 +43,15 @@ async function NewPo() {
     <PoForm
       action={savePo.bind(null, null)}
       initial={poFormInitial(store)}
-      products={(products ?? []).map(({ product_addons, ...p }) => ({
-        ...p,
-        addons: product_addons
-          .filter((pa) => pa.addons?.is_active)
-          .map((pa) => pa.addons!.name),
-      }))}
+      products={(products ?? []).map(
+        ({ product_addons, product_costs, ...p }) => ({
+          ...p,
+          hpp: product_costs?.hpp ?? null,
+          addons: product_addons
+            .filter((pa) => pa.addons?.is_active)
+            .map((pa) => pa.addons!.name),
+        }),
+      )}
       timezoneLabel={TIMEZONE_LABEL[store.timezone as StoreTimezone] ?? "WIB"}
       storePickupAddress={store.pickup_address}
       storePickupPoint={rowPoint(store, "pickup")}

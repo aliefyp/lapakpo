@@ -113,8 +113,8 @@ test("owner filters a Pre Order by date and cannot drop a chosen date", async ({
 
   await days.getByRole("link", { name: new RegExp(shortDate(6)) }).click();
   await expect(page.getByText("Wulan Tanggal").first()).toBeVisible();
-  await page.getByRole("link", { name: "Rekap produksi" }).click();
-  await expect(page).toHaveURL(/tab=rekap/);
+  await page.getByRole("link", { name: "Produksi", exact: true }).click();
+  await expect(page).toHaveURL(/tab=produksi/);
   await expect(page).toHaveURL(/tanggal=/);
   await expect(page.getByText(`kirim ${shortDate(6)}.`)).toBeVisible();
 

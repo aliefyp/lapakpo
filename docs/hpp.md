@@ -38,6 +38,15 @@ dan nama, jadi mengubah jumlah tidak mengubah modal lama. Salinan add-on lama di
 
 Salinan mencegah laba PO lama berubah saat owner menaikkan HPP karena harga bahan naik.
 
+### HPP per PO
+
+Harga bahan naik-turun, jadi form PO punya field **Modal per porsi (HPP) di PO ini** untuk tiap menu
+(tabel `po_item_costs`, migrasi `20261210000000`, hanya bisa diakses owner). Kosong = ikut HPP menu.
+Diisi = berlaku untuk **semua pesanan PO itu**, termasuk yang sudah masuk (trigger
+`po_item_costs_apply` memperbarui salinan di pesanan), sehingga laba, Laporan, dan ekspor sama.
+Dikosongkan lagi = salinan kembali ke HPP menu saat itu. PO lain tidak berubah. HPP add-on tetap
+per katalog.
+
 ## Perhitungan
 
 Fungsi murni `poProfit` (`src/lib/domain/profit.ts`), per PO, pesanan **Batal tidak dihitung**:
@@ -57,7 +66,7 @@ ditampilkan dengan tautan ke form-nya. Baris tanpa HPP tidak pernah dihitung seb
 
 - **Form menu**: field HPP di bagian Harga (menu satu harga) dan di tiap kartu varian.
 - **Form add-on**: field HPP di bawah harga tambahan.
-- **Dashboard PO → tab Rekap produksi**: kartu **Laba kotor** di kolom samping.
+- **Dashboard PO → tab Laporan**: kartu **Laba kotor** di kolom samping.
   Isi: laba kotor besar, lalu nilai pesanan, modal, margin. Keadaan:
   - belum ada pesanan aktif: "Belum ada pesanan.";
   - belum ada HPP sama sekali: ajakan mengisi modal per porsi di Menu;
@@ -66,4 +75,4 @@ ditampilkan dengan tautan ke form-nya. Baris tanpa HPP tidak pernah dihitung seb
 
 ## Di luar cakupan
 
-- HPP dari resep/bahan baku, HPP berbeda per PO, laba bulanan/tren/margin per menu (Plus).
+- HPP dari resep/bahan baku, laba bulanan/tren/margin per menu (Plus).

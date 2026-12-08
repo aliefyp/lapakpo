@@ -1,5 +1,7 @@
 "use client";
 
+import { formatRupiah } from "@/lib/domain/format";
+
 import Link from "next/link";
 import { startTransition, useActionState, useState } from "react";
 import type { PoState } from "@/app/dashboard/po/actions";
@@ -22,6 +24,8 @@ export type PoFormProduct = {
   id: string;
   name: string;
   base_price: number;
+  /** HPP menu; jadi acuan bila HPP PO dikosongkan. */
+  hpp: number | null;
   is_active: boolean;
   /** Nama add-on aktif yang ikut otomatis bersama menu ini. */
   addons: string[];
@@ -35,6 +39,8 @@ export type PoFormItem = {
   product_id: string;
   price: number;
   quota: number | null;
+  /** HPP khusus PO ini; null = ikut HPP menu. */
+  hpp: number | null;
 };
 
 export type PoFormInitial = {
@@ -95,7 +101,7 @@ export function PoForm({
   useResultToast(state);
   const [status, setStatus] = useState(initial.status);
   const [items, setItems] = useState<
-    Record<string, { price: string; quota: string }>
+    Record<string, { price: string; quota: string; hpp: string }>
   >(() =>
     Object.fromEntries(
       initial.items.map((i) => [
@@ -103,6 +109,7 @@ export function PoForm({
         {
           price: String(i.price),
           quota: i.quota ? String(i.quota) : "",
+          hpp: i.hpp === null ? "" : String(i.hpp),
         },
       ]),
     ),
@@ -130,7 +137,11 @@ export function PoForm({
     } else {
       setItems({
         ...items,
-        [product.id]: { price: String(product.base_price), quota: "" },
+        [product.id]: {
+          price: String(product.base_price),
+          quota: "",
+          hpp: "",
+        },
       });
       setOrder([...order, product.id]);
     }
@@ -146,6 +157,10 @@ export function PoForm({
           product_id: id,
           price: Number(items[id].price.replace(/\D/g, "") || 0),
           quota: Number(items[id].quota.replace(/\D/g, "") || 0) || null,
+          // Kosong = ikut HPP menu; 0 sah (mis. menu titipan).
+          hpp: items[id].hpp.replace(/\D/g, "")
+            ? Number(items[id].hpp.replace(/\D/g, ""))
+            : null,
         })),
       ),
     );
@@ -182,7 +197,10 @@ export function PoForm({
     setItems({
       ...items,
       ...Object.fromEntries(
-        missing.map((k) => [k.id, { price: String(k.base_price), quota: "" }]),
+        missing.map((k) => [
+          k.id,
+          { price: String(k.base_price), quota: "", hpp: "" },
+        ]),
       ),
     });
     setOrder([...order, ...missing.map((k) => k.id)]);
@@ -242,6 +260,30 @@ export function PoForm({
                 className={`${inputClass} tabular-nums`}
               />
             </Field>
+            <div className="col-span-2">
+              <Field
+                label="Modal per porsi (HPP) di PO ini"
+                htmlFor={`hpp-${product.id}`}
+                hint={
+                  product.hpp === null
+                    ? "Opsional. HPP menu belum diisi."
+                    : `Kosongkan untuk ikut HPP menu (${formatRupiah(product.hpp)}).`
+                }
+              >
+                <MoneyInput
+                  id={`hpp-${product.id}`}
+                  name=""
+                  placeholder="Ikut menu"
+                  value={selected.hpp}
+                  onChange={(v) =>
+                    setItems({
+                      ...items,
+                      [product.id]: { ...selected, hpp: v },
+                    })
+                  }
+                />
+              </Field>
+            </div>
           </div>
         )}
       </>

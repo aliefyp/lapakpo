@@ -58,7 +58,7 @@ test("owner downloads one PO's orders as Excel", async ({ page }) => {
   await expect(page).toHaveURL(/\/dashboard/);
 
   await page.goto(
-    "/dashboard/po/44444444-0000-0000-0000-000000000002?tab=rekap",
+    "/dashboard/po/44444444-0000-0000-0000-000000000002?tab=laporan",
   );
   const card = page.getByRole("region", { name: /Unduh Excel/ });
   const [download] = await Promise.all([

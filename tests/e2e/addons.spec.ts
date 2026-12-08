@@ -117,7 +117,7 @@ test("customer orders a menu with and without an add-on and the owner sees it", 
   await expect(card).toContainText("Bolu Pandan + Taburan keju ×2");
   await expect(card).toContainText("Rp 220.000");
 
-  await page.getByRole("link", { name: "Rekap produksi" }).click();
+  await page.getByRole("link", { name: "Produksi", exact: true }).click();
   const addons = page.getByRole("list", { name: "Add-on Bolu Pandan" });
   await expect(addons).toContainText("+ Taburan keju");
   await expect(addons).toContainText("2");

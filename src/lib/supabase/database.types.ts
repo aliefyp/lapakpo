@@ -348,6 +348,33 @@ export type Database = {
           },
         ];
       };
+      po_item_costs: {
+        Row: {
+          hpp: number;
+          po_item_id: string;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          hpp: number;
+          po_item_id: string;
+          updated_at?: string;
+        };
+        Update: {
+          hpp?: number;
+          po_item_id?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "po_item_costs_po_item_id_fkey";
+            columns: ["po_item_id"];
+            isOneToOne: true;
+            referencedRelation: "po_items";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       po_items: {
         Row: {
           id: string;

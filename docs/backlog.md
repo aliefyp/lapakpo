@@ -30,6 +30,18 @@ dengan brainstorming seperti `docs/addons.md` sebelum membangun.
    yang dipilih (lihat [spec](./spec.md)). Daftar pelanggan sudah ada (halaman Pelanggan, lihat
    [pelanggan.md](./pelanggan.md)).
 
+## Diminta owner (8 Des 2026)
+
+8. **HPP per PO.** Selesai (8 Des 2026), lihat [hpp.md](./hpp.md). HPP bisa diubah per PO, sama seperti harga jual, karena harga bahan baku
+   naik-turun. HPP di Menu jadi nilai bawaan saat menu dimasukkan ke PO; laba PO lama tidak
+   berubah saat HPP menu diubah.
+9. **Penataan ulang halaman detail PO.** Selesai (8 Des 2026), lihat [spec](./spec.md).
+   - Tab menjadi: **Pesanan, Produksi, Delivery, Laporan**.
+   - Tab Pesanan tanpa kartu "Yang harus dibuat".
+   - Tab Produksi tanpa kartu Laba kotor dan Unduh Excel.
+   - Tab Laporan: konsepkan laporan PO yang lebih lengkap (brainstorm dulu), termasuk laba kotor.
+   - Unduh Excel pindah ke tab Laporan.
+
 ## Rencana monetisasi
 
 Arah freemium (Gratis/Pro) dan urutan fitur berbayar ada di [monetisasi.md](./monetisasi.md).
