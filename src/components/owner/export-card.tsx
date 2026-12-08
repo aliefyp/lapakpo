@@ -23,9 +23,6 @@ export function ExportCard({
             Unduh Excel untuk pembukuan <Pill tone="warning">PRO</Pill>
           </h2>
           <p className="text-ink-soft mt-0.5 text-sm">{description}</p>
-          <p className="text-ink-soft mt-1 text-xs">
-            Fitur PRO, gratis selama masa awal.
-          </p>
         </div>
         <a
           href={href}

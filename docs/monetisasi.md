@@ -6,6 +6,10 @@ bukan dicabut dari pengguna gratis kemudian.
 
 ## Tahap
 
+- **Diputuskan 8 Des 2026: tanpa masa awal.** Rilis publik langsung bersama paket Pro (kolom `plan`,
+  penegakan batas, penagihan). Sampai rilis, pengguna nyata hanya satu toko pilot, jadi label PRO
+  sekadar penanda calon fitur berbayar, tanpa keterangan "gratis selama masa awal". Butir di bawah
+  yang menyebut masa awal tidak berlaku lagi.
 - **Tahap sekarang: rilis, semua fitur gratis.** Tidak ada kolom `plan`, pencatatan pemakaian, atau
   batas paket di kode. Pengguna nyata baru satu, jadi tidak ada yang perlu dilindungi dari
   pencabutan fitur.
@@ -17,8 +21,7 @@ bukan dicabut dari pengguna gratis kemudian.
 - **Model:** langganan **Gratis / Pro** per toko per bulan. Komisi per transaksi ditunda: pembayaran
   terjadi di luar aplikasi, jadi Lapak PO tidak melihat uangnya. Pengingat WhatsApp (ada biaya API
   per pesan) bisa jadi tambahan berbayar sesuai pakai, nanti.
-- **Janji ke pengguna:** bila perlu menyebut harga, tulis "gratis selama masa awal", bukan "gratis
-  selamanya".
+- **Janji ke pengguna:** jangan menjanjikan "gratis selamanya" untuk fitur yang ditandai PRO.
 - **Ukur pemakaian** (pesanan per toko per bulan, PO, fitur yang dipakai) sebelum menentukan batas
   paket; mulai saat fitur berbayar pertama dikerjakan.
 - **Tidak ada batas jumlah pesanan** di awal: batas itu memotong toko di saat paling ramai.
@@ -57,9 +60,7 @@ keputusan nilainya naik seiring besarnya usaha, jadi calon Pro.
 - **Pro:** rentang 3, 6, dan 12 bulan beserta pembanding periode sebelumnya; laba kotor dan margin;
   tab Menu (laba per menu, kuota terjual, penanda Laris / Margin tipis / Kurang laku, add-on); tab
   Pelanggan (terloyal, perlu disapa lagi).
-- **Selama masa awal:** semua bagian tetap bisa dipakai, tapi bagian Pro diberi label **PRO** dengan
-  keterangan "gratis selama masa awal" (pola yang sama dengan beberapa PO bersamaan), supaya tidak
-  terasa dicabut saat penagihan dimulai.
+- **Sampai rilis:** semua bagian tetap bisa dipakai toko pilot; bagian Pro diberi label **PRO**.
 
 ## Ready stock
 
