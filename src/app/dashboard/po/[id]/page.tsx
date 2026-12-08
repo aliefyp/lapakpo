@@ -34,6 +34,7 @@ import { ChatProvider } from "@/components/owner/chat-context";
 import { ActionButton } from "@/components/owner/confirm-button";
 import { ChipRow } from "@/components/owner/chip-row";
 import { CopyButton } from "@/components/owner/copy-button";
+import { ExportCard } from "@/components/owner/export-card";
 import { OrderCard } from "@/components/owner/order-card";
 import { OrdersTable } from "@/components/owner/orders-table";
 import { OrderSearch } from "@/components/owner/order-search";
@@ -1053,7 +1054,13 @@ function Recap({
           <QuotaList orders={orders} menu={menu} large showQuota={showQuota} />
         </div>
       </section>
-      <div className="lg:mt-[3.75rem]">{profit}</div>
+      <div className="flex flex-col gap-6 lg:mt-[3.75rem]">
+        {profit}
+        <ExportCard
+          href={`/dashboard/po/${po.id}/ekspor`}
+          description="Semua pesanan PO ini, termasuk yang batal: ringkasan, per pesanan, dan per item."
+        />
+      </div>
     </div>
   );
 }

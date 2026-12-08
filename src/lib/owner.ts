@@ -580,32 +580,36 @@ export async function getReport({
 }
 
 /**
- * Semua pesanan dengan tanggal kirim di [from, to) (YYYY-MM-DD), lintas PO, untuk ekspor Excel.
+ * Pesanan untuk ekspor Excel: dengan tanggal kirim di [from, to) (YYYY-MM-DD) lintas PO, atau semua
+ * pesanan satu PO (`poId`).
  * Pesanan batal ikut, supaya pembukuan bisa mencocokkannya.
  */
 export async function getExportData({
   supabase,
   store,
-  from,
-  to,
+  ...filter
 }: {
   supabase: Owner["supabase"];
   store: OwnerStore;
-  from: string;
-  to: string;
-}): Promise<{ orders: ExportOrder[]; pos: ExportPo[] }> {
-  const rows = (await fetchAll((start, end) =>
-    supabase
+} & ({ from: string; to: string } | { poId: string })): Promise<{
+  orders: ExportOrder[];
+  pos: ExportPo[];
+}> {
+  const rows = (await fetchAll((start, end) => {
+    const query = supabase
       .from("orders")
       .select(
         "code, created_at, delivery_date, pre_order_id, customer_name, customer_wa, fulfillment, address, address_note, address_lat, address_lng, notes, status, payment_status, payment_method, paid_amount, shipping_fee, discount, order_items(product_name, price, qty, hpp, addons)",
       )
-      .eq("store_id", store.id)
-      .gte("delivery_date", from)
-      .lt("delivery_date", to)
+      .eq("store_id", store.id);
+    return (
+      "poId" in filter
+        ? query.eq("pre_order_id", filter.poId)
+        : query.gte("delivery_date", filter.from).lt("delivery_date", filter.to)
+    )
       .order("id")
-      .range(start, end),
-  )) as (Omit<ExportOrder, "items"> & {
+      .range(start, end);
+  })) as (Omit<ExportOrder, "items"> & {
     order_items: (Omit<ExportOrder["items"][number], "addons"> & {
       addons: unknown;
     })[];

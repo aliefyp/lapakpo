@@ -41,3 +41,33 @@ test("owner downloads the period's orders as Excel", async ({ page }) => {
   expect(total?.Pesanan).toBe(live.length);
   expect(total?.Omzet).toBe(live.reduce((s, r) => s + (r.Total as number), 0));
 });
+
+test("owner downloads one PO's orders as Excel", async ({ page }) => {
+  await page.goto("/masuk");
+  await page.getByLabel("Email").fill("owner@demo.larisin.id");
+  await page.getByLabel("Kata sandi").fill("demo12345");
+  await page.getByRole("button", { name: "Masuk" }).click();
+  await expect(page).toHaveURL(/\/dashboard/);
+
+  await page.goto(
+    "/dashboard/po/44444444-0000-0000-0000-000000000002?tab=rekap",
+  );
+  const card = page.getByRole("region", { name: /Unduh Excel/ });
+  const [download] = await Promise.all([
+    page.waitForEvent("download"),
+    card.getByRole("link", { name: "Unduh Excel" }).click(),
+  ]);
+  expect(download.suggestedFilename()).toBe(
+    "pesanan-dapur-demo-po-risoles-bolu.xlsx",
+  );
+
+  const book = XLSX.read(await readFile(await download.path()));
+  const pesanan = XLSX.utils.sheet_to_json<Record<string, unknown>>(
+    book.Sheets.Pesanan,
+  );
+  expect(pesanan.length).toBeGreaterThan(0);
+  expect(new Set(pesanan.map((r) => r.PO))).toEqual(
+    new Set(["PO Risoles & Bolu"]),
+  );
+  expect(pesanan.map((r) => r.Pemesan)).toContain("Contoh Rina");
+});
