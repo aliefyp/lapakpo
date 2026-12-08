@@ -97,3 +97,10 @@ halaman paket di Pengaturan Toko. Ini proyek tersendiri, dikerjakan setelah rili
   (m-banking BCA/BRI/Mandiri, GoPay, OVO, DANA, ShopeePay) sebelum dirilis.
 - **Isi Pro:** beberapa PO sekaligus, Laporan lengkap, ekspor Excel, nanti pengingat WhatsApp.
   Bentuk harga: satu harga yang jelas; hindari skema berlapis (langganan + kredit + potongan).
+
+## Batas laporan (diputuskan 8 Des 2026)
+
+- **Gratis:** semua angka untuk satu PO (tab Laporan di halaman PO), termasuk laba total dan laba
+  per menu.
+- **Pro:** analisis lintas PO (halaman Laporan: rentang 3/6/12 bulan, pembanding, laba dan margin,
+  tab Menu dan Pelanggan) serta ekspor Excel.

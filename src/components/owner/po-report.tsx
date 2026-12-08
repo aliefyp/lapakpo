@@ -1,13 +1,7 @@
 import Link from "next/link";
 import { Calculator, ChevronRight, Wallet } from "lucide-react";
 import { ExportCard } from "@/components/owner/export-card";
-import {
-  EmptyState,
-  Pill,
-  ProBadge,
-  card,
-  secondaryButton,
-} from "@/components/owner/ui";
+import { EmptyState, Pill, card, secondaryButton } from "@/components/owner/ui";
 import { formatRupiah, formatShortDate } from "@/lib/domain/format";
 import { isPro } from "@/lib/domain/plan";
 import { poReport, type PoReportMenu } from "@/lib/domain/po-report";
@@ -58,12 +52,7 @@ export async function PoReport({
 
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,22rem)]">
         <div className="flex min-w-0 flex-col gap-6">
-          <MenuTable
-            rows={r.menus}
-            pro={pro}
-            showQuota={!day}
-            addons={r.addons}
-          />
+          <MenuTable rows={r.menus} showQuota={!day} addons={r.addons} />
 
           <div className="grid items-start gap-6 sm:grid-cols-2">
             <section aria-labelledby="bayar" className={`${card} p-4`}>
@@ -154,16 +143,14 @@ function Row({
   );
 }
 
-/** Penjualan per menu. Laba dan margin per menu hanya di paket Pro. */
+/** Penjualan per menu. Semua angka satu PO gratis; analisis lintas PO yang Pro. */
 function MenuTable({
   rows,
   addons,
-  pro,
   showQuota,
 }: {
   rows: PoReportMenu[];
   addons: { name: string; qty: number; revenue: number }[];
-  pro: boolean;
   showQuota: boolean;
 }) {
   return (
@@ -185,8 +172,7 @@ function MenuTable({
               {showQuota &&
                 m.quota !== null &&
                 ` dari ${m.quota} (${percentOf(m.qty / m.quota)})`}
-              {pro &&
-                m.qty > 0 &&
+              {m.qty > 0 &&
                 (m.profit === null
                   ? " · modal belum diisi"
                   : ` · laba ${formatRupiah(m.profit)}${m.margin === null ? "" : ` (${percentOf(m.margin)})`}`)}
@@ -207,11 +193,6 @@ function MenuTable({
             ))}
           </dl>
         </>
-      )}
-      {!pro && (
-        <p className="text-ink-soft border-rule flex flex-wrap items-center gap-1.5 border-t pt-3 text-xs">
-          <ProBadge /> Laba dan margin tiap menu tersedia di paket PRO.
-        </p>
       )}
     </section>
   );

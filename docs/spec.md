@@ -187,5 +187,5 @@ Coklat Bakery, Minimal Hitam-Putih, Ceria. Dashboard owner satu gaya.
 - **Detail PO** punya empat tab: **Pesanan** (papan/tabel saja), **Produksi** (rekap produksi),
   **Delivery** (daftar antar dan ambil), **Laporan**. Tautan lama `?tab=rekap` dan `?tab=antar` tetap
   berlaku. Tab Laporan mengikuti saringan tanggal: omzet, pesanan, pelanggan, rata-rata; penjualan
-  per menu (terjual, kuota, omzet, add-on; laba per menu khusus Pro); pembayaran; antar/ambil dan
+  per menu (terjual, kuota, omzet, laba, add-on); pembayaran; antar/ambil dan
   ongkir (per tanggal bila beberapa); laba kotor; dan unduh Excel (Pro).
