@@ -12,6 +12,7 @@ import type {
   ReportPoItem,
 } from "@/lib/domain/laporan";
 import type { KitchenOrder } from "@/lib/domain/kitchen";
+import type { ExportOrder, ExportPo } from "@/lib/domain/ekspor";
 import { parseAddons, type AddonSnap } from "@/lib/domain/addons";
 import { poProfit, type ProfitAddon } from "@/lib/domain/profit";
 
@@ -576,4 +577,50 @@ export async function getReport({
       ? { pos: past[0] as OverviewPo[], orders: past[1] as HistoryOrder[] }
       : null,
   };
+}
+
+/**
+ * Semua pesanan dengan tanggal kirim di [from, to) (YYYY-MM-DD), lintas PO, untuk ekspor Excel.
+ * Pesanan batal ikut, supaya pembukuan bisa mencocokkannya.
+ */
+export async function getExportData({
+  supabase,
+  store,
+  from,
+  to,
+}: {
+  supabase: Owner["supabase"];
+  store: OwnerStore;
+  from: string;
+  to: string;
+}): Promise<{ orders: ExportOrder[]; pos: ExportPo[] }> {
+  const rows = (await fetchAll((start, end) =>
+    supabase
+      .from("orders")
+      .select(
+        "code, created_at, delivery_date, pre_order_id, customer_name, customer_wa, fulfillment, address, address_note, address_lat, address_lng, notes, status, payment_status, payment_method, paid_amount, shipping_fee, discount, order_items(product_name, price, qty, hpp, addons)",
+      )
+      .eq("store_id", store.id)
+      .gte("delivery_date", from)
+      .lt("delivery_date", to)
+      .order("id")
+      .range(start, end),
+  )) as (Omit<ExportOrder, "items"> & {
+    order_items: (Omit<ExportOrder["items"][number], "addons"> & {
+      addons: unknown;
+    })[];
+  })[];
+  const orders = rows.map(({ order_items, ...o }) => ({
+    ...o,
+    items: order_items.map(({ addons, ...i }) => ({
+      ...i,
+      addons: parseAddons(addons),
+    })),
+  }));
+  const ids = [...new Set(orders.map((o) => o.pre_order_id))];
+  const { data: pos, error } = ids.length
+    ? await supabase.from("pre_orders").select("id, title").in("id", ids)
+    : { data: [], error: null };
+  if (error) throw new Error(error.message);
+  return { orders, pos: pos ?? [] };
 }

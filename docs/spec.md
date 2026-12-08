@@ -167,3 +167,10 @@ Coklat Bakery, Minimal Hitam-Putih, Ceria. Dashboard owner satu gaya.
   tidak ditimpa.
 - **Dashboard per PO**: chip tanggal + pilihan PO diganti chip PO; rekap produksi dan daftar antar yang
   disalin menyebut nama PO dan tanggal kirimnya.
+- **Ekspor Excel** (`/dashboard/laporan/ekspor?bulan=&rentang=`): kartu "Unduh Excel untuk
+  pembukuan" di bawah Laporan, periode sama dengan yang sedang dilihat (tanggal kirim, lintas PO).
+  Tiga sheet: **Per PO** (pesanan, batal, omzet, dibayar, sisa tagihan, baris Total), **Pesanan**
+  (satu baris per pesanan: tanggal pesan di zona waktu toko, pemesan, cara terima, alamat dan titik,
+  status, bayar, rincian tagihan, catatan) dan **Item** (satu baris per menu, harga add-on per porsi,
+  HPP). Pesanan batal ikut dengan status Batal tapi tidak ditagih dan tidak masuk omzet. Angka tetap
+  angka (bisa dijumlah di Excel). Diberi label PRO; selama masa awal tetap bisa dipakai semua toko.

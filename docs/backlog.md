@@ -26,8 +26,9 @@ dengan brainstorming seperti `docs/addons.md` sebelum membangun.
 5. **Batas per pemesan.** "Maksimal 2 per orang" untuk drop terbatas, selain kuota total.
 6. **Pengiriman antarkota.** Kota/kode pos, kurir ekspedisi, dan nomor resi yang bisa dilihat
    pemesan; ongkir manual sekarang cocok untuk antar lokal saja.
-7. **Riwayat lintas PO.** Ekspor Excel untuk pembukuan; rekap kini hanya per PO. Daftar pelanggan
-   sudah ada (halaman Pelanggan, lihat [pelanggan.md](./pelanggan.md)).
+7. **Riwayat lintas PO.** Selesai (8 Des 2026): Laporan punya tombol **Unduh Excel** untuk periode
+   yang dipilih (lihat [spec](./spec.md)). Daftar pelanggan sudah ada (halaman Pelanggan, lihat
+   [pelanggan.md](./pelanggan.md)).
 
 ## Rencana monetisasi
 
@@ -43,6 +44,5 @@ payment gateway tahap 1 menunggu sinyal pilot.
 - Daftar tunggu saat kuota habis.
 - Akun staf (lebih dari satu orang mengelola toko).
 - Pendaftaran owner mandiri (sekarang manual, batasan MVP yang disengaja).
-- Isian opsional "Link lokasi" di checkout; tombol "Buka Maps" kini mencari dari teks alamat.
 - Tombol cepat "Batalkan pesanan" di kartu (kini lewat Ubah → Status pesanan → Batal).
 - Bahasa yang lebih umum di luar F&B: "Menu" → "Produk", "porsi" → "pcs", contoh isian.

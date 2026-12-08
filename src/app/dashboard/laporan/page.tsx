@@ -2,9 +2,14 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { headers } from "next/headers";
 import type { Metadata } from "next";
-import { ChevronLeft, ChevronRight, MessageCircle } from "lucide-react";
+import {
+  ChevronLeft,
+  ChevronRight,
+  Download,
+  MessageCircle,
+} from "lucide-react";
 import { OwnerPage } from "@/components/owner/owner-page";
-import { Pill, card, textAction } from "@/components/owner/ui";
+import { Pill, card, secondaryButton, textAction } from "@/components/owner/ui";
 import { ListSkeleton } from "@/components/owner/skeleton";
 import { FinanceTrend } from "@/components/owner/finance-trend";
 import { formatRupiah, formatShortDate } from "@/lib/domain/format";
@@ -27,6 +32,7 @@ import {
   menuReport,
   poRows,
   rangeMonths,
+  reportPeriod,
   summarize,
   trend,
   type MenuFlag,
@@ -112,15 +118,7 @@ async function Report({ searchParams }: Pick<Props, "searchParams">) {
   const storeUrl = `${h.get("x-forwarded-proto") ?? "http"}://${h.get("x-forwarded-host") ?? h.get("host")}/${store.slug}`;
 
   const current = localToday(store.timezone).slice(0, 7);
-  const asked =
-    typeof search.bulan === "string" && /^\d{4}-\d{2}$/.test(search.bulan)
-      ? search.bulan
-      : current;
-  const span = (RANGES as readonly number[]).includes(Number(search.rentang))
-    ? (Number(search.rentang) as Range)
-    : 1;
-  // Bulan masa depan tidak ada datanya; periode disejajarkan ke bulan berjalan.
-  const end = alignEnd(asked > current ? current : asked, span, current);
+  const { end, span } = reportPeriod(search, current);
   const tab: Tab = TABS.some((t) => t.key === search.tab)
     ? (search.tab as Tab)
     : "ringkasan";
@@ -187,7 +185,42 @@ async function Report({ searchParams }: Pick<Props, "searchParams">) {
           storeUrl={storeUrl}
         />
       )}
+
+      <ExportCard view={view} />
     </div>
+  );
+}
+
+/** Unduh semua pesanan periode ini (lintas PO) untuk pembukuan. */
+function ExportCard({ view }: { view: View }) {
+  const q = new URLSearchParams({ bulan: view.end });
+  if (view.span !== 1) q.set("rentang", String(view.span));
+  return (
+    <section
+      aria-labelledby="ekspor-judul"
+      className={`${card} flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:p-5`}
+    >
+      <div className="min-w-0 flex-1">
+        <h2
+          id="ekspor-judul"
+          className="flex items-center gap-2 text-base font-semibold"
+        >
+          Unduh Excel untuk pembukuan <Pill tone="warning">PRO</Pill>
+        </h2>
+        <p className="text-ink-soft mt-0.5 text-sm">
+          Semua pesanan dengan tanggal kirim {rangeLabel(view.end, view.span)},
+          dari semua PO: per PO, per pesanan, dan per item.
+        </p>
+      </div>
+      <a
+        href={`/dashboard/laporan/ekspor?${q}`}
+        download
+        className={`${secondaryButton} w-full sm:w-auto`}
+      >
+        <Download aria-hidden className="size-4" />
+        Unduh Excel
+      </a>
+    </section>
   );
 }
 

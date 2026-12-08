@@ -36,7 +36,7 @@ membuat pemesan percaya pada toko (QRIS, info bayar, status pesanan) tidak masuk
 1. **Beberapa PO dibuka bersamaan.** Gratis tetap satu PO dibuka (aturan itu sudah ada di database),
    jadi tidak ada yang dicabut. Batas gratis tentatif: **dua PO dibuka**, Pro tanpa batas; angka
    ditetapkan setelah ada data pemakaian.
-2. **Ekspor Excel untuk pembukuan** (backlog 7). Daftar pelanggan sudah dibangun dan gratis
+2. **Ekspor Excel untuk pembukuan** (backlog 7). Sudah dibangun (8 Des 2026) dan diberi label PRO di Laporan. Daftar pelanggan sudah dibangun dan gratis
    (halaman Pelanggan, [pelanggan.md](./pelanggan.md)); hanya ekspornya yang calon Pro.
 3. **Pembayaran lewat payment gateway, tahap 1:** owner menyambungkan akun gateway miliknya
    (Midtrans atau Xendit). Lapak PO membuat tagihan dan menerima webhook yang menandai pesanan
