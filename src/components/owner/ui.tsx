@@ -158,4 +158,6 @@ export const ownerPicker = {
   secondary: secondaryButton,
   text: textAction,
   sheet: "rounded-t-3xl bg-ground sm:rounded-3xl",
+  input:
+    "rounded-xl border border-control bg-ground text-ink transition-shadow focus-within:border-ink focus-within:ring-3 focus-within:ring-ink/10",
 };

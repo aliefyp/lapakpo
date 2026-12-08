@@ -815,6 +815,7 @@ const storePicker = {
     "t-btn-line inline-flex h-12 items-center justify-center gap-2 px-5",
   text: "inline-flex h-11 items-center px-3 text-sm font-semibold underline",
   sheet: "t-sheet",
+  input: "t-input",
 };
 const inputClass = "t-input block h-12 w-full px-3 text-base";
 const primaryButton =
