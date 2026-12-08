@@ -646,7 +646,6 @@ export type Database = {
           description: string | null;
           id: string;
           logo_path: string | null;
-          multi_po: boolean;
           name: string;
           onboarded_at: string | null;
           owner_id: string;
@@ -656,6 +655,7 @@ export type Database = {
           pickup_lat: number | null;
           pickup_lng: number | null;
           pickup_maps_url: string | null;
+          plan: Database["public"]["Enums"]["store_plan"];
           slug: string;
           theme_key: string;
           timezone: string;
@@ -668,7 +668,6 @@ export type Database = {
           description?: string | null;
           id?: string;
           logo_path?: string | null;
-          multi_po?: boolean;
           name: string;
           onboarded_at?: string | null;
           owner_id: string;
@@ -678,6 +677,7 @@ export type Database = {
           pickup_lat?: number | null;
           pickup_lng?: number | null;
           pickup_maps_url?: string | null;
+          plan?: Database["public"]["Enums"]["store_plan"];
           slug: string;
           theme_key?: string;
           timezone?: string;
@@ -689,7 +689,6 @@ export type Database = {
           description?: string | null;
           id?: string;
           logo_path?: string | null;
-          multi_po?: boolean;
           name?: string;
           onboarded_at?: string | null;
           owner_id?: string;
@@ -699,6 +698,7 @@ export type Database = {
           pickup_lat?: number | null;
           pickup_lng?: number | null;
           pickup_maps_url?: string | null;
+          plan?: Database["public"]["Enums"]["store_plan"];
           slug?: string;
           theme_key?: string;
           timezone?: string;
@@ -809,6 +809,7 @@ export type Database = {
       payment_status: "belum_bayar" | "dp" | "lunas";
       po_status: "draft" | "open" | "closed";
       shipping_mode: "flat" | "dinamis";
+      store_plan: "gratis" | "pro";
     };
     CompositeTypes: {
       [_ in never]: never;
@@ -954,6 +955,7 @@ export const Constants = {
       payment_status: ["belum_bayar", "dp", "lunas"],
       po_status: ["draft", "open", "closed"],
       shipping_mode: ["flat", "dinamis"],
+      store_plan: ["gratis", "pro"],
     },
   },
 } as const;

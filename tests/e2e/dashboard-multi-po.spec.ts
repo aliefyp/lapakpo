@@ -24,11 +24,11 @@ async function signIn(page: Page) {
 test.afterAll(async () => {
   await admin.from("pre_orders").update({ status: "draft" }).eq("id", BROWNIES);
   await admin.from("pre_orders").update({ status: "open" }).eq("id", RISOLES);
-  await admin.from("stores").update({ multi_po: false }).eq("id", STORE_ID);
+  await admin.from("stores").update({ plan: "pro" }).eq("id", STORE_ID);
 });
 
 test("dashboard lists every open Pre Order, not only one", async ({ page }) => {
-  await admin.from("stores").update({ multi_po: true }).eq("id", STORE_ID);
+  await admin.from("stores").update({ plan: "pro" }).eq("id", STORE_ID);
   await admin
     .from("pre_orders")
     .update({

@@ -161,3 +161,14 @@ export const ownerPicker = {
   input:
     "rounded-xl border border-control bg-ground text-ink transition-shadow focus-within:border-ink focus-within:ring-3 focus-within:ring-ink/10",
 };
+
+/** Penanda fitur paket Pro: navy dengan teks lime, senada dengan logo, supaya terlihat jelas. */
+export function ProBadge({ className = "" }: { className?: string }) {
+  return (
+    <span
+      className={`bg-ink text-brand inline-flex h-5 flex-none items-center rounded-full px-2 text-[0.6875rem] leading-none font-bold tracking-wide ${className}`}
+    >
+      PRO
+    </span>
+  );
+}

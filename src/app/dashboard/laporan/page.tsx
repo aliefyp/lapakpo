@@ -2,9 +2,11 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { headers } from "next/headers";
 import type { Metadata } from "next";
-import { ChevronLeft, ChevronRight, MessageCircle } from "lucide-react";
+import { ChevronLeft, ChevronRight, Lock, MessageCircle } from "lucide-react";
 import { OwnerPage } from "@/components/owner/owner-page";
-import { Pill, card, textAction } from "@/components/owner/ui";
+import { ExportCard } from "@/components/owner/export-card";
+import { ProLock } from "@/components/owner/pro-lock";
+import { Pill, ProBadge, card, textAction } from "@/components/owner/ui";
 import { ListSkeleton } from "@/components/owner/skeleton";
 import { FinanceTrend } from "@/components/owner/finance-trend";
 import { formatRupiah, formatShortDate } from "@/lib/domain/format";
@@ -27,12 +29,14 @@ import {
   menuReport,
   poRows,
   rangeMonths,
+  reportPeriod,
   summarize,
   trend,
   type MenuFlag,
   type Range,
   type Summary,
 } from "@/lib/domain/laporan";
+import { isPro } from "@/lib/domain/plan";
 import { isPoOpen, localToday } from "@/lib/domain/schedule";
 import { displayWa, waLink } from "@/lib/domain/whatsapp";
 import { getReport, requireOwner } from "@/lib/owner";
@@ -112,18 +116,16 @@ async function Report({ searchParams }: Pick<Props, "searchParams">) {
   const storeUrl = `${h.get("x-forwarded-proto") ?? "http"}://${h.get("x-forwarded-host") ?? h.get("host")}/${store.slug}`;
 
   const current = localToday(store.timezone).slice(0, 7);
-  const asked =
-    typeof search.bulan === "string" && /^\d{4}-\d{2}$/.test(search.bulan)
-      ? search.bulan
-      : current;
-  const span = (RANGES as readonly number[]).includes(Number(search.rentang))
-    ? (Number(search.rentang) as Range)
-    : 1;
-  // Bulan masa depan tidak ada datanya; periode disejajarkan ke bulan berjalan.
-  const end = alignEnd(asked > current ? current : asked, span, current);
+  const pro = isPro(store);
+  // Paket Gratis: hanya rentang 1 bulan; tab lain menampilkan penanda PRO.
+  const { end, span } = reportPeriod(
+    pro ? search : { bulan: search.bulan },
+    current,
+  );
   const tab: Tab = TABS.some((t) => t.key === search.tab)
     ? (search.tab as Tab)
     : "ringkasan";
+  const locked = !pro && tab !== "ringkasan";
   const view: View = { end, span, tab };
 
   const months = rangeMonths(end, span);
@@ -138,7 +140,7 @@ async function Report({ searchParams }: Pick<Props, "searchParams">) {
     supabase: owner.supabase,
     store,
     since,
-    history: tab === "pelanggan",
+    history: tab === "pelanggan" && pro,
   });
 
   return (
@@ -159,11 +161,12 @@ async function Report({ searchParams }: Pick<Props, "searchParams">) {
             }`}
           >
             {t.label}
+            {!pro && t.key !== "ringkasan" && <ProBadge className="ms-1.5" />}
           </Link>
         ))}
       </nav>
 
-      <PeriodControls view={view} current={current} />
+      {!locked && <PeriodControls view={view} current={current} pro={pro} />}
 
       {tab === "ringkasan" && (
         <Overview
@@ -173,12 +176,26 @@ async function Report({ searchParams }: Pick<Props, "searchParams">) {
           previous={previous}
           chartLast={last}
           count={count}
+          pro={pro}
         />
       )}
-      {tab === "menu" && (
+      {locked && tab === "menu" && (
+        <ProLock title="Laporan menu">
+          Laba dan margin per menu, kuota terjual, penanda Laris, Margin tipis,
+          dan Kurang laku, serta add-on yang paling sering dipilih. Tersedia di
+          paket PRO.
+        </ProLock>
+      )}
+      {locked && tab === "pelanggan" && (
+        <ProLock title="Laporan pelanggan">
+          Pelanggan paling setia dan pelanggan yang perlu disapa lagi, lengkap
+          dengan tombol chat WhatsApp. Tersedia di paket PRO.
+        </ProLock>
+      )}
+      {!locked && tab === "menu" && (
         <MenuTab view={view} data={data} months={months} previous={previous} />
       )}
-      {tab === "pelanggan" && (
+      {!locked && tab === "pelanggan" && (
         <CustomerTab
           view={view}
           data={data}
@@ -187,13 +204,36 @@ async function Report({ searchParams }: Pick<Props, "searchParams">) {
           storeUrl={storeUrl}
         />
       )}
+
+      {!locked && <PeriodExport view={view} pro={pro} />}
     </div>
+  );
+}
+
+/** Unduh semua pesanan periode ini (lintas PO) untuk pembukuan. */
+function PeriodExport({ view, pro }: { view: View; pro: boolean }) {
+  const q = new URLSearchParams({ bulan: view.end });
+  if (view.span !== 1) q.set("rentang", String(view.span));
+  return (
+    <ExportCard
+      locked={!pro}
+      href={`/dashboard/laporan/ekspor?${q}`}
+      description={`Semua pesanan dengan tanggal kirim ${rangeLabel(view.end, view.span)}, dari semua PO: per PO, per pesanan, dan per item.`}
+    />
   );
 }
 
 type ReportData = Awaited<ReturnType<typeof getReport>>;
 
-function PeriodControls({ view, current }: { view: View; current: string }) {
+function PeriodControls({
+  view,
+  current,
+  pro,
+}: {
+  view: View;
+  current: string;
+  pro: boolean;
+}) {
   const { end, span } = view;
   return (
     <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -202,22 +242,37 @@ function PeriodControls({ view, current }: { view: View; current: string }) {
         aria-label="Rentang waktu"
         className="bg-field inline-flex w-fit rounded-full p-1"
       >
-        {RANGES.map((r) => (
-          <Link
-            key={r}
-            href={viewHref({
-              ...view,
-              span: r,
-              end: alignEnd(end, r, current),
-            })}
-            aria-current={r === span ? "true" : undefined}
-            className={`inline-flex h-9 items-center rounded-full px-3.5 text-sm font-semibold transition-colors ${
-              r === span ? "bg-ground text-ink" : "text-ink-soft hover:text-ink"
-            }`}
-          >
-            {r} bulan
-          </Link>
-        ))}
+        {RANGES.map((r) =>
+          !pro && r !== 1 ? (
+            <span
+              key={r}
+              aria-disabled="true"
+              title="Tersedia di paket PRO"
+              className="text-ink-soft/70 inline-flex h-9 cursor-not-allowed items-center gap-1 rounded-full px-3 text-sm font-semibold whitespace-nowrap"
+            >
+              {r} bulan
+              <Lock aria-hidden className="size-3" />
+              <span className="sr-only">(PRO)</span>
+            </span>
+          ) : (
+            <Link
+              key={r}
+              href={viewHref({
+                ...view,
+                span: r,
+                end: alignEnd(end, r, current),
+              })}
+              aria-current={r === span ? "true" : undefined}
+              className={`inline-flex h-9 items-center rounded-full px-3.5 text-sm font-semibold whitespace-nowrap transition-colors ${
+                r === span
+                  ? "bg-ground text-ink"
+                  : "text-ink-soft hover:text-ink"
+              }`}
+            >
+              {r} bulan
+            </Link>
+          ),
+        )}
       </div>
       <nav aria-label="Pilih periode" className="flex items-center gap-1">
         <Link
@@ -329,6 +384,7 @@ function Overview({
   previous,
   chartLast,
   count,
+  pro,
 }: {
   view: View;
   data: ReportData;
@@ -336,6 +392,8 @@ function Overview({
   previous: string[];
   chartLast: string;
   count: number;
+  /** Gratis: tanpa pembanding periode sebelumnya, laba, dan margin. */
+  pro: boolean;
 }) {
   const { pos, orders, costs } = data;
   const now = summarize(pos, orders, costs, months);
@@ -348,7 +406,7 @@ function Overview({
       href: viewHref({ ...view, end: t.end }),
       active: t.end === view.end,
       omzet: t.omzet,
-      profit: t.profit,
+      profit: pro ? t.profit : null,
       orders: t.orders,
       pos: t.pos,
     }),
@@ -363,23 +421,35 @@ function Overview({
       <section aria-label="Ringkasan periode">
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
           <Stat label="Omzet" value={formatRupiah(now.omzet)} wide>
-            <Delta now={now.omzet} before={before.omzet} />
+            {pro && <Delta now={now.omzet} before={before.omzet} />}
           </Stat>
-          <ProfitStat now={now} before={before} />
+          {pro ? (
+            <ProfitStat now={now} before={before} />
+          ) : (
+            <Stat label="Laba kotor" value="–">
+              <span className="text-ink-soft flex flex-wrap items-center gap-1.5 text-xs">
+                <ProBadge /> Laba dan margin
+              </span>
+            </Stat>
+          )}
           <Stat label="Pesanan" value={String(now.orders)}>
-            <Delta now={now.orders} before={before.orders} />
+            {pro && <Delta now={now.orders} before={before.orders} />}
           </Stat>
           <Stat label="Rata-rata pesanan" value={formatRupiah(now.average)}>
-            <Delta now={now.average} before={before.average} />
+            {pro && <Delta now={now.average} before={before.average} />}
           </Stat>
           <Stat label="Pelanggan" value={String(now.customers)}>
-            <Delta now={now.customers} before={before.customers} />
+            {pro && <Delta now={now.customers} before={before.customers} />}
           </Stat>
         </div>
         <p className="text-ink-soft mt-2 text-xs">
-          Dibandingkan dengan{" "}
-          {rangeLabel(previous[previous.length - 1], view.span)}. Pesanan batal
-          tidak dihitung.
+          {pro && (
+            <>
+              Dibandingkan dengan{" "}
+              {rangeLabel(previous[previous.length - 1], view.span)}.{" "}
+            </>
+          )}
+          Pesanan batal tidak dihitung.
         </p>
       </section>
 
@@ -419,9 +489,14 @@ function Overview({
                   <th scope="col" className="px-4 py-3 text-right font-medium">
                     Omzet
                   </th>
-                  <th scope="col" className="px-4 py-3 text-right font-medium">
-                    Laba
-                  </th>
+                  {pro && (
+                    <th
+                      scope="col"
+                      className="px-4 py-3 text-right font-medium"
+                    >
+                      Laba
+                    </th>
+                  )}
                   <th scope="col" className="px-4 py-3 text-right font-medium">
                     Belum lunas
                   </th>
@@ -449,13 +524,15 @@ function Overview({
                     <td className="px-4 py-3 text-right font-semibold">
                       {formatRupiah(r.omzet)}
                     </td>
-                    <td className="px-4 py-3 text-right">
-                      {r.profit === null ? (
-                        <span className="text-ink-soft">–</span>
-                      ) : (
-                        formatRupiah(r.profit)
-                      )}
-                    </td>
+                    {pro && (
+                      <td className="px-4 py-3 text-right">
+                        {r.profit === null ? (
+                          <span className="text-ink-soft">–</span>
+                        ) : (
+                          formatRupiah(r.profit)
+                        )}
+                      </td>
+                    )}
                     <td
                       className={`px-4 py-3 text-right ${r.unpaid > 0 ? "text-danger" : "text-ink-soft"}`}
                     >
@@ -479,9 +556,11 @@ function Overview({
                     <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-2 text-sm tabular-nums">
                       <Figure label="Pesanan">{r.orders}</Figure>
                       <Figure label="Omzet">{formatRupiah(r.omzet)}</Figure>
-                      <Figure label="Laba">
-                        {r.profit === null ? "–" : formatRupiah(r.profit)}
-                      </Figure>
+                      {pro && (
+                        <Figure label="Laba">
+                          {r.profit === null ? "–" : formatRupiah(r.profit)}
+                        </Figure>
+                      )}
                       <Figure label="Belum lunas">
                         <span
                           className={

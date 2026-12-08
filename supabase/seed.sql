@@ -1,5 +1,6 @@
 -- Data DEMO untuk pengembangan lokal. Bukan data UMKM nyata.
--- Login owner demo: owner@demo.larisin.id / demo12345
+-- Login owner demo: owner@demo.larisin.id / demo12345 (paket Pro)
+-- Toko paket Gratis untuk perbandingan: gratis@demo.larisin.id / demo12345 (lihat bagian akhir)
 
 insert into auth.users (
   instance_id, id, aud, role, email, encrypted_password, email_confirmed_at,
@@ -21,11 +22,12 @@ insert into auth.identities (
   'email', now(), now(), now()
 );
 
-insert into public.stores (id, owner_id, slug, name, description, wa_number, pickup_address, pickup_maps_url)
+-- Toko demo memakai paket Pro supaya semua fitur bisa diperagakan.
+insert into public.stores (id, owner_id, slug, name, description, wa_number, pickup_address, pickup_maps_url, plan)
 values (
   '22222222-2222-2222-2222-222222222222', '11111111-1111-1111-1111-111111111111',
   'dapur-demo', 'Dapur Demo', 'Toko contoh untuk mencoba Larisin.', '6281234567890',
-  'Jl. Contoh No. 1, Kecamatan Demo', 'https://maps.google.com/?q=-6.2,106.8'
+  'Jl. Contoh No. 1, Kecamatan Demo', 'https://maps.google.com/?q=-6.2,106.8', 'pro'
 );
 
 insert into public.products (id, store_id, name, description, base_price, sort) values
@@ -190,5 +192,95 @@ begin
         from public.po_items pi join public.products p on p.id = pi.product_id
        where pi.pre_order_id = po.id and pi.sort = 1;
     end if;
+  end loop;
+end $$;
+
+-- Toko DEMO paket Gratis, untuk membandingkan dengan Dapur Demo (Pro).
+-- Login: gratis@demo.larisin.id / demo12345
+insert into auth.users (
+  instance_id, id, aud, role, email, encrypted_password, email_confirmed_at,
+  raw_app_meta_data, raw_user_meta_data, created_at, updated_at,
+  confirmation_token, recovery_token, email_change_token_new, email_change
+) values (
+  '00000000-0000-0000-0000-000000000000', '77777777-7777-7777-7777-777777777777',
+  'authenticated', 'authenticated', 'gratis@demo.larisin.id',
+  extensions.crypt('demo12345', extensions.gen_salt('bf')), now(),
+  '{"provider":"email","providers":["email"]}', '{}', now(), now(), '', '', '', ''
+);
+
+insert into auth.identities (
+  id, user_id, provider_id, identity_data, provider, last_sign_in_at, created_at, updated_at
+) values (
+  gen_random_uuid(), '77777777-7777-7777-7777-777777777777',
+  '77777777-7777-7777-7777-777777777777',
+  '{"sub":"77777777-7777-7777-7777-777777777777","email":"gratis@demo.larisin.id"}',
+  'email', now(), now(), now()
+);
+
+insert into public.stores (id, owner_id, slug, name, description, wa_number, pickup_address, plan)
+values (
+  '88888888-8888-8888-8888-888888888888', '77777777-7777-7777-7777-777777777777',
+  'kue-gratis', 'Kue Gratis', 'Toko contoh paket Gratis.', '6281234567891',
+  'Jl. Contoh No. 2, Kecamatan Demo', 'gratis'
+);
+
+insert into public.products (id, store_id, name, description, base_price, sort) values
+  ('99999999-0000-0000-0000-000000000001', '88888888-8888-8888-8888-888888888888',
+   'Kue Lumpur', 'Isi 10.', 40000, 1),
+  ('99999999-0000-0000-0000-000000000002', '88888888-8888-8888-8888-888888888888',
+   'Bika Ambon', 'Loyang 20x20.', 90000, 2),
+  ('99999999-0000-0000-0000-000000000003', '88888888-8888-8888-8888-888888888888',
+   'Lapis Legit', 'Loyang 20x20.', 250000, 3);
+insert into public.product_costs (product_id, hpp) values
+  ('99999999-0000-0000-0000-000000000001', 22000),
+  ('99999999-0000-0000-0000-000000000002', 55000),
+  ('99999999-0000-0000-0000-000000000003', 160000);
+
+-- PO yang sedang dibuka dan dua PO lama (dua bulan terakhir) supaya Laporan punya isi.
+do $$
+declare
+  store constant uuid := '88888888-8888-8888-8888-888888888888';
+  names constant text[] := array['Contoh Nina', 'Contoh Andi', 'Contoh Yuni', 'Contoh Rudi'];
+  was constant text[] := array['6281600000001', '6281600000002', '6281600000003', '6281600000004'];
+  po record;
+  kirim date;
+  order_id uuid;
+  i int;
+begin
+  for po in
+    select * from (values
+      ('aaaaaaaa-0000-0000-0000-000000000001'::uuid, 'PO Kue Basah', 'open', -1, 4),
+      ('aaaaaaaa-0000-0000-0000-000000000002'::uuid, 'PO Lapis Legit', 'closed', 1, 3),
+      ('aaaaaaaa-0000-0000-0000-000000000003'::uuid, 'PO Bika Ambon', 'closed', 2, 4)
+    ) as t(id, title, status, months_ago, orders)
+  loop
+    kirim := case when po.months_ago < 0 then current_date + 3
+                  else (date_trunc('month', current_date) - make_interval(months => po.months_ago))::date + 14 end;
+    insert into public.pre_orders (id, store_id, title, description, status, closes_at, delivery_date)
+    values (po.id, store, po.title, 'PO contoh toko Gratis.', po.status::public.po_status,
+            case when po.status = 'open' then now() + interval '2 days'
+                 else (kirim - 2)::timestamptz + interval '20 hours' end,
+            kirim);
+    insert into public.po_items (pre_order_id, product_id, price, quota, sort) values
+      (po.id, '99999999-0000-0000-0000-000000000001', 40000, 20, 1),
+      (po.id, '99999999-0000-0000-0000-000000000002', 90000, 8, 2),
+      (po.id, '99999999-0000-0000-0000-000000000003', 250000, 3, 3);
+    for i in 1..po.orders loop
+      insert into public.orders (
+        store_id, pre_order_id, customer_name, customer_wa, fulfillment, delivery_date,
+        status, payment_status, paid_amount, shipping_fee, source, created_at
+      ) values (
+        store, po.id, names[i], was[i], 'pickup', kirim,
+        case when po.status = 'open' then 'baru' else 'selesai' end::public.order_status,
+        case when po.status = 'open' and i % 2 = 1 then 'belum_bayar' else 'lunas' end::public.payment_status,
+        0, 0, 'link',
+        case when po.status = 'open' then now() - make_interval(hours => i)
+             else (kirim - 4)::timestamptz + make_interval(hours => 9 + i) end
+      ) returning id into order_id;
+      insert into public.order_items (order_id, po_item_id, product_name, price, qty)
+      select order_id, pi.id, p.name, pi.price, 1 + (i % 2)
+        from public.po_items pi join public.products p on p.id = pi.product_id
+       where pi.pre_order_id = po.id and pi.sort = 1 + ((i + po.months_ago + 3) % 3);
+    end loop;
   end loop;
 end $$;

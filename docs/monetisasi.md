@@ -6,6 +6,12 @@ bukan dicabut dari pengguna gratis kemudian.
 
 ## Tahap
 
+- **Paket sudah dibangun (8 Des 2026):** kolom `stores.plan` (`gratis`/`pro`) dan pembatasan di
+  server; toko demo Pro. Rincian di [spec](./spec.md). Yang belum: penagihan dan halaman paket.
+- **Diputuskan 8 Des 2026: tanpa masa awal.** Rilis publik langsung bersama paket Pro (kolom `plan`,
+  penegakan batas, penagihan). Sampai rilis, pengguna nyata hanya satu toko pilot, jadi label PRO
+  sekadar penanda calon fitur berbayar, tanpa keterangan "gratis selama masa awal". Butir di bawah
+  yang menyebut masa awal tidak berlaku lagi.
 - **Tahap sekarang: rilis, semua fitur gratis.** Tidak ada kolom `plan`, pencatatan pemakaian, atau
   batas paket di kode. Pengguna nyata baru satu, jadi tidak ada yang perlu dilindungi dari
   pencabutan fitur.
@@ -17,8 +23,7 @@ bukan dicabut dari pengguna gratis kemudian.
 - **Model:** langganan **Gratis / Pro** per toko per bulan. Komisi per transaksi ditunda: pembayaran
   terjadi di luar aplikasi, jadi Lapak PO tidak melihat uangnya. Pengingat WhatsApp (ada biaya API
   per pesan) bisa jadi tambahan berbayar sesuai pakai, nanti.
-- **Janji ke pengguna:** bila perlu menyebut harga, tulis "gratis selama masa awal", bukan "gratis
-  selamanya".
+- **Janji ke pengguna:** jangan menjanjikan "gratis selamanya" untuk fitur yang ditandai PRO.
 - **Ukur pemakaian** (pesanan per toko per bulan, PO, fitur yang dipakai) sebelum menentukan batas
   paket; mulai saat fitur berbayar pertama dikerjakan.
 - **Tidak ada batas jumlah pesanan** di awal: batas itu memotong toko di saat paling ramai.
@@ -36,7 +41,7 @@ membuat pemesan percaya pada toko (QRIS, info bayar, status pesanan) tidak masuk
 1. **Beberapa PO dibuka bersamaan.** Gratis tetap satu PO dibuka (aturan itu sudah ada di database),
    jadi tidak ada yang dicabut. Batas gratis tentatif: **dua PO dibuka**, Pro tanpa batas; angka
    ditetapkan setelah ada data pemakaian.
-2. **Ekspor Excel untuk pembukuan** (backlog 7). Daftar pelanggan sudah dibangun dan gratis
+2. **Ekspor Excel untuk pembukuan** (backlog 7). Sudah dibangun (8 Des 2026), khusus Pro. Daftar pelanggan sudah dibangun dan gratis
    (halaman Pelanggan, [pelanggan.md](./pelanggan.md)); hanya ekspornya yang calon Pro.
 3. **Pembayaran lewat payment gateway, tahap 1:** owner menyambungkan akun gateway miliknya
    (Midtrans atau Xendit). Lapak PO membuat tagihan dan menerima webhook yang menandai pesanan
@@ -57,9 +62,7 @@ keputusan nilainya naik seiring besarnya usaha, jadi calon Pro.
 - **Pro:** rentang 3, 6, dan 12 bulan beserta pembanding periode sebelumnya; laba kotor dan margin;
   tab Menu (laba per menu, kuota terjual, penanda Laris / Margin tipis / Kurang laku, add-on); tab
   Pelanggan (terloyal, perlu disapa lagi).
-- **Selama masa awal:** semua bagian tetap bisa dipakai, tapi bagian Pro diberi label **PRO** dengan
-  keterangan "gratis selama masa awal" (pola yang sama dengan beberapa PO bersamaan), supaya tidak
-  terasa dicabut saat penagihan dimulai.
+- **Sampai rilis:** semua bagian tetap bisa dipakai toko pilot; bagian Pro diberi label **PRO**.
 
 ## Ready stock
 
@@ -81,3 +84,16 @@ halaman paket di Pengaturan Toko. Ini proyek tersendiri, dikerjakan setelah rili
 3. Pembayaran tahap 1, bila ada sinyal dari pilot.
 4. Fitur Pro lain dan penagihan.
 5. Ready stock, bila diminta.
+
+## Pembayaran (diputuskan 8 Des 2026)
+
+- **Tidak memakai payment gateway.** Pendaftaran (KYC) berat untuk UMKM rumahan, dana cair lebih
+  lambat dan terpotong, pemesan terbiasa transfer langsung, dan alur DP/ongkir/pembatalan jadi rumit.
+- **Tidak memakai cek mutasi otomatis (Moota dkk).** Biaya ± Rp 100.000 per rekening per bulan
+  terlalu mahal untuk dibundel ke Pro, dan menyimpan akses internet banking owner berisiko.
+- **Berikutnya: QRIS dinamis, gratis untuk semua paket.** QRIS statis toko diberi nominal tagihan
+  (opsional kode unik beberapa rupiah supaya mudah dicocokkan di mutasi; ikut DP/sisa tagihan).
+  Owner tetap menandai Lunas manual. Uji dulu dengan QRIS toko pilot di beberapa aplikasi
+  (m-banking BCA/BRI/Mandiri, GoPay, OVO, DANA, ShopeePay) sebelum dirilis.
+- **Isi Pro:** beberapa PO sekaligus, Laporan lengkap, ekspor Excel, nanti pengingat WhatsApp.
+  Bentuk harga: satu harga yang jelas; hindari skema berlapis (langganan + kredit + potongan).

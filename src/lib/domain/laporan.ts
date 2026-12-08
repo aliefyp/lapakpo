@@ -55,6 +55,27 @@ export function alignEnd(end: string, span: number, current: string): string {
   return shiftMonth(current, -back * span);
 }
 
+/**
+ * Periode laporan dari query `?bulan=YYYY-MM&rentang=N`: bulan masa depan tidak ada datanya, jadi
+ * periode disejajarkan ke bulan berjalan. Dipakai halaman Laporan dan ekspor Excel.
+ */
+export function reportPeriod(
+  search: { bulan?: string | string[]; rentang?: string | string[] },
+  current: string,
+): { end: string; span: Range } {
+  const asked =
+    typeof search.bulan === "string" && /^\d{4}-\d{2}$/.test(search.bulan)
+      ? search.bulan
+      : current;
+  const span = (RANGES as readonly number[]).includes(Number(search.rentang))
+    ? (Number(search.rentang) as Range)
+    : 1;
+  return {
+    end: alignEnd(asked > current ? current : asked, span, current),
+    span,
+  };
+}
+
 /** Jumlah batang grafik per rentang: satu batang mewakili satu periode sepanjang rentang. */
 export const CHART_BARS: Record<Range, number> = { 1: 6, 3: 4, 6: 4, 12: 3 };
 

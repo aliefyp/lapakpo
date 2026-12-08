@@ -34,6 +34,8 @@ import { ChatProvider } from "@/components/owner/chat-context";
 import { ActionButton } from "@/components/owner/confirm-button";
 import { ChipRow } from "@/components/owner/chip-row";
 import { CopyButton } from "@/components/owner/copy-button";
+import { ExportCard } from "@/components/owner/export-card";
+import { isPro } from "@/lib/domain/plan";
 import { OrderCard } from "@/components/owner/order-card";
 import { OrdersTable } from "@/components/owner/orders-table";
 import { OrderSearch } from "@/components/owner/order-search";
@@ -485,6 +487,7 @@ async function Dashboard({ params, searchParams }: Props) {
             orders={orders}
             menu={data.menu}
             showQuota={!day}
+            pro={isPro(store)}
             profit={
               <Suspense
                 fallback={<div className={`${card} h-56 animate-pulse`} />}
@@ -1024,11 +1027,13 @@ function Recap({
   menu,
   showQuota,
   profit,
+  pro,
 }: {
   po: DashboardPo;
   orders: DashboardOrder[];
   menu: QuotaLine[];
   showQuota: boolean;
+  pro: boolean;
   /** Kartu laba kotor; dimuat terpisah karena butuh tabel biaya. */
   profit: React.ReactNode;
 }) {
@@ -1053,7 +1058,14 @@ function Recap({
           <QuotaList orders={orders} menu={menu} large showQuota={showQuota} />
         </div>
       </section>
-      <div className="lg:mt-[3.75rem]">{profit}</div>
+      <div className="flex flex-col gap-6 lg:mt-[3.75rem]">
+        {profit}
+        <ExportCard
+          locked={!pro}
+          href={`/dashboard/po/${po.id}/ekspor`}
+          description="Semua pesanan PO ini, termasuk yang batal: ringkasan, per pesanan, dan per item."
+        />
+      </div>
     </div>
   );
 }

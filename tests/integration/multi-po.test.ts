@@ -8,12 +8,12 @@ import {
   signIn,
 } from "./helpers";
 
-/** Mengatur izin banyak PO untuk toko tes; selalu dikembalikan ke nonaktif setelah tiap tes. */
+/** Mengatur paket toko tes (Pro boleh banyak PO); selalu dikembalikan ke Gratis setelah tiap tes. */
 async function setMultiPo(enabled: boolean) {
   const store = await getTestStore();
   const { error } = await admin()
     .from("stores")
-    .update({ multi_po: enabled })
+    .update({ plan: enabled ? "pro" : "gratis" })
     .eq("id", store.storeId);
   if (error) throw error;
 }
@@ -91,19 +91,19 @@ describe("banyak PO dibuka bersamaan", () => {
     expect((await insertOpen()).error?.code).toBe("23505");
   });
 
-  it("owner tidak bisa mengaktifkan izin banyak PO sendiri", async () => {
+  it("owner tidak bisa menjadikan tokonya Pro sendiri", async () => {
     const owner = await signIn(DEMO_OWNER.email, DEMO_OWNER.password);
     const store = await getTestStore();
     const { error } = await owner
       .from("stores")
-      .update({ multi_po: true })
+      .update({ plan: "pro" })
       .eq("id", store.storeId);
     expect(error).not.toBeNull();
     const { data } = await admin()
       .from("stores")
-      .select("multi_po")
+      .select("plan")
       .eq("id", store.storeId)
       .single();
-    expect(data?.multi_po).toBe(false);
+    expect(data?.plan).toBe("gratis");
   });
 });

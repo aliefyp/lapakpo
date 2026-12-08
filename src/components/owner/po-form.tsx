@@ -7,7 +7,7 @@ import { Field, MoneyInput, inputClass, sectionTitle } from "./fields";
 import {
   EmptyState,
   ownerPicker,
-  Pill,
+  ProBadge,
   Saving,
   secondaryButton,
   textAction,
@@ -603,7 +603,7 @@ export function PoForm({
                 <span>
                   <span className="flex flex-wrap items-center gap-2">
                     <span className="font-bold">{label}</span>
-                    {pro && <Pill tone="warning">PRO</Pill>}
+                    {pro && <ProBadge />}
                   </span>
                   <span className="text-ink-soft block text-sm">{hint}</span>
                   {pro && (

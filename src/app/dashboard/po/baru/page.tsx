@@ -1,4 +1,5 @@
 import { rowPoint } from "@/lib/domain/location";
+import { isPro } from "@/lib/domain/plan";
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import { OwnerPage } from "@/components/owner/owner-page";
@@ -36,7 +37,7 @@ async function NewPo() {
       .eq("store_id", store.id)
       .order("sort")
       .order("name"),
-    getOtherOpenPo(supabase, store.id, store.multi_po),
+    getOtherOpenPo(supabase, store.id, isPro(store)),
   ]);
   return (
     <PoForm
@@ -53,7 +54,7 @@ async function NewPo() {
       storePickupPoint={rowPoint(store, "pickup")}
       submitLabel="Simpan PO"
       openPo={openPo}
-      multiPo={store.multi_po}
+      multiPo={isPro(store)}
     />
   );
 }
