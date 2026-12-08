@@ -1,5 +1,5 @@
 import { Download, Lock } from "lucide-react";
-import { Pill, card, secondaryButton } from "@/components/owner/ui";
+import { ProBadge, card, secondaryButton } from "@/components/owner/ui";
 
 /**
  * Kartu unduh Excel untuk pembukuan (Laporan per periode, atau satu PO). Tata letaknya mengikuti
@@ -23,7 +23,7 @@ export function ExportCard({
             id="ekspor-judul"
             className="flex flex-wrap items-center gap-2 text-base font-semibold"
           >
-            Unduh Excel untuk pembukuan <Pill tone="warning">PRO</Pill>
+            Unduh Excel untuk pembukuan <ProBadge />
           </h2>
           <p className="text-ink-soft mt-0.5 text-sm">{description}</p>
         </div>

@@ -1,5 +1,5 @@
 import { Lock } from "lucide-react";
-import { Pill, card } from "@/components/owner/ui";
+import { ProBadge, card } from "@/components/owner/ui";
 
 /** Pengganti bagian yang hanya ada di paket Pro, untuk toko Gratis. */
 export function ProLock({
@@ -18,7 +18,7 @@ export function ProLock({
         <Lock aria-hidden className="size-5" />
       </span>
       <h2 className="mt-1 flex flex-wrap items-center gap-2 text-base font-semibold">
-        {title} <Pill tone="warning">PRO</Pill>
+        {title} <ProBadge />
       </h2>
       <p className="text-ink-soft max-w-prose text-sm">{children}</p>
     </section>

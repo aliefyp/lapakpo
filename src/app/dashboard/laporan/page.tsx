@@ -6,7 +6,7 @@ import { ChevronLeft, ChevronRight, Lock, MessageCircle } from "lucide-react";
 import { OwnerPage } from "@/components/owner/owner-page";
 import { ExportCard } from "@/components/owner/export-card";
 import { ProLock } from "@/components/owner/pro-lock";
-import { Pill, card, textAction } from "@/components/owner/ui";
+import { Pill, ProBadge, card, textAction } from "@/components/owner/ui";
 import { ListSkeleton } from "@/components/owner/skeleton";
 import { FinanceTrend } from "@/components/owner/finance-trend";
 import { formatRupiah, formatShortDate } from "@/lib/domain/format";
@@ -161,11 +161,7 @@ async function Report({ searchParams }: Pick<Props, "searchParams">) {
             }`}
           >
             {t.label}
-            {!pro && t.key !== "ringkasan" && (
-              <span className="text-pill-warning-ink ms-1.5 text-[0.6875rem] font-bold">
-                PRO
-              </span>
-            )}
+            {!pro && t.key !== "ringkasan" && <ProBadge className="ms-1.5" />}
           </Link>
         ))}
       </nav>
@@ -431,8 +427,8 @@ function Overview({
             <ProfitStat now={now} before={before} />
           ) : (
             <Stat label="Laba kotor" value="–">
-              <span className="text-pill-warning-ink text-xs font-semibold">
-                Laba dan margin di paket PRO
+              <span className="text-ink-soft flex flex-wrap items-center gap-1.5 text-xs">
+                <ProBadge /> Laba dan margin
               </span>
             </Stat>
           )}

@@ -89,7 +89,7 @@ test.describe("paket Gratis", () => {
     // Rentang 3 bulan diminta lewat URL, tapi toko Gratis tetap melihat 1 bulan.
     await page.goto("/dashboard/laporan?rentang=3");
     await expect(page.getByRole("link", { name: "3 bulan" })).toHaveCount(0);
-    await expect(page.getByText("Laba dan margin di paket PRO")).toBeVisible();
+    await expect(page.getByText("Laba dan margin")).toBeVisible();
     await expect(page.getByText(/^Dibandingkan dengan/)).toHaveCount(0);
     const card = page.getByRole("region", { name: /Unduh Excel/ });
     await expect(card).toContainText("Tersedia di paket PRO");
