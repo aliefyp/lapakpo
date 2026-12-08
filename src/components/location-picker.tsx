@@ -297,7 +297,7 @@ function MapSheet({
       {state !== "failed" && (
         <div
           ref={searchEl}
-          className={`${classes.input} map-search mt-3 min-h-12 overflow-hidden`}
+          className={`${classes.input} map-search mt-3 min-h-12`}
         />
       )}
 
