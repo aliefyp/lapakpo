@@ -397,6 +397,9 @@
   .t-input[aria-invalid="true"] {
     border-color: var(--danger);
   }
+  .t-input.map-search:focus-within {
+    border-color: var(--accent);
+  }
   /* Bilah kategori di halaman toko: menempel di atas, chip kategori bisa digeser. */
   .t-catnav {
     border-bottom: 1px solid var(--line);
@@ -1241,4 +1244,13 @@ a {
   body:has([data-app="owner"]) {
     background: none;
   }
+}
+
+/* Kolom cari tempat dari Google: ikut bingkai input tema, bukan mode gelap perangkat. */
+.map-search gmp-place-autocomplete {
+  color-scheme: light;
+  background-color: transparent;
+  border: 0;
+  border-radius: 0;
+  font-family: inherit;
 }

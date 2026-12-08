@@ -16,6 +16,8 @@ export type PickerClasses = {
   secondary: string;
   text: string;
   sheet: string;
+  /** Bingkai kolom cari tempat, mengikuti gaya input tema. */
+  input: string;
 };
 
 /**
@@ -283,7 +285,12 @@ function MapSheet({
         </button>
       </div>
 
-      {state !== "failed" && <div ref={searchEl} className="mt-3 min-h-11" />}
+      {state !== "failed" && (
+        <div
+          ref={searchEl}
+          className={`${classes.input} map-search mt-3 min-h-12 overflow-hidden`}
+        />
+      )}
 
       <div className="relative mt-3 h-[min(55dvh,24rem)] overflow-hidden rounded-xl bg-black/5">
         <div ref={mapEl} className="absolute inset-0" />
