@@ -1,11 +1,13 @@
 "use client";
 
+import { pointMapsUrl, rowPoint } from "@/lib/domain/location";
 import { useId, useState } from "react";
 import Link from "next/link";
 import {
   Bike,
   ChevronDown,
   FileText,
+  MapPin,
   MessageCircle,
   Pencil,
   Store,
@@ -44,6 +46,7 @@ export function OrderCard({
   const { total } = totalOf(order);
   const cancelled = order.status === "batal";
   const delivery = order.fulfillment === "delivery";
+  const point = delivery ? rowPoint(order, "address") : null;
   const missingShipping = shippingPending(order);
   const freeShipping = shippingFree(order);
   const items = order.items
@@ -184,6 +187,17 @@ export function OrderCard({
                 {order.address}
                 {order.address_note && (
                   <span className="text-ink-soft"> ({order.address_note})</span>
+                )}
+                {point && (
+                  <a
+                    href={pointMapsUrl(point)}
+                    target="_blank"
+                    rel="noopener"
+                    className="text-ink-soft hover:text-ink ms-1.5 inline-flex items-center gap-1 text-sm font-medium underline"
+                  >
+                    <MapPin aria-hidden className="size-3.5" />
+                    Titik lokasi
+                  </a>
                 )}
               </dd>
             </div>

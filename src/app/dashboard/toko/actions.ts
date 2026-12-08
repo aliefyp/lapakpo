@@ -5,6 +5,7 @@ import { requireOwner } from "@/lib/owner";
 import { normalizeWa } from "@/lib/domain/whatsapp";
 import { slugError } from "@/lib/domain/store-setup";
 import { THEMES } from "@/lib/themes";
+import { pointColumns, pointFromForm } from "@/lib/domain/location";
 
 export type StoreField = "name" | "slug" | "wa";
 export type StoreState = {
@@ -40,6 +41,7 @@ export async function updateStore(
   const timezone = text(form, "timezone");
   const logo = text(form, "logo_path", 300);
   const qris = text(form, "payment_qris_path", 300);
+  const pickup = pointFromForm(form, "pickup");
   const { error } = await supabase
     .from("stores")
     .update({
@@ -48,7 +50,9 @@ export async function updateStore(
       wa_number: wa!,
       description: text(form, "description", 300) || null,
       pickup_address: text(form, "pickup_address", 300) || null,
-      pickup_maps_url: text(form, "pickup_maps_url", 500) || null,
+      ...pointColumns("pickup", pickup),
+      // Titik menggantikan link Google Maps lama; tanpa titik, link lama tetap dipakai.
+      ...(pickup ? { pickup_maps_url: null } : {}),
       timezone: TIMEZONES.find((t) => t === timezone) ?? store.timezone,
       theme_key: THEMES.find((t) => t.key === theme)?.key ?? store.theme_key,
       logo_path: logo.startsWith(`toko/${store.id}/`) ? logo : null,

@@ -14,6 +14,7 @@ import { changePassword, updateStore } from "./actions";
 import { PasswordForm } from "@/components/owner/password-form";
 import { PushSettings } from "@/components/owner/push-settings";
 import { FormSkeleton } from "@/components/owner/skeleton";
+import { rowPoint } from "@/lib/domain/location";
 
 export const metadata: Metadata = {
   title: "Toko · Lapak PO",
@@ -61,6 +62,7 @@ async function StoreSettings() {
           description: store.description ?? "",
           pickup_address: store.pickup_address ?? "",
           pickup_maps_url: store.pickup_maps_url ?? "",
+          pickup_point: rowPoint(store, "pickup"),
           timezone: store.timezone,
           theme_key: store.theme_key,
           logo_path: store.logo_path,

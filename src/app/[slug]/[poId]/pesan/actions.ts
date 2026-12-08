@@ -1,5 +1,6 @@
 "use server";
 
+import { pointFromForm } from "@/lib/domain/location";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { after } from "next/server";
@@ -57,6 +58,9 @@ export async function placeOrder(
   const fulfillment = text(form, "fulfillment");
   const address = text(form, "address", 500);
   const deliveryDate = text(form, "delivery_date", 10);
+  // Titik opsional; nilai rusak diabaikan saja, alamat teks tetap jadi acuan.
+  const addressPoint =
+    fulfillment === "delivery" ? pointFromForm(form, "address") : null;
   const fields: Partial<Record<CheckoutField, string>> = {};
   if (!name) fields.name = "Isi nama pemesan.";
   if (!wa) fields.wa = "Nomor WhatsApp belum benar. Contoh: 0812 3456 7890.";
@@ -106,6 +110,8 @@ export async function placeOrder(
     p_fulfillment: fulfillment as "pickup" | "delivery",
     p_address: address,
     p_address_note: text(form, "address_note", 200),
+    p_address_lat: addressPoint?.lat,
+    p_address_lng: addressPoint?.lng,
     p_time_note: text(form, "time_note", 100),
     p_notes: text(form, "notes", 500),
     p_items: items,

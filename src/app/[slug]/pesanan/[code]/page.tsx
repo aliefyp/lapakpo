@@ -1,3 +1,4 @@
+import { pickupLocation, pointMapsUrl, rowPoint } from "@/lib/domain/location";
 import { Suspense } from "react";
 import { headers } from "next/headers";
 import { notFound } from "next/navigation";
@@ -51,10 +52,11 @@ async function OrderContent({
   const h = await headers();
   const origin = `${h.get("x-forwarded-proto") ?? "http"}://${h.get("x-forwarded-host") ?? h.get("host")}`;
   const orderUrl = `${origin}/${slug}/pesanan/${order.code}?t=${order.access_token}`;
-  const pickupAddress = po.pickup_address ?? store.pickup_address;
-  const pickupMapsUrl = po.pickup_address
-    ? po.pickup_maps_url
-    : store.pickup_maps_url;
+  const { address: pickupAddress, mapsUrl: pickupMapsUrl } = pickupLocation(
+    po,
+    store,
+  );
+  const deliveryPoint = rowPoint(order, "address");
   const totals = orderTotals({
     lines: items,
     shippingFee: order.shipping_fee,
@@ -77,6 +79,7 @@ async function OrderContent({
     fulfillment: order.fulfillment,
     address: order.address,
     addressNote: order.address_note,
+    addressPoint: deliveryPoint,
     pickupAddress,
     timeNote: order.time_note,
     notes: order.notes,
@@ -330,6 +333,17 @@ async function OrderContent({
               {order.address}
               {order.address_note && (
                 <span className="text-ink-soft"> ({order.address_note})</span>
+              )}
+              {deliveryPoint && (
+                <a
+                  href={pointMapsUrl(deliveryPoint)}
+                  target="_blank"
+                  rel="noopener"
+                  className="text-accent mt-2 flex w-fit items-center gap-1.5 font-semibold underline"
+                >
+                  <MapPin aria-hidden className="size-4" />
+                  Lihat titik lokasi
+                </a>
               )}
             </p>
           )}

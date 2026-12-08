@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { addressMapsUrl, rowPoint } from "@/lib/domain/location";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { headers } from "next/headers";
@@ -63,7 +64,6 @@ import {
   attention,
   daySummary,
   deliveryText,
-  mapsSearchUrl,
   matchesFilter,
   matchesSearch,
   nextStatus,
@@ -1263,7 +1263,10 @@ function Deliveries({
                   </p>
                   <p className="mt-3 flex flex-wrap gap-2">
                     <a
-                      href={mapsSearchUrl(o.address ?? "")}
+                      href={
+                        addressMapsUrl(o.address, rowPoint(o, "address")) ??
+                        undefined
+                      }
                       target="_blank"
                       rel="noopener"
                       className={secondaryButton}

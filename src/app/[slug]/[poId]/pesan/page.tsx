@@ -1,3 +1,4 @@
+import { pickupLocation, rowPoint } from "@/lib/domain/location";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
@@ -34,10 +35,7 @@ async function CheckoutContent({ params }: Pick<Props, "params">) {
   // Tanggal yang sudah lewat tidak bisa dipilih lagi (create_order juga menolaknya).
   const today = localToday(store.timezone);
   const dates = po.delivery_dates.filter((d) => d >= today);
-  const pickupAddress = po.pickup_address ?? store.pickup_address;
-  const pickupMapsUrl = po.pickup_address
-    ? po.pickup_maps_url
-    : store.pickup_maps_url;
+  const pickup = pickupLocation(po, store);
 
   return (
     <StoreShell store={store}>
@@ -62,8 +60,9 @@ async function CheckoutContent({ params }: Pick<Props, "params">) {
         allowDelivery={po.allow_delivery}
         shipping={{ mode: po.shipping_mode, fee: po.shipping_flat_fee }}
         pickup={{
-          address: pickupAddress,
-          mapsUrl: pickupMapsUrl,
+          address: pickup.address,
+          mapsUrl: pickup.mapsUrl,
+          point: pickup.point ?? rowPoint(store, "pickup"),
           timeNote: po.pickup_time_note,
         }}
         backHref={`/${slug}/${po.id}`}

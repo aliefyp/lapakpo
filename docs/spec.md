@@ -156,5 +156,14 @@ Coklat Bakery, Minimal Hitam-Putih, Ceria. Dashboard owner satu gaya.
   tanggal paling awal (urutan, Laporan). Tanggal yang sudah dipilih pesanan aktif tidak bisa dihapus
   dari PO; pesanan manual dan ubah pesanan memilih tanggalnya sendiri. Halaman PO menyaring pesanan,
   rekap produksi, dan daftar antar per tanggal (`?tanggal=`).
+- **Pinpoint peta** (migrasi `20261208000000_pinpoint_peta.sql`, kolom `*_lat`/`*_lng` di `stores`,
+  `pre_orders`, `orders`, `customers`): titik lokasi opsional untuk alamat ambil toko/PO, alamat antar
+  pesanan, dan alamat pelanggan. Peta Google (pin tetap di tengah, peta yang digeser, pencarian tempat,
+  tombol lokasi saya) bila `NEXT_PUBLIC_GOOGLE_MAPS_API_KEY` terpasang; tanpa key hanya lokasi
+  perangkat. Alamat teks tetap wajib dan jadi acuan utama. Titik toko menggantikan link Google Maps
+  yang dulu ditempel (link lama tetap dipakai sampai owner menandai titik). Link "Buka Maps" di
+  daftar antar, rekap WA daftar antar, dan pesan WhatsApp pemesan memakai titik bila ada. Pelanggan
+  mendapat titik dari pesanannya hanya bila alamatnya kosong atau sama, dan titik yang sudah ada
+  tidak ditimpa.
 - **Dashboard per PO**: chip tanggal + pilihan PO diganti chip PO; rekap produksi dan daftar antar yang
   disalin menyebut nama PO dan tanggal kirimnya.

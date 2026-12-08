@@ -1,5 +1,6 @@
 "use server";
 
+import { pointColumns, pointFromForm } from "@/lib/domain/location";
 import { redirect } from "next/navigation";
 import { flash } from "@/lib/flash";
 import { requireOwner } from "@/lib/owner";
@@ -89,6 +90,10 @@ function parse(form: FormData) {
       fulfillment === "delivery"
         ? text(form, "address_note", 200) || null
         : null,
+    ...pointColumns(
+      "address",
+      fulfillment === "delivery" ? pointFromForm(form, "address") : null,
+    ),
     ...(/^\d{4}-\d{2}-\d{2}$/.test(deliveryDate)
       ? { delivery_date: deliveryDate }
       : {}),

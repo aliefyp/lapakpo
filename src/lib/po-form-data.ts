@@ -1,4 +1,5 @@
 import "server-only";
+import { rowPoint } from "@/lib/domain/location";
 import { addDays, localToday, utcToLocalDateTime } from "@/lib/domain/schedule";
 import type { OwnerStore, OwnerClient } from "@/lib/owner";
 import type { PoFormInitial } from "@/components/owner/po-form";
@@ -31,6 +32,7 @@ export function poFormInitial(
       shipping_flat_fee: po.shipping_flat_fee,
       pickup_address: po.pickup_address ?? "",
       pickup_maps_url: po.pickup_maps_url ?? "",
+      pickup_point: rowPoint(po, "pickup"),
       pickup_time_note: po.pickup_time_note ?? "",
       items: [...po.po_items]
         .sort((a, b) => a.sort - b.sort)
@@ -55,6 +57,7 @@ export function poFormInitial(
     shipping_flat_fee: 0,
     pickup_address: "",
     pickup_maps_url: "",
+    pickup_point: null,
     pickup_time_note: "",
     items: [],
   };

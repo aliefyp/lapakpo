@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import Link from "next/link";
+import { rowPoint } from "@/lib/domain/location";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { ArrowLeft } from "lucide-react";
@@ -62,7 +63,9 @@ async function NewOrder({ searchParams }: Pick<Props, "searchParams">) {
     customerId && /^[0-9a-f-]{36}$/i.test(customerId)
       ? await supabase
           .from("customers")
-          .select("name, wa, fulfillment, address, address_note")
+          .select(
+            "name, wa, fulfillment, address, address_note, address_lat, address_lng",
+          )
           .eq("id", customerId)
           .eq("store_id", store.id)
           .maybeSingle()
@@ -90,6 +93,7 @@ async function NewOrder({ searchParams }: Pick<Props, "searchParams">) {
           suggestCustomers
           cancelHref={back}
           dates={po.delivery_dates}
+          storePoint={rowPoint(store, "pickup")}
           poPicker={{
             options: pos.map((p) => ({
               id: p.id,
@@ -103,6 +107,7 @@ async function NewOrder({ searchParams }: Pick<Props, "searchParams">) {
             fulfillment: customer?.fulfillment ?? null,
             address: customer?.address ?? "",
             address_note: customer?.address_note ?? "",
+            address_point: rowPoint(customer, "address"),
             // Tanggal terdekat yang belum lewat; owner bisa menggantinya.
             delivery_date:
               po.delivery_dates.find((d) => d >= localToday(store.timezone)) ??

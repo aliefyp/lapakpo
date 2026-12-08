@@ -33,6 +33,8 @@ import { setQty, updateCart, useCart, usePrunedCart } from "@/lib/cart/store";
 import { lineName, unitPrice } from "@/lib/domain/addons";
 import { maxSelectable } from "@/lib/domain/quota";
 import { dateParts, formatRupiah, formatShortDate } from "@/lib/domain/format";
+import { LocationPicker } from "@/components/location-picker";
+import { parsePoint, type Point } from "@/lib/domain/location";
 import { askOwnerMessage, waLink } from "@/lib/domain/whatsapp";
 import type { MenuItem } from "@/lib/storefront";
 
@@ -52,6 +54,8 @@ type Props = {
   pickup: {
     address: string | null;
     mapsUrl: string | null;
+    /** Titik toko: pusat awal peta pemesan. */
+    point: Point | null;
     timeNote: string | null;
   };
   backHref: string;
@@ -62,6 +66,8 @@ type SavedCustomer = {
   wa?: string;
   address?: string;
   address_note?: string;
+  address_lat?: number | string;
+  address_lng?: number | string;
 };
 
 const CUSTOMER_KEY = "larisin:pemesan";
@@ -208,6 +214,8 @@ export function CheckoutForm(props: Props) {
         address_note: String(
           form.get("address_note") ?? saved.address_note ?? "",
         ),
+        address_lat: String(form.get("address_lat") ?? saved.address_lat ?? ""),
+        address_lng: String(form.get("address_lng") ?? saved.address_lng ?? ""),
       };
       window.localStorage.setItem(CUSTOMER_KEY, JSON.stringify(remember));
     } catch {}
@@ -514,6 +522,14 @@ export function CheckoutForm(props: Props) {
                 className={inputClass}
               />
             </Field>
+            <LocationPicker
+              prefix="address"
+              initial={parsePoint(saved.address_lat, saved.address_lng)}
+              center={pickup.point}
+              label="Titik lokasi (opsional)"
+              hint="Supaya kurir langsung tahu tempatnya."
+              classes={storePicker}
+            />
             <p className="text-ink-soft text-sm">
               {flat
                 ? shipping.fee > 0
@@ -793,6 +809,13 @@ function safeParse(raw: string): SavedCustomer {
   }
 }
 
+const storePicker = {
+  primary: "t-btn inline-flex h-12 items-center justify-center gap-2 px-5",
+  secondary:
+    "t-btn-line inline-flex h-12 items-center justify-center gap-2 px-5",
+  text: "inline-flex h-11 items-center px-3 text-sm font-semibold underline",
+  sheet: "t-sheet",
+};
 const inputClass = "t-input block h-12 w-full px-3 text-base";
 const primaryButton =
   "t-btn inline-flex h-12 items-center justify-center gap-2 px-5";

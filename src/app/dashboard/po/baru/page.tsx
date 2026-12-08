@@ -1,3 +1,4 @@
+import { rowPoint } from "@/lib/domain/location";
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import { OwnerPage } from "@/components/owner/owner-page";
@@ -49,6 +50,7 @@ async function NewPo() {
       }))}
       timezoneLabel={TIMEZONE_LABEL[store.timezone as StoreTimezone] ?? "WIB"}
       storePickupAddress={store.pickup_address}
+      storePickupPoint={rowPoint(store, "pickup")}
       submitLabel="Simpan PO"
       openPo={openPo}
       multiPo={store.multi_po}
