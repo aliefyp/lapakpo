@@ -168,16 +168,8 @@ function MenuTable({
 }) {
   return (
     <section aria-labelledby="per-menu" className={`${card} p-4`}>
-      <h2
-        id="per-menu"
-        className="flex flex-wrap items-center gap-2 text-sm font-semibold"
-      >
+      <h2 id="per-menu" className="text-sm font-semibold">
         Penjualan per menu
-        {!pro && (
-          <span className="text-ink-soft flex items-center gap-1.5 text-xs font-normal">
-            <ProBadge /> Laba per menu
-          </span>
-        )}
       </h2>
       <ul className="divide-rule mt-2 divide-y">
         {rows.map((m) => (
@@ -215,6 +207,11 @@ function MenuTable({
             ))}
           </dl>
         </>
+      )}
+      {!pro && (
+        <p className="text-ink-soft border-rule flex flex-wrap items-center gap-1.5 border-t pt-3 text-xs">
+          <ProBadge /> Laba dan margin tiap menu tersedia di paket PRO.
+        </p>
       )}
     </section>
   );
