@@ -47,7 +47,7 @@ test("owner adds a manual order from a chat", async ({ page }) => {
   const summary = page.getByRole("region", { name: "Ringkasan pesanan" });
   await expect(summary).toContainText("Risoles Mayo (isi 10)");
   await expect(summary).toContainText("1 × Rp 45.000");
-  await expect(page.getByText("1 menu · 1 porsi dipilih")).toBeVisible();
+  await expect(page.getByText("1 porsi dipilih dari 1 menu")).toBeVisible();
   await summary
     .getByRole("button", { name: /^Hapus Risoles Mayo \(isi 10\)/ })
     .click();
@@ -91,7 +91,7 @@ test("owner edits items, payment and status of an order", async ({ page }) => {
   await expect(page).toHaveURL(`/dashboard/po/${RISOLES_PO}`);
   const card = page.getByRole("article", { name: /Pak Joko/ });
   await expect(card).toContainText("Bolu Pandan ×1");
-  await expect(card).toContainText("DP · sisa Rp 103.000");
+  await expect(card).toContainText("DP, sisa Rp 103.000");
   await expect(
     card.getByRole("button", { name: "Tandai Dikirim" }),
   ).toBeVisible();
@@ -132,7 +132,7 @@ test("owner records a payment from the order card and can undo it", async ({
     name: "Catat pembayaran Contoh Rina",
   });
   await panel.getByRole("button", { name: "QRIS" }).click();
-  await panel.getByRole("button", { name: /^Lunas · Rp/ }).click();
+  await panel.getByRole("button", { name: /^Lunas Rp/ }).click();
   await expect(page.getByText("Contoh Rina dicatat Lunas.")).toBeVisible();
   await expect(card.getByRole("button", { name: /^Lunas\./ })).toBeVisible();
 
@@ -146,9 +146,9 @@ test("owner records a payment from the order card and can undo it", async ({
   await panel.getByLabel("Jumlah DP").fill("50000");
   await panel.getByRole("button", { name: "Simpan DP" }).click();
   await expect(
-    card.getByRole("button", { name: /^DP · sisa Rp 110\.000\./ }),
+    card.getByRole("button", { name: /^DP, sisa Rp 110\.000\./ }),
   ).toBeVisible();
-  await card.getByRole("button", { name: /^DP · sisa/ }).click();
+  await card.getByRole("button", { name: /^DP, sisa/ }).click();
   await panel
     .getByRole("button", { name: "Kembalikan ke Belum bayar" })
     .click();

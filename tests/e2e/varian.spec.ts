@@ -101,7 +101,7 @@ test("owner creates a menu with variants, adds it to the PO, and customers order
   // Tombol mati disertai alasannya.
   await expect(sheet.getByText("Batas sisa tercapai")).toBeVisible();
   await sheet
-    .getByRole("button", { name: /^Tambah ke keranjang · Rp 265\.000/ })
+    .getByRole("button", { name: /^Tambah ke keranjang ?Rp 265\.000/ })
     .click();
   await expect(store.getByText("S 1, M 2 di keranjang")).toBeVisible();
 

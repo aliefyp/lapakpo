@@ -585,7 +585,15 @@ export function CheckoutForm(props: Props) {
               Mengirim pesanan…
             </span>
           ) : (
-            `Pesan · ${formatRupiah(subtotal + (fulfillment === "delivery" && flat ? shipping.fee : 0))}`
+            <span className="inline-flex gap-3">
+              <span>Pesan</span>
+              <span>
+                {formatRupiah(
+                  subtotal +
+                    (fulfillment === "delivery" && flat ? shipping.fee : 0),
+                )}
+              </span>
+            </span>
           )}
         </button>
       </div>

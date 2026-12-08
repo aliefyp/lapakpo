@@ -262,15 +262,26 @@ async function Dashboard({ params, searchParams }: Props) {
             <div className="mt-3">
               <PoDates po={po} timezone={store.timezone} />
             </div>
-            <p className="mt-2 text-sm md:hidden">
-              <span className="font-medium">
-                {summary.count} pesanan · {summary.delivery} antar ·{" "}
-                {summary.pickup} ambil
-              </span>{" "}
-              <span className="text-ink-soft tabular-nums">
-                · {formatRupiah(summary.total)}
-              </span>
-            </p>
+            {tab !== "laporan" && (
+              <dl className="mt-3 grid grid-cols-4 gap-2 text-sm tabular-nums md:hidden">
+                {[
+                  ["Pesanan", summary.count],
+                  ["Antar", summary.delivery],
+                  ["Ambil", summary.pickup],
+                ].map(([label, n]) => (
+                  <div key={label}>
+                    <dt className="text-ink-soft text-xs">{label}</dt>
+                    <dd className="font-semibold">{n}</dd>
+                  </div>
+                ))}
+                <div className="text-right">
+                  <dt className="text-ink-soft text-xs">Nilai</dt>
+                  <dd className="font-semibold whitespace-nowrap">
+                    {formatRupiah(summary.total)}
+                  </dd>
+                </div>
+              </dl>
+            )}
           </div>
           <div className="hidden items-center gap-2 self-start sm:flex">
             <RefreshButton />
@@ -300,7 +311,7 @@ async function Dashboard({ params, searchParams }: Props) {
               icon={ShoppingBag}
               label="Pesanan"
               value={String(summary.count)}
-              note={`${summary.delivery} antar · ${summary.pickup} ambil`}
+              note={`${summary.delivery} antar, ${summary.pickup} ambil`}
               href={narrowed ? href({}) : undefined}
             />
             <Kpi
@@ -427,8 +438,8 @@ async function Dashboard({ params, searchParams }: Props) {
               {narrowed && shown.length > 0 && (
                 <p className="text-ink-soft -mt-2 text-sm">
                   {shown.length} dari {orders.length} pesanan
-                  {filter && ` · ${FILTER_LABEL[filter]}`}
-                  {query && ` · “${query}”`} ·{" "}
+                  {filter && ` untuk saringan ${FILTER_LABEL[filter]}`}
+                  {query && ` dengan kata “${query}”`}.{" "}
                   <Link
                     href={href({})}
                     className="text-ink font-medium underline underline-offset-2"
@@ -478,6 +489,7 @@ async function Dashboard({ params, searchParams }: Props) {
               menu={data.menu}
               day={day}
               unpaidHref={href({ tab: "pesanan", filter: "belum-bayar" })}
+              shippingHref={href({ tab: "pesanan", filter: "ongkir" })}
             />
           </Suspense>
         ) : (
@@ -933,7 +945,7 @@ function QuotaList({
                 >
                   {full
                     ? `Kuota ${r.quota} habis`
-                    : `Kuota ${r.quota} · sisa ${r.quota - r.qty}`}
+                    : `Sisa ${r.quota - r.qty} dari kuota ${r.quota}`}
                 </p>
               </>
             ) : (
@@ -1063,10 +1075,12 @@ function Deliveries({
                       <span className="text-ink-soft"> ({o.address_note})</span>
                     )}
                   </p>
-                  <p className="text-ink-soft mt-0.5 text-sm">
-                    {items(o)}
-                    {o.time_note && ` · ${o.time_note}`}
-                  </p>
+                  <p className="text-ink-soft mt-0.5 text-sm">{items(o)}</p>
+                  {o.time_note && (
+                    <p className="text-ink-soft mt-0.5 text-sm">
+                      Waktu: {o.time_note}
+                    </p>
+                  )}
                   <p className="mt-3 flex flex-wrap gap-2">
                     <a
                       href={

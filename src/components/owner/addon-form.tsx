@@ -118,7 +118,7 @@ export function AddonForm({ action, products, initial, submitLabel }: Props) {
                   />
                   <span className={p.is_active ? "" : "text-ink-soft"}>
                     {p.name}
-                    {!p.is_active && " · nonaktif"}
+                    {!p.is_active && " (nonaktif)"}
                   </span>
                 </label>
               </li>

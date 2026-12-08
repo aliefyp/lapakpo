@@ -81,8 +81,8 @@ export function OrderCard({
             </span>
             <span className="text-ink-soft mt-0.5 block truncate text-sm">
               {showDate && order.delivery_date && (
-                <span className="text-ink font-medium">
-                  {formatShortDate(order.delivery_date)} ·{" "}
+                <span className="text-ink mr-3 font-medium">
+                  {formatShortDate(order.delivery_date)}
                 </span>
               )}
               {items}
@@ -177,7 +177,9 @@ export function OrderCard({
                 <Store aria-hidden className="size-4" strokeWidth={1.75} />
               )}
               {delivery ? "Diantar" : "Ambil sendiri"}
-              {order.time_note && ` · ${order.time_note}`}
+              {order.time_note && (
+                <span className="text-ink-soft ml-2">{order.time_note}</span>
+              )}
             </dd>
           </div>
           {delivery && (

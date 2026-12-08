@@ -138,7 +138,7 @@ describe("day summary and recap", () => {
         { ...orders[1], delivery_date: "2026-10-24" },
       ],
     );
-    expect(text).toContain("Kirim Sab, 24 Okt · Min, 25 Okt");
+    expect(text).toContain("Kirim Sab, 24 Okt / Min, 25 Okt");
     expect(text).toContain("1. Rina (0812-3456-7890) #AAAAA · Min, 25 Okt");
     expect(text).toContain("1. Budi #BBBBB · Sab, 24 Okt: Risoles ×3");
   });

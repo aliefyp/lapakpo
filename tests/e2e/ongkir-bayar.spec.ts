@@ -74,7 +74,7 @@ test("flat delivery fee counts at checkout and payment info shows after ordering
     page.getByText("Ongkir Rp 10.000, sudah termasuk di total."),
   ).toBeVisible();
   await expect(
-    page.getByRole("button", { name: /^Pesan · Rp 60\.000$/ }),
+    page.getByRole("button", { name: /^Pesan ?Rp 60\.000$/ }),
   ).toBeVisible();
   await page.getByLabel("Alamat pengantaran").fill("Jl. Melati 5");
   await page.getByRole("button", { name: /^Pesan/ }).click();

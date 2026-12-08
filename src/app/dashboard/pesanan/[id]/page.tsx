@@ -70,8 +70,8 @@ async function EditOrder({
         #{order.code}
       </h1>
       <p className="text-ink-soft mt-1 mb-6 text-sm">
-        {order.pre_orders?.title} ·{" "}
-        {order.source === "manual" ? "pesanan manual" : "dari link toko"}
+        {order.source === "manual" ? "Pesanan manual" : "Dari link toko"} untuk{" "}
+        {order.pre_orders?.title}
       </p>
       <OrderEditor
         key={versionKey([order, menu])}

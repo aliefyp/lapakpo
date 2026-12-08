@@ -122,7 +122,7 @@ export function CategoryForm({
                     className={`flex-1 ${p.is_active ? "" : "text-ink-soft"}`}
                   >
                     {p.name}
-                    {!p.is_active && " · nonaktif"}
+                    {!p.is_active && " (nonaktif)"}
                   </span>
                   {p.category && !initial.product_ids.includes(p.id) && (
                     <span className="text-ink-soft text-[0.8125rem]">

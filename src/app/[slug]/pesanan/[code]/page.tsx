@@ -123,9 +123,8 @@ async function OrderContent({
               : `Status: ${ORDER_STATUS_LABEL[order.status]}`}
           </p>
           <h1 className="t-display mt-2 text-[2.75rem]">#{order.code}</h1>
-          <p className="mt-3 font-medium">
-            {po.title} · {formatDate(order.delivery_date)}
-          </p>
+          <p className="mt-3 font-medium">{po.title}</p>
+          <p className="font-medium">{formatDate(order.delivery_date)}</p>
         </div>
       </section>
 

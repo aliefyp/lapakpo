@@ -96,7 +96,7 @@ export function StoreForm({
           required
           htmlFor="slug"
           error={err.slug}
-          hint={`${origin}/${slug || "…"} · Mengganti link membuat link lama tidak berlaku.`}
+          hint={`${origin}/${slug || "…"}. Mengganti link membuat link lama tidak berlaku.`}
         >
           <input
             id="slug"

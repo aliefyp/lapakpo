@@ -107,7 +107,7 @@ export function ShippingButton({
             {missing ? "Isi ongkir" : "Ubah ongkir"}
           </p>
           <p className="text-ink-soft text-[0.8125rem]">
-            {name} · ikut masuk ke total dan invoice
+            Untuk {name}. Ikut masuk ke total dan invoice.
           </p>
           <form
             className="mt-3 flex gap-2"

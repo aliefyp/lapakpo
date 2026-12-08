@@ -184,6 +184,8 @@ Coklat Bakery, Minimal Hitam-Putih, Ceria. Dashboard owner satu gaya.
   Belum lunas; bagian Pro tampil dengan penanda PRO. Batas ditegakkan di server: rentang dari URL
   dipaksa 1 bulan, tab Pro tidak memuat data, dan route ekspor membalas 403. Kartu Laba kotor di
   tab Rekap PO tetap untuk semua paket.
+- **Data tidak ditulis berderet dengan pemisah titik** di UI: tiap angka punya kolom atau labelnya
+  sendiri (teks WhatsApp yang disalin tidak termasuk).
 - **Detail PO** punya empat tab: **Pesanan** (papan/tabel saja), **Produksi** (rekap produksi),
   **Delivery** (daftar antar dan ambil), **Laporan**. Tautan lama `?tab=rekap` dan `?tab=antar` tetap
   berlaku. Tab Laporan mengikuti saringan tanggal: omzet, pesanan, pelanggan, rata-rata; penjualan

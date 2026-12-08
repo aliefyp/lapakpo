@@ -73,10 +73,7 @@ async function AddAction({ searchParams }: Pick<Props, "searchParams">) {
   return (
     <div className="flex flex-wrap items-center gap-2">
       {tab === "menu" && (
-        <Link
-          href="/dashboard/menu/impor"
-          className={secondaryButton}
-        >
+        <Link href="/dashboard/menu/impor" className={secondaryButton}>
           Impor dari Excel
         </Link>
       )}
@@ -242,7 +239,7 @@ async function AddonList() {
         return (
           <li
             key={a.id}
-            className={`${card} hover:bg-gray-50 flex items-center gap-3 p-3 transition-colors sm:gap-4`}
+            className={`${card} flex items-center gap-3 p-3 transition-colors hover:bg-gray-50 sm:gap-4`}
           >
             <Tile
               index={index + 1}
@@ -417,10 +414,11 @@ async function ProductList() {
                       </span>
                       {shown.length > 0 && (
                         <span className="text-ink-soft mt-0.5 block truncate text-[0.8125rem]">
-                          {shown.length} varian · {p.variant_label}:{" "}
+                          <span className="mr-2">{shown.length} varian</span>
+                          {p.variant_label}:{" "}
                           {shown.map((k) => k.variant_name).join(", ")}
                           {kids.length > shown.length &&
-                            ` · ${kids.length - shown.length} disembunyikan`}
+                            ` (${kids.length - shown.length} disembunyikan)`}
                         </span>
                       )}
                     </>
