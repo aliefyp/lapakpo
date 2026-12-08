@@ -21,11 +21,12 @@ insert into auth.identities (
   'email', now(), now(), now()
 );
 
-insert into public.stores (id, owner_id, slug, name, description, wa_number, pickup_address, pickup_maps_url)
+-- Toko demo memakai paket Pro supaya semua fitur bisa diperagakan.
+insert into public.stores (id, owner_id, slug, name, description, wa_number, pickup_address, pickup_maps_url, plan)
 values (
   '22222222-2222-2222-2222-222222222222', '11111111-1111-1111-1111-111111111111',
   'dapur-demo', 'Dapur Demo', 'Toko contoh untuk mencoba Larisin.', '6281234567890',
-  'Jl. Contoh No. 1, Kecamatan Demo', 'https://maps.google.com/?q=-6.2,106.8'
+  'Jl. Contoh No. 1, Kecamatan Demo', 'https://maps.google.com/?q=-6.2,106.8', 'pro'
 );
 
 insert into public.products (id, store_id, name, description, base_price, sort) values

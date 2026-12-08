@@ -18,9 +18,11 @@ async function signIn(page: Page) {
 }
 
 const RISOLES_PO = "44444444-0000-0000-0000-000000000002";
+const STORE_ID = "22222222-2222-2222-2222-222222222222";
 
 test.describe.configure({ mode: "serial" });
 test.afterAll(async () => {
+  await admin.from("stores").update({ plan: "pro" }).eq("id", STORE_ID);
   await admin.from("pre_orders").delete().like("title", "PO Tes Kue Kering%");
   await admin.from("products").delete().like("name", "Kastengel Tes%");
   // Tes membuka PO baru dengan menutup PO demo; buka lagi untuk tes berikutnya.
@@ -68,6 +70,8 @@ test("owner adds a menu item with a photo", async ({ page }) => {
 });
 
 test("only one PO can be open at a time", async ({ page }) => {
+  // Toko demo Pro; tes ini memeriksa batas paket Gratis.
+  await admin.from("stores").update({ plan: "gratis" }).eq("id", STORE_ID);
   await signIn(page);
   await page.goto("/dashboard/po/baru");
   await page.getByLabel("Nama PO").fill("PO Tes Kue Kering");

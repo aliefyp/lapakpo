@@ -1,5 +1,6 @@
 import type { NextRequest } from "next/server";
 import { exportSheets } from "@/lib/domain/ekspor";
+import { isPro } from "@/lib/domain/plan";
 import { shiftMonth } from "@/lib/domain/keuangan";
 import { rangeMonths, reportPeriod } from "@/lib/domain/laporan";
 import { localToday } from "@/lib/domain/schedule";
@@ -12,6 +13,8 @@ export async function GET(request: NextRequest) {
   if (!owner.store)
     return new Response("Toko belum terhubung.", { status: 404 });
   const { store } = owner;
+  if (!isPro(store))
+    return new Response("Ekspor Excel tersedia di paket PRO.", { status: 403 });
   const params = request.nextUrl.searchParams;
   const current = localToday(store.timezone).slice(0, 7);
   const { end, span } = reportPeriod(

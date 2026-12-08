@@ -56,7 +56,7 @@ pesanan per PO (setiap PO punya satu tanggal kirim: rekap produksi, daftar antar
    - **Ubah pesanan**: item & qty, alamat, ongkir, diskon, DP, catatan internal; total dihitung ulang.
    - **+ Pesanan manual**: form seperti checkout; boleh melewati kuota & batas waktu.
 2. **PO**: buat/ubah PO: judul, deskripsi, menu PO (dari katalog, harga & kuota per PO), jadwal,
-   opsi ambil/antar, alamat ambil (override), status draf → dibuka → ditutup. Satu toko hanya bisa membuka satu PO dalam satu waktu, kecuali toko ber-izin banyak PO (lihat di bawah).
+   opsi ambil/antar, alamat ambil (override), status draf → dibuka → ditutup. Satu toko hanya bisa membuka satu PO dalam satu waktu, kecuali toko paket Pro (lihat di bawah).
    Memperpanjang batas waktu membuka kembali PO. Daftar PO: PO yang dibuka di atas, tautan "Lihat n pesanan"
    ke dashboard PO itu; link toko (satu-satunya link yang dibagikan) selalu membuka PO yang sedang dibuka.
 3. **Menu (katalog)**: produk induk: foto, nama, deskripsi, harga dasar, aktif/nonaktif.
@@ -89,11 +89,10 @@ Tanpa UI. Toko & akun owner dibuat via dashboard Supabase / script seed.
 | `order_items` | order_id, po_item_id, product_name (snapshot), price (snapshot), qty                                                                                                                                                                                                                                                                           |
 
 **PO dianggap dibuka** bila `status = open` dan `now() < closes_at` (tanpa cron).
-Paling banyak satu PO berstatus `open` per toko, kecuali toko dengan `stores.multi_po = true`
-(whitelist atau paket berbayar). Aturan ini dijaga trigger `pre_orders_one_open_check` (kode
+Paling banyak satu PO berstatus `open` per toko, kecuali toko paket Pro (`stores.plan = 'pro'`). Aturan ini dijaga trigger `pre_orders_one_open_check` (kode
 23505), bukan indeks unik, karena bergantung pada toko. Membuka PO menutup otomatis PO `open` lain
-yang sudah lewat batas tutup. `multi_po` hanya bisa diubah dari luar aplikasi (role `postgres`,
-trigger `stores_guard_multi_po`): owner tidak bisa mengaktifkannya sendiri.
+yang sudah lewat batas tutup. `plan` hanya bisa diubah dari luar aplikasi (role `postgres`,
+trigger `stores_guard_plan`): owner tidak bisa menjadikan tokonya Pro sendiri.
 **Kuota** = per `po_item` (per PO); terpakai = jumlah qty pesanan non-Batal.
 
 ### Status
@@ -176,3 +175,12 @@ Coklat Bakery, Minimal Hitam-Putih, Ceria. Dashboard owner satu gaya.
   angka (bisa dijumlah di Excel). Diberi label PRO (calon fitur berbayar; belum dibatasi).
   Ekspor per PO (`/dashboard/po/{id}/ekspor`): kartu yang sama di tab Rekap produksi, berisi semua
   pesanan PO itu di semua tanggal kirimnya, dengan sheet yang sama.
+- **Paket Gratis / Pro** (migrasi `20261209000000_paket_pro.sql`, enum `store_plan`, kolom
+  `stores.plan`, menggantikan `multi_po`): toko yang dulu ber-izin banyak PO dan toko demo menjadi
+  Pro. Hanya pemilik Larisin yang bisa mengubah paket (trigger `stores_guard_plan`). Pro: beberapa
+  PO dibuka bersamaan (trigger `pre_orders_one_open_check`), Laporan rentang 3/6/12 bulan dengan
+  pembanding periode sebelumnya, laba kotor dan margin, tab Menu dan Pelanggan, serta ekspor Excel.
+  Gratis: Laporan Ringkasan 1 bulan (omzet, pesanan, rata-rata, pelanggan, grafik tanpa laba) dan
+  Belum lunas; bagian Pro tampil dengan penanda PRO. Batas ditegakkan di server: rentang dari URL
+  dipaksa 1 bulan, tab Pro tidak memuat data, dan route ekspor membalas 403. Kartu Laba kotor di
+  tab Rekap PO tetap untuk semua paket.

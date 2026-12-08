@@ -21,7 +21,7 @@ dengan brainstorming seperti `docs/addons.md` sebelum membangun.
 
 ## Berikutnya
 
-4. **Beberapa PO dibuka bersamaan (selesai untuk toko ber-izin, lihat [spec](./spec.md)), dan estimasi tiba.** PO barang sering paralel dan memakai
+4. **Beberapa PO dibuka bersamaan (selesai untuk toko Pro, lihat [spec](./spec.md)), dan estimasi tiba.** PO barang sering paralel dan memakai
    "estimasi akhir November", bukan satu tanggal kirim pasti.
 5. **Batas per pemesan.** "Maksimal 2 per orang" untuk drop terbatas, selain kuota total.
 6. **Pengiriman antarkota.** Kota/kode pos, kurir ekspedisi, dan nomor resi yang bisa dilihat

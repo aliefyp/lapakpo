@@ -1,4 +1,5 @@
 import { rowPoint } from "@/lib/domain/location";
+import { isPro } from "@/lib/domain/plan";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
@@ -47,7 +48,7 @@ async function EditPo({ params }: Pick<Props, "params">) {
       .eq("store_id", store.id)
       .order("sort")
       .order("name"),
-    getOtherOpenPo(supabase, store.id, store.multi_po, id),
+    getOtherOpenPo(supabase, store.id, isPro(store), id),
   ]);
   if (!po) notFound();
   return (
@@ -66,7 +67,7 @@ async function EditPo({ params }: Pick<Props, "params">) {
       storePickupPoint={rowPoint(store, "pickup")}
       submitLabel="Simpan perubahan"
       openPo={openPo}
-      multiPo={store.multi_po}
+      multiPo={isPro(store)}
     />
   );
 }

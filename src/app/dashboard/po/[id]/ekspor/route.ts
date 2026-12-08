@@ -1,4 +1,5 @@
 import { exportSheets } from "@/lib/domain/ekspor";
+import { isPro } from "@/lib/domain/plan";
 import { slugify } from "@/lib/domain/store-setup";
 import { buildWorkbook } from "@/lib/ekspor/workbook";
 import { getExportData, requireOwner } from "@/lib/owner";
@@ -12,6 +13,8 @@ export async function GET(
   if (!owner.store)
     return new Response("Toko belum terhubung.", { status: 404 });
   const { store } = owner;
+  if (!isPro(store))
+    return new Response("Ekspor Excel tersedia di paket PRO.", { status: 403 });
   const { data: po } = await owner.supabase
     .from("pre_orders")
     .select("id, title")

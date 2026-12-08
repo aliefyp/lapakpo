@@ -43,7 +43,7 @@ async function signIn(page: Page) {
 }
 
 test.beforeAll(async () => {
-  await admin.from("stores").update({ multi_po: true }).eq("id", STORE_ID);
+  await admin.from("stores").update({ plan: "pro" }).eq("id", STORE_ID);
   await admin
     .from("pre_orders")
     .update({
@@ -57,7 +57,7 @@ test.afterAll(async () => {
   await admin.from("orders").delete().eq("pre_order_id", BROWNIES);
   await admin.from("customers").delete().like("name", "% Tanggal");
   await admin.from("pre_orders").update({ status: "draft" }).eq("id", BROWNIES);
-  await admin.from("stores").update({ multi_po: false }).eq("id", STORE_ID);
+  await admin.from("stores").update({ plan: "pro" }).eq("id", STORE_ID);
 });
 
 test("customer picks one of the delivery dates", async ({ page }) => {
