@@ -1,5 +1,6 @@
 "use server";
 
+import { pointColumns, pointFromForm } from "@/lib/domain/location";
 import { redirect } from "next/navigation";
 import { SUGGEST_LIMIT, suggestionSearch } from "@/lib/domain/customers";
 import { flash } from "@/lib/flash";
@@ -39,6 +40,7 @@ export async function updateCustomer(
       name,
       address: text(form, "address", 500) || null,
       address_note: text(form, "address_note", 200) || null,
+      ...pointColumns("address", pointFromForm(form, "address")),
       notes: text(form, "notes", 500) || null,
     })
     .eq("id", customerId)
@@ -72,6 +74,8 @@ export type CustomerSuggestion = {
   fulfillment: "pickup" | "delivery" | null;
   address: string | null;
   address_note: string | null;
+  address_lat: number | null;
+  address_lng: number | null;
   orders: number;
 };
 
@@ -89,7 +93,9 @@ export async function searchCustomers(
 
   let query = supabase
     .from("customer_summaries")
-    .select("id, name, wa, fulfillment, address, address_note, order_count")
+    .select(
+      "id, name, wa, fulfillment, address, address_note, address_lat, address_lng, order_count",
+    )
     .eq("store_id", store.id)
     .order("last_order_at", { ascending: false, nullsFirst: false })
     .order("name")
@@ -110,6 +116,8 @@ export async function searchCustomers(
             fulfillment: c.fulfillment,
             address: c.address,
             address_note: c.address_note,
+            address_lat: c.address_lat,
+            address_lng: c.address_lng,
             orders: c.order_count ?? 0,
           },
         ]

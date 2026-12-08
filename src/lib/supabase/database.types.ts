@@ -139,6 +139,8 @@ export type Database = {
       customers: {
         Row: {
           address: string | null;
+          address_lat: number | null;
+          address_lng: number | null;
           address_note: string | null;
           created_at: string;
           fulfillment: Database["public"]["Enums"]["fulfillment"] | null;
@@ -152,6 +154,8 @@ export type Database = {
         ComputedFields: never;
         Insert: {
           address?: string | null;
+          address_lat?: number | null;
+          address_lng?: number | null;
           address_note?: string | null;
           created_at?: string;
           fulfillment?: Database["public"]["Enums"]["fulfillment"] | null;
@@ -164,6 +168,8 @@ export type Database = {
         };
         Update: {
           address?: string | null;
+          address_lat?: number | null;
+          address_lng?: number | null;
           address_note?: string | null;
           created_at?: string;
           fulfillment?: Database["public"]["Enums"]["fulfillment"] | null;
@@ -237,6 +243,8 @@ export type Database = {
         Row: {
           access_token: string;
           address: string | null;
+          address_lat: number | null;
+          address_lng: number | null;
           address_note: string | null;
           code: string;
           created_at: string;
@@ -266,6 +274,8 @@ export type Database = {
         Insert: {
           access_token?: string;
           address?: string | null;
+          address_lat?: number | null;
+          address_lng?: number | null;
           address_note?: string | null;
           code?: string;
           created_at?: string;
@@ -294,6 +304,8 @@ export type Database = {
         Update: {
           access_token?: string;
           address?: string | null;
+          address_lat?: number | null;
+          address_lng?: number | null;
           address_note?: string | null;
           code?: string;
           created_at?: string;
@@ -390,6 +402,8 @@ export type Database = {
           description: string | null;
           id: string;
           pickup_address: string | null;
+          pickup_lat: number | null;
+          pickup_lng: number | null;
           pickup_maps_url: string | null;
           pickup_time_note: string | null;
           shipping_flat_fee: number;
@@ -410,6 +424,8 @@ export type Database = {
           description?: string | null;
           id?: string;
           pickup_address?: string | null;
+          pickup_lat?: number | null;
+          pickup_lng?: number | null;
           pickup_maps_url?: string | null;
           pickup_time_note?: string | null;
           shipping_flat_fee?: number;
@@ -429,6 +445,8 @@ export type Database = {
           description?: string | null;
           id?: string;
           pickup_address?: string | null;
+          pickup_lat?: number | null;
+          pickup_lng?: number | null;
           pickup_maps_url?: string | null;
           pickup_time_note?: string | null;
           shipping_flat_fee?: number;
@@ -635,6 +653,8 @@ export type Database = {
           payment_info: string | null;
           payment_qris_path: string | null;
           pickup_address: string | null;
+          pickup_lat: number | null;
+          pickup_lng: number | null;
           pickup_maps_url: string | null;
           slug: string;
           theme_key: string;
@@ -655,6 +675,8 @@ export type Database = {
           payment_info?: string | null;
           payment_qris_path?: string | null;
           pickup_address?: string | null;
+          pickup_lat?: number | null;
+          pickup_lng?: number | null;
           pickup_maps_url?: string | null;
           slug: string;
           theme_key?: string;
@@ -674,6 +696,8 @@ export type Database = {
           payment_info?: string | null;
           payment_qris_path?: string | null;
           pickup_address?: string | null;
+          pickup_lat?: number | null;
+          pickup_lng?: number | null;
           pickup_maps_url?: string | null;
           slug?: string;
           theme_key?: string;
@@ -688,6 +712,8 @@ export type Database = {
       customer_summaries: {
         Row: {
           address: string | null;
+          address_lat: number | null;
+          address_lng: number | null;
           address_note: string | null;
           created_at: string | null;
           fulfillment: Database["public"]["Enums"]["fulfillment"] | null;
@@ -721,6 +747,8 @@ export type Database = {
       create_order: {
         Args: {
           p_address: string;
+          p_address_lat?: number;
+          p_address_lng?: number;
           p_address_note: string;
           p_customer_name: string;
           p_customer_wa: string;
@@ -764,6 +792,7 @@ export type Database = {
         Args: { p_group: Json; p_product_id: string; p_variants: Json };
         Returns: string;
       };
+      valid_point: { Args: { lat: number; lng: number }; Returns: boolean };
     };
     Enums: {
       fulfillment: "pickup" | "delivery";

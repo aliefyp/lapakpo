@@ -5,6 +5,7 @@ import { refresh } from "next/cache";
 import { flash } from "@/lib/flash";
 import { requireOwner } from "@/lib/owner";
 import { localDateTimeToUtc } from "@/lib/domain/schedule";
+import { pointColumns, pointFromForm } from "@/lib/domain/location";
 
 export type PoField =
   "title" | "dates" | "closes_at" | "fulfillment" | "items" | "status";
@@ -96,6 +97,7 @@ export async function savePo(
     fields.items = "Pilih minimal satu menu sebelum PO dibuka.";
   if (Object.keys(fields).length > 0) return { fields };
 
+  const pickupPoint = pointFromForm(form, "pickup");
   const record = {
     title,
     description: text(form, "description", 500) || null,
@@ -115,7 +117,11 @@ export async function savePo(
           )
         : 0,
     pickup_address: text(form, "pickup_address", 300) || null,
-    pickup_maps_url: text(form, "pickup_maps_url", 500) || null,
+    ...pointColumns("pickup", pickupPoint),
+    // Titik menggantikan link Google Maps lama.
+    pickup_maps_url: pickupPoint
+      ? null
+      : text(form, "pickup_maps_url", 500) || null,
     pickup_time_note: text(form, "pickup_time_note", 200) || null,
   };
 

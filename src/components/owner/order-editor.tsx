@@ -27,7 +27,9 @@ import {
 } from "@/lib/domain/status";
 import type { EditorMenuItem } from "@/lib/owner";
 import { Field, MoneyInput, inputClass, sectionTitle } from "./fields";
-import { Saving } from "./ui";
+import { ownerPicker, Saving } from "./ui";
+import { LocationPicker } from "@/components/location-picker";
+import { parsePoint, type Point } from "@/lib/domain/location";
 import { useResultToast } from "./use-result-toast";
 
 export type EditorInitial = {
@@ -36,6 +38,7 @@ export type EditorInitial = {
   fulfillment: "pickup" | "delivery" | null;
   address: string;
   address_note: string;
+  address_point: Point | null;
   delivery_date: string;
   time_note: string;
   notes: string;
@@ -66,6 +69,8 @@ type Props = {
   poPicker?: { options: { id: string; title: string }[]; value: string };
   /** Hanya untuk pesanan baru: saran pelanggan saat mengetik nama atau nomor. */
   suggestCustomers?: boolean;
+  /** Titik toko: pusat awal peta. */
+  storePoint?: Point | null;
 };
 
 export function OrderEditor({
@@ -79,6 +84,7 @@ export function OrderEditor({
   dates,
   poPicker,
   suggestCustomers = false,
+  storePoint,
 }: Props) {
   const router = useRouter();
   const [state, formAction, pending] = useActionState(
@@ -94,12 +100,14 @@ export function OrderEditor({
   const [wa, setWa] = useState(initial.customer_wa);
   const [address, setAddress] = useState(initial.address);
   const [addressNote, setAddressNote] = useState(initial.address_note);
+  const [addressPoint, setAddressPoint] = useState(initial.address_point);
   const suggest = useCustomerSuggest((customer) => {
     setName(customer.name);
     setWa(displayWa(customer.wa));
     if (customer.fulfillment) setFulfillment(customer.fulfillment);
     setAddress(customer.address ?? "");
     setAddressNote(customer.address_note ?? "");
+    setAddressPoint(parsePoint(customer.address_lat, customer.address_lng));
   });
   // Kosong = ongkir belum diisi; "0" = gratis ongkir.
   const [shipping, setShipping] = useState(
@@ -473,6 +481,19 @@ export function OrderEditor({
                   className={inputClass}
                 />
               </Field>
+              <LocationPicker
+                // Memilih pelanggan mengganti titiknya.
+                key={
+                  addressPoint
+                    ? `${addressPoint.lat},${addressPoint.lng}`
+                    : "none"
+                }
+                prefix="address"
+                initial={addressPoint}
+                center={storePoint}
+                label="Titik lokasi (opsional)"
+                classes={ownerPicker}
+              />
             </>
           )}
           <Field label="Jam ambil / antar" htmlFor="time_note">

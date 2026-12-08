@@ -88,7 +88,7 @@ export async function getDashboard(
     supabase
       .from("orders")
       .select(
-        "id, pre_order_id, access_token, code, customer_name, customer_wa, fulfillment, address, address_note, delivery_date, time_note, notes, status, payment_status, paid_amount, payment_method, shipping_fee, discount, created_at, order_items(product_name, price, qty, addons)",
+        "id, pre_order_id, access_token, code, customer_name, customer_wa, fulfillment, address, address_note, address_lat, address_lng, delivery_date, time_note, notes, status, payment_status, paid_amount, payment_method, shipping_fee, discount, created_at, order_items(product_name, price, qty, addons)",
       )
       .eq("store_id", store.id)
       .eq("pre_order_id", poId)

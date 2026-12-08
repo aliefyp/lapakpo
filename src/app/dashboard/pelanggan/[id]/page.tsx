@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import Link from "next/link";
+import { rowPoint } from "@/lib/domain/location";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { ChevronRight, Plus, ShoppingBag, Trash2 } from "lucide-react";
@@ -43,7 +44,9 @@ async function Customer({ params }: Pick<Props, "params">) {
   if (!store || !/^[0-9a-f-]{36}$/i.test(id)) notFound();
   const { data: customer } = await supabase
     .from("customers")
-    .select("id, wa, name, fulfillment, address, address_note, notes")
+    .select(
+      "id, wa, name, fulfillment, address, address_note, address_lat, address_lng, notes",
+    )
     .eq("id", id)
     .eq("store_id", store.id)
     .maybeSingle();
@@ -86,8 +89,10 @@ async function Customer({ params }: Pick<Props, "params">) {
           name: customer.name,
           address: customer.address ?? "",
           address_note: customer.address_note ?? "",
+          address_point: rowPoint(customer, "address"),
           notes: customer.notes ?? "",
         }}
+        storePoint={rowPoint(store, "pickup")}
       />
 
       <section

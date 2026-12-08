@@ -5,9 +5,11 @@ import { Check } from "lucide-react";
 import type { StoreState } from "@/app/dashboard/toko/actions";
 import { THEMES } from "@/lib/themes";
 import { Field, inputClass, sectionTitle } from "./fields";
-import { Saving } from "./ui";
+import { ownerPicker, Saving } from "./ui";
 import { useResultToast } from "./use-result-toast";
 import { PhotoInput } from "./photo-input";
+import { LocationPicker } from "@/components/location-picker";
+import type { Point } from "@/lib/domain/location";
 
 type Props = {
   action: (prev: StoreState, form: FormData) => Promise<StoreState>;
@@ -21,6 +23,7 @@ type Props = {
     description: string;
     pickup_address: string;
     pickup_maps_url: string;
+    pickup_point: Point | null;
     timezone: string;
     theme_key: string;
     logo_path: string | null;
@@ -149,15 +152,17 @@ export function StoreForm({
             className={inputClass}
           />
         </Field>
-        <Field label="Link Google Maps (opsional)" htmlFor="pickup_maps_url">
-          <input
-            id="pickup_maps_url"
-            name="pickup_maps_url"
-            type="url"
-            defaultValue={initial.pickup_maps_url}
-            className={inputClass}
-          />
-        </Field>
+        <LocationPicker
+          prefix="pickup"
+          initial={initial.pickup_point}
+          label="Titik lokasi toko (opsional)"
+          hint={
+            initial.pickup_maps_url && !initial.pickup_point
+              ? "Sekarang pemesan masih memakai link Google Maps lama. Tandai titik supaya lebih tepat."
+              : "Pemesan yang ambil sendiri bisa langsung membuka rute ke titik ini."
+          }
+          classes={ownerPicker}
+        />
         <Field
           label="Zona waktu"
           htmlFor="timezone"

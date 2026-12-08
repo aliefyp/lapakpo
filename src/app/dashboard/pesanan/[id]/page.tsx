@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import Link from "next/link";
+import { rowPoint } from "@/lib/domain/location";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { ArrowLeft, FileText } from "lucide-react";
@@ -85,12 +86,14 @@ async function EditOrder({
         submitLabel="Simpan perubahan"
         cancelHref={back}
         dates={order.pre_orders?.delivery_dates ?? [order.delivery_date]}
+        storePoint={rowPoint(store, "pickup")}
         initial={{
           customer_name: order.customer_name,
           customer_wa: displayWa(order.customer_wa),
           fulfillment: order.fulfillment,
           address: order.address ?? "",
           address_note: order.address_note ?? "",
+          address_point: rowPoint(order, "address"),
           delivery_date: order.delivery_date,
           time_note: order.time_note ?? "",
           notes: order.notes ?? "",

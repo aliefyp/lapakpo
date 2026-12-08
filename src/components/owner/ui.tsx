@@ -151,3 +151,11 @@ export function EmptyState({
     </section>
   );
 }
+
+/** Gaya pemilih titik lokasi di dashboard. */
+export const ownerPicker = {
+  primary: primaryButton,
+  secondary: secondaryButton,
+  text: textAction,
+  sheet: "rounded-t-3xl bg-ground sm:rounded-3xl",
+};

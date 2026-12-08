@@ -1,4 +1,5 @@
 import { lineName, type AddonSnap } from "./addons";
+import { pointMapsUrl, rowPoint } from "./location";
 import {
   formatDate,
   formatDateChoices,
@@ -23,6 +24,8 @@ export type KitchenOrder = {
   fulfillment: "pickup" | "delivery";
   address: string | null;
   address_note: string | null;
+  address_lat?: number | null;
+  address_lng?: number | null;
   /** Tanggal antar/ambil pesanan (yyyy-mm-dd); PO beberapa tanggal: pilihan pemesan. */
   delivery_date?: string;
   time_note: string | null;
@@ -216,6 +219,7 @@ export function deliveryText(po: KitchenPo, orders: KitchenOrder[]): string {
       "",
       `${i + 1}. ${o.customer_name} (${displayWa(o.customer_wa)}) #${o.code}${when(o)}`,
       `   ${o.address}${o.address_note ? ` (${o.address_note})` : ""}`,
+      ...pointLine(o),
       `   ${itemsLine(o)}`,
       `   ${dueLine(o)}${o.time_note ? ` · ${o.time_note}` : ""}`,
     );
@@ -231,8 +235,10 @@ export function deliveryText(po: KitchenPo, orders: KitchenOrder[]): string {
   return lines.join("\n");
 }
 
-export function mapsSearchUrl(address: string): string {
-  return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}`;
+/** Baris link titik lokasi di daftar antar, bila pemesan menandai titik. */
+function pointLine(o: KitchenOrder): string[] {
+  const point = rowPoint(o, "address");
+  return point ? [`   Peta: ${pointMapsUrl(point)}`] : [];
 }
 
 /**

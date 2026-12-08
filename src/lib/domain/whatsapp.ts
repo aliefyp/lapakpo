@@ -1,4 +1,5 @@
 import { unitPrice } from "./addons";
+import { pointMapsUrl, type Point } from "./location";
 import { formatDate, formatRupiah } from "./format";
 
 /**
@@ -46,6 +47,8 @@ export type OrderMessageInput = {
   fulfillment: "pickup" | "delivery";
   address?: string | null;
   addressNote?: string | null;
+  /** Titik alamat antar, bila pemesan menandainya. */
+  addressPoint?: Point | null;
   pickupAddress?: string | null;
   timeNote?: string | null;
   notes?: string | null;
@@ -90,6 +93,7 @@ export function orderMessage(o: OrderMessageInput): string {
     lines.push(
       `Diantar ke: ${o.address}${o.addressNote ? ` (${o.addressNote})` : ""}`,
     );
+    if (o.addressPoint) lines.push(`Titik: ${pointMapsUrl(o.addressPoint)}`);
     const shipping = o.shipping ?? "pending";
     if (shipping === "pending") lines.push("Ongkir: menunggu konfirmasi");
     else {

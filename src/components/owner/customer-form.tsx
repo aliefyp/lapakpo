@@ -4,7 +4,9 @@ import Link from "next/link";
 import { startTransition, useActionState } from "react";
 import type { CustomerState } from "@/app/dashboard/pelanggan/actions";
 import { Field, inputClass } from "./fields";
-import { Saving } from "./ui";
+import { ownerPicker, Saving } from "./ui";
+import { LocationPicker } from "@/components/location-picker";
+import type { Point } from "@/lib/domain/location";
 import { useResultToast } from "./use-result-toast";
 
 type Props = {
@@ -15,12 +17,20 @@ type Props = {
     name: string;
     address: string;
     address_note: string;
+    address_point: Point | null;
     notes: string;
   };
+  /** Titik toko: pusat awal peta. */
+  storePoint?: Point | null;
 };
 
 /** Data pelanggan yang bisa diperbaiki owner. Pesanan lama tidak ikut berubah. */
-export function CustomerForm({ action, waDisplay, initial }: Props) {
+export function CustomerForm({
+  action,
+  waDisplay,
+  initial,
+  storePoint,
+}: Props) {
   const [state, formAction, pending] = useActionState(
     action,
     {} as CustomerState,
@@ -91,6 +101,13 @@ export function CustomerForm({ action, waDisplay, initial }: Props) {
           className={inputClass}
         />
       </Field>
+      <LocationPicker
+        prefix="address"
+        initial={initial.address_point}
+        center={storePoint}
+        label="Titik lokasi (opsional)"
+        classes={ownerPicker}
+      />
       <Field
         label="Catatan owner (opsional)"
         htmlFor="notes"

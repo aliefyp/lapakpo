@@ -1,3 +1,4 @@
+import { rowPoint } from "@/lib/domain/location";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
@@ -62,6 +63,7 @@ async function EditPo({ params }: Pick<Props, "params">) {
       }))}
       timezoneLabel={TIMEZONE_LABEL[store.timezone as StoreTimezone] ?? "WIB"}
       storePickupAddress={store.pickup_address}
+      storePickupPoint={rowPoint(store, "pickup")}
       submitLabel="Simpan perubahan"
       openPo={openPo}
       multiPo={store.multi_po}

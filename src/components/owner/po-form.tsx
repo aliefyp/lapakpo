@@ -4,10 +4,19 @@ import Link from "next/link";
 import { startTransition, useActionState, useState } from "react";
 import type { PoState } from "@/app/dashboard/po/actions";
 import { Field, MoneyInput, inputClass, sectionTitle } from "./fields";
-import { EmptyState, Pill, Saving, secondaryButton, textAction } from "./ui";
+import {
+  EmptyState,
+  ownerPicker,
+  Pill,
+  Saving,
+  secondaryButton,
+  textAction,
+} from "./ui";
 import { Plus, UtensilsCrossed, X } from "lucide-react";
 import { useResultToast } from "./use-result-toast";
 import { addDays } from "@/lib/domain/schedule";
+import { LocationPicker } from "@/components/location-picker";
+import type { Point } from "@/lib/domain/location";
 
 export type PoFormProduct = {
   id: string;
@@ -42,6 +51,7 @@ export type PoFormInitial = {
   shipping_flat_fee: number;
   pickup_address: string;
   pickup_maps_url: string;
+  pickup_point: Point | null;
   pickup_time_note: string;
   items: PoFormItem[];
 };
@@ -52,6 +62,7 @@ type Props = {
   products: PoFormProduct[];
   timezoneLabel: string;
   storePickupAddress: string | null;
+  storePickupPoint?: Point | null;
   submitLabel: string;
   /** PO lain yang sedang menerima pesanan; selama ada, PO ini tidak bisa dibuka. */
   openPo: { id: string; title: string } | null;
@@ -75,6 +86,7 @@ export function PoForm({
   products,
   timezoneLabel,
   storePickupAddress,
+  storePickupPoint,
   submitLabel,
   openPo,
   multiPo,
@@ -463,18 +475,19 @@ export function PoForm({
                   className={inputClass}
                 />
               </Field>
-              <Field
-                label="Link Google Maps (opsional)"
-                htmlFor="pickup_maps_url"
-              >
-                <input
-                  id="pickup_maps_url"
-                  name="pickup_maps_url"
-                  type="url"
-                  defaultValue={initial.pickup_maps_url}
-                  className={inputClass}
-                />
-              </Field>
+              {/* Link lama tetap dipakai sampai owner menandai titik. */}
+              <input
+                type="hidden"
+                name="pickup_maps_url"
+                value={initial.pickup_maps_url}
+              />
+              <LocationPicker
+                prefix="pickup"
+                initial={initial.pickup_point}
+                center={storePickupPoint}
+                label="Titik lokasi ambil PO ini (opsional)"
+                classes={ownerPicker}
+              />
             </div>
           )}
           <div className="mt-4">

@@ -45,6 +45,23 @@ Bucket Storage `toko` dan kebijakannya dibuat otomatis oleh migrasi.
 
    Rancangan lengkap: [notifikasi.md](./notifikasi.md).
 
+   Peta untuk menandai titik alamat (opsional). Tanpa variabel ini, pemesan dan owner tetap bisa
+   menandai titik lewat tombol "Pakai lokasi saya sekarang" (GPS perangkat), tetapi tanpa peta dan
+   pencarian tempat.
+
+   | Nama                              | Nilai                         |
+   | --------------------------------- | ----------------------------- |
+   | `NEXT_PUBLIC_GOOGLE_MAPS_API_KEY` | API key Google Maps (browser) |
+
+   Cara membuat key di [Google Cloud Console](https://console.cloud.google.com):
+   1. Buat atau pilih project, lalu aktifkan billing (Google memberi kuota gratis bulanan).
+   2. **APIs & Services → Library**: aktifkan **Maps JavaScript API** dan **Places API (New)**.
+   3. **APIs & Services → Credentials → Create credentials → API key**.
+   4. Batasi key itu: **Application restrictions → Websites**, isi `https://<domain>/*` (dan
+      `http://localhost:3000/*` untuk pengembangan); **API restrictions** hanya dua API di atas.
+      Key ini terlihat di browser, jadi pembatasan inilah pengamannya.
+   5. Opsional: pasang batas kuota harian di **Quotas** supaya tagihan tidak melonjak.
+
 3. Deploy, lalu sambungkan domain di **Settings → Domains**.
 
 ## 3. Mendaftarkan toko baru

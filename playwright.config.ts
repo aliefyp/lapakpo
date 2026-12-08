@@ -19,6 +19,8 @@ export default defineConfig({
     reuseExistingServer: !process.env.CI,
     env: {
       E2E: "1",
+      // Tanpa peta Google: pemilih titik memakai lokasi perangkat (geolokasi palsu Playwright).
+      NEXT_PUBLIC_GOOGLE_MAPS_API_KEY: "",
       // Kunci VAPID khusus tes: tidak pernah mengirim ke layanan push sungguhan.
       NEXT_PUBLIC_VAPID_PUBLIC_KEY:
         "BDijK7_7T9_epqgPqqaANV5JJnELRiVWyNkuqDB8RZt8cE8oD_ZSMmkTJ_mLtLfMsG7-OqOv33QkAjEVzKJaQQc",

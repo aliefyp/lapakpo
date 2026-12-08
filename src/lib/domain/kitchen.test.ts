@@ -118,6 +118,16 @@ describe("day summary and recap", () => {
       "*Ambil sendiri*\n1. Budi #BBBBB: Risoles ×3 · Lunas",
     );
     expect(text).not.toContain("CCCCC");
+    expect(text).not.toContain("Peta:");
+  });
+
+  it("adds a maps link when the customer marked a point", () => {
+    const text = deliveryText(po, [
+      { ...base, address_lat: -6.2, address_lng: 106.8 },
+    ]);
+    expect(text).toContain(
+      "   Jl. Mawar 2 (pagar hijau)\n   Peta: https://www.google.com/maps/search/?api=1&query=-6.2,106.8\n",
+    );
   });
 
   it("names each order's date when the list spans several dates", () => {
