@@ -84,3 +84,16 @@ halaman paket di Pengaturan Toko. Ini proyek tersendiri, dikerjakan setelah rili
 3. Pembayaran tahap 1, bila ada sinyal dari pilot.
 4. Fitur Pro lain dan penagihan.
 5. Ready stock, bila diminta.
+
+## Pembayaran (diputuskan 8 Des 2026)
+
+- **Tidak memakai payment gateway.** Pendaftaran (KYC) berat untuk UMKM rumahan, dana cair lebih
+  lambat dan terpotong, pemesan terbiasa transfer langsung, dan alur DP/ongkir/pembatalan jadi rumit.
+- **Tidak memakai cek mutasi otomatis (Moota dkk).** Biaya ± Rp 100.000 per rekening per bulan
+  terlalu mahal untuk dibundel ke Pro, dan menyimpan akses internet banking owner berisiko.
+- **Berikutnya: QRIS dinamis, gratis untuk semua paket.** QRIS statis toko diberi nominal tagihan
+  (opsional kode unik beberapa rupiah supaya mudah dicocokkan di mutasi; ikut DP/sisa tagihan).
+  Owner tetap menandai Lunas manual. Uji dulu dengan QRIS toko pilot di beberapa aplikasi
+  (m-banking BCA/BRI/Mandiri, GoPay, OVO, DANA, ShopeePay) sebelum dirilis.
+- **Isi Pro:** beberapa PO sekaligus, Laporan lengkap, ekspor Excel, nanti pengingat WhatsApp.
+  Bentuk harga: satu harga yang jelas; hindari skema berlapis (langganan + kredit + potongan).
