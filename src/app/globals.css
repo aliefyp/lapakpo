@@ -1254,3 +1254,17 @@ a {
   border-radius: 0;
   font-family: inherit;
 }
+/* Bingkai luar sudah menandai fokus; ring biru bawaan Google tidak perlu. */
+.map-search gmp-place-autocomplete::part(focus-ring) {
+  display: none;
+}
+.map-search gmp-place-autocomplete::part(prediction-list) {
+  background-color: var(--ground);
+  color: var(--ink);
+}
+.map-search gmp-place-autocomplete::part(prediction-item-main-text) {
+  color: var(--ink);
+}
+.map-search gmp-place-autocomplete::part(prediction-item-selected) {
+  background-color: color-mix(in oklab, var(--ink) 8%, var(--ground));
+}

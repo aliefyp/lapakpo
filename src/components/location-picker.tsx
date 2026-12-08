@@ -212,7 +212,16 @@ function MapSheet({
           "placeholder",
           "Cari jalan, perumahan, atau tempat",
         );
-        search.style.width = "100%";
+        // Tanpa ini Google mengikuti mode gelap perangkat; bingkai dan warna datang dari tema.
+        Object.assign(search.style, {
+          width: "100%",
+          colorScheme: "light",
+          backgroundColor: "transparent",
+          color: "var(--ink)",
+          border: "0",
+          borderRadius: "0",
+          fontFamily: "inherit",
+        });
         search.addEventListener("gmp-select", async (event) => {
           const prediction = (
             event as unknown as {
