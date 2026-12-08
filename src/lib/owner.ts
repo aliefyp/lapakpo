@@ -14,7 +14,8 @@ import type {
 import type { KitchenOrder } from "@/lib/domain/kitchen";
 import type { ExportOrder, ExportPo } from "@/lib/domain/ekspor";
 import { parseAddons, type AddonSnap } from "@/lib/domain/addons";
-import { poProfit, type ProfitAddon } from "@/lib/domain/profit";
+import type { CurrentCosts, ProfitAddon } from "@/lib/domain/profit";
+import type { PoReportOrder } from "@/lib/domain/po-report";
 
 /**
  * Sesi owner dan tokonya. Mengarahkan ke /masuk bila belum masuk. Di-cache per request karena
@@ -132,30 +133,30 @@ function parseCostedAddons(value: unknown): ProfitAddon[] {
 }
 
 /**
- * Laba kotor satu PO (docs/hpp.md). HPP dari salinan di pesanan; yang kosong memakai HPP katalog
- * saat ini. Hanya untuk owner: tabel biaya dilindungi RLS.
+ * Data tab Laporan satu PO (docs/hpp.md): pesanan beserta salinan HPP, dan HPP katalog untuk
+ * salinan yang kosong. Hanya untuk owner: tabel biaya dilindungi RLS.
  */
-export async function getPoProfit(
+export async function getPoReportData(
   { supabase, store }: { supabase: Owner["supabase"]; store: OwnerStore },
   poId: string,
-) {
-  const [{ data: rows }, { data: poItems }] = await Promise.all([
+): Promise<{ orders: PoReportOrder[]; costs: CurrentCosts }> {
+  const [{ data: rows, error }, { data: poItems }] = await Promise.all([
     supabase
       .from("orders")
       .select(
-        "status, discount, order_items(po_item_id, product_name, price, qty, hpp, addons)",
+        "status, payment_status, paid_amount, discount, shipping_fee, fulfillment, delivery_date, customer_wa, order_items(po_item_id, product_name, price, qty, hpp, addons)",
       )
       .eq("store_id", store.id)
       .eq("pre_order_id", poId),
     supabase.from("po_items").select("id, product_id").eq("pre_order_id", poId),
   ]);
+  if (error) throw new Error(error.message);
   const productOf = new Map(
     (poItems ?? []).map((item) => [item.id, item.product_id]),
   );
-  const orders = (rows ?? []).map((o) => ({
-    status: o.status,
-    discount: o.discount,
-    lines: o.order_items.map((i) => ({
+  const orders = (rows ?? []).map(({ order_items, ...o }) => ({
+    ...o,
+    lines: order_items.map((i) => ({
       productId: productOf.get(i.po_item_id) ?? null,
       productName: i.product_name,
       qty: i.qty,
@@ -186,10 +187,13 @@ export async function getPoProfit(
       : Promise.resolve({ data: [] }),
   ]);
 
-  return poProfit(orders, {
-    products: new Map((productCosts ?? []).map((c) => [c.product_id, c.hpp])),
-    addons: new Map((addonCosts ?? []).map((c) => [c.addon_id, c.hpp])),
-  });
+  return {
+    orders,
+    costs: {
+      products: new Map((productCosts ?? []).map((c) => [c.product_id, c.hpp])),
+      addons: new Map((addonCosts ?? []).map((c) => [c.addon_id, c.hpp])),
+    },
+  };
 }
 
 export type EditorMenuItem = {
@@ -445,7 +449,7 @@ type ReportOrderRow = Omit<ReportOrder, "lines"> & {
 /**
  * Data halaman Laporan sejak `since` (YYYY-MM-DD, tanggal kirim): PO, pesanan dengan baris menu
  * dan HPP, kuota per baris PO, HPP katalog saat ini (cadangan bila salinan kosong, sama seperti
- * getPoProfit), dan tagihan dari semua bulan. `history` (riwayat pelanggan semua bulan) hanya
+ * poProfit), dan tagihan dari semua bulan. `history` (riwayat pelanggan semua bulan) hanya
  * dimuat bila diminta, untuk tab Pelanggan.
  */
 export async function getReport({

@@ -8,7 +8,7 @@ import {
   ArrowLeft,
   BellRing,
   Bike,
-  Calculator,
+  ChartColumn,
   CalendarX,
   Check,
   ChevronRight,
@@ -34,8 +34,7 @@ import { ChatProvider } from "@/components/owner/chat-context";
 import { ActionButton } from "@/components/owner/confirm-button";
 import { ChipRow } from "@/components/owner/chip-row";
 import { CopyButton } from "@/components/owner/copy-button";
-import { ExportCard } from "@/components/owner/export-card";
-import { isPro } from "@/lib/domain/plan";
+import { PoReport } from "@/components/owner/po-report";
 import { OrderCard } from "@/components/owner/order-card";
 import { OrdersTable } from "@/components/owner/orders-table";
 import { OrderSearch } from "@/components/owner/order-search";
@@ -78,7 +77,6 @@ import { ORDER_STATUS_LABEL, type OrderStatus } from "@/lib/domain/status";
 import { displayWa, waLink } from "@/lib/domain/whatsapp";
 import {
   getDashboard,
-  getPoProfit,
   requireOwner,
   type DashboardOrder,
   type DashboardPo,
@@ -91,7 +89,15 @@ export const metadata: Metadata = {
 };
 
 type Props = PageProps<"/dashboard/po/[id]">;
-type Tab = "pesanan" | "rekap" | "antar";
+type Tab = "pesanan" | "produksi" | "delivery" | "laporan";
+/** Nama tab lama tetap bisa dibuka dari tautan yang sudah tersimpan. */
+const TAB_ALIAS: Record<string, Tab> = {
+  produksi: "produksi",
+  rekap: "produksi",
+  delivery: "delivery",
+  antar: "delivery",
+  laporan: "laporan",
+};
 
 const STATUS_DOT: Record<OrderStatus, string> = {
   baru: "bg-st-new",
@@ -171,12 +177,7 @@ async function Dashboard({ params, searchParams }: Props) {
   const data = await getDashboard({ supabase: owner.supabase, store }, id);
   const { po } = data;
   if (!po) notFound();
-  const tab: Tab =
-    pick("tab") === "rekap"
-      ? "rekap"
-      : pick("tab") === "antar"
-        ? "antar"
-        : "pesanan";
+  const tab: Tab = TAB_ALIAS[pick("tab") ?? ""] ?? "pesanan";
   const filter = ORDER_FILTERS.find((f) => f === pick("filter")) ?? null;
   const query = (pick("q") ?? "").trim().slice(0, 60);
   const table = pick("tampil") === "tabel";
@@ -372,8 +373,9 @@ async function Dashboard({ params, searchParams }: Props) {
         items={(
           [
             ["pesanan", "Pesanan", List],
-            ["rekap", "Rekap produksi", ClipboardList],
-            ["antar", "Antar & ambil", Bike],
+            ["produksi", "Produksi", ClipboardList],
+            ["delivery", "Delivery", Bike],
+            ["laporan", "Laporan", ChartColumn],
           ] as const
         ).map(([key, label, icon]) => ({
           key,
@@ -405,100 +407,79 @@ async function Dashboard({ params, searchParams }: Props) {
           </EmptyState>
         ) : tab === "pesanan" ? (
           <ChatProvider value={chat}>
-            <div
-              className={`flex flex-col gap-6 ${table ? "" : "xl:grid xl:grid-cols-[minmax(0,1fr)_20rem] xl:items-start"}`}
-            >
-              <div className="flex min-w-0 flex-col gap-5">
-                {allDone && !narrowed && (
-                  <DonePanel
-                    count={live.length}
-                    total={summary.total}
-                    unpaid={todo.unpaidTotal}
-                  />
-                )}
-                <Toolbar
-                  base={base}
-                  filter={filter}
-                  query={query}
-                  counts={counts}
-                  href={href}
-                  table={table}
-                  tampil={table ? "tabel" : undefined}
+            <div className="flex min-w-0 flex-col gap-5">
+              {allDone && !narrowed && (
+                <DonePanel
+                  count={live.length}
+                  total={summary.total}
+                  unpaid={todo.unpaidTotal}
                 />
-                {narrowed && shown.length > 0 && (
-                  <p className="text-ink-soft -mt-2 text-sm">
-                    {shown.length} dari {orders.length} pesanan
-                    {filter && ` · ${FILTER_LABEL[filter]}`}
-                    {query && ` · “${query}”`} ·{" "}
-                    <Link
-                      href={href({})}
-                      className="text-ink font-medium underline underline-offset-2"
-                    >
+              )}
+              <Toolbar
+                base={base}
+                filter={filter}
+                query={query}
+                counts={counts}
+                href={href}
+                table={table}
+                tampil={table ? "tabel" : undefined}
+              />
+              {narrowed && shown.length > 0 && (
+                <p className="text-ink-soft -mt-2 text-sm">
+                  {shown.length} dari {orders.length} pesanan
+                  {filter && ` · ${FILTER_LABEL[filter]}`}
+                  {query && ` · “${query}”`} ·{" "}
+                  <Link
+                    href={href({})}
+                    className="text-ink font-medium underline underline-offset-2"
+                  >
+                    Tampilkan semua
+                  </Link>
+                </p>
+              )}
+              {shown.length === 0 ? (
+                <EmptyState
+                  compact
+                  icon={SearchX}
+                  title="Tidak ada pesanan yang cocok"
+                  action={
+                    <Link href={href({})} className={secondaryButton}>
                       Tampilkan semua
                     </Link>
-                  </p>
-                )}
-                {shown.length === 0 ? (
-                  <EmptyState
-                    compact
-                    icon={SearchX}
-                    title="Tidak ada pesanan yang cocok"
-                    action={
-                      <Link href={href({})} className={secondaryButton}>
-                        Tampilkan semua
-                      </Link>
-                    }
-                  >
-                    Coba nama, kode, atau menu lain, atau lepas saringannya.
-                  </EmptyState>
-                ) : (
-                  <>
-                    <div className={table ? "md:hidden" : ""}>
-                      <StatusBoard
-                        orders={shown}
-                        foldFinished={!narrowed}
-                        showDate={days.length > 1 && !day}
-                      />
+                  }
+                >
+                  Coba nama, kode, atau menu lain, atau lepas saringannya.
+                </EmptyState>
+              ) : (
+                <>
+                  <div className={table ? "md:hidden" : ""}>
+                    <StatusBoard
+                      orders={shown}
+                      foldFinished={!narrowed}
+                      showDate={days.length > 1 && !day}
+                    />
+                  </div>
+                  {table && (
+                    <div className="hidden md:block">
+                      <OrdersTable orders={shown} />
                     </div>
-                    {table && (
-                      <div className="hidden md:block">
-                        <OrdersTable orders={shown} />
-                      </div>
-                    )}
-                  </>
-                )}
-              </div>
-              <aside
-                aria-labelledby="produksi"
-                className={table ? "" : "xl:sticky xl:top-16"}
-              >
-                <QuotaPanel
-                  orders={orders}
-                  menu={data.menu}
-                  showQuota={!day}
-                  more={href({ tab: "rekap" })}
-                />
-              </aside>
+                  )}
+                </>
+              )}
             </div>
           </ChatProvider>
-        ) : tab === "rekap" ? (
-          <Recap
-            po={scope}
-            orders={orders}
-            menu={data.menu}
-            showQuota={!day}
-            pro={isPro(store)}
-            profit={
-              <Suspense
-                fallback={<div className={`${card} h-56 animate-pulse`} />}
-              >
-                <ProfitCard
-                  owner={{ supabase: owner.supabase, store }}
-                  poId={po.id}
-                />
-              </Suspense>
-            }
-          />
+        ) : tab === "produksi" ? (
+          <Recap po={scope} orders={orders} menu={data.menu} showQuota={!day} />
+        ) : tab === "laporan" ? (
+          <Suspense fallback={<div className={`${card} h-56 animate-pulse`} />}>
+            <PoReport
+              owner={{ supabase: owner.supabase, store }}
+              poId={po.id}
+              menu={data.menu}
+              day={day}
+              unpaidHref={href({ tab: "pesanan", filter: "belum-bayar" })}
+            />
+          </Suspense>
         ) : (
           <Deliveries po={scope} orders={orders} chat={chat} />
         )}
@@ -609,10 +590,8 @@ function Toolbar({
   tampil: string | undefined;
 }) {
   return (
-    // Kolom cari di samping chip hanya bila kolomnya lebar (tanpa panel kuota di kanan, atau
-    // layar sangat lebar); selain itu di barisnya sendiri supaya tidak sesak.
-    <div className="flex flex-col gap-3 lg:flex-row lg:items-center xl:flex-col xl:items-stretch 2xl:flex-row 2xl:items-center">
-      <div className="flex min-w-0 items-center gap-3 lg:flex-1">
+    <div className="flex flex-col gap-3 2xl:flex-row 2xl:items-center">
+      <div className="flex min-w-0 items-center gap-3 2xl:flex-1">
         <nav
           aria-label="Saring pesanan"
           className="-mx-4 flex min-w-0 flex-1 items-center gap-2.5 md:mx-0"
@@ -897,7 +876,6 @@ function QuotaList({
   orders,
   menu,
   large = false,
-  orderedOnly = false,
   showQuota = true,
 }: {
   orders: DashboardOrder[];
@@ -905,11 +883,8 @@ function QuotaList({
   large?: boolean;
   /** Kuota berlaku untuk seluruh PO; saat disaring per tanggal, angka kuota tidak ditampilkan. */
   showQuota?: boolean;
-  /** Ringkasan hanya memuat menu yang sudah dipesan; rekap produksi memuat semuanya. */
-  orderedOnly?: boolean;
 }) {
-  const all = quotaRecap(orders, menu);
-  const rows = orderedOnly ? all.filter((r) => r.qty > 0) : all;
+  const rows = quotaRecap(orders, menu);
   if (rows.length === 0)
     return (
       <EmptyState
@@ -986,217 +961,36 @@ function QuotaList({
   );
 }
 
-function QuotaPanel({
-  orders,
-  menu,
-  more,
-  showQuota,
-}: {
-  orders: DashboardOrder[];
-  menu: QuotaLine[];
-  more: string;
-  showQuota: boolean;
-}) {
-  return (
-    <section aria-labelledby="produksi" className={`${card} px-5 pt-4 pb-1`}>
-      <div className="flex items-baseline gap-2">
-        <h2 id="produksi" className="flex-1 text-sm font-semibold">
-          Yang harus dibuat
-        </h2>
-        <Link
-          href={more}
-          scroll={false}
-          className="hit-44 text-ink-soft hover:text-ink text-sm underline-offset-2 hover:underline"
-        >
-          Rekap lengkap
-        </Link>
-      </div>
-      <QuotaList
-        orders={orders}
-        menu={menu}
-        orderedOnly
-        showQuota={showQuota}
-      />
-    </section>
-  );
-}
-
 function Recap({
   po,
   orders,
   menu,
   showQuota,
-  profit,
-  pro,
 }: {
   po: DashboardPo;
   orders: DashboardOrder[];
   menu: QuotaLine[];
   showQuota: boolean;
-  pro: boolean;
-  /** Kartu laba kotor; dimuat terpisah karena butuh tabel biaya. */
-  profit: React.ReactNode;
 }) {
   const text = recapText(po, orders);
   return (
-    <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,22rem)]">
-      <section aria-labelledby="rekap">
-        <div className="flex flex-wrap items-center gap-3">
-          <div className="min-w-0 flex-1">
-            <h2 id="rekap" className="font-semibold">
-              Rekap produksi
-            </h2>
-            <p className="text-ink-soft text-sm">
-              Jumlah yang harus dibuat untuk kirim{" "}
-              {formatDateChoices(po.delivery_dates)}. Pesanan batal tidak
-              dihitung.
-            </p>
-          </div>
-          <CopyButton text={text} label="Salin rekap" />
+    <section aria-labelledby="rekap" className="max-w-2xl">
+      <div className="flex flex-wrap items-center gap-3">
+        <div className="min-w-0 flex-1">
+          <h2 id="rekap" className="font-semibold">
+            Rekap produksi
+          </h2>
+          <p className="text-ink-soft text-sm">
+            Jumlah yang harus dibuat untuk kirim{" "}
+            {formatDateChoices(po.delivery_dates)}. Pesanan batal tidak
+            dihitung.
+          </p>
         </div>
-        <div className={`${card} mt-4 px-5`}>
-          <QuotaList orders={orders} menu={menu} large showQuota={showQuota} />
-        </div>
-      </section>
-      <div className="flex flex-col gap-6 lg:mt-[3.75rem]">
-        {profit}
-        <ExportCard
-          locked={!pro}
-          href={`/dashboard/po/${po.id}/ekspor`}
-          description="Semua pesanan PO ini, termasuk yang batal: ringkasan, per pesanan, dan per item."
-        />
+        <CopyButton text={text} label="Salin rekap" />
       </div>
-    </div>
-  );
-}
-
-const UUID = /^[0-9a-f-]{36}$/i;
-
-/**
- * Laba kotor PO (docs/hpp.md). Tidak ikut ke teks rekap WhatsApp, yang sering diteruskan ke tim
- * dapur. Baris tanpa HPP tidak dihitung sebagai modal 0; labanya ditandai sementara.
- */
-async function ProfitCard({
-  owner,
-  poId,
-}: {
-  owner: Parameters<typeof getPoProfit>[0];
-  poId: string;
-}) {
-  const p = await getPoProfit(owner, poId);
-  const missing = [
-    ...p.missingProducts.map((m) => ({
-      ...m,
-      href: UUID.test(m.id) ? `/dashboard/menu/${m.id}` : null,
-    })),
-    ...p.missingAddons.map((m) => ({
-      ...m,
-      href: UUID.test(m.id) ? `/dashboard/menu/addon/${m.id}` : null,
-    })),
-  ];
-  const percent =
-    p.margin === null
-      ? null
-      : new Intl.NumberFormat("id-ID", {
-          style: "percent",
-          maximumFractionDigits: 0,
-        }).format(p.margin);
-
-  return (
-    <section aria-labelledby="laba" className={`${card} p-4`}>
-      <div className="flex items-center gap-2">
-        <h2 id="laba" className="flex-1 text-sm font-semibold">
-          Laba kotor
-        </h2>
-        {p.orders > 0 && !p.noCost && !p.complete && (
-          <Pill tone="warning">Sementara</Pill>
-        )}
+      <div className={`${card} mt-4 px-5`}>
+        <QuotaList orders={orders} menu={menu} large showQuota={showQuota} />
       </div>
-
-      {p.orders === 0 ? (
-        <EmptyState
-          plain
-          level={3}
-          tone={1}
-          icon={Wallet}
-          title="Belum ada pesanan"
-        >
-          Laba muncul begitu pesanan masuk.
-        </EmptyState>
-      ) : p.noCost ? (
-        <EmptyState
-          plain
-          level={3}
-          tone={1}
-          icon={Calculator}
-          title="Modal per porsi belum diisi"
-          action={
-            <Link href="/dashboard/menu" className={secondaryButton}>
-              Isi modal di Menu
-              <ChevronRight aria-hidden className="size-4" />
-            </Link>
-          }
-        >
-          Isi modal (HPP) tiap menu untuk melihat laba PO ini.
-        </EmptyState>
-      ) : (
-        <>
-          <p
-            className={`mt-3 text-[1.75rem] leading-none font-bold tracking-[-0.02em] tabular-nums ${p.profit < 0 ? "text-danger" : ""}`}
-          >
-            <span className="text-ink-soft mr-1 text-lg font-semibold">
-              {p.profit < 0 ? "−Rp" : "Rp"}
-            </span>
-            {formatRupiah(Math.abs(p.profit)).replace(/^Rp\s?/, "")}
-          </p>
-          <p className="text-ink-soft mt-1.5 text-[0.8125rem]">
-            {percent !== null && `Margin ${percent} · `}
-            {p.orders} pesanan aktif
-          </p>
-          <dl className="divide-rule mt-4 divide-y text-sm tabular-nums">
-            <div className="flex justify-between gap-3 py-2">
-              <dt className="text-ink-soft">Nilai pesanan</dt>
-              <dd>{formatRupiah(p.revenue)}</dd>
-            </div>
-            <div className="flex justify-between gap-3 py-2">
-              <dt className="text-ink-soft">Modal (HPP)</dt>
-              <dd>−{formatRupiah(p.cost)}</dd>
-            </div>
-          </dl>
-        </>
-      )}
-
-      {p.orders > 0 && !p.noCost && missing.length > 0 && (
-        <div className="bg-pill-warning text-pill-warning-ink mt-3 rounded-xl p-3 text-[0.8125rem]">
-          <p className="font-medium">
-            Modal belum diisi, jadi belum ikut dihitung:
-          </p>
-          <ul className="mt-1.5 flex flex-wrap gap-x-3 gap-y-1">
-            {missing.map((m) =>
-              m.href ? (
-                <li key={m.id}>
-                  <Link
-                    href={m.href}
-                    className="font-semibold underline underline-offset-2"
-                  >
-                    {m.name}
-                  </Link>
-                </li>
-              ) : (
-                <li key={m.id} className="font-semibold">
-                  {m.name}
-                </li>
-              ),
-            )}
-          </ul>
-        </div>
-      )}
-
-      {p.orders > 0 && (
-        <p className="text-ink-soft mt-3 text-xs">
-          Ongkir tidak dihitung. Batal tidak dihitung. Hanya terlihat oleh Anda.
-        </p>
-      )}
     </section>
   );
 }

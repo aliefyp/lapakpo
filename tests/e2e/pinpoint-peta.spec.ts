@@ -131,7 +131,7 @@ test("owner opens the customer's point from the delivery list", async ({
   page,
 }) => {
   await signIn(page);
-  await page.goto(`/dashboard/po/${RISOLES_PO}?tab=antar`);
+  await page.goto(`/dashboard/po/${RISOLES_PO}?tab=delivery`);
   const row = page.getByRole("listitem").filter({ hasText: "Sari Titik" });
   await expect(row.getByRole("link", { name: "Buka Maps" })).toHaveAttribute(
     "href",

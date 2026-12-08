@@ -153,7 +153,7 @@ test("production recap and delivery list can be copied", async ({
   await signIn(page);
   await openRisoles(page);
 
-  await page.getByRole("link", { name: "Rekap produksi" }).click();
+  await page.getByRole("link", { name: "Produksi", exact: true }).click();
   await expect(page.getByRole("button", { name: "Salin rekap" })).toBeVisible();
   const recap = page
     .getByRole("listitem")
@@ -166,7 +166,7 @@ test("production recap and delivery list can be copied", async ({
   expect(recapText).toContain("*Rekap produksi PO Risoles & Bolu*");
   expect(recapText).toContain("• Risoles Mayo (isi 10): 5");
 
-  await page.getByRole("link", { name: "Antar & ambil" }).click();
+  await page.getByRole("link", { name: "Delivery", exact: true }).click();
   await expect(page.getByText("Jl. Mawar 2, RT 03/RW 04")).toBeVisible();
   await page.getByRole("button", { name: "Salin daftar antar" }).click();
   const text = await page.evaluate(() => navigator.clipboard.readText());

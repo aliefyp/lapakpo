@@ -96,7 +96,7 @@ test("owner edits items, payment and status of an order", async ({ page }) => {
     card.getByRole("button", { name: "Tandai Dikirim" }),
   ).toBeVisible();
 
-  await page.getByRole("link", { name: "Rekap produksi" }).click();
+  await page.getByRole("link", { name: "Produksi", exact: true }).click();
   await expect(page.getByRole("button", { name: "Salin rekap" })).toBeVisible();
   await expect(
     page.getByRole("listitem").filter({ hasText: "Bolu Pandan" }),

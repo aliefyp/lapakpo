@@ -37,6 +37,7 @@ type ItemInput = {
   product_id: string;
   price: number;
   quota: number | null;
+  hpp: number | null;
   sort: number;
 };
 
@@ -89,6 +90,10 @@ export async function savePo(
         product_id: String(i.product_id),
         price: Math.max(0, Math.floor(Number(i.price) || 0)),
         quota: i.quota ? Math.max(1, Math.floor(Number(i.quota))) : null,
+        hpp:
+          typeof i.hpp === "number" && Number.isFinite(i.hpp)
+            ? Math.min(Math.max(0, Math.floor(i.hpp)), 1_000_000_000)
+            : null,
         sort: index,
       }),
     );

@@ -16,6 +16,7 @@ export function poFormInitial(
       price: number;
       quota: number | null;
       sort: number;
+      po_item_costs: { hpp: number } | null;
     }[];
   },
 ): PoFormInitial {
@@ -40,6 +41,7 @@ export function poFormInitial(
           product_id: i.product_id,
           price: i.price,
           quota: i.quota,
+          hpp: i.po_item_costs?.hpp ?? null,
         })),
     };
   }

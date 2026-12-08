@@ -32,10 +32,10 @@ dengan brainstorming seperti `docs/addons.md` sebelum membangun.
 
 ## Diminta owner (8 Des 2026)
 
-8. **HPP per PO.** HPP bisa diubah per PO, sama seperti harga jual, karena harga bahan baku
+8. **HPP per PO.** Selesai (8 Des 2026), lihat [hpp.md](./hpp.md). HPP bisa diubah per PO, sama seperti harga jual, karena harga bahan baku
    naik-turun. HPP di Menu jadi nilai bawaan saat menu dimasukkan ke PO; laba PO lama tidak
    berubah saat HPP menu diubah.
-9. **Penataan ulang halaman detail PO.**
+9. **Penataan ulang halaman detail PO.** Selesai (8 Des 2026), lihat [spec](./spec.md).
    - Tab menjadi: **Pesanan, Produksi, Delivery, Laporan**.
    - Tab Pesanan tanpa kartu "Yang harus dibuat".
    - Tab Produksi tanpa kartu Laba kotor dan Unduh Excel.
