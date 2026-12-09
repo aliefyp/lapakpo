@@ -66,13 +66,14 @@ export async function PoReport({
         <Payments r={r} unpaidHref={unpaidHref} />
       </div>
 
-      <MenuSales rows={r.menus} showQuota={!day} />
-
       <div className="grid items-start gap-5 lg:grid-cols-2 lg:[&>*:only-child]:col-span-2">
         <Fulfillment r={r} shippingHref={shippingHref} />
         {!day && r.days.length > 1 && <Days days={r.days} />}
-        {r.addons.length > 0 && <Addons addons={r.addons} />}
       </div>
+
+      {/* Bagian yang panjangnya bergantung jumlah menu dan add-on ada di paling bawah. */}
+      <MenuSales rows={r.menus} showQuota={!day} />
+      {r.addons.length > 0 && <Addons addons={r.addons} />}
     </div>
   );
 }
