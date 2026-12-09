@@ -145,7 +145,7 @@ async function Home() {
           )}
         </Section>
 
-        <Section title={`Laporan · ${monthLabel(month)}`}>
+        <Section title={`Laporan ${monthLabel(month)}`}>
           <FinanceCard summary={monthSum} trend={trend} menus={menus} />
         </Section>
       </div>
@@ -176,8 +176,11 @@ async function Home() {
                         {formatDay(row.date, today)}
                       </span>
                       <span className="text-ink-soft block truncate text-[0.8125rem]">
-                        {row.poTitle} · {row.delivery} antar · {row.pickup}{" "}
-                        ambil
+                        {row.poTitle}
+                      </span>
+                      <span className="text-ink-soft flex flex-wrap gap-x-3 text-[0.8125rem]">
+                        <span>{row.delivery} antar</span>
+                        <span>{row.pickup} ambil</span>
                       </span>
                     </span>
                     {row.notReady > 0 ? (
@@ -239,7 +242,7 @@ function Section({
   title: string;
   children: React.ReactNode;
 }) {
-  const id = `bagian-${title.split(" ·")[0].toLowerCase().replace(/\s+/g, "-")}`;
+  const id = `bagian-${title.split(" ")[0].toLowerCase().replace(/\s+/g, "-")}`;
   return (
     <section aria-labelledby={id}>
       <h2 id={id} className="mb-3 text-base font-semibold">
@@ -268,7 +271,7 @@ function attentionText(row: AttentionRow) {
     case "ongkir":
       return `${row.count} pesanan antar belum ada ongkir`;
     case "belum-bayar":
-      return `${row.count} pesanan belum lunas · ${formatRupiah(row.amount)}`;
+      return `${row.count} pesanan belum lunas`;
   }
 }
 
@@ -287,6 +290,11 @@ function AttentionItem({ row }: { row: AttentionRow }) {
           {row.poTitle}
         </span>
       </span>
+      {row.kind === "belum-bayar" && (
+        <span className="text-danger shrink-0 text-sm font-semibold tabular-nums">
+          {formatRupiah(row.amount)}
+        </span>
+      )}
       <ChevronRight aria-hidden className="text-ink-soft size-4 shrink-0" />
     </Link>
   );
@@ -311,11 +319,11 @@ function OpenPoRow({
           <span className="text-sm font-semibold">{po.title}</span>
           <Pill tone="positive">Buka</Pill>
         </div>
-        <p className="text-ink-soft mt-0.5 text-[0.8125rem] tabular-nums">
+        <p className="text-ink-soft mt-0.5 flex flex-wrap gap-x-3 text-[0.8125rem] tabular-nums">
           <span className="text-ink font-semibold">
             {summary.count} pesanan
           </span>
-          {` · ${formatRupiah(summary.total)}`}
+          <span>{formatRupiah(summary.total)}</span>
         </p>
         <div className="mt-2.5">
           <PoDates po={po} timezone={timezone} />

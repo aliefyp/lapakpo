@@ -65,7 +65,7 @@ test("customer picks one of the delivery dates", async ({ page }) => {
   await page.setExtraHTTPHeaders({ "x-forwarded-for": "203.0.113.99" });
   await page.goto(`/dapur-demo/${BROWNIES}`);
   await expect(
-    page.getByText(`${shortDate(5)} · ${shortDate(6)}`),
+    page.getByText(`${shortDate(5)} / ${shortDate(6)}`),
   ).toBeVisible();
   await page
     .getByRole("button", { name: /^Tambah / })

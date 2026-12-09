@@ -85,11 +85,11 @@ test("customer orders a menu with and without an add-on and the owner sees it", 
   });
   await sheet.getByText("Taburan keju").click();
   await sheet.getByRole("button", { name: "Tambah jumlah" }).click();
-  await sheet.getByRole("button", { name: /^Tambah · Rp 150\.000$/ }).click();
+  await sheet.getByRole("button", { name: /^Tambah ?Rp 150\.000$/ }).click();
   await expect(sheet).toHaveCount(0);
 
   await bolu.getByRole("button", { name: "Tambah" }).click();
-  await sheet.getByRole("button", { name: /^Tambah · Rp 70\.000$/ }).click();
+  await sheet.getByRole("button", { name: /^Tambah ?Rp 70\.000$/ }).click();
   await expect(bolu).toContainText("3 di keranjang");
   await expect(page.getByText("Rp 220.000")).toBeVisible();
 

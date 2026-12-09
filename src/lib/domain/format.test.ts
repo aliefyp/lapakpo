@@ -27,7 +27,7 @@ describe("format", () => {
   it("lists the delivery dates a customer can choose", () => {
     expect(formatDateChoices(["2026-12-12"])).toBe("Sab, 12 Des");
     expect(formatDateChoices(["2026-12-12", "2026-12-13"])).toBe(
-      "Sab, 12 Des · Min, 13 Des",
+      "Sab, 12 Des / Min, 13 Des",
     );
     expect(
       formatDateChoices([
@@ -36,7 +36,7 @@ describe("format", () => {
         "2026-12-19",
         "2026-12-20",
       ]),
-    ).toBe("Sab, 12 Des – Min, 20 Des · 4 pilihan");
+    ).toBe("Sab, 12 Des – Min, 20 Des (4 pilihan)");
   });
 
   it("formats a deadline in the store timezone", () => {

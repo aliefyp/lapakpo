@@ -94,7 +94,9 @@ test("owner opens a PO from the Pre Order list and advances an order", async ({
     page.getByText("Tutup pesanan", { exact: true }).filter({ visible: true }),
   ).toBeVisible();
 
-  await expect(page.getByText("3 pesanan · 2 antar · 1 ambil")).toBeVisible();
+  await expect(
+    page.getByRole("definition").filter({ hasText: /^3$/ }),
+  ).toBeVisible();
   const card = page.getByRole("article", { name: /Contoh Rina/ });
   await expect(
     card.getByRole("button", { name: /^Ongkir belum diisi/ }),

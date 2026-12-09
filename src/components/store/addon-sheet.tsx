@@ -144,9 +144,10 @@ export function AddonSheet({
               onAdd(chosen, Math.min(qty, max));
               dialog.current?.close();
             }}
-            className="t-btn flex h-12 min-w-0 flex-1 items-center justify-center gap-1.5 px-3 tabular-nums"
+            className="t-btn flex h-12 min-w-0 flex-1 items-center justify-center gap-3 px-3 tabular-nums"
           >
-            Tambah · {formatRupiah(total)}
+            <span>Tambah</span>
+            <span>{formatRupiah(total)}</span>
           </button>
         </div>
         {max < 99 && (

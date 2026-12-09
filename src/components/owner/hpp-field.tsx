@@ -31,7 +31,7 @@ export function HppField({
     <div>
       <label htmlFor={id} className="mb-1.5 block font-medium">
         {compact ? "Modal per porsi" : "Modal per porsi (HPP)"}
-        <span className="text-ink-soft font-normal"> · opsional</span>
+        <span className="text-ink-soft font-normal"> (opsional)</span>
       </label>
       {/* Kosong berarti belum diisi, bukan 0. */}
       <MoneyInput

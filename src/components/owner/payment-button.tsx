@@ -73,7 +73,7 @@ export function PaymentButton({
   const dpAmount = Number(dp.replace(/\D/g, "")) || 0;
   const label =
     payment.payment_status === "dp" && due > 0
-      ? `DP · sisa ${formatRupiah(due)}`
+      ? `DP, sisa ${formatRupiah(due)}`
       : PAYMENT_STATUS_LABEL[payment.payment_status];
 
   return (
@@ -102,7 +102,7 @@ export function PaymentButton({
         >
           <p className="text-sm font-semibold">Catat pembayaran</p>
           <p className="text-ink-soft text-[0.8125rem] tabular-nums">
-            {name} · Total {formatRupiah(total)}
+            Total {name}: {formatRupiah(total)}
           </p>
 
           {payment.payment_status !== "lunas" && (
@@ -123,7 +123,7 @@ export function PaymentButton({
               className="bg-brand text-brand-ink hover:bg-brand/85 mt-3 flex h-11 w-full items-center justify-center gap-1.5 rounded-full text-sm font-semibold tabular-nums disabled:opacity-60"
             >
               <Check aria-hidden className="size-4" />
-              Lunas · {formatRupiah(total)}
+              Lunas {formatRupiah(total)}
             </button>
           )}
 

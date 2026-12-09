@@ -107,11 +107,10 @@ export function VariantSheet({
                       <span
                         className={
                           soldOut
-                            ? "text-danger font-semibold"
-                            : "text-ink-soft"
+                            ? "text-danger ml-3 font-semibold"
+                            : "text-ink-soft ml-3"
                         }
                       >
-                        {" · "}
                         {soldOut ? "Habis" : `Sisa ${v.remaining}`}
                       </span>
                     )}
@@ -164,11 +163,16 @@ export function VariantSheet({
             onAdd(lines.map(({ itemId, qty }) => ({ itemId, qty })));
             dialog.current?.close();
           }}
-          className="t-btn mt-5 flex h-12 w-full items-center justify-center gap-1.5 px-3 tabular-nums"
+          className="t-btn mt-5 flex h-12 w-full items-center justify-center gap-3 px-3 tabular-nums"
         >
-          {count === 0
-            ? `Pilih ${label.toLowerCase()} dulu`
-            : `Tambah ke keranjang · ${formatRupiah(total)}`}
+          {count === 0 ? (
+            `Pilih ${label.toLowerCase()} dulu`
+          ) : (
+            <>
+              <span>Tambah ke keranjang</span>
+              <span>{formatRupiah(total)}</span>
+            </>
+          )}
         </button>
       </div>
     </dialog>

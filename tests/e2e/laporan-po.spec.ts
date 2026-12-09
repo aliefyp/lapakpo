@@ -44,7 +44,7 @@ test("owner sets a PO's own cost and reads the PO report", async ({ page }) => {
   const profit = page.getByRole("region", { name: "Laba kotor" });
   await expect(profit).toContainText("151.000");
   const menus = page.getByRole("region", { name: /Penjualan per menu/ });
-  await expect(menus).toContainText("5 terjual dari 15");
+  await expect(menus).toContainText("Sisa 10 dari 15");
   await expect(page.getByRole("region", { name: "Pembayaran" })).toContainText(
     "245.000",
   );

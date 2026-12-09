@@ -40,6 +40,8 @@ export function poReport(
   const days = new Map<string, { orders: number; omzet: number }>();
   const money = { omzet: 0, paid: 0, due: 0, shipping: 0 };
   const payments = { lunas: 0, dp: 0, belum_bayar: 0 };
+  /** Nilai pesanan per status bayar. */
+  const paymentValue = { lunas: 0, dp: 0, belum_bayar: 0 };
   const fulfillment = { delivery: 0, pickup: 0 };
   let missingShipping = 0;
 
@@ -56,6 +58,7 @@ export function poReport(
     money.due += t.due;
     money.shipping += o.shipping_fee ?? 0;
     payments[o.payment_status] += 1;
+    paymentValue[o.payment_status] += t.total;
     fulfillment[o.fulfillment] += 1;
     if (o.fulfillment === "delivery" && o.shipping_fee === null)
       missingShipping += 1;
@@ -105,6 +108,7 @@ export function poReport(
     average: live.length ? Math.round(money.omzet / live.length) : 0,
     ...money,
     payments,
+    paymentValue,
     fulfillment,
     missingShipping,
     days: [...days]

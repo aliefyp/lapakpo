@@ -41,8 +41,9 @@ async function CheckoutContent({ params }: Pick<Props, "params">) {
     <StoreShell store={store}>
       <div className="px-4 pt-2 pb-4">
         <h1 className="t-heading text-3xl">Data pemesan</h1>
-        <p className="text-ink-soft mt-2">
-          {po.title} · kirim{" "}
+        <p className="text-ink-soft mt-2">{po.title}</p>
+        <p className="text-ink-soft">
+          Kirim{" "}
           {po.delivery_dates.length === 1
             ? formatDate(po.delivery_date)
             : formatDateChoices(po.delivery_dates)}

@@ -240,7 +240,7 @@ export function OrderEditor({
         </h2>
         {portions > 0 && (
           <p className="text-ink-soft mt-1 text-sm tabular-nums">
-            {summary.length} menu · {portions} porsi dipilih
+            {portions} porsi dipilih dari {summary.length} menu
           </p>
         )}
         <div className="relative mt-2">
@@ -279,9 +279,11 @@ export function OrderEditor({
                 <div className="flex items-center gap-3">
                   <div className="min-w-0 flex-1">
                     <p className="font-bold">{row.name}</p>
-                    <p className="text-ink-soft text-sm tabular-nums">
-                      {formatRupiah(row.price)}
-                      {row.remaining !== null && ` · sisa ${row.remaining}`}
+                    <p className="text-ink-soft flex flex-wrap gap-x-3 text-sm tabular-nums">
+                      <span>{formatRupiah(row.price)}</span>
+                      {row.remaining !== null && (
+                        <span>Sisa {row.remaining}</span>
+                      )}
                     </p>
                     {over && (
                       <p className="text-danger text-sm font-semibold">

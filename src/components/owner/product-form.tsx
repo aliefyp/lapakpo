@@ -356,7 +356,7 @@ export function ProductForm({
                         className={`flex-1 ${a.is_active ? "" : "text-ink-soft"}`}
                       >
                         {a.name}
-                        {!a.is_active && " · nonaktif"}
+                        {!a.is_active && " (nonaktif)"}
                       </span>
                       <span className="text-ink-soft text-sm tabular-nums">
                         {a.price > 0 ? `+${formatRupiah(a.price)}` : "Gratis"}

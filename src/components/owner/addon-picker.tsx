@@ -138,7 +138,7 @@ export function AddonPicker({
             >
               {chosen.length === 0
                 ? "Pilih add-on dulu"
-                : `Tambah 1 porsi${extra > 0 ? ` · +${formatRupiah(extra)}` : ""}`}
+                : `Tambah 1 porsi${extra > 0 ? ` (+${formatRupiah(extra)})` : ""}`}
             </button>
           </div>
         </div>
