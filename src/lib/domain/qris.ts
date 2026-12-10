@@ -43,6 +43,8 @@ export type QrisInfo = {
   /** "static" (tag 01 = 11) atau "dynamic" (12). */
   kind: "static" | "dynamic";
   merchant: string | null;
+  /** NMID (nomor ID merchant nasional), bila ada di kode. */
+  nmid: string | null;
 };
 
 /** Memeriksa bahwa teks ini QRIS yang utuh: format EMV, CRC benar, versi 01. */
@@ -63,9 +65,20 @@ export function parseQris(payload: string): QrisInfo | null {
   // Harus ada merchant account (tag 26–51) dan mata uang rupiah (360).
   if (!tlvs.some((t) => t.tag >= "26" && t.tag <= "51")) return null;
   if (get("53") !== "360") return null;
+  // NMID ada di sub-tag 02 pada tag merchant account (biasanya 51).
+  let nmid: string | null = null;
+  for (const t of [...tlvs].reverse()) {
+    if (t.tag < "26" || t.tag > "51") continue;
+    const id = parseTlv(t.value)?.find((s) => s.tag === "02")?.value;
+    if (id && /^ID/i.test(id)) {
+      nmid = id;
+      break;
+    }
+  }
   return {
     kind: method === "11" ? "static" : "dynamic",
     merchant: get("59") ?? null,
+    nmid,
   };
 }
 

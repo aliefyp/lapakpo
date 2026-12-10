@@ -20,6 +20,7 @@ const STATIC = (() => {
     tlv("00", "01") +
     tlv("01", "11") +
     tlv("26", tlv("00", "ID.CO.QRIS.WWW") + tlv("01", "936009150000000010")) +
+    tlv("51", tlv("00", "ID.CO.QRIS.WWW") + tlv("02", "ID1020000000010")) +
     tlv("52", "5411") +
     tlv("53", "360") +
     tlv("58", "ID") +
@@ -87,7 +88,7 @@ test("owner uploads a QRIS and the customer scans the amount of the bill", async
   await page.goto(
     `/dapur-demo/pesanan/${order!.code}?t=${order!.access_token}`,
   );
-  await expect(page.getByText("Nominal sudah terisi Rp 85.000")).toBeVisible();
+  await expect(page.getByText("Nominal sudah terisi")).toBeVisible();
 
   // Contoh Rina: diantar, ongkir belum diisi → tidak ada QRIS sama sekali sampai ongkir terisi.
   const { data: rina } = await admin
@@ -111,7 +112,14 @@ test("owner uploads a QRIS and the customer scans the amount of the bill", async
   await page.goto(
     `/dapur-demo/pesanan/${order!.code}?t=${order!.access_token}`,
   );
-  await expect(page.getByText("Nominal sudah terisi Rp 85.000")).toBeVisible();
+  const pay = page.getByRole("region", { name: "Cara bayar" });
+  await expect(pay).toContainText("Sisa tagihan");
+  await expect(pay).toContainText("Rp 85.000");
+  await expect(
+    pay.getByRole("heading", { name: "QRIS Bayar dengan QRIS" }),
+  ).toBeVisible();
+  await expect(pay).toContainText("DAPUR DEMO");
+  await expect(pay).toContainText("NMID ID1020000000010");
 
   // Baca kembali QR yang tampil: harus QRIS dinamis dengan nominal sisa tagihan.
   await page.addScriptTag({
@@ -147,6 +155,7 @@ test("owner uploads a QRIS and the customer scans the amount of the bill", async
   expect(parseQris(decoded!)).toEqual({
     kind: "dynamic",
     merchant: "DAPUR DEMO",
+    nmid: "ID1020000000010",
   });
   expect(qrisAmount(decoded!)).toBe(85000);
 });

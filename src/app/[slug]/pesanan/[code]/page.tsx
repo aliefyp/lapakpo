@@ -1,6 +1,6 @@
 import QRCode from "qrcode";
 import { Alert } from "@/components/alert";
-import { dynamicQris } from "@/lib/domain/qris";
+import { dynamicQris, parseQris } from "@/lib/domain/qris";
 import { pickupLocation, pointMapsUrl, rowPoint } from "@/lib/domain/location";
 import { Suspense } from "react";
 import { headers } from "next/headers";
@@ -114,6 +114,9 @@ async function OrderContent({
     store.payment_qris_payload && totals.due > 0 && !shippingPending
       ? dynamicQris(store.payment_qris_payload, totals.due)
       : null;
+  const qrisInfo = store.payment_qris_payload
+    ? parseQris(store.payment_qris_payload)
+    : null;
   const qrisImage = qrisPayload
     ? await QRCode.toDataURL(qrisPayload, {
         margin: 2,
@@ -273,83 +276,124 @@ async function OrderContent({
             <h2 id="cara-bayar" className="t-heading text-lg">
               Cara bayar
             </h2>
-            <p className="text-ink-soft mt-1 text-sm">
-              {totals.due > 0
-                ? `Bayar ${formatRupiah(totals.due)}, lalu kirim bukti transfer ke WhatsApp ${store.name}.`
-                : `Kirim bukti transfer ke WhatsApp ${store.name}.`}
-            </p>
-            {paymentLines.length > 0 && (
-              <ul className="mt-3 space-y-2">
-                {paymentLines.map((line, index) => {
-                  // Nomor rekening/e-wallet di baris ini (6+ digit, boleh berspasi/strip).
-                  const number = line.match(/\d[\d\s-]{4,}\d/)?.[0];
-                  return (
-                    <li key={index} className="flex items-center gap-3">
-                      <span className="min-w-0 flex-1 font-medium [overflow-wrap:anywhere]">
-                        {line}
-                      </span>
-                      {number && (
-                        <CopyText
-                          text={number.replace(/[\s-]/g, "")}
-                          label={`Salin ${number}`}
-                        />
-                      )}
-                    </li>
-                  );
-                })}
-              </ul>
+            {totals.due > 0 && (
+              <dl className="mt-3 flex items-baseline justify-between gap-3">
+                <dt className="text-ink-soft">
+                  {totals.paid > 0 ? "Sisa tagihan" : "Total tagihan"}
+                </dt>
+                <dd className="t-heading text-2xl tabular-nums">
+                  {formatRupiah(totals.due)}
+                </dd>
+              </dl>
             )}
-            {qrisImage ? (
-              <figure className="mt-4">
-                {/* eslint-disable-next-line @next/next/no-img-element -- QR dibuat di server dari QRIS toko */}
-                <img
-                  src={qrisImage}
-                  alt={`QRIS ${store.name}, nominal ${formatRupiah(totals.due)}`}
-                  className="mx-auto w-full max-w-64 rounded-xl bg-white p-1 print:max-w-40"
-                />
-                <figcaption className="mt-2 text-center text-sm">
-                  <p className="font-semibold">
-                    Nominal sudah terisi {formatRupiah(totals.due)}
-                  </p>
-                  <p className="text-ink-soft">
-                    Scan dengan m-banking atau e-wallet, tidak perlu mengetik
-                    nominal.
-                  </p>
-                  {store.qrisUrl && (
-                    <a
-                      href={store.qrisUrl}
-                      target="_blank"
-                      rel="noopener"
-                      className="text-accent mt-1 inline-block text-sm font-semibold underline print:hidden"
-                    >
-                      Kode tidak terbaca? Buka QRIS toko
-                    </a>
+
+            {(qrisImage || store.qrisUrl) && (
+              <div className="border-line mt-4 border-t pt-4 print:break-inside-avoid">
+                <h3 className="flex flex-wrap items-center gap-2 font-semibold">
+                  <span className="inline-flex items-center rounded border-2 border-current px-1.5 py-0.5 text-[0.6875rem] leading-none font-extrabold tracking-[0.14em]">
+                    QRIS
+                  </span>
+                  Bayar dengan QRIS
+                </h3>
+                <p className="mt-2 text-sm">
+                  <span className="font-semibold">
+                    {qrisInfo?.merchant ?? store.name}
+                  </span>
+                  {qrisInfo?.nmid && (
+                    <span className="text-ink-soft mt-0.5 block text-xs tabular-nums">
+                      NMID {qrisInfo.nmid}
+                    </span>
                   )}
-                </figcaption>
-              </figure>
-            ) : (
-              store.qrisUrl && (
-                <figure className="mt-4">
-                  {/* eslint-disable-next-line @next/next/no-img-element -- QRIS dari Supabase Storage */}
-                  <img
-                    src={store.qrisUrl}
-                    alt={`QRIS ${store.name}`}
-                    className="mx-auto w-full max-w-64 rounded-xl bg-white p-2 print:max-w-40"
-                  />
-                  <figcaption className="mt-2 text-center">
-                    <a
-                      href={store.qrisUrl}
-                      target="_blank"
-                      rel="noopener"
-                      download
-                      className="text-accent text-sm font-semibold underline print:hidden"
-                    >
-                      Buka gambar QRIS
-                    </a>
-                  </figcaption>
-                </figure>
-              )
+                </p>
+                {qrisImage ? (
+                  <figure className="mt-3">
+                    {/* eslint-disable-next-line @next/next/no-img-element -- QR dibuat di server dari QRIS toko */}
+                    <img
+                      src={qrisImage}
+                      alt={`QRIS ${store.name}, nominal ${formatRupiah(totals.due)}`}
+                      className="mx-auto w-full max-w-64 rounded-xl bg-white p-1 print:max-w-40"
+                    />
+                    <figcaption className="mt-2 text-center text-sm">
+                      <p className="text-ink-soft">
+                        Nominal sudah terisi. Scan dengan m-banking atau
+                        e-wallet apa saja.
+                      </p>
+                      {store.qrisUrl && (
+                        <a
+                          href={store.qrisUrl}
+                          target="_blank"
+                          rel="noopener"
+                          className="text-accent mt-1 inline-block font-semibold underline print:hidden"
+                        >
+                          Kode tidak terbaca? Buka QRIS toko
+                        </a>
+                      )}
+                    </figcaption>
+                  </figure>
+                ) : (
+                  <figure className="mt-3">
+                    {/* eslint-disable-next-line @next/next/no-img-element -- QRIS dari Supabase Storage */}
+                    <img
+                      src={store.qrisUrl!}
+                      alt={`QRIS ${store.name}`}
+                      className="mx-auto w-full max-w-64 rounded-xl bg-white p-2 print:max-w-40"
+                    />
+                    <figcaption className="mt-2 text-center text-sm">
+                      <p className="text-ink-soft">
+                        Scan, lalu ketik nominal{" "}
+                        {totals.due > 0 ? formatRupiah(totals.due) : "tagihan"}{" "}
+                        sendiri.
+                      </p>
+                      <a
+                        href={store.qrisUrl!}
+                        target="_blank"
+                        rel="noopener"
+                        download
+                        className="text-accent mt-1 inline-block font-semibold underline print:hidden"
+                      >
+                        Buka gambar QRIS
+                      </a>
+                    </figcaption>
+                  </figure>
+                )}
+              </div>
             )}
+
+            {paymentLines.length > 0 && (
+              <div className="border-line mt-4 border-t pt-4 print:break-inside-avoid">
+                <h3 className="font-semibold">
+                  {qrisImage || store.qrisUrl
+                    ? "Atau transfer manual"
+                    : "Transfer ke"}
+                </h3>
+                <ul className="mt-2 space-y-2">
+                  {paymentLines.map((line, index) => {
+                    // Nomor rekening/e-wallet di baris ini (6+ digit, boleh berspasi/strip).
+                    const number = line.match(/\d[\d\s-]{4,}\d/)?.[0];
+                    return (
+                      <li key={index} className="flex items-center gap-3">
+                        <span className="min-w-0 flex-1 font-medium [overflow-wrap:anywhere]">
+                          {line}
+                        </span>
+                        {number && (
+                          <CopyText
+                            text={number.replace(/[\s-]/g, "")}
+                            label={`Salin ${number}`}
+                          />
+                        )}
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+            )}
+
+            <p className="border-line text-ink-soft mt-4 flex items-start gap-2 border-t pt-4 text-sm">
+              <MessageCircle aria-hidden className="mt-0.5 size-4 shrink-0" />
+              <span>
+                Sesudah membayar, kirim bukti ke WhatsApp {store.name}.
+              </span>
+            </p>
           </section>
         )}
 

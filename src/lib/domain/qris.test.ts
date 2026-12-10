@@ -10,6 +10,7 @@ const base = (() => {
     tlv("00", "01") +
     tlv("01", "11") +
     tlv("26", tlv("00", "ID.CO.QRIS.WWW") + tlv("01", "936009150000000010")) +
+    tlv("51", tlv("00", "ID.CO.QRIS.WWW") + tlv("02", "ID1020000000010")) +
     tlv("52", "5411") +
     tlv("53", "360") +
     tlv("58", "ID") +
@@ -29,7 +30,11 @@ describe("crc16", () => {
 
 describe("parseQris", () => {
   it("accepts a valid static QRIS and reads the merchant", () => {
-    expect(parseQris(base)).toEqual({ kind: "static", merchant: "MAMAYU KUE" });
+    expect(parseQris(base)).toEqual({
+      kind: "static",
+      merchant: "MAMAYU KUE",
+      nmid: "ID1020000000010",
+    });
   });
 
   it("rejects a broken checksum and text that is not QRIS", () => {
@@ -48,6 +53,7 @@ describe("dynamicQris", () => {
     expect(parseQris(dynamic)).toEqual({
       kind: "dynamic",
       merchant: "MAMAYU KUE",
+      nmid: "ID1020000000010",
     });
     // Tag 54 ada setelah mata uang (53) dan sebelum negara (58).
     expect(dynamic.indexOf(tlv("53", "360"))).toBeLessThan(
