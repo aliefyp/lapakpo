@@ -1,4 +1,5 @@
 import QRCode from "qrcode";
+import { Alert } from "@/components/alert";
 import { dynamicQris } from "@/lib/domain/qris";
 import { pickupLocation, pointMapsUrl, rowPoint } from "@/lib/domain/location";
 import { Suspense } from "react";
@@ -104,10 +105,11 @@ async function OrderContent({
   const justPlaced = baru === "1";
   const showPayment =
     Boolean(store.payment_info || store.qrisUrl) &&
+    // Selama ongkir menyusul, total belum pasti: pemesan belum diminta membayar.
+    !shippingPending &&
     order.payment_status !== "lunas" &&
     order.status !== "batal";
-  // QRIS dengan nominal tagihan terisi. Bila ongkir masih menyusul, totalnya belum pasti, jadi
-  // QRIS (juga gambar biasa) disembunyikan sampai owner mengisi ongkir.
+  // QRIS dengan nominal tagihan terisi. Bagian Cara bayar tidak tampil selama ongkir menyusul.
   const qrisPayload =
     store.payment_qris_payload && totals.due > 0 && !shippingPending
       ? dynamicQris(store.payment_qris_payload, totals.due)
@@ -247,17 +249,20 @@ async function OrderContent({
           )}
         </dl>
         {shippingPending && (
-          <p className="t-panel mt-3 flex items-start gap-2 p-3 text-sm print:bg-transparent! print:p-0!">
-            <MessageCircle aria-hidden className="mt-0.5 size-4 shrink-0" />
-            <span>
-              Ongkir belum termasuk. {store.name} akan menginfokan ongkir dan
-              total akhirnya lewat WhatsApp ke{" "}
-              <span className="whitespace-nowrap">
-                {displayWa(order.customer_wa)}
-              </span>
-              .
+          <Alert
+            surface="store"
+            tone="warning"
+            title="Ongkir belum dihitung"
+            className="mt-3"
+          >
+            {store.name} akan menginfokan ongkir dan total akhirnya lewat
+            WhatsApp ke{" "}
+            <span className="whitespace-nowrap">
+              {displayWa(order.customer_wa)}
             </span>
-          </p>
+            . Tunggu kabar itu sebelum membayar. Cara bayar dan QRIS muncul di
+            halaman ini setelah ongkir dikonfirmasi.
+          </Alert>
         )}
 
         {showPayment && (
@@ -270,7 +275,7 @@ async function OrderContent({
             </h2>
             <p className="text-ink-soft mt-1 text-sm">
               {totals.due > 0
-                ? `Bayar ${formatRupiah(totals.due)}${shippingPending ? " (belum termasuk ongkir)" : ""}, lalu kirim bukti transfer ke WhatsApp ${store.name}.`
+                ? `Bayar ${formatRupiah(totals.due)}, lalu kirim bukti transfer ke WhatsApp ${store.name}.`
                 : `Kirim bukti transfer ke WhatsApp ${store.name}.`}
             </p>
             {paymentLines.length > 0 && (
@@ -322,13 +327,6 @@ async function OrderContent({
                   )}
                 </figcaption>
               </figure>
-            ) : shippingPending ? (
-              store.qrisUrl && (
-                <p className="bg-field mt-4 rounded-xl p-3 text-sm">
-                  QRIS muncul di sini setelah owner mengisi ongkir, supaya
-                  nominalnya pas.
-                </p>
-              )
             ) : (
               store.qrisUrl && (
                 <figure className="mt-4">

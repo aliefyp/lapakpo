@@ -58,7 +58,7 @@ test("customer places a delivery order and sends it to WhatsApp", async ({
   await expect(page.getByText("Diinfokan via WA")).toBeVisible();
   await expect(
     page.getByText(
-      /Ongkir belum termasuk\. Dapur Demo akan menginfokan ongkir dan total akhirnya lewat WhatsApp ke 0812-3456-7890/,
+      /Dapur Demo akan menginfokan ongkir dan total akhirnya lewat WhatsApp ke 0812-3456-7890\. Tunggu kabar itu sebelum membayar/,
     ),
   ).toBeVisible();
 

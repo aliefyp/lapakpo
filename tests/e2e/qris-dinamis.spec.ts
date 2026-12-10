@@ -55,7 +55,9 @@ test("owner uploads a QRIS and the customer scans the amount of the bill", async
     mimeType: "image/png",
     buffer: await QRCode.toBuffer("https://contoh.com/menu", { width: 400 }),
   });
-  await expect(page.getByText("Kode QRIS tidak terbaca")).toBeVisible();
+  await expect(
+    page.getByRole("alert").filter({ hasText: "Kode QRIS tidak terbaca" }),
+  ).toBeVisible();
 
   await upload.setInputFiles({
     name: "qris.png",
@@ -95,8 +97,13 @@ test("owner uploads a QRIS and the customer scans the amount of the bill", async
     .single();
   await page.goto(`/dapur-demo/pesanan/${rina!.code}?t=${rina!.access_token}`);
   await expect(
-    page.getByText("QRIS muncul di sini setelah owner"),
+    page
+      .getByRole("alert")
+      .filter({ hasText: "Tunggu kabar itu sebelum membayar" }),
   ).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Cara bayar" })).toHaveCount(
+    0,
+  );
   await expect(page.getByRole("img", { name: /^QRIS Dapur Demo/ })).toHaveCount(
     0,
   );

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { CheckCircle2, TriangleAlert } from "lucide-react";
+import { Alert } from "@/components/alert";
 import { PhotoInput } from "@/components/owner/photo-input";
 import { parseQris } from "@/lib/domain/qris";
 import { decodeQrisImage } from "@/lib/qris-decode";
@@ -57,31 +57,24 @@ export function QrisField({
         }}
       />
       <input type="hidden" name="payment_qris_payload" value={payload} />
-      <div role="status" className="mt-2 text-sm">
+      <div className="mt-2">
         {state === "reading" && (
-          <p className="text-ink-soft">Membaca kode QRIS…</p>
+          <p className="text-ink-soft text-sm">Membaca kode QRIS…</p>
         )}
         {state !== "reading" && info && (
-          <p className="text-pill-positive-ink flex items-start gap-1.5 font-medium">
-            <CheckCircle2 aria-hidden className="mt-0.5 size-4 shrink-0" />
-            <span>
-              QRIS terbaca{info.merchant ? ` (${info.merchant})` : ""}. Pemesan
-              akan melihat QRIS dengan nominal tagihan yang sudah terisi.
-            </span>
-          </p>
+          <Alert tone="success">
+            QRIS terbaca{info.merchant ? ` (${info.merchant})` : ""}. Pemesan
+            akan melihat QRIS dengan nominal tagihan yang sudah terisi.
+          </Alert>
         )}
         {state === "bad" && (
-          <p className="text-pill-warning-ink flex items-start gap-1.5 font-medium">
-            <TriangleAlert aria-hidden className="mt-0.5 size-4 shrink-0" />
-            <span>
-              Kode QRIS tidak terbaca dari gambar ini. Pemesan tetap melihat
-              gambarnya, tapi harus mengetik nominal sendiri. Coba foto yang
-              lebih jelas.
-            </span>
-          </p>
+          <Alert tone="warning" title="Kode QRIS tidak terbaca">
+            Pemesan tetap melihat gambarnya, tapi harus mengetik nominal
+            sendiri. Coba foto yang lebih jelas.
+          </Alert>
         )}
         {state === "idle" && !info && initialPath && payload === "" && (
-          <p className="text-ink-soft">
+          <p className="text-ink-soft text-sm">
             Unggah ulang gambar QRIS agar nominal terisi otomatis.
           </p>
         )}
