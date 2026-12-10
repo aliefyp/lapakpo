@@ -311,19 +311,24 @@ async function OrderContent({
               </div>
             )}
 
-            <p className="border-line text-ink-soft mt-4 flex items-start gap-2 border-t pt-4 text-sm">
-              <MessageCircle aria-hidden className="mt-0.5 size-4 shrink-0" />
-              <span>
-                Setelah membayar, kirim bukti ke WhatsApp {store.name}.
-              </span>
-            </p>
+            {/* Saat baru memesan, instruksi ini ada di panel "Satu langkah lagi" di bawah. */}
+            {!justPlaced && (
+              <p className="border-line text-ink-soft mt-4 flex items-start gap-2 border-t pt-4 text-sm">
+                <MessageCircle aria-hidden className="mt-0.5 size-4 shrink-0" />
+                <span>
+                  Setelah membayar, kirim bukti ke WhatsApp {store.name}.
+                </span>
+              </p>
+            )}
           </section>
         )}
 
         {justPlaced && (
           <div className="t-panel mt-6 p-4">
             <p className="text-lg font-bold">
-              Satu langkah lagi: kirim pesanan ke WhatsApp {store.name}
+              {showPayment
+                ? `Satu langkah lagi: kirim pesanan dan bukti bayar ke WhatsApp ${store.name}`
+                : `Satu langkah lagi: kirim pesanan ke WhatsApp ${store.name}`}
             </p>
             <p className="text-ink-soft mt-1">
               {/* Sebut hanya yang memang masih menunggu owner. */}
