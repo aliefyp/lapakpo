@@ -191,3 +191,6 @@ Coklat Bakery, Minimal Hitam-Putih, Ceria. Dashboard owner satu gaya.
   berlaku. Tab Laporan mengikuti saringan tanggal: omzet, pesanan, pelanggan, rata-rata; penjualan
   per menu (terjual, kuota, omzet, laba, add-on); pembayaran; antar/ambil dan
   ongkir (per tanggal bila beberapa); laba kotor; dan unduh Excel (Pro).
+- **QRIS dinamis** (migrasi `20261210010000_qris_dinamis.sql`, `stores.payment_qris_payload`): kode
+  QRIS dibaca dari gambar QRIS toko, lalu halaman pesanan menampilkan QR dengan nominal tagihan
+  (atau sisa DP) terisi. Gratis untuk semua paket. Rincian di [qris.md](./qris.md).

@@ -50,6 +50,8 @@ payment gateway tahap 1 menunggu sinyal pilot.
 
 ## Kecil / nanti
 
+- **Kode unik QRIS** (beberapa rupiah di nominal) supaya pembayaran mudah dicocokkan di mutasi.
+  Lihat [qris.md](./qris.md); perlu nominal unik per pesanan.
 - **Ready stock** (prioritas terendah): jenis PO tanpa tanggal tutup, dengan kuota sebagai stok.
   Sebagian besar tertutup oleh beberapa PO bersamaan; lihat [monetisasi.md](./monetisasi.md).
 - Kode promo atau diskon otomatis.

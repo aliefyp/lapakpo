@@ -678,6 +678,7 @@ export type Database = {
           owner_id: string;
           payment_info: string | null;
           payment_qris_path: string | null;
+          payment_qris_payload: string | null;
           pickup_address: string | null;
           pickup_lat: number | null;
           pickup_lng: number | null;
@@ -700,6 +701,7 @@ export type Database = {
           owner_id: string;
           payment_info?: string | null;
           payment_qris_path?: string | null;
+          payment_qris_payload?: string | null;
           pickup_address?: string | null;
           pickup_lat?: number | null;
           pickup_lng?: number | null;
@@ -721,6 +723,7 @@ export type Database = {
           owner_id?: string;
           payment_info?: string | null;
           payment_qris_path?: string | null;
+          payment_qris_payload?: string | null;
           pickup_address?: string | null;
           pickup_lat?: number | null;
           pickup_lng?: number | null;

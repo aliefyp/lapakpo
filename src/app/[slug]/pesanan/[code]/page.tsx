@@ -1,3 +1,5 @@
+import QRCode from "qrcode";
+import { dynamicQris } from "@/lib/domain/qris";
 import { pickupLocation, pointMapsUrl, rowPoint } from "@/lib/domain/location";
 import { Suspense } from "react";
 import { headers } from "next/headers";
@@ -104,6 +106,19 @@ async function OrderContent({
     Boolean(store.payment_info || store.qrisUrl) &&
     order.payment_status !== "lunas" &&
     order.status !== "batal";
+  // QRIS dengan nominal tagihan terisi. Bila ongkir masih menyusul, totalnya belum pasti, jadi
+  // pemesan memakai gambar QRIS biasa.
+  const qrisPayload =
+    store.payment_qris_payload && totals.due > 0 && !shippingPending
+      ? dynamicQris(store.payment_qris_payload, totals.due)
+      : null;
+  const qrisImage = qrisPayload
+    ? await QRCode.toDataURL(qrisPayload, {
+        margin: 2,
+        width: 512,
+        errorCorrectionLevel: "M",
+      })
+    : null;
   const paymentLines = (store.payment_info ?? "")
     .split("\n")
     .map((line) => line.trim())
@@ -279,26 +294,56 @@ async function OrderContent({
                 })}
               </ul>
             )}
-            {store.qrisUrl && (
+            {qrisImage ? (
               <figure className="mt-4">
-                {/* eslint-disable-next-line @next/next/no-img-element -- QRIS dari Supabase Storage */}
+                {/* eslint-disable-next-line @next/next/no-img-element -- QR dibuat di server dari QRIS toko */}
                 <img
-                  src={store.qrisUrl}
-                  alt={`QRIS ${store.name}`}
-                  className="mx-auto w-full max-w-64 rounded-xl bg-white p-2 print:max-w-40"
+                  src={qrisImage}
+                  alt={`QRIS ${store.name}, nominal ${formatRupiah(totals.due)}`}
+                  className="mx-auto w-full max-w-64 rounded-xl bg-white p-1 print:max-w-40"
                 />
-                <figcaption className="mt-2 text-center">
-                  <a
-                    href={store.qrisUrl}
-                    target="_blank"
-                    rel="noopener"
-                    download
-                    className="text-accent text-sm font-semibold underline print:hidden"
-                  >
-                    Buka gambar QRIS
-                  </a>
+                <figcaption className="mt-2 text-center text-sm">
+                  <p className="font-semibold">
+                    Nominal sudah terisi {formatRupiah(totals.due)}
+                  </p>
+                  <p className="text-ink-soft">
+                    Scan dengan m-banking atau e-wallet, tidak perlu mengetik
+                    nominal.
+                  </p>
+                  {store.qrisUrl && (
+                    <a
+                      href={store.qrisUrl}
+                      target="_blank"
+                      rel="noopener"
+                      className="text-accent mt-1 inline-block text-sm font-semibold underline print:hidden"
+                    >
+                      Kode tidak terbaca? Buka QRIS toko
+                    </a>
+                  )}
                 </figcaption>
               </figure>
+            ) : (
+              store.qrisUrl && (
+                <figure className="mt-4">
+                  {/* eslint-disable-next-line @next/next/no-img-element -- QRIS dari Supabase Storage */}
+                  <img
+                    src={store.qrisUrl}
+                    alt={`QRIS ${store.name}`}
+                    className="mx-auto w-full max-w-64 rounded-xl bg-white p-2 print:max-w-40"
+                  />
+                  <figcaption className="mt-2 text-center">
+                    <a
+                      href={store.qrisUrl}
+                      target="_blank"
+                      rel="noopener"
+                      download
+                      className="text-accent text-sm font-semibold underline print:hidden"
+                    >
+                      Buka gambar QRIS
+                    </a>
+                  </figcaption>
+                </figure>
+              )
             )}
           </section>
         )}

@@ -16,6 +16,8 @@ export function PhotoInput({
   publicBase,
   label,
   prefix,
+  onPick: onFile,
+  onPathChange,
 }: {
   name: string;
   storeId: string;
@@ -23,6 +25,9 @@ export function PhotoInput({
   publicBase: string;
   label: string;
   prefix: string;
+  /** Dipanggil dengan berkas asli sebelum dikompres, mis. untuk membaca isi QR. */
+  onPick?: (file: File) => void;
+  onPathChange?: (path: string) => void;
 }) {
   const [path, setPath] = useState(initialPath ?? "");
   const [status, setStatus] = useState<"idle" | "uploading" | "error">("idle");
@@ -30,6 +35,7 @@ export function PhotoInput({
 
   async function onPick(file: File | undefined) {
     if (!file) return;
+    onFile?.(file);
     setStatus("uploading");
     try {
       const blob = await compressImage(file);
@@ -39,6 +45,7 @@ export function PhotoInput({
         .upload(objectPath, blob, { contentType: "image/webp" });
       if (error) throw error;
       setPath(`toko/${objectPath}`);
+      onPathChange?.(`toko/${objectPath}`);
       setStatus("idle");
     } catch {
       setStatus("error");
@@ -87,7 +94,10 @@ export function PhotoInput({
           {path && (
             <button
               type="button"
-              onClick={() => setPath("")}
+              onClick={() => {
+                setPath("");
+                onPathChange?.("");
+              }}
               className="text-ink-soft hover:bg-field inline-flex h-10 items-center gap-1.5 rounded-full px-3 text-sm font-semibold"
             >
               <Trash2 aria-hidden className="size-4" />
