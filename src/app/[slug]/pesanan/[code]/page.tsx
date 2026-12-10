@@ -232,6 +232,9 @@ async function OrderContent({
 
             {/* Plat putih + teks hitam sengaja tidak mengikuti tema toko: QR harus kontras tinggi di semua tema. */}
             {(qrisImage || store.qrisUrl) && (
+              <h3 className="mb-2 font-semibold">Bayar via QRIS</h3>
+            )}
+            {(qrisImage || store.qrisUrl) && (
               <div className="rounded-xl bg-white p-4 text-center text-black print:break-inside-avoid">
                 {/* eslint-disable-next-line @next/next/no-img-element -- logo QRIS statis di /public */}
                 <img
