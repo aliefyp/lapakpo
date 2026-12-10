@@ -68,6 +68,7 @@ async function StoreSettings() {
           logo_path: store.logo_path,
           payment_info: store.payment_info ?? "",
           payment_qris_path: store.payment_qris_path,
+          payment_qris_payload: store.payment_qris_payload,
         }}
       />
       {pushOn && (

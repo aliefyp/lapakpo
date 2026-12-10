@@ -1,9 +1,12 @@
+import QRCode from "qrcode";
+import { Alert } from "@/components/alert";
+import { dynamicQris, parseQris } from "@/lib/domain/qris";
 import { pickupLocation, pointMapsUrl, rowPoint } from "@/lib/domain/location";
 import { Suspense } from "react";
 import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
-import { CheckCircle2, MapPin, MessageCircle } from "lucide-react";
+import { CheckCircle2, Download, MapPin, MessageCircle } from "lucide-react";
 import { ClearCart } from "@/components/store/clear-cart";
 import { StoreShell } from "@/components/store/store-shell";
 import { StoreSkeleton } from "@/components/store/skeleton";
@@ -102,8 +105,25 @@ async function OrderContent({
   const justPlaced = baru === "1";
   const showPayment =
     Boolean(store.payment_info || store.qrisUrl) &&
+    // Selama ongkir menyusul, total belum pasti: pemesan belum diminta membayar.
+    !shippingPending &&
     order.payment_status !== "lunas" &&
     order.status !== "batal";
+  // QRIS dengan nominal tagihan terisi. Bagian Cara bayar tidak tampil selama ongkir menyusul.
+  const qrisPayload =
+    store.payment_qris_payload && totals.due > 0 && !shippingPending
+      ? dynamicQris(store.payment_qris_payload, totals.due)
+      : null;
+  const qrisInfo = store.payment_qris_payload
+    ? parseQris(store.payment_qris_payload)
+    : null;
+  const qrisImage = qrisPayload
+    ? await QRCode.toDataURL(qrisPayload, {
+        margin: 2,
+        width: 512,
+        errorCorrectionLevel: "M",
+      })
+    : null;
   const paymentLines = (store.payment_info ?? "")
     .split("\n")
     .map((line) => line.trim())
@@ -129,54 +149,7 @@ async function OrderContent({
       </section>
 
       <div className="px-4 pt-5">
-        {justPlaced && (
-          <div className="t-panel p-4">
-            <p className="text-lg font-bold">
-              Satu langkah lagi: kirim pesanan ke WhatsApp {store.name}
-            </p>
-            <p className="text-ink-soft mt-1">
-              {/* Sebut hanya yang memang masih menunggu owner. */}
-              Owner akan mengonfirmasi{" "}
-              {[
-                "pesanan",
-                shippingPending && "ongkir",
-                !showPayment && "cara bayar",
-              ]
-                .filter(Boolean)
-                .join(", ")
-                .replace(/, ([^,]*)$/, " dan $1")}{" "}
-              lewat chat.
-            </p>
-          </div>
-        )}
-        {/* Mengirim rincian ke owner hanya berarti selama pesanan belum dikonfirmasi. Sesudah itu
-            (mis. link dari chat owner) cukup tombol tanya yang tenang. */}
-        {justPlaced || order.status === "baru" ? (
-          <a
-            href={waLink(store.wa_number, message)}
-            className="t-btn mt-4 flex h-14 items-center justify-center gap-2 text-lg print:hidden"
-          >
-            <MessageCircle aria-hidden className="size-5" />
-            Kirim ke WhatsApp owner
-          </a>
-        ) : (
-          <a
-            href={waLink(
-              store.wa_number,
-              `Halo ${store.name}, saya mau tanya soal pesanan *#${order.code}*.`,
-            )}
-            className="t-btn-line mt-4 flex h-12 items-center justify-center gap-2 print:hidden"
-          >
-            <MessageCircle aria-hidden className="size-5" />
-            Tanya owner via WhatsApp
-          </a>
-        )}
-
-        <SavePdfButton filename={`Pesanan ${order.code} - ${store.name}`} />
-
-        <h2 className="text-ink-soft mt-8 text-sm font-semibold">
-          Rincian pesanan
-        </h2>
+        <h2 className="text-ink-soft text-sm font-semibold">Rincian pesanan</h2>
         <ul className="border-line mt-2 space-y-1.5 border-b pb-3">
           {items.map((i) => (
             <li key={i.id} className="flex gap-3">
@@ -232,17 +205,20 @@ async function OrderContent({
           )}
         </dl>
         {shippingPending && (
-          <p className="t-panel mt-3 flex items-start gap-2 p-3 text-sm print:bg-transparent! print:p-0!">
-            <MessageCircle aria-hidden className="mt-0.5 size-4 shrink-0" />
-            <span>
-              Ongkir belum termasuk. {store.name} akan menginfokan ongkir dan
-              total akhirnya lewat WhatsApp ke{" "}
-              <span className="whitespace-nowrap">
-                {displayWa(order.customer_wa)}
-              </span>
-              .
+          <Alert
+            surface="store"
+            tone="warning"
+            title="Ongkir belum dihitung"
+            className="mt-3"
+          >
+            {store.name} akan menginfokan ongkir dan total akhirnya lewat
+            WhatsApp ke{" "}
+            <span className="whitespace-nowrap">
+              {displayWa(order.customer_wa)}
             </span>
-          </p>
+            . Tunggu kabar itu sebelum membayar. Cara bayar dan QRIS muncul di
+            halaman ini setelah ongkir dikonfirmasi.
+          </Alert>
         )}
 
         {showPayment && (
@@ -250,58 +226,161 @@ async function OrderContent({
             aria-labelledby="cara-bayar"
             className="t-panel print:border-line mt-6 p-4 print:mt-4 print:break-inside-avoid print:border-t print:bg-transparent! print:p-0! print:pt-3!"
           >
-            <h2 id="cara-bayar" className="t-heading text-lg">
+            <h2 id="cara-bayar" className="sr-only">
               Cara bayar
             </h2>
-            <p className="text-ink-soft mt-1 text-sm">
-              {totals.due > 0
-                ? `Bayar ${formatRupiah(totals.due)}${shippingPending ? " (belum termasuk ongkir)" : ""}, lalu kirim bukti transfer ke WhatsApp ${store.name}.`
-                : `Kirim bukti transfer ke WhatsApp ${store.name}.`}
-            </p>
-            {paymentLines.length > 0 && (
-              <ul className="mt-3 space-y-2">
-                {paymentLines.map((line, index) => {
-                  // Nomor rekening/e-wallet di baris ini (6+ digit, boleh berspasi/strip).
-                  const number = line.match(/\d[\d\s-]{4,}\d/)?.[0];
-                  return (
-                    <li key={index} className="flex items-center gap-3">
-                      <span className="min-w-0 flex-1 font-medium [overflow-wrap:anywhere]">
-                        {line}
-                      </span>
-                      {number && (
-                        <CopyText
-                          text={number.replace(/[\s-]/g, "")}
-                          label={`Salin ${number}`}
-                        />
-                      )}
-                    </li>
-                  );
-                })}
-              </ul>
-            )}
-            {store.qrisUrl && (
-              <figure className="mt-4">
-                {/* eslint-disable-next-line @next/next/no-img-element -- QRIS dari Supabase Storage */}
+
+            {/* Plat putih + teks hitam sengaja tidak mengikuti tema toko: QR harus kontras tinggi di semua tema. */}
+            {(qrisImage || store.qrisUrl) && (
+              <div className="rounded-xl bg-white p-4 text-center text-black print:break-inside-avoid">
+                {/* eslint-disable-next-line @next/next/no-img-element -- logo QRIS statis di /public */}
                 <img
-                  src={store.qrisUrl}
-                  alt={`QRIS ${store.name}`}
-                  className="mx-auto w-full max-w-64 rounded-xl bg-white p-2 print:max-w-40"
+                  src="/brand/qris.webp"
+                  alt="QRIS"
+                  width={120}
+                  height={46}
+                  className="mx-auto h-9 w-auto"
                 />
-                <figcaption className="mt-2 text-center">
-                  <a
-                    href={store.qrisUrl}
-                    target="_blank"
-                    rel="noopener"
-                    download
-                    className="text-accent text-sm font-semibold underline print:hidden"
-                  >
-                    Buka gambar QRIS
-                  </a>
-                </figcaption>
-              </figure>
+                <p className="mt-3 font-semibold">
+                  {qrisInfo?.merchant ?? store.name}
+                </p>
+                {qrisInfo?.nmid && (
+                  <p className="text-xs text-black/60 tabular-nums">
+                    NMID {qrisInfo.nmid}
+                  </p>
+                )}
+                {qrisImage ? (
+                  <>
+                    {/* eslint-disable-next-line @next/next/no-img-element -- QR dibuat di server dari QRIS toko */}
+                    <img
+                      src={qrisImage}
+                      alt={`QRIS ${store.name}, nominal ${formatRupiah(totals.due)}`}
+                      className="mx-auto mt-3 w-full max-w-64 print:max-w-40"
+                    />
+                    {/* Di HP yang sama dengan aplikasi bayar, QR tak bisa dipindai langsung: simpan lalu impor dari galeri. */}
+                    <a
+                      href={qrisImage}
+                      download={`qris-${order.code}.png`}
+                      className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold underline print:hidden"
+                    >
+                      <Download aria-hidden className="size-4" />
+                      Simpan QRIS
+                    </a>
+                  </>
+                ) : (
+                  <>
+                    {/* eslint-disable-next-line @next/next/no-img-element -- QRIS dari Supabase Storage */}
+                    <img
+                      src={store.qrisUrl!}
+                      alt={`QRIS ${store.name}`}
+                      className="mx-auto mt-3 w-full max-w-64 print:max-w-40"
+                    />
+                    <p className="mt-2 text-sm text-black/70">
+                      Scan, lalu ketik nominal{" "}
+                      {totals.due > 0 ? formatRupiah(totals.due) : "tagihan"}{" "}
+                      sendiri.
+                    </p>
+                    <a
+                      href={store.qrisUrl!}
+                      target="_blank"
+                      rel="noopener"
+                      download
+                      className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold underline print:hidden"
+                    >
+                      Buka gambar QRIS
+                    </a>
+                  </>
+                )}
+              </div>
+            )}
+
+            {paymentLines.length > 0 && (
+              <div className="mt-4 print:break-inside-avoid">
+                <h3 className="font-semibold">
+                  {qrisImage || store.qrisUrl
+                    ? "Atau transfer manual"
+                    : "Transfer ke"}
+                </h3>
+                <ul className="mt-2 space-y-2">
+                  {paymentLines.map((line, index) => {
+                    // Nomor rekening/e-wallet di baris ini (6+ digit, boleh berspasi/strip).
+                    const number = line.match(/\d[\d\s-]{4,}\d/)?.[0];
+                    return (
+                      <li key={index} className="flex items-center gap-3">
+                        <span className="min-w-0 flex-1 font-medium [overflow-wrap:anywhere]">
+                          {line}
+                        </span>
+                        {number && (
+                          <CopyText
+                            text={number.replace(/[\s-]/g, "")}
+                            label={`Salin ${number}`}
+                          />
+                        )}
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+            )}
+
+            {/* Saat baru memesan, instruksi ini ada di panel "Satu langkah lagi" di bawah. */}
+            {!justPlaced && (
+              <p className="border-line text-ink-soft mt-4 flex items-start gap-2 border-t pt-4 text-sm">
+                <MessageCircle aria-hidden className="mt-0.5 size-4 shrink-0" />
+                <span>
+                  Setelah membayar, kirim bukti ke WhatsApp {store.name}.
+                </span>
+              </p>
             )}
           </section>
         )}
+
+        {justPlaced && (
+          <div className="t-panel mt-6 p-4">
+            <p className="text-lg font-bold">
+              {showPayment
+                ? `Satu langkah lagi: kirim pesanan dan bukti bayar ke WhatsApp ${store.name}`
+                : `Satu langkah lagi: kirim pesanan ke WhatsApp ${store.name}`}
+            </p>
+            <p className="text-ink-soft mt-1">
+              {/* Sebut hanya yang memang masih menunggu owner. */}
+              Owner akan mengonfirmasi{" "}
+              {[
+                "pesanan",
+                shippingPending && "ongkir",
+                !showPayment && "cara bayar",
+              ]
+                .filter(Boolean)
+                .join(", ")
+                .replace(/, ([^,]*)$/, " dan $1")}{" "}
+              lewat chat.
+            </p>
+          </div>
+        )}
+        {/* Mengirim rincian ke owner hanya berarti selama pesanan belum dikonfirmasi. Sesudah itu
+            (mis. link dari chat owner) cukup tombol tanya yang tenang. */}
+        {justPlaced || order.status === "baru" ? (
+          <a
+            href={waLink(store.wa_number, message)}
+            className="t-btn mt-4 flex h-14 items-center justify-center gap-2 text-lg print:hidden"
+          >
+            <MessageCircle aria-hidden className="size-5" />
+            Kirim ke WhatsApp owner
+          </a>
+        ) : (
+          <a
+            href={waLink(
+              store.wa_number,
+              `Halo ${store.name}, saya mau tanya soal pesanan *#${order.code}*.`,
+            )}
+            className="t-btn-line mt-4 flex h-12 items-center justify-center gap-2 print:hidden"
+          >
+            <MessageCircle aria-hidden className="size-5" />
+            Tanya owner via WhatsApp
+          </a>
+        )}
+
+        <SavePdfButton filename={`Pesanan ${order.code} - ${store.name}`} />
 
         <div className="print:break-inside-avoid">
           <h2 className="text-ink-soft mt-8 text-sm font-semibold">

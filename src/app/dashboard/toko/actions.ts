@@ -5,6 +5,7 @@ import { requireOwner } from "@/lib/owner";
 import { normalizeWa } from "@/lib/domain/whatsapp";
 import { slugError } from "@/lib/domain/store-setup";
 import { THEMES } from "@/lib/themes";
+import { parseQris } from "@/lib/domain/qris";
 import { pointColumns, pointFromForm } from "@/lib/domain/location";
 
 export type StoreField = "name" | "slug" | "wa";
@@ -41,6 +42,8 @@ export async function updateStore(
   const timezone = text(form, "timezone");
   const logo = text(form, "logo_path", 300);
   const qris = text(form, "payment_qris_path", 300);
+  // Kode QRIS dari klien diperiksa ulang: harus QRIS utuh (CRC benar), dan hanya bila gambarnya ada.
+  const qrisPayload = text(form, "payment_qris_payload", 1000);
   const pickup = pointFromForm(form, "pickup");
   const { error } = await supabase
     .from("stores")
@@ -59,6 +62,10 @@ export async function updateStore(
       payment_info: text(form, "payment_info", 1000) || null,
       // Hanya terima gambar dari folder toko sendiri.
       payment_qris_path: qris.startsWith(`toko/${store.id}/`) ? qris : null,
+      payment_qris_payload:
+        qris.startsWith(`toko/${store.id}/`) && parseQris(qrisPayload)
+          ? qrisPayload
+          : null,
     })
     .eq("id", store.id);
   if (error) {

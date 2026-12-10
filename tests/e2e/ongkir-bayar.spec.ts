@@ -85,7 +85,6 @@ test("flat delivery fee counts at checkout and payment info shows after ordering
   await expect(page.getByText("Rp 60.000").first()).toBeVisible();
 
   const pay = page.getByRole("region", { name: "Cara bayar" });
-  await expect(pay).toContainText("Bayar Rp 60.000");
   await expect(pay).toContainText("BCA 1234 5678 90 a.n. Toko Ongkir");
   await expect(
     pay.getByRole("button", { name: "Salin 1234 5678 90" }),

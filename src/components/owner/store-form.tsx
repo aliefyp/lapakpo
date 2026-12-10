@@ -8,6 +8,7 @@ import { Field, inputClass, sectionTitle } from "./fields";
 import { ownerPicker, Saving } from "./ui";
 import { useResultToast } from "./use-result-toast";
 import { PhotoInput } from "./photo-input";
+import { QrisField } from "./qris-field";
 import { LocationPicker } from "@/components/location-picker";
 import type { Point } from "@/lib/domain/location";
 
@@ -29,6 +30,7 @@ type Props = {
     logo_path: string | null;
     payment_info: string;
     payment_qris_path: string | null;
+    payment_qris_payload: string | null;
   };
 };
 
@@ -210,13 +212,11 @@ export function StoreForm({
             className={`${inputClass} h-auto py-3`}
           />
         </Field>
-        <PhotoInput
-          name="payment_qris_path"
+        <QrisField
           storeId={storeId}
           initialPath={initial.payment_qris_path}
+          initialPayload={initial.payment_qris_payload}
           publicBase={publicBase}
-          label="Gambar QRIS (opsional)"
-          prefix="qris"
         />
       </section>
 
