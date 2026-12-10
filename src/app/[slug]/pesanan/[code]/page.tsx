@@ -149,54 +149,7 @@ async function OrderContent({
       </section>
 
       <div className="px-4 pt-5">
-        {justPlaced && (
-          <div className="t-panel p-4">
-            <p className="text-lg font-bold">
-              Satu langkah lagi: kirim pesanan ke WhatsApp {store.name}
-            </p>
-            <p className="text-ink-soft mt-1">
-              {/* Sebut hanya yang memang masih menunggu owner. */}
-              Owner akan mengonfirmasi{" "}
-              {[
-                "pesanan",
-                shippingPending && "ongkir",
-                !showPayment && "cara bayar",
-              ]
-                .filter(Boolean)
-                .join(", ")
-                .replace(/, ([^,]*)$/, " dan $1")}{" "}
-              lewat chat.
-            </p>
-          </div>
-        )}
-        {/* Mengirim rincian ke owner hanya berarti selama pesanan belum dikonfirmasi. Sesudah itu
-            (mis. link dari chat owner) cukup tombol tanya yang tenang. */}
-        {justPlaced || order.status === "baru" ? (
-          <a
-            href={waLink(store.wa_number, message)}
-            className="t-btn mt-4 flex h-14 items-center justify-center gap-2 text-lg print:hidden"
-          >
-            <MessageCircle aria-hidden className="size-5" />
-            Kirim ke WhatsApp owner
-          </a>
-        ) : (
-          <a
-            href={waLink(
-              store.wa_number,
-              `Halo ${store.name}, saya mau tanya soal pesanan *#${order.code}*.`,
-            )}
-            className="t-btn-line mt-4 flex h-12 items-center justify-center gap-2 print:hidden"
-          >
-            <MessageCircle aria-hidden className="size-5" />
-            Tanya owner via WhatsApp
-          </a>
-        )}
-
-        <SavePdfButton filename={`Pesanan ${order.code} - ${store.name}`} />
-
-        <h2 className="text-ink-soft mt-8 text-sm font-semibold">
-          Rincian pesanan
-        </h2>
+        <h2 className="text-ink-soft text-sm font-semibold">Rincian pesanan</h2>
         <ul className="border-line mt-2 space-y-1.5 border-b pb-3">
           {items.map((i) => (
             <li key={i.id} className="flex gap-3">
@@ -318,16 +271,6 @@ async function OrderContent({
                         Nominal sudah terisi. Scan dengan m-banking atau
                         e-wallet apa saja.
                       </p>
-                      {store.qrisUrl && (
-                        <a
-                          href={store.qrisUrl}
-                          target="_blank"
-                          rel="noopener"
-                          className="text-accent mt-1 inline-block font-semibold underline print:hidden"
-                        >
-                          Kode tidak terbaca? Buka QRIS toko
-                        </a>
-                      )}
                     </figcaption>
                   </figure>
                 ) : (
@@ -391,11 +334,56 @@ async function OrderContent({
             <p className="border-line text-ink-soft mt-4 flex items-start gap-2 border-t pt-4 text-sm">
               <MessageCircle aria-hidden className="mt-0.5 size-4 shrink-0" />
               <span>
-                Sesudah membayar, kirim bukti ke WhatsApp {store.name}.
+                Setelah membayar, kirim bukti ke WhatsApp {store.name}.
               </span>
             </p>
           </section>
         )}
+
+        {justPlaced && (
+          <div className="t-panel mt-6 p-4">
+            <p className="text-lg font-bold">
+              Satu langkah lagi: kirim pesanan ke WhatsApp {store.name}
+            </p>
+            <p className="text-ink-soft mt-1">
+              {/* Sebut hanya yang memang masih menunggu owner. */}
+              Owner akan mengonfirmasi{" "}
+              {[
+                "pesanan",
+                shippingPending && "ongkir",
+                !showPayment && "cara bayar",
+              ]
+                .filter(Boolean)
+                .join(", ")
+                .replace(/, ([^,]*)$/, " dan $1")}{" "}
+              lewat chat.
+            </p>
+          </div>
+        )}
+        {/* Mengirim rincian ke owner hanya berarti selama pesanan belum dikonfirmasi. Sesudah itu
+            (mis. link dari chat owner) cukup tombol tanya yang tenang. */}
+        {justPlaced || order.status === "baru" ? (
+          <a
+            href={waLink(store.wa_number, message)}
+            className="t-btn mt-4 flex h-14 items-center justify-center gap-2 text-lg print:hidden"
+          >
+            <MessageCircle aria-hidden className="size-5" />
+            Kirim ke WhatsApp owner
+          </a>
+        ) : (
+          <a
+            href={waLink(
+              store.wa_number,
+              `Halo ${store.name}, saya mau tanya soal pesanan *#${order.code}*.`,
+            )}
+            className="t-btn-line mt-4 flex h-12 items-center justify-center gap-2 print:hidden"
+          >
+            <MessageCircle aria-hidden className="size-5" />
+            Tanya owner via WhatsApp
+          </a>
+        )}
+
+        <SavePdfButton filename={`Pesanan ${order.code} - ${store.name}`} />
 
         <div className="print:break-inside-avoid">
           <h2 className="text-ink-soft mt-8 text-sm font-semibold">
