@@ -87,6 +87,25 @@ test("owner uploads a QRIS and the customer scans the amount of the bill", async
   );
   await expect(page.getByText("Nominal sudah terisi Rp 85.000")).toBeVisible();
 
+  // Contoh Rina: diantar, ongkir belum diisi → tidak ada QRIS sama sekali sampai ongkir terisi.
+  const { data: rina } = await admin
+    .from("orders")
+    .select("code, access_token")
+    .eq("customer_name", "Contoh Rina")
+    .single();
+  await page.goto(`/dapur-demo/pesanan/${rina!.code}?t=${rina!.access_token}`);
+  await expect(
+    page.getByText("QRIS muncul di sini setelah owner"),
+  ).toBeVisible();
+  await expect(page.getByRole("img", { name: /^QRIS Dapur Demo/ })).toHaveCount(
+    0,
+  );
+
+  await page.goto(
+    `/dapur-demo/pesanan/${order!.code}?t=${order!.access_token}`,
+  );
+  await expect(page.getByText("Nominal sudah terisi Rp 85.000")).toBeVisible();
+
   // Baca kembali QR yang tampil: harus QRIS dinamis dengan nominal sisa tagihan.
   await page.addScriptTag({
     path: join(process.cwd(), "node_modules/jsqr/dist/jsQR.js"),

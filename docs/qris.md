@@ -24,8 +24,9 @@ Uang tetap langsung ke rekening owner; Lapak PO tidak memegang dana dan tidak me
 ## Nominal
 
 - Belum bayar: total tagihan. DP: sisa tagihan. Lunas atau batal: tidak ada QR.
-- **Ongkir menyusul** (PO dinamis, ongkir belum diisi): total belum pasti, jadi pemesan tetap
-  melihat gambar QRIS biasa. Begitu owner mengisi ongkir, QR bernominal muncul.
+- **Ongkir menyusul** (PO dinamis, ongkir belum diisi): total belum pasti, jadi QRIS disembunyikan
+  sepenuhnya (juga gambar biasa) dengan keterangan "QRIS muncul di sini setelah owner mengisi
+  ongkir". Info rekening tetap tampil. Begitu owner mengisi ongkir, QR bernominal muncul.
 - Nominal bulat rupiah, 1 sampai 13 digit.
 
 ## Belum ada

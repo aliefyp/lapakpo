@@ -107,7 +107,7 @@ async function OrderContent({
     order.payment_status !== "lunas" &&
     order.status !== "batal";
   // QRIS dengan nominal tagihan terisi. Bila ongkir masih menyusul, totalnya belum pasti, jadi
-  // pemesan memakai gambar QRIS biasa.
+  // QRIS (juga gambar biasa) disembunyikan sampai owner mengisi ongkir.
   const qrisPayload =
     store.payment_qris_payload && totals.due > 0 && !shippingPending
       ? dynamicQris(store.payment_qris_payload, totals.due)
@@ -322,6 +322,13 @@ async function OrderContent({
                   )}
                 </figcaption>
               </figure>
+            ) : shippingPending ? (
+              store.qrisUrl && (
+                <p className="bg-field mt-4 rounded-xl p-3 text-sm">
+                  QRIS muncul di sini setelah owner mengisi ongkir, supaya
+                  nominalnya pas.
+                </p>
+              )
             ) : (
               store.qrisUrl && (
                 <figure className="mt-4">
