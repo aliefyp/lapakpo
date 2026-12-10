@@ -6,7 +6,7 @@ import { Suspense } from "react";
 import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
-import { CheckCircle2, MapPin, MessageCircle } from "lucide-react";
+import { CheckCircle2, Download, MapPin, MessageCircle } from "lucide-react";
 import { ClearCart } from "@/components/store/clear-cart";
 import { StoreShell } from "@/components/store/store-shell";
 import { StoreSkeleton } from "@/components/store/skeleton";
@@ -230,6 +230,7 @@ async function OrderContent({
               Cara bayar
             </h2>
 
+            {/* Plat putih + teks hitam sengaja tidak mengikuti tema toko: QR harus kontras tinggi di semua tema. */}
             {(qrisImage || store.qrisUrl) && (
               <div className="rounded-xl bg-white p-4 text-center text-black print:break-inside-avoid">
                 {/* eslint-disable-next-line @next/next/no-img-element -- logo QRIS statis di /public */}
@@ -249,12 +250,23 @@ async function OrderContent({
                   </p>
                 )}
                 {qrisImage ? (
-                  // eslint-disable-next-line @next/next/no-img-element -- QR dibuat di server dari QRIS toko
-                  <img
-                    src={qrisImage}
-                    alt={`QRIS ${store.name}, nominal ${formatRupiah(totals.due)}`}
-                    className="mx-auto mt-3 w-full max-w-64 print:max-w-40"
-                  />
+                  <>
+                    {/* eslint-disable-next-line @next/next/no-img-element -- QR dibuat di server dari QRIS toko */}
+                    <img
+                      src={qrisImage}
+                      alt={`QRIS ${store.name}, nominal ${formatRupiah(totals.due)}`}
+                      className="mx-auto mt-3 w-full max-w-64 print:max-w-40"
+                    />
+                    {/* Di HP yang sama dengan aplikasi bayar, QR tak bisa dipindai langsung: simpan lalu impor dari galeri. */}
+                    <a
+                      href={qrisImage}
+                      download={`qris-${order.code}.png`}
+                      className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold underline print:hidden"
+                    >
+                      <Download aria-hidden className="size-4" />
+                      Simpan QRIS
+                    </a>
+                  </>
                 ) : (
                   <>
                     {/* eslint-disable-next-line @next/next/no-img-element -- QRIS dari Supabase Storage */}
@@ -273,7 +285,7 @@ async function OrderContent({
                       target="_blank"
                       rel="noopener"
                       download
-                      className="mt-1 inline-block text-sm font-semibold underline print:hidden"
+                      className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold underline print:hidden"
                     >
                       Buka gambar QRIS
                     </a>

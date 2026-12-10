@@ -120,6 +120,9 @@ test("owner uploads a QRIS and the customer scans the amount of the bill", async
   ).toBeVisible();
   await expect(pay).toContainText("DAPUR DEMO");
   await expect(pay).toContainText("NMID ID1020000000010");
+  const save = pay.getByRole("link", { name: "Simpan QRIS" });
+  await expect(save).toHaveAttribute("download", /^qris-.+\.png$/);
+  expect((await save.boundingBox())!.height).toBeGreaterThanOrEqual(44);
 
   // Baca kembali QR yang tampil: harus QRIS dinamis dengan nominal sisa tagihan.
   await page.addScriptTag({

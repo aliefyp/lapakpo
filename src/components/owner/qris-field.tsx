@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Alert } from "@/components/alert";
 import { PhotoInput } from "@/components/owner/photo-input";
 import { parseQris } from "@/lib/domain/qris";
@@ -26,17 +26,31 @@ export function QrisField({
   const [state, setState] = useState<"idle" | "reading" | "bad">("idle");
   const info = payload ? parseQris(payload) : null;
 
+  // Hasil baca baru dipakai setelah gambarnya benar-benar terunggah, supaya payload tak pernah
+  // berpasangan dengan gambar lain (mis. unggahan gagal, path lama tetap).
+  const candidate = useRef<{ text: string | null } | null>(null);
+  const uploaded = useRef(false);
+
+  function settle() {
+    if (!candidate.current || !uploaded.current) return;
+    setPayload(candidate.current.text ?? "");
+  }
+
   async function read(file: File) {
+    candidate.current = null;
+    uploaded.current = false;
+    setPayload("");
     setState("reading");
     try {
       const text = await decodeQrisImage(file);
       const parsed = text ? parseQris(text) : null;
-      setPayload(parsed ? text!.trim() : "");
+      candidate.current = { text: parsed ? text!.trim() : null };
       setState(parsed ? "idle" : "bad");
     } catch {
-      setPayload("");
+      candidate.current = { text: null };
       setState("bad");
     }
+    settle();
   }
 
   return (
@@ -51,13 +65,18 @@ export function QrisField({
         onPick={read}
         onPathChange={(path) => {
           if (!path) {
+            candidate.current = null;
+            uploaded.current = false;
             setPayload("");
             setState("idle");
+          } else {
+            uploaded.current = true;
+            settle();
           }
         }}
       />
       <input type="hidden" name="payment_qris_payload" value={payload} />
-      <div className="mt-2">
+      <div className="mt-2" aria-live="polite">
         {state === "reading" && (
           <p className="text-ink-soft text-sm">Membaca kode QRIS…</p>
         )}
