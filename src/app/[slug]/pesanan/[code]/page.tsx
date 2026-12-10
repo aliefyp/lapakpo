@@ -226,84 +226,64 @@ async function OrderContent({
             aria-labelledby="cara-bayar"
             className="t-panel print:border-line mt-6 p-4 print:mt-4 print:break-inside-avoid print:border-t print:bg-transparent! print:p-0! print:pt-3!"
           >
-            <h2 id="cara-bayar" className="t-heading text-lg">
+            <h2 id="cara-bayar" className="sr-only">
               Cara bayar
             </h2>
-            {totals.due > 0 && (
-              <dl className="mt-3 flex items-baseline justify-between gap-3">
-                <dt className="text-ink-soft">
-                  {totals.paid > 0 ? "Sisa tagihan" : "Total tagihan"}
-                </dt>
-                <dd className="t-heading text-2xl tabular-nums">
-                  {formatRupiah(totals.due)}
-                </dd>
-              </dl>
-            )}
 
             {(qrisImage || store.qrisUrl) && (
-              <div className="border-line mt-4 border-t pt-4 print:break-inside-avoid">
-                <h3 className="flex flex-wrap items-center gap-2 font-semibold">
-                  <span className="inline-flex items-center rounded border-2 border-current px-1.5 py-0.5 text-[0.6875rem] leading-none font-extrabold tracking-[0.14em]">
-                    QRIS
-                  </span>
-                  Bayar dengan QRIS
-                </h3>
-                <p className="mt-2 text-sm">
-                  <span className="font-semibold">
-                    {qrisInfo?.merchant ?? store.name}
-                  </span>
-                  {qrisInfo?.nmid && (
-                    <span className="text-ink-soft mt-0.5 block text-xs tabular-nums">
-                      NMID {qrisInfo.nmid}
-                    </span>
-                  )}
+              <div className="rounded-xl bg-white p-4 text-center text-black print:break-inside-avoid">
+                {/* eslint-disable-next-line @next/next/no-img-element -- logo QRIS statis di /public */}
+                <img
+                  src="/brand/qris.webp"
+                  alt="QRIS"
+                  width={120}
+                  height={46}
+                  className="mx-auto h-9 w-auto"
+                />
+                <p className="mt-3 font-semibold">
+                  {qrisInfo?.merchant ?? store.name}
                 </p>
+                {qrisInfo?.nmid && (
+                  <p className="text-xs text-black/60 tabular-nums">
+                    NMID {qrisInfo.nmid}
+                  </p>
+                )}
                 {qrisImage ? (
-                  <figure className="mt-3">
-                    {/* eslint-disable-next-line @next/next/no-img-element -- QR dibuat di server dari QRIS toko */}
-                    <img
-                      src={qrisImage}
-                      alt={`QRIS ${store.name}, nominal ${formatRupiah(totals.due)}`}
-                      className="mx-auto w-full max-w-64 rounded-xl bg-white p-1 print:max-w-40"
-                    />
-                    <figcaption className="mt-2 text-center text-sm">
-                      <p className="text-ink-soft">
-                        Nominal sudah terisi. Scan dengan m-banking atau
-                        e-wallet apa saja.
-                      </p>
-                    </figcaption>
-                  </figure>
+                  // eslint-disable-next-line @next/next/no-img-element -- QR dibuat di server dari QRIS toko
+                  <img
+                    src={qrisImage}
+                    alt={`QRIS ${store.name}, nominal ${formatRupiah(totals.due)}`}
+                    className="mx-auto mt-3 w-full max-w-64 print:max-w-40"
+                  />
                 ) : (
-                  <figure className="mt-3">
+                  <>
                     {/* eslint-disable-next-line @next/next/no-img-element -- QRIS dari Supabase Storage */}
                     <img
                       src={store.qrisUrl!}
                       alt={`QRIS ${store.name}`}
-                      className="mx-auto w-full max-w-64 rounded-xl bg-white p-2 print:max-w-40"
+                      className="mx-auto mt-3 w-full max-w-64 print:max-w-40"
                     />
-                    <figcaption className="mt-2 text-center text-sm">
-                      <p className="text-ink-soft">
-                        Scan, lalu ketik nominal{" "}
-                        {totals.due > 0 ? formatRupiah(totals.due) : "tagihan"}{" "}
-                        sendiri.
-                      </p>
-                      <a
-                        href={store.qrisUrl!}
-                        target="_blank"
-                        rel="noopener"
-                        download
-                        className="text-accent mt-1 inline-block font-semibold underline print:hidden"
-                      >
-                        Buka gambar QRIS
-                      </a>
-                    </figcaption>
-                  </figure>
+                    <p className="mt-2 text-sm text-black/70">
+                      Scan, lalu ketik nominal{" "}
+                      {totals.due > 0 ? formatRupiah(totals.due) : "tagihan"}{" "}
+                      sendiri.
+                    </p>
+                    <a
+                      href={store.qrisUrl!}
+                      target="_blank"
+                      rel="noopener"
+                      download
+                      className="mt-1 inline-block text-sm font-semibold underline print:hidden"
+                    >
+                      Buka gambar QRIS
+                    </a>
+                  </>
                 )}
               </div>
             )}
 
             {paymentLines.length > 0 && (
-              <div className="border-line mt-4 border-t pt-4 print:break-inside-avoid">
+              <div className="mt-4 print:break-inside-avoid">
                 <h3 className="font-semibold">
                   {qrisImage || store.qrisUrl
                     ? "Atau transfer manual"

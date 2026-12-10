@@ -88,7 +88,9 @@ test("owner uploads a QRIS and the customer scans the amount of the bill", async
   await page.goto(
     `/dapur-demo/pesanan/${order!.code}?t=${order!.access_token}`,
   );
-  await expect(page.getByText("Nominal sudah terisi")).toBeVisible();
+  await expect(
+    page.getByRole("img", { name: /^QRIS Dapur Demo, nominal Rp 85\.000/ }),
+  ).toBeVisible();
 
   // Contoh Rina: diantar, ongkir belum diisi → tidak ada QRIS sama sekali sampai ongkir terisi.
   const { data: rina } = await admin
@@ -113,10 +115,8 @@ test("owner uploads a QRIS and the customer scans the amount of the bill", async
     `/dapur-demo/pesanan/${order!.code}?t=${order!.access_token}`,
   );
   const pay = page.getByRole("region", { name: "Cara bayar" });
-  await expect(pay).toContainText("Sisa tagihan");
-  await expect(pay).toContainText("Rp 85.000");
   await expect(
-    pay.getByRole("heading", { name: "QRIS Bayar dengan QRIS" }),
+    pay.getByRole("img", { name: "QRIS", exact: true }),
   ).toBeVisible();
   await expect(pay).toContainText("DAPUR DEMO");
   await expect(pay).toContainText("NMID ID1020000000010");
