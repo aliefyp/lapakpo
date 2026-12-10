@@ -222,14 +222,15 @@ async function OrderContent({
         )}
 
         {showPayment && (
+          <h2 className="mt-6 text-lg font-bold print:mt-4">
+            {qrisImage || store.qrisUrl ? "Bayar via QRIS" : "Cara bayar"}
+          </h2>
+        )}
+        {showPayment && (
           <section
-            aria-labelledby="cara-bayar"
-            className="t-panel print:border-line mt-6 p-4 print:mt-4 print:break-inside-avoid print:border-t print:bg-transparent! print:p-0! print:pt-3!"
+            aria-label="Cara bayar"
+            className="t-panel print:border-line mt-2 p-4 print:break-inside-avoid print:border-t print:bg-transparent! print:p-0! print:pt-3!"
           >
-            <h2 id="cara-bayar" className="sr-only">
-              Cara bayar
-            </h2>
-
             {/* Plat putih + teks hitam sengaja tidak mengikuti tema toko: QR harus kontras tinggi di semua tema. */}
             {(qrisImage || store.qrisUrl) && (
               <div className="rounded-xl bg-white p-4 text-center text-black print:break-inside-avoid">
