@@ -42,6 +42,17 @@ dengan brainstorming seperti `docs/addons.md` sebelum membangun.
    - Tab Laporan: konsepkan laporan PO yang lebih lengkap (brainstorm dulu), termasuk laba kotor.
    - Unduh Excel pindah ke tab Laporan.
 
+## Dari pemilik Larisin (10 Des 2026)
+
+10. **Backoffice untuk pemilik Larisin.** Halaman admin khusus saya (bukan owner toko) untuk
+    mengelola platform: daftar toko, mengubah paket Gratis/Pro (sekarang lewat SQL; owner tidak
+    boleh mengubahnya, lihat trigger `stores_guard_plan`), mendaftarkan owner baru (sekarang
+    manual), dan melihat pemakaian. Brainstorm dulu cakupan dan pengamanannya (peran admin
+    terpisah dari owner).
+11. **Help center.** Halaman bantuan publik untuk owner dan pemesan: panduan memulai toko,
+    membuat PO, mengisi QRIS, cara pemesan membayar, tanya jawab, dan kontak. Brainstorm dulu
+    bentuknya (halaman statis di situs, atau tautan bantuan dari dashboard).
+
 ## Rencana monetisasi
 
 Arah freemium (Gratis/Pro) dan urutan fitur berbayar ada di [monetisasi.md](./monetisasi.md).
