@@ -13,7 +13,9 @@ import {
   DndContext,
   DragOverlay,
   closestCorners,
+  pointerWithin,
   useDroppable,
+  type CollisionDetection,
   type DragEndEvent,
   type DragOverEvent,
   type DragStartEvent,
@@ -46,6 +48,16 @@ const cardClass = `${card} hover:bg-gray-50 flex items-center gap-1 p-3 pl-2 tra
  * Daftar menu per kategori. Kartu digeser lewat pegangannya: di dalam kategori untuk mengubah
  * urutan, atau ke kategori lain (termasuk yang masih kosong) untuk memindahkannya.
  */
+/**
+ * Yang di bawah penunjuk menang. Kartu yang diseret lebih besar dari kategori kosong, jadi
+ * closestCorners saja bisa memilih kategori kosong di sebelahnya. Papan ketik tak punya
+ * penunjuk, maka jatuh ke closestCorners.
+ */
+const collision: CollisionDetection = (args) => {
+  const hits = pointerWithin(args);
+  return hits.length > 0 ? hits : closestCorners(args);
+};
+
 export function MenuBoard({
   groups,
   items,
@@ -140,7 +152,7 @@ export function MenuBoard({
     <DndContext
       id="menu-papan"
       sensors={sensors}
-      collisionDetection={closestCorners}
+      collisionDetection={collision}
       onDragStart={onDragStart}
       onDragOver={onDragOver}
       onDragEnd={onDragEnd}
