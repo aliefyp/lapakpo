@@ -206,6 +206,32 @@ export function PoForm({
     setOrder([...order, ...missing.map((k) => k.id)]);
   };
 
+  // Yang bisa dicentang: menu biasa dan varian (induk bervarian hanya pengelompok).
+  const selectable = visibleProducts.filter((p) => !p.variant_label);
+  const allChosen =
+    selectable.length > 0 && selectable.every((p) => items[p.id]);
+  const chosenCount = selectable.filter((p) => items[p.id]).length;
+
+  /** Pilih semua menu yang tampil (yang sudah dipilih tetap, harganya tak berubah), atau lepas semua. */
+  const toggleAll = () => {
+    if (allChosen) {
+      setItems({});
+      setOrder([]);
+      return;
+    }
+    const missing = selectable.filter((p) => !items[p.id]);
+    setItems({
+      ...items,
+      ...Object.fromEntries(
+        missing.map((p) => [
+          p.id,
+          { price: String(p.base_price), quota: "", hpp: "" },
+        ]),
+      ),
+    });
+    setOrder([...order, ...missing.map((p) => p.id)]);
+  };
+
   /** Satu menu (biasa atau varian): kotak centang, lalu harga dan kuota bila terpilih. */
   const productRow = (product: PoFormProduct, label: string) => {
     const selected = items[product.id];
@@ -547,11 +573,26 @@ export function PoForm({
       </section>
 
       <section aria-labelledby="menu-po">
-        <h2 id="menu-po" className={sectionTitle}>
-          Menu PO
-        </h2>
+        <div className="flex items-center justify-between gap-3">
+          <h2 id="menu-po" className={sectionTitle}>
+            Menu PO
+          </h2>
+          {selectable.length > 1 && (
+            <button type="button" onClick={toggleAll} className={textAction}>
+              {allChosen ? "Lepas semua menu" : "Pilih semua menu"}
+            </button>
+          )}
+        </div>
         <p className="text-ink-soft mt-1 text-sm">
           Centang menu yang dijual. Kuota boleh dikosongkan bila tanpa batas.
+          {selectable.length > 1 && (
+            <>
+              {" "}
+              <span aria-live="polite">
+                {chosenCount} dari {selectable.length} menu dipilih.
+              </span>
+            </>
+          )}
         </p>
         {visibleProducts.length === 0 && (
           <div className="mt-3">

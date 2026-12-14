@@ -70,7 +70,11 @@ test("owner creates a menu with variants, adds it to the PO, and customers order
 
   // 2. Masuk ke PO yang dibuka, harga dan kuota per varian.
   await page.goto(`/dashboard/po/${RISOLES_PO}/ubah`);
-  await page.getByRole("button", { name: "Pilih semua" }).click();
+  await page
+    .getByRole("listitem")
+    .filter({ hasText: "Ukuran: 2 varian" })
+    .getByRole("button", { name: "Pilih semua" })
+    .click();
   const variantRow = (name: string) =>
     page
       .locator("li")
