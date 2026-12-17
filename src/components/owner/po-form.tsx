@@ -17,6 +17,7 @@ import {
 import { Plus, UtensilsCrossed, X } from "lucide-react";
 import { useResultToast } from "./use-result-toast";
 import { addDays } from "@/lib/domain/schedule";
+import { PhotoInput } from "./photo-input";
 import { LocationPicker } from "@/components/location-picker";
 import type { Point } from "@/lib/domain/location";
 
@@ -46,6 +47,7 @@ export type PoFormItem = {
 export type PoFormInitial = {
   title: string;
   description: string;
+  banner_path: string | null;
   status: "draft" | "open" | "closed";
   /** Tanggal antar/ambil, urut. Lebih dari satu: pemesan memilih salah satunya. */
   delivery_dates: string[];
@@ -65,6 +67,8 @@ export type PoFormInitial = {
 type Props = {
   action: (prev: PoState, form: FormData) => Promise<PoState>;
   initial: PoFormInitial;
+  storeId: string;
+  publicBase: string;
   products: PoFormProduct[];
   timezoneLabel: string;
   storePickupAddress: string | null;
@@ -89,6 +93,8 @@ const STATUS_OPTIONS = [
 export function PoForm({
   action,
   initial,
+  storeId,
+  publicBase,
   products,
   timezoneLabel,
   storePickupAddress,
@@ -326,6 +332,22 @@ export function PoForm({
             className={`${inputClass} h-auto py-3`}
           />
         </Field>
+        <div>
+          <PhotoInput
+            name="banner_path"
+            label="Banner (opsional)"
+            noun="banner"
+            wide
+            prefix="banner"
+            storeId={storeId}
+            publicBase={publicBase}
+            initialPath={initial.banner_path}
+          />
+          <p className="text-ink-soft mt-1.5 text-sm">
+            Poster atau foto PO ini. Tampil di halaman pemesan, di bawah nama
+            PO.
+          </p>
+        </div>
       </section>
 
       <section aria-labelledby="jadwal" className="space-y-5">

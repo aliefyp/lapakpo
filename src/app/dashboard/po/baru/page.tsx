@@ -43,6 +43,8 @@ async function NewPo() {
     <PoForm
       action={savePo.bind(null, null)}
       initial={poFormInitial(store)}
+      storeId={store.id}
+      publicBase={`${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public`}
       products={(products ?? []).map(
         ({ product_addons, product_costs, ...p }) => ({
           ...p,

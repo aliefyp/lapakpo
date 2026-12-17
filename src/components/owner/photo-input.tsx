@@ -18,6 +18,8 @@ export function PhotoInput({
   prefix,
   onPick: onFile,
   onPathChange,
+  noun = "foto",
+  wide = false,
 }: {
   name: string;
   storeId: string;
@@ -28,6 +30,10 @@ export function PhotoInput({
   /** Dipanggil dengan berkas asli sebelum dikompres, mis. untuk membaca isi QR. */
   onPick?: (file: File) => void;
   onPathChange?: (path: string) => void;
+  /** Sebutan di tombol dan pesan error, mis. "banner". */
+  noun?: string;
+  /** Pratinjau selebar form dan utuh (tidak dipotong persegi), untuk gambar seperti banner. */
+  wide?: boolean;
 }) {
   const [path, setPath] = useState(initialPath ?? "");
   const [status, setStatus] = useState<"idle" | "uploading" | "error">("idle");
@@ -58,30 +64,46 @@ export function PhotoInput({
     <div>
       <p className="mb-1.5 font-semibold">{label}</p>
       <input type="hidden" name={name} value={path} />
-      <div className="flex items-center gap-3">
+      <div
+        className={
+          wide ? "flex flex-col items-start gap-2" : "flex items-center gap-3"
+        }
+      >
         {path ? (
           // eslint-disable-next-line @next/next/no-img-element -- pratinjau dari Supabase Storage
           <img
             src={`${publicBase}/${path}`}
             alt=""
-            className="size-20 rounded-xl object-cover"
+            className={
+              wide
+                ? "bg-field max-h-72 w-full rounded-xl object-contain"
+                : "size-20 rounded-xl object-cover"
+            }
           />
         ) : (
           <div
             aria-hidden
-            className="bg-ground text-ink-soft grid size-20 place-items-center rounded-xl"
+            className={`bg-ground text-ink-soft grid place-items-center rounded-xl ${
+              wide ? "aspect-[2/1] w-full" : "size-20"
+            }`}
           >
             <ImagePlus className="size-6" />
           </div>
         )}
-        <div className="flex flex-col items-start gap-1">
+        <div
+          className={
+            wide
+              ? "flex flex-wrap items-center gap-1"
+              : "flex flex-col items-start gap-1"
+          }
+        >
           <label className="border-control bg-ground hover:bg-field has-focus-visible:outline-accent inline-flex h-11 cursor-pointer items-center gap-1.5 rounded-full border px-4 text-sm font-semibold transition-colors has-focus-visible:outline-2">
             <ImagePlus aria-hidden className="size-4" />
             {status === "uploading"
               ? "Mengunggah…"
               : path
-                ? "Ganti foto"
-                : "Pilih foto"}
+                ? `Ganti ${noun}`
+                : `Pilih ${noun}`}
             <input
               ref={input}
               type="file"
@@ -101,14 +123,15 @@ export function PhotoInput({
               className="text-ink-soft hover:bg-field inline-flex h-10 items-center gap-1.5 rounded-full px-3 text-sm font-semibold"
             >
               <Trash2 aria-hidden className="size-4" />
-              Hapus foto
+              Hapus {noun}
             </button>
           )}
         </div>
       </div>
       {status === "error" && (
         <p className="text-danger mt-1.5 text-sm font-semibold">
-          Foto gagal diunggah. Periksa sinyal lalu coba lagi.
+          {noun[0].toUpperCase() + noun.slice(1)} gagal diunggah. Periksa sinyal
+          lalu coba lagi.
         </p>
       )}
     </div>

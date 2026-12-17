@@ -24,6 +24,7 @@ export function poFormInitial(
     return {
       title: po.title,
       description: po.description ?? "",
+      banner_path: po.banner_path,
       status: po.status,
       delivery_dates: po.delivery_dates,
       closes_at: utcToLocalDateTime(po.closes_at, store.timezone),
@@ -49,6 +50,7 @@ export function poFormInitial(
   return {
     title: "",
     description: "",
+    banner_path: null,
     status: "draft",
     delivery_dates: [addDays(today, 2)],
     closes_at: `${addDays(today, 1)}T20:00`,

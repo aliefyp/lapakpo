@@ -103,9 +103,12 @@ export async function savePo(
   if (Object.keys(fields).length > 0) return { fields };
 
   const pickupPoint = pointFromForm(form, "pickup");
+  const banner = text(form, "banner_path", 300);
   const record = {
     title,
     description: text(form, "description", 500) || null,
+    // Hanya terima gambar dari folder toko sendiri.
+    banner_path: banner.startsWith(`toko/${store.id}/`) ? banner : null,
     status,
     closes_at: closesAt!,
     delivery_date: deliveryDates[0],

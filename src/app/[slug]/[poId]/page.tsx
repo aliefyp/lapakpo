@@ -3,9 +3,11 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { Menu } from "@/components/store/menu";
 import { PoBanner } from "@/components/store/po-banner";
+import { PhotoZoom } from "@/components/store/photo-zoom";
 import { StoreShell } from "@/components/store/store-shell";
 import { StoreSkeleton } from "@/components/store/skeleton";
 import { isPoOpen } from "@/lib/domain/schedule";
+import { storagePublicUrl } from "@/lib/supabase/public";
 import { getMenu, getPreOrder, getStore } from "@/lib/storefront";
 
 type Props = PageProps<"/[slug]/[poId]">;
@@ -35,10 +37,16 @@ async function PoContent({ params }: Pick<Props, "params">) {
   const open = isPoOpen(po);
   const items = await getMenu(po.id);
   const base = `/${slug}/${po.id}`;
+  const bannerUrl = storagePublicUrl(po.banner_path);
 
   return (
     <StoreShell store={store}>
       <PoBanner store={store} po={po} showAskOwner={false} />
+      {bannerUrl && (
+        <div className="px-4 pt-4">
+          <PhotoZoom src={bannerUrl} name={po.title} label="banner" wide />
+        </div>
+      )}
       {po.description && (
         <p className="text-ink-soft px-4 pt-4">{po.description}</p>
       )}
