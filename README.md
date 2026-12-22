@@ -1,6 +1,6 @@
-# Larisin
+# Lapak PO
 
-Pre-order untuk UMKM homemade F&B: satu link di bio, pesanan rapi per PO.
+Pre-order untuk UMKM: satu link di bio, pesanan rapi per PO.
 Dipersembahkan oleh [bitbaki.com](https://bitbaki.com).
 
 - Spesifikasi: [docs/spec.md](docs/spec.md)
