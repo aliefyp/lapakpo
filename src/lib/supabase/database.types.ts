@@ -422,6 +422,7 @@ export type Database = {
         Row: {
           allow_delivery: boolean;
           allow_pickup: boolean;
+          banner_path: string | null;
           closes_at: string;
           created_at: string;
           delivery_date: string;
@@ -444,6 +445,7 @@ export type Database = {
         Insert: {
           allow_delivery?: boolean;
           allow_pickup?: boolean;
+          banner_path?: string | null;
           closes_at: string;
           created_at?: string;
           delivery_date: string;
@@ -465,6 +467,7 @@ export type Database = {
         Update: {
           allow_delivery?: boolean;
           allow_pickup?: boolean;
+          banner_path?: string | null;
           closes_at?: string;
           created_at?: string;
           delivery_date?: string;

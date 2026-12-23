@@ -56,6 +56,8 @@ async function EditPo({ params }: Pick<Props, "params">) {
       key={versionKey([po, products, openPo])}
       action={savePo.bind(null, po.id)}
       initial={poFormInitial(store, po)}
+      storeId={store.id}
+      publicBase={`${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public`}
       products={(products ?? []).map(
         ({ product_addons, product_costs, ...p }) => ({
           ...p,

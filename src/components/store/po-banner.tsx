@@ -8,6 +8,7 @@ import {
 } from "@/lib/domain/schedule";
 import { askOwnerMessage, waLink } from "@/lib/domain/whatsapp";
 import type { PreOrder, Store } from "@/lib/storefront";
+import { storagePublicUrl } from "@/lib/supabase/public";
 
 /**
  * Pita PO: nama PO, lalu batas tutup dan tanggal kirim (atau pilihannya) sebagai dua baris label-nilai. Saat tutup, berganti menjadi
@@ -27,6 +28,8 @@ export function PoBanner({
   showAskOwner?: boolean;
 }) {
   const open = isPoOpen(po);
+  // Hanya di daftar PO (ber-href); di halaman PO banner tampil utuh di bawah pita.
+  const imageUrl = href ? storagePublicUrl(po.banner_path) : null;
   const tz = TIMEZONE_LABEL[store.timezone as StoreTimezone] ?? "WIB";
   const deadline = `${formatShortDateTime(po.closes_at, store.timezone)} ${tz}`;
   const display = `t-display block ${
@@ -59,6 +62,16 @@ export function PoBanner({
       <div className="px-4 md:mx-auto md:max-w-lg">
         {href ? (
           <Link href={href} className="block after:absolute after:inset-0">
+            {imageUrl && (
+              // eslint-disable-next-line @next/next/no-img-element -- banner PO dari Supabase Storage
+              <img
+                src={imageUrl}
+                alt=""
+                loading="lazy"
+                decoding="async"
+                className="mb-3 aspect-[2/1] w-full rounded-(--t-radius) object-cover"
+              />
+            )}
             <Heading>{heading}</Heading>
             {meta}
             <span className="mt-3 inline-flex items-center gap-1 font-semibold underline underline-offset-4">
